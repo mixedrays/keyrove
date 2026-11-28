@@ -89,7 +89,7 @@ Declare these once, in `types.ts`, with JSDoc, and build the rest from them with
 - **Each has a `KEYROVE_ATTR_<NAME>` constant** in `attributes.ts`, flat rather than a map, so a bundler drops the unused ones. Code reads attributes through the constants, never a string literal.
 - **Values are strings.** A bare attribute is on, and only `"false"` turns it off. A count below 1 falls back to its default. The builders write `"true"` or `"false"` for booleans.
 - **Attributes are inputs.** keyrove never writes its own attributes, and writes no state attributes and no CSS variables.
-- **A setting has an attribute and an option of the same name.** Where the two differ in scope or in what they replace (`rovingTabindex`, `skip`, `focusKeys`), the difference goes in the configuration differences table in `apps/docs/content/docs/attributes-and-options.md`.
+- **A new setting offers an attribute and an option of the same name where it can,** as `cols`, `loop`, `orientation`, `pageLength` and `keys` do. Where the two differ in name, scope or what they replace (`items`, `root`, `skip`, `rovingTabindex`, `focusKeys`, the typeahead `label`), the difference goes in the configuration differences table in `apps/docs/content/docs/attributes-and-options.md`.
 
 ## 7. Frameworks
 

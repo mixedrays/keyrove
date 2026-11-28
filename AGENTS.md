@@ -18,7 +18,7 @@
 - Native behavior keeps working: focus moves through `element.focus()`, <kbd>Tab</kbd> still works, fields keep their editing keys and unhandled keys keep their browser defaults.
 - Right to left works with no setting: horizontal keys follow the text direction.
 - Roles, ARIA, selection and activation stay with the application.
-- A small, predictable API: one handler, and settings that read the same as attributes and as options.
+- A small, predictable API: one handler, and a group described with attributes, options or both.
 
 ## Read first
 
@@ -29,7 +29,7 @@
 ## Rules
 
 - **Zero runtime dependencies** in `@mixedrays/keyrove`.
-- **One shape everywhere.** Every setting reads the same as an attribute and as an option, and every framework calls the same `keyRove(event)`.
+- **One shape everywhere.** A new setting comes as an attribute and an option under matching names where it can, and every framework calls the same `keyRove(event)`.
 - **Discuss first** before changing a public API's name or shape, adding an export or a dependency, or changing a principle.
 - **Branches** start from `develop`, and pull requests go into `develop`, never `main`.
 - **Commits** are conventional, with a lowercase subject. The changelog and the next version come from them, so the type matters.
