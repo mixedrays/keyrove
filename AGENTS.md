@@ -32,7 +32,7 @@
 - **One shape everywhere.** A new setting comes as an attribute and an option under matching names where it can, and every framework calls the same `keyRove(event)`.
 - **Discuss first** before changing a public API's name or shape, adding an export or a dependency, or changing a principle.
 - **Branches** start from `develop`, and pull requests go into `develop`, never `main`.
-- **Commits** are conventional, with a lowercase subject. The changelog and the next version come from them, so the type matters.
+- **Commits** and pull request titles follow [contributing/commits.md](contributing/commits.md): their types decide the next version and the changelog.
 - **Code** follows [contributing/code.md](contributing/code.md). `pnpm lint` checks formatting; `pnpm format` fixes it.
 - **Comments are rare.** Write none unless a reader would get the code wrong without it: a browser bug, a jsdom gap, an APG rule, a trade-off. Three lines at most, ending in a period. Never say what the code does, what a value is or how the pieces connect.
 - **Finish with unslop.** Implement with [implement](.agents/skills/implement/SKILL.md), test-first through [tdd](.agents/skills/tdd/SKILL.md), and run [unslop](.agents/skills/unslop/SKILL.md) on your diff before you commit.

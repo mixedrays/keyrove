@@ -11,7 +11,8 @@ Everything you need to work on keyrove, for people and agents alike. Start with 
 | [docs-site.md](docs-site.md)       | How the docs site, demos and agent Markdown are built, and how docs are written      |
 | [docs-writing.md](docs-writing.md) | The website's writing style, with current pages as references                        |
 | [examples.md](examples.md)         | How the docs demos are styled                                                        |
-| [releasing.md](releasing.md)       | Conventional commits, the release workflow and publishing to npm                     |
+| [releasing.md](releasing.md)       | The release workflow, publishing to npm and the docs version                         |
+| [commits.md](commits.md)           | Conventional commits, and which types release what                                   |
 | [tests.md](tests.md)               | Every kind of test, where it runs and the exact command                              |
 
 ## The repo
