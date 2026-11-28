@@ -38,9 +38,10 @@ jobs:
 
       # Bumps the version, writes the changelog, tags and creates the GitHub
       # release. It does not publish to npm — that is done by hand from the
-      # updated main with `pnpm publish:npm` (see DEVELOPMENT.md).
+      # updated main with `pnpm publish:npm` (see contributing/releasing.md).
       # Exits cleanly with "No new version to release" when the merged commits
-      # carry no feat/fix, so an ordinary docs or chore merge releases nothing.
+      # carry no releasing type (feat, fix, perf, revert; see contributing/commits.md),
+      # so an ordinary docs or chore merge releases nothing.
       - run: pnpm release --ci
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

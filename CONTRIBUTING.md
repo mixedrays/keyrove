@@ -5,8 +5,10 @@
 
 ## Setting up
 
-The repository is a pnpm monorepo. [DEVELOPMENT.md](DEVELOPMENT.md) describes
-the packages, the scripts, and how the docs site is built.
+The repository is a pnpm monorepo.
+[contributing/README.md](contributing/README.md#setup) describes the packages and
+the scripts, and [contributing/docs-site.md](contributing/docs-site.md) how the
+docs site is built.
 
 ```sh
 pnpm install
@@ -42,7 +44,7 @@ pnpm build
 ```
 
 `pnpm test:browser` needs Chromium installed once; see
-[Browser tests](DEVELOPMENT.md#browser-tests).
+[Browser tests](contributing/tests.md#browser-tests).
 
 `pnpm format` fixes formatting.
 
