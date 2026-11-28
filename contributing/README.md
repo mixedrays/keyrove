@@ -1,18 +1,18 @@
 # Contributing
 
-Everything you need to work on keyrove, for people and agents alike. Start with the root [CONTRIBUTING.md](../CONTRIBUTING.md) and [GLOSSARY.md](../GLOSSARY.md), then read what your task needs:
+Everything you need to work on keyrove, for people and agents alike. Start with the root [AGENTS.md](../AGENTS.md), then read what your task needs:
 
-| File                                   | What's in it                                                                         |
-| -------------------------------------- | ------------------------------------------------------------------------------------ |
-| [architecture.md](architecture.md)     | The modules in the library and how a keypress becomes a move                         |
-| [api-guide.md](api-guide.md)           | The API rules: names, attributes and options, key bindings, results, settled choices |
-| [code.md](code.md)                     | How code is written, structured and reviewed                                         |
-| [pitfalls.md](pitfalls.md)             | What cost real debugging time, by browser, test environment and tool                 |
-| [docs-site.md](docs-site.md)           | How the docs site, demos and agent Markdown are built, and how docs are written      |
-| [docs-writing.md](docs-writing.md)     | The website's writing style, with current pages as references                        |
-| [examples.md](examples.md)             | How the docs demos are styled                                                        |
-| [releasing.md](releasing.md)           | Conventional commits, the release workflow and publishing to npm                     |
-| [../DEVELOPMENT.md](../DEVELOPMENT.md) | The packages, every script and kind of test, where it runs and the exact command     |
+| File                               | What's in it                                                                         |
+| ---------------------------------- | ------------------------------------------------------------------------------------ |
+| [architecture.md](architecture.md) | The modules in the library and how a keypress becomes a move                         |
+| [api-guide.md](api-guide.md)       | The API rules: names, attributes and options, key bindings, results, settled choices |
+| [code.md](code.md)                 | How code is written, structured and reviewed                                         |
+| [pitfalls.md](pitfalls.md)         | What cost real debugging time, by browser, test environment and tool                 |
+| [docs-site.md](docs-site.md)       | How the docs site, demos and agent Markdown are built, and how docs are written      |
+| [docs-writing.md](docs-writing.md) | The website's writing style, with current pages as references                        |
+| [examples.md](examples.md)         | How the docs demos are styled                                                        |
+| [releasing.md](releasing.md)       | Conventional commits, the release workflow and publishing to npm                     |
+| [tests.md](tests.md)               | Every kind of test, where it runs and the exact command                              |
 
 ## The repo
 
@@ -34,6 +34,6 @@ keyrove 2.x is published on npm. `keyRove` handles lists, grids and trees from o
 - **Start from a feature that exists.** A new setting copies one that exists, such as `loop` or `orientation`: its `KEYROVE_ATTR_*` constant, the option in `types.ts`, where `config.ts` reads it, the attribute builders, unit tests, browser tests when it needs real focus or layout, the API reference, the package README and a docs example with a demo.
 - **One shape everywhere.** Settings come as attributes and as options under matching names, and every framework calls the same `keyRove(event)`. When something is right for one framework and not the rest, the shape is wrong.
 - **Ask before changing what users see.** A public API's name or shape, a new export, a new dependency or a change to a principle needs a maintainer's sign-off. Internal layout, tests and tooling don't.
-- **Parallel sessions** each get their own git worktree, branched from `develop`, and run tests with the plain scripts in [DEVELOPMENT.md](../DEVELOPMENT.md). No test needs a fixed port: the unit suites run in jsdom or Node without a server, the browser suite and `pnpm dev` move to the next free port when theirs is taken, and `pnpm bench:headless` asks for any free one.
+- **Parallel sessions** each get their own git worktree, branched from `develop`, and run tests with the plain scripts in [tests.md](tests.md). No test needs a fixed port: the unit suites run in jsdom or Node without a server, the browser suite and `pnpm dev` move to the next free port when theirs is taken, and `pnpm bench:headless` asks for any free one.
 - **Gates.** Before a merge: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:browser` and `pnpm build`. CI runs them only on pull requests into `main`, so run them yourself before merging into `develop`. `pnpm format` fixes formatting. Check exit codes, and rerun only what failed.
 - **Agents.** `.agents/agents` holds three: task-creator writes a task into `.tmp/tasks`, implementer implements one test-first with the `implement` skill, and pr-creator opens a draft pull request into `develop`. Before you commit, run the `unslop` skill on your diff.
