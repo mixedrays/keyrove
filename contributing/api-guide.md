@@ -1,0 +1,139 @@
+# API guide
+
+Rules every public function, option and attribute follows, current and future. "Must" is a rule, and "prefer" is a default you can argue with. Before you add an option, an attribute, an action or a name, check it here, then search `types.ts` for an existing one.
+
+## 1. Naming
+
+- **Options** are camelCase nouns or adjectives, without an `is` or `should` prefix: `loop`, `cols`, `orientation`, `pageLength`, `rovingTabindex`.
+- **Callbacks** are `on<Event>` for things that happen: `onMove`. keyrove holds no state, so there is no `on<Key>Change`.
+- **Same idea, same name:**
+
+| Idea                               | Name                                                        |
+| ---------------------------------- | ----------------------------------------------------------- |
+| Next and previous wrap at the ends | `loop` (default `false`, lists only)                        |
+| Axis                               | `orientation: 'horizontal' \| 'vertical'`                   |
+| Columns, given or counted          | `cols`: a number, or `'auto'` to count them from the layout |
+| Rows per page jump                 | `pageLength` (default 10)                                   |
+| Which elements are items           | `items`: a selector or a function                           |
+| Which elements are roots           | `root`: a selector                                          |
+| Items a move passes over           | `skip`: a selector or a predicate                           |
+| One tab stop for the group         | `rovingTabindex`                                            |
+| The keys of each move              | `keys`, like `{ next: 'ArrowDown, KeyJ' }`                  |
+| A key that focuses one element     | `focusKeys`, and `data-keyrove-focus-key` on the element    |
+| The text an item is matched by     | `label`, and `data-keyrove-typeahead` on the item           |
+| The item to hold the stop first    | `initial`                                                   |
+| Focus moved                        | `onMove`                                                    |
+| A move with no key                 | `'none'` (§9)                                               |
+
+- **No `dir` option.** Direction is read from the DOM: the nearest `dir`, then the computed `direction`.
+- **A boolean that turns behavior on or off names what it covers,** so it can't be taken for a value: `rovingTabindex`, `foldDiacritics`.
+- **No boolean traps.** A boolean says one thing. When the values are modes rather than on and off, use a string union (`orientation`, `matchMode`), never two booleans that conflict.
+- **Public functions say their kind.** `create*` makes something stateful (`createTypeahead`), a bare verb is an action (`rove`, `initRovingTabindex`, `followFocus`), a noun is a pure helper (`rootAttributes`, `itemAttributes`), and `is*`, `has*` and `matches*` answer yes or no (`matchesCombo`). `keyRove` is the handler, named after the library. Nothing checks this, so review does.
+
+## 2. Results and callbacks
+
+Every keypress handler returns the same shape:
+
+```ts
+type Result =
+  | null // Left the key alone: the browser's default stands.
+  | { action: MoveAction; from: Element | null; to: Element | null }; // Claimed: preventDefault() was called.
+```
+
+- **`to: null` is a claimed no-op:** nowhere to go, or the target is already focused. `from: null` means the move entered the group from outside.
+- **Non-null means claimed,** so handlers chain with `||`: `keyRove(e) || typeahead(e)`. A new handler follows the same contract, as `createTypeahead`'s does.
+- **A press an earlier handler claimed is left alone.** Every handler returns `null` when `defaultPrevented` is set.
+- **`onMove` fires only when focus moved,** never for a no-op or a target that refused focus. It gets the result, with `to` an element.
+- **One object, not positional arguments.** Context goes on the result, never in a second argument, and its type is named and exported: `Move`, `TypeaheadMove`, and `AnyMove` for one options object serving both handlers.
+- **Functions that place a stop return the element holding it,** or `null`: `initRovingTabindex` and `followFocus`. `rove` returns what a keypress would.
+- **Nullish in, no-op out.** `rove` and `initRovingTabindex` return `null` for a nullish element.
+
+## 3. Actions
+
+- **Every result names its `action`,** typed by a union per function: `MoveAction` for `keyRove`, `StrideAction` for `rove`, `'typeahead'` for a typeahead handler. Checking `action` tells which move happened.
+- **Name an action after where it goes, never after a key.** Keys are rebound; the action stays. Use the vocabulary below, and add an action only for a move none of them covers, in camelCase.
+
+| Action               | Meaning                                                          | Default key                                                               |
+| -------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `next`, `prev`       | One item forward or back in DOM order, across row ends in a grid | ↓ and ↑; → and ← in a horizontal list or a grid, swapped in right to left |
+| `nextRow`, `prevRow` | One row down or up. Grids only                                   | ↓ and ↑                                                                   |
+| `home`, `end`        | The first or last item                                           | Home and End in a list, Ctrl+Home and Ctrl+End in a grid                  |
+| `homeRow`, `endRow`  | The first or last cell of the row. Grids only                    | Home and End                                                              |
+| `pageUp`, `pageDown` | `pageLength` items or rows back or forward, clamped to the ends  | PageUp and PageDown                                                       |
+| `exit`               | Out of a nested root, to the item in the group around it         | None                                                                      |
+| `enter`              | Into the nested group inside the focused item, at its stop       | None                                                                      |
+| `focus`              | To an element by its focus key, from anywhere under the listener | The element's own                                                         |
+| `typeahead`          | To the next item whose label starts with what was typed          | Printable characters, through `createTypeahead`                           |
+
+## 4. Markup
+
+- **keyrove writes `tabindex` and nothing else,** only on roving items, and on the element `toggleTabIndex` is given. Roles, `aria-*`, ids, classes and state attributes belong to the application.
+- **Infer, with an explicit setting that wins.** Where an inference reads the page and can be wrong, take a setting that overrides it: a typeahead label is `label`, then `data-keyrove-typeahead`, then the item's text; `cols` takes a number over counting; `initial` wins over an existing stop.
+- **Items are designated, not inferred.** An item carries `data-keyrove-item` or matches `items`; its ARIA role doesn't make it one.
+- **Disabled means `disabled`.** An item with the attribute, or matching `:disabled` inside a `<fieldset disabled>`, leaves the item sequence. `aria-disabled` alone doesn't: the item still takes focus. A skipped item keeps its place but is never a destination.
+- **The item sequence is DOM order.** CSS reordering doesn't change it; an `items` function can return another order.
+
+## 5. Shared option types
+
+Declare these once, in `types.ts`, with JSDoc, and build the rest from them with `Pick` and `&`.
+
+- **`RovingTabindexOptions`** (`items`, `root`, `skip`, `rovingTabindex`) decides a group's items. Every function takes it, so one object configures all of them.
+- **`GroupOptions`** adds the layout and the keys: `cols`, `loop`, `orientation`, `pageLength`, `keys`, `focusKeys`.
+- **`KeyRoveOptions`** adds `onMove`, for `keyRove` and `rove`. `TypeaheadOptions` and `InitRovingTabindexOptions` add their own fields to `RovingTabindexOptions`.
+- **`RootAttributeOptions` and `ItemAttributeOptions`** are the settings that can be written as attributes, on a root or on one item. The attribute builders take them.
+- **A renamed type keeps its old name** as a `@deprecated` alias until the next major version, like `Options` for `KeyRoveOptions`.
+
+## 6. Data attributes
+
+- **Every attribute is `data-keyrove-` plus the kebab-case option name:** `pageLength` is `data-keyrove-page-length`. A move's key attribute is `data-keyrove-<move>-key`, spelled by `keyAttribute`. Group settings go on the root, item settings on the item.
+- **Each has a `KEYROVE_ATTR_<NAME>` constant** in `attributes.ts`, flat rather than a map, so a bundler drops the unused ones. Code reads attributes through the constants, never a string literal.
+- **Values are strings.** A bare attribute is on, and only `"false"` turns it off. A count below 1 falls back to its default. The builders write `"true"` or `"false"` for booleans.
+- **Attributes are inputs.** keyrove never writes its own attributes, and writes no state attributes and no CSS variables.
+- **A setting has an attribute and an option of the same name.** Where the two differ in scope or in what they replace (`rovingTabindex`, `skip`, `focusKeys`), the difference goes in the configuration differences table in `apps/docs/content/docs/attributes-and-options.md`.
+
+## 7. Frameworks
+
+|                 | Vanilla                                             | React                          | Vue                                | Svelte                         |
+| --------------- | --------------------------------------------------- | ------------------------------ | ---------------------------------- | ------------------------------ |
+| The handler     | `el.addEventListener('keydown', (e) => keyRove(e))` | `onKeyDown={keyRove}`          | `@keydown="keyRove"`               | `onkeydown={keyRove}`          |
+| Root attributes | In the markup, or `setAttribute`                    | `{...rootAttributes(options)}` | `v-bind="rootAttributes(options)"` | `{...rootAttributes(options)}` |
+
+- **`KeyRoveEvent` is structural.** A field keyrove reads must exist on both the DOM's `KeyboardEvent` and React's synthetic event, or be optional and read as absent. React's events have no `composedPath`, so it is read from `nativeEvent` too.
+- **Types stay assignable from every framework.** `KeyRoveCode` and `KeyCombo` are `KnownCode | (string & {})`, so a plain `string` fits while editors still complete keyrove's codes, and `getModifierState` is narrowed to `'AltGraph'` so React's parameter type fits.
+- **No framework imports,** not even types.
+
+## 8. Docs and JSDoc
+
+- **JSDoc goes on every export and every public type field,** with its default in the text: "Defaults to 10."
+- **A public function's JSDoc** says what it does, then has `@param` for each parameter and `@returns` for every result, `null` cases included.
+- **Mark what is going away `@deprecated`,** with its replacement and the major version that removes it.
+- **The API reference is written by hand** in `apps/docs/content/docs/api.md`: a new export gets its section, its types go under Types, and a new attribute goes under Attributes. `packages/keyrove/README.md` usually changes with it.
+- **Before you ship, check names against this guide.** A new name needs a reason.
+
+## 9. Key combos
+
+A combo has one syntax everywhere, in attributes and options alike, like `"mod+KeyJ"`, where `mod` is ⌘ on Apple platforms and Ctrl elsewhere.
+
+- **Codes, not keys.** The last part is a `KeyboardEvent.code`, the physical key whatever the layout: `KeyJ`, `ArrowDown`, `Comma`.
+- **Modifiers** are `mod`, `ctrl`, `alt`, `shift` and `meta`, in any order and case. `control`, `option`, `cmd` and `command` are longer spellings.
+- **Matching is exact.** Every declared modifier is held and no other is, so a bare `"ArrowDown"` leaves Ctrl+ArrowDown alone.
+- **A comma separates alternatives:** `"ArrowDown, KeyJ"`. An empty entry, or one with an unknown modifier, matches nothing and doesn't stop the others.
+- **`'none'` takes a move's key away,** and its default key goes back to the browser. An empty value is unset, so the move keeps its default.
+- **Precedence:** focus keys, then the root's explicit bindings, then the defaults of unbound moves. A replaced default isn't added back, so its key keeps its browser behavior. Two elements naming one focus key resolve in DOM order.
+- **Fields and IMEs.** In a text field, select or editable content, nothing fires without a command modifier (Shift and AltGr don't count), and then only focus keys. A press mid-composition belongs to the IME.
+- **Tab, Enter, Space and Escape stay unbound by default.** `exit` and `enter` have no default key, since Escape and Enter already mean something to the page.
+
+## 10. Settled choices
+
+Choices that come up often, with the reason for each.
+
+- **A grid never wraps,** per the APG grid pattern. `loop` is for lists.
+- **keyrove moves focus, and nothing else.** Roles, ARIA, selection and what Enter, Space and clicks do belong to the application, which knows what its widget means.
+- **One stateless handler.** `keyRove` reads the DOM on every press, so there is nothing to create, update or destroy. Typeahead is a separate handler from `createTypeahead`, so its buffer stays out of `keyRove`.
+- **Explicit bindings never flip for right to left.** Only the default horizontal arrows do.
+- **The item sequence is DOM order,** not visual order, so it is the same whatever the CSS does.
+- **Page jumps clamp.** A jump past the end lands on the first or last item.
+- **keyrove moves a stop but never creates one.** The markup, or `initRovingTabindex` called after every render, gives a roving group its first stop.
+- **A target that refuses focus is passed over,** with its stop put back, and the walk goes on.
+- **Keep the public API small.** Anything only the library uses, or that's a second way to do something, stays unexported. It can be exposed later; it can't be taken back. A type is public only when `index.ts` names it.
+- **Removals wait for a major version,** behind `@deprecated`: `toggleTabIndex` and the `Options` type.
