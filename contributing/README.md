@@ -17,12 +17,52 @@ Everything you need to work on keyrove, for people and agents alike. Start with 
 
 ## The repo
 
-- `packages/keyrove`: the library, published as `@mixedrays/keyrove`, with no runtime dependencies. Its unit tests are in `src/__tests__` and run in jsdom; the tests that need a real browser are in `browser/`.
-- `apps/docs`: the docs site and landing page, which also serves the live demos and the agent Markdown (`.md` twins, `llms.txt`).
-- `apps/bench`: the browser benchmark for keyrove's keydown handling, its UI and the recorded results.
-- `.agents`: the agents and skills for working on keyrove. `.claude` links to them.
+This repository is a pnpm monorepo. Published packages live under `packages/`; the docs site and the benchmark, which are never published, live under `apps/`.
+
+| Package                    | Path                                    | Description                                                                                                                                                            |
+| -------------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@mixedrays/keyrove`       | [packages/keyrove](../packages/keyrove) | The library, with no runtime dependencies. Published to npm. Its unit tests are in `src/__tests__` and run in jsdom; those that need a real browser are in `browser/`. |
+| `@mixedrays/keyrove-docs`  | [apps/docs](../apps/docs)               | The docs site and landing page, which also serves the live demos and the agent Markdown (`.md` twins, `llms.txt`). Not published.                                      |
+| `@mixedrays/keyrove-bench` | [apps/bench](../apps/bench)             | The browser benchmark for keyrove's keydown handling, its UI and the recorded results. Not published.                                                                  |
+
 - `.github/workflows`: CI, the docs deploy and the release.
+- `.agents`: the agents and skills for working on keyrove. `.claude` links to them.
 - `.tmp/tasks`: the numbered task files the agents write and implement. Ignored by git.
+
+## Setup
+
+Requires [pnpm](https://pnpm.io) 10 and Node 22.21 or later.
+
+```sh
+pnpm install
+pnpm dev
+```
+
+Run scripts from the repo root:
+
+| Command               | Does                                                            |
+| --------------------- | --------------------------------------------------------------- |
+| `pnpm dev`            | Starts the docs site on a local dev server.                     |
+| `pnpm test`           | Runs the test suite across the workspace.                       |
+| `pnpm test:watch`     | Runs the library tests in watch mode.                           |
+| `pnpm test:browser`   | Runs the library's browser tests in headless Chromium.          |
+| `pnpm lint`           | Checks formatting across the workspace with Prettier.           |
+| `pnpm format`         | Rewrites files to Prettier style.                               |
+| `pnpm build`          | Builds every package.                                           |
+| `pnpm bench`          | Opens the benchmark UI to time `keyRove` in a browser.          |
+| `pnpm bench:headless` | Times `keyRove` in headless Chrome and prints tables.           |
+| `pnpm typecheck`      | Type-checks every package.                                      |
+| `pnpm preview`        | Serves the built docs site.                                     |
+| `pnpm publish:npm`    | Publishes the library to npm. See [releasing.md](releasing.md). |
+
+The benchmark's method and recorded results are in [apps/bench](../apps/bench/README.md), with how to compare releases: `pnpm bench:headless -- --ref v2.1.0 --ref v2.2.0` benchmarks each tag and saves a report for it, and `pnpm bench` compares them side by side.
+
+Any script can be aimed at one package with a filter:
+
+```sh
+pnpm --filter @mixedrays/keyrove test
+pnpm --filter @mixedrays/keyrove-docs build
+```
 
 ## Where things stand
 
