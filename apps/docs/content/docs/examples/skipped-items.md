@@ -28,6 +28,13 @@ tries to focus it and, when it refuses, passes over it to the next item it
 would reach. Skipping hidden items is still recommended. A move then never
 tries to focus them, which saves time on a long run such as a collapsed branch
 of many rows, and typeahead and roving initialization pass over them too.
+Without `skip`, `initRovingTabindex` can leave the tab stop on a hidden item,
+and <kbd class="kbd">Tab</kbd> then passes over the group.
+
+An item removed from the DOM needs no `skip`, since it is no longer an item. A
+tree that unmounts a closed folder's rows, like the
+[tree view's React version](/docs/examples/tree-view#in-react-flattened-rows),
+has nothing to skip.
 
 ## Disabled elements
 

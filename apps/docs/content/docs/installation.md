@@ -100,6 +100,11 @@ export const Menu = ({ items, loop = false }) => (
 React's `SyntheticEvent` satisfies the shape `keyRove` needs, so it can be
 passed as the handler directly.
 
+For a group with one tab stop, see the
+[React version of the roving setup](#in-react-vue-and-svelte) below. For a
+tree rendered from data, the [tree view](/docs/examples/tree-view#in-react-flattened-rows)
+builds one from its visible rows.
+
 ## Vue
 
 ```vue title="Typed builders"
