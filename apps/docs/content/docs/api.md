@@ -864,11 +864,6 @@ The restore returns `null` and changes nothing when:
   which already holds or follows the stop;
 - the item wasn't found, and no navigable item is left.
 
-A recorded item that is still in the document is not left alone: the
-restore keeps focus on it and fixes the stop in the group that holds it, as
-[finding the item again](#finding-the-item-again) describes. It returns
-`null` for that item only when focus has moved somewhere else.
-
 The result is the same whether
 [`initRovingTabindex`](#initrovingtabindex-root-options) repaired the stop
 before the restore or not, so the restore can run before or after the

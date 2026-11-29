@@ -200,7 +200,7 @@ export const captureFocus = (
     if (found) {
       const active = activeIn(scope);
 
-      if (!hadFocus || (active && found.item.contains(active))) {
+      if (!hadFocus || found.item.contains(active)) {
         placeStop(found.group, found.item);
 
         return found.item;
@@ -208,7 +208,7 @@ export const captureFocus = (
 
       const movedOn =
         !isFocusLost(active, [scope, found.group.root, innermost.root]) &&
-        !(active && item.contains(active));
+        !item.contains(active);
 
       if (movedOn) return null;
       if (focusIn(found, target)) return found.item;
