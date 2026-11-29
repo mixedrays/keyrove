@@ -26,8 +26,7 @@ This repository is a pnpm monorepo. Published packages live under `packages/`; t
 | `@mixedrays/keyrove-bench` | [apps/bench](../apps/bench)             | The browser benchmark for keyrove's keydown handling, its UI and the recorded results. Not published.                                                                  |
 
 - `.github/workflows`: CI, the docs deploy and the release.
-- `.agents`: the agents and skills for working on keyrove. `.claude` links to them.
-- `.tmp/tasks`: the numbered task files the agents write and implement. Ignored by git.
+- `.agents`: the pr-creator agent and the `pr` and `unslop` skills. `.claude` links to them.
 
 ## Setup
 
@@ -77,4 +76,4 @@ keyrove 2.x is published on npm. `keyRove` handles lists, grids and trees from o
 - **Ask before changing what users see.** A public API's name or shape, a new export, a new dependency or a change to a principle needs a maintainer's sign-off. Internal layout, tests and tooling don't.
 - **Parallel sessions** each get their own git worktree, branched from `develop`, and run tests with the plain scripts in [tests.md](tests.md). No test needs a fixed port: the unit suites run in jsdom or Node without a server, the browser suite and `pnpm dev` move to the next free port when theirs is taken, and `pnpm bench:headless` asks for any free one.
 - **Gates.** Before a merge: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:browser` and `pnpm build`. CI runs them only on pull requests into `main`, so run them yourself before merging into `develop`. `pnpm format` fixes formatting. Check exit codes, and rerun only what failed.
-- **Agents.** `.agents/agents` holds three: task-creator writes a task into `.tmp/tasks`, implementer implements one test-first with the `implement` skill, and pr-creator opens a draft pull request into `develop`. Before you commit, run the `unslop` skill on your diff.
+- **Agents.** pr-creator, in the local `.agents`, opens a draft pull request into `develop` and writes its body with the `pr` skill. Whatever you work with, strip generated-looking code from your diff before you commit; the local `unslop` skill does that.
