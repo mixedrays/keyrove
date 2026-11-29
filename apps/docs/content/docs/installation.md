@@ -398,6 +398,84 @@ onUpdated(repair);
   every item, so the effect runs again when items are added, removed or
   replaced, in place or not.
 
+### After removing the focused item
+
+When the focused item is removed, the browser moves focus to `<body>`, and
+the tab stop goes with the item. Call `captureFocus` before the change, and
+the function it returns once the DOM is updated. It focuses the item that
+took the removed one's place, and gives it the tab stop. In the recipe above,
+<kbd class="kbd">Delete</kbd> could remove the focused button:
+
+```ts
+import { captureFocus, matchesCombo } from '@mixedrays/keyrove';
+
+list.addEventListener('keydown', (e) => {
+  if (!matchesCombo(e, 'Delete')) return;
+
+  const restore = captureFocus(list, config);
+  (e.target as Element).closest('button')?.remove();
+  restore();
+});
+```
+
+Focus goes to the next item, or to the one before when the last item is
+removed, passing over skipped and disabled items. When several items go at
+once, it goes to the first remaining item after the focused one. If focus has
+moved somewhere else by the time `restore` runs, such as to a dialog, it stays
+there, and only the tab stop moves. See
+[`captureFocus`](/docs/api#capturefocus-root-options) for every rule.
+
+A framework updates the DOM after the state changes, so call `restore` once
+the update is done. These versions reuse `list` and `config` from the
+components above, and hold `items` in component state: `useState` in React, a
+`ref` in Vue and `$state` in Svelte.
+
+```tsx title="React"
+import { flushSync } from 'react-dom';
+import { captureFocus } from '@mixedrays/keyrove';
+
+const remove = (id: string) => {
+  const restore = captureFocus(list.current, config);
+  flushSync(() => setItems((items) => items.filter((item) => item.id !== id)));
+  restore();
+};
+```
+
+```ts title="Vue"
+import { nextTick } from 'vue';
+import { captureFocus } from '@mixedrays/keyrove';
+
+const remove = async (id: string) => {
+  const restore = captureFocus(list.value, config);
+  items.value = items.value.filter((item) => item.id !== id);
+  await nextTick();
+  restore();
+};
+```
+
+```ts title="Svelte"
+import { tick } from 'svelte';
+import { captureFocus } from '@mixedrays/keyrove';
+
+const remove = async (id: string) => {
+  const restore = captureFocus(list, config);
+  items = items.filter((item) => item.id !== id);
+  await tick();
+  restore();
+};
+```
+
+- **React.** `flushSync` updates the DOM before it returns, and runs the
+  `useLayoutEffect` that repairs the stop, so `restore` runs on the new DOM.
+  Without `flushSync`, keep `restore` in a ref and call it from that
+  `useLayoutEffect`, after `initRovingTabindex`.
+- **Vue.** `await nextTick()` waits for the DOM update.
+- **Svelte.** `await tick()` waits for the DOM update.
+
+Call `remove` from the item's own handler, such as a <kbd class="kbd">Delete</kbd>
+key or a delete button. The restore gives the same result whether the
+post-render `initRovingTabindex` ran before it or not.
+
 ### Let keyrove own the tab stop
 
 Render a constant `tabindex="-1"` on the items, or none on native controls

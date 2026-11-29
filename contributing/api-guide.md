@@ -28,7 +28,7 @@ Rules every public function, option and attribute follows, current and future. "
 - **No `dir` option.** Direction is read from the DOM: the nearest `dir`, then the computed `direction`.
 - **A boolean that turns behavior on or off names what it covers,** so it can't be taken for a value: `rovingTabindex`, `foldDiacritics`.
 - **No boolean traps.** A boolean says one thing. When the values are modes rather than on and off, use a string union (`orientation`, `matchMode`), never two booleans that conflict.
-- **Public functions say their kind.** `create*` makes something stateful (`createTypeahead`), a bare verb is an action (`rove`, `initRovingTabindex`, `followFocus`), a noun is a pure helper (`rootAttributes`, `itemAttributes`), and `is*`, `has*` and `matches*` answer yes or no (`matchesCombo`). `keyRove` is the handler, named after the library. Nothing checks this, so review does.
+- **Public functions say their kind.** `create*` makes something stateful (`createTypeahead`), a bare verb is an action (`rove`, `initRovingTabindex`, `followFocus`, `captureFocus`), a noun is a pure helper (`rootAttributes`, `itemAttributes`), and `is*`, `has*` and `matches*` answer yes or no (`matchesCombo`). `keyRove` is the handler, named after the library. Nothing checks this, so review does.
 
 ## 2. Results and callbacks
 
@@ -45,7 +45,7 @@ type Result =
 - **A press an earlier handler claimed is left alone.** Every handler returns `null` when `defaultPrevented` is set.
 - **`onMove` fires only when focus moved,** never for a no-op or a target that refused focus. It gets the result, with `to` an element.
 - **One object, not positional arguments.** Context goes on the result, never in a second argument, and its type is named and exported: `Move`, `TypeaheadMove`, and `AnyMove` for one options object serving both handlers.
-- **Functions that place a stop return the element holding it,** or `null`: `initRovingTabindex` and `followFocus`. `rove` returns what a keypress would.
+- **Functions that place a stop return the element holding it,** or `null`: `initRovingTabindex`, `followFocus` and the restore `captureFocus` returns. `rove` returns what a keypress would.
 - **Nullish in, no-op out.** `rove` and `initRovingTabindex` return `null` for a nullish element.
 
 ## 3. Actions
