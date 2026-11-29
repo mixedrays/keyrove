@@ -79,11 +79,13 @@ else:
   scrolling the page and activating buttons while "do n" still reaches
   _Do not disturb_ below.
 
-Matching is by prefix. A character that matches nothing is left to the
-browser but still joins the buffer, so a mistyped prefix goes quiet until the
-reset clears it rather than jumping somewhere unexpected. Items carrying
-`data-keyrove-skip` or `disabled`, or disabled by a `<fieldset disabled>`, are
-never matched.
+Matching is by prefix. A space typed while the buffer holds characters is
+consumed whether it matches or not, so a mistyped label never scrolls the page
+or activates the focused item. Any other character that matches nothing is
+left to the browser but still joins the buffer, so a mistyped prefix goes
+quiet until the reset clears it rather than jumping somewhere unexpected.
+Items carrying `data-keyrove-skip` or `disabled`, or disabled by a
+`<fieldset disabled>`, are never matched.
 
 ## When the text is not the label
 
@@ -118,15 +120,16 @@ const typeahead = createTypeahead({ foldDiacritics: false });
 
 The handler returns `null` when it left the key alone and
 `{ action: 'typeahead', from, to }` when it consumed it, with `to: null` when
-the match is already focused or no match can receive focus. A match that cannot
-receive focus is passed over for the next one. `onMove` fires only after a
-successful focus move.
+the match is already focused, no match can receive focus, or a space typed
+mid-buffer matches nothing. A match that cannot receive focus is passed over
+for the next one. `onMove` fires only after a successful focus move.
 
 Type "swez" quickly to see each result in the readout:
 
 - <kbd class="kbd">S</kbd> and <kbd class="kbd">W</kbd> are indigo: focus moves to _Spanish_, then _Swedish_.
 - <kbd class="kbd">E</kbd> is amber, _typeahead · moved nothing_: "swe" still matches the focused item, so `to` is `null`.
 - <kbd class="kbd">Z</kbd> is gray, _left to the browser_: "swez" matches nothing, so the handler returns `null`.
+- <kbd class="kbd">Space</kbd> right after is amber, _typeahead · moved nothing_: the buffer holds characters, so the space is consumed though "swez " matches nothing.
 
 The unmatched character stays in the buffer. Pause for 500 ms to start again.
 

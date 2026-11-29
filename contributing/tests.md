@@ -70,7 +70,8 @@ CI runs the suite on every pull request into `main`. Put a test there only when 
 - every placeholder in the registry is used, and every `data-*` hook a page carries is one;
 - code groups and copy buttons carry only what their components read, and a `.md` twin shows each demo as its source, without icons;
 - the HTML tree keeps every child of an element as its own node, so a heading that ends in inline code renders;
-- search sections keep prose and code, link to rendered headings, and the index finds API names, prefixes and typos.
+- search sections keep prose and code, link to rendered headings, and the index finds API names, prefixes and typos;
+- a prerendered page holding a Suspense boundary that errored fails the build.
 
 ```sh
 pnpm --filter @mixedrays/keyrove-docs test                            # The whole suite.
