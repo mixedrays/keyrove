@@ -52,7 +52,9 @@ There are two READMEs. The root `README.md` is a short entry point that links to
 the docs site; `packages/keyrove/README.md` is the detailed one published to
 npm. A change to the public API usually touches the package README and the docs
 under `apps/docs/content`, and the root README only if the basic example
-changes.
+changes. Docs pages follow
+[contributing/docs-writing.md](contributing/docs-writing.md), and demos
+[contributing/examples.md](contributing/examples.md).
 
 ## Commit messages
 
@@ -69,7 +71,6 @@ anything large.
 ## Still to be written
 
 - How pull requests are reviewed.
-- Guidelines for adding examples and docs pages.
 
 ## License
 
