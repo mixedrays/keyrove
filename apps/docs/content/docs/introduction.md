@@ -140,6 +140,14 @@ group, while the bound keys move between its items.
 
 The [listbox example](/docs/examples/listbox) combines navigation with all three.
 
+## Which function?
+
+- **Arrows, <kbd class="kbd">Home</kbd>, <kbd class="kbd">End</kbd> and page keys in a group**: [`keyRove`](/docs/api#keyrove-event-options) on `keydown`.
+- **A move without a keypress**, from an on-screen button or a gamepad: [`rove`](/docs/api#rove-element-action-options), which takes an action name such as `'next'` where `keyRove` takes the event.
+- **Typing a label to focus an item**: [`createTypeahead`](/docs/api#createtypeahead-options), called when `keyRove` returns `null`.
+- **One tab stop for the group**: [`initRovingTabindex`](/docs/api#initrovingtabindex-root-options) after rendering and [`followFocus`](/docs/api#followfocus-event-options) on `focusin`. See the [complete roving setup](/docs/installation#complete-roving-setup), also [in React, Vue and Svelte](/docs/installation#in-react-vue-and-svelte).
+- **Your own keys**, such as <kbd class="kbd">Enter</kbd>, <kbd class="kbd">Space</kbd> or <kbd class="kbd">←</kbd>/<kbd class="kbd">→</kbd> in a tree: [`matchesCombo`](/docs/api#matchescombo-event-combo) in your handler.
+
 ## Framework support
 
 `keyRove` accepts native keyboard events and compatible framework events,
