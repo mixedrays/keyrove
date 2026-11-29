@@ -180,6 +180,15 @@ server. The first page a reader opens is that HTML. Following a link from there
 swaps the page in place, loading only that page's chunk — hovering the link
 starts the download.
 
+A page that fails to render fails the build, naming the page; the render error
+is logged above it. An error inside a Suspense boundary doesn't fail the
+response — React leaves the boundary for the browser to render and the page
+still answers 200 — so
+[apps/docs/build/prerender.ts](../apps/docs/build/prerender.ts) refuses any
+prerendered page that holds React's marker for an errored boundary,
+`<!--$!-->`. An error outside every boundary fails the response, and
+`failOnError` stops the build.
+
 Pages are emitted as `dist/client/docs/api.html` and served at extensionless
 URLs (`/docs/api`), which is what lets `.md` be appended. Cloudflare Pages
 redirects `/docs/api/` there, so the URL that links, canonical tags and the
