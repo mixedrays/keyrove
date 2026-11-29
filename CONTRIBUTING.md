@@ -5,8 +5,10 @@
 
 ## Setting up
 
-The repository is a pnpm monorepo. [DEVELOPMENT.md](DEVELOPMENT.md) describes
-the packages, the scripts, and how the docs site is built.
+The repository is a pnpm monorepo.
+[contributing/README.md](contributing/README.md#setup) describes the packages and
+the scripts, and [contributing/docs-site.md](contributing/docs-site.md) how the
+docs site is built.
 
 ```sh
 pnpm install
@@ -24,9 +26,9 @@ git pull
 git switch -c feat/short-description
 ```
 
-Prefix the branch name with the type of change, as in
-[commit messages](#commit-messages): `feat/`, `fix/`, `refactor/`, `docs/`,
-`chore/`. When the change is ready, push the branch and open a pull request into
+Name the branch after the type of change, as
+[contributing/commits.md](contributing/commits.md#pull-requests-and-branches)
+says. When the change is ready, push the branch and open a pull request into
 `develop`, not `main`.
 
 ## Before opening a pull request
@@ -42,7 +44,7 @@ pnpm build
 ```
 
 `pnpm test:browser` needs Chromium installed once; see
-[Browser tests](DEVELOPMENT.md#browser-tests).
+[Browser tests](contributing/tests.md#browser-tests).
 
 `pnpm format` fixes formatting.
 
@@ -50,14 +52,15 @@ There are two READMEs. The root `README.md` is a short entry point that links to
 the docs site; `packages/keyrove/README.md` is the detailed one published to
 npm. A change to the public API usually touches the package README and the docs
 under `apps/docs/content`, and the root README only if the basic example
-changes.
+changes. Docs pages follow
+[contributing/docs-writing.md](contributing/docs-writing.md), and demos
+[contributing/examples.md](contributing/examples.md).
 
 ## Commit messages
 
-Commits follow [Conventional Commits](https://www.conventionalcommits.org/):
-`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`, and so on, with `!` after the
-type for a breaking change (`feat!:`). The changelog and the next version number
-are generated from them at release time, so the type matters.
+Commits and pull request titles follow
+[contributing/commits.md](contributing/commits.md). The changelog and the next
+version come from their types, so the type matters.
 
 ## Bugs and proposals
 
@@ -68,7 +71,6 @@ anything large.
 ## Still to be written
 
 - How pull requests are reviewed.
-- Guidelines for adding examples and docs pages.
 
 ## License
 
