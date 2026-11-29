@@ -130,8 +130,8 @@ Every `*-key` value is a combo, or a list of them, matched by
   [`KeyboardEvent.code`](https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/code).
   Whitespace around the parts is ignored.
 - `mod` is `meta` on Apple platforms and `ctrl` elsewhere.
-- `control`, `option`, `cmd` and `command` are accepted as the longer
-  spellings of `ctrl`, `alt` and `meta`.
+- `control`, `option`, `cmd` and `command` are accepted as aliases of `ctrl`,
+  `alt` and `meta`.
 - The code is the physical key, matched case-sensitively and unaffected by
   keyboard layout: `KeyJ` is the same key on QWERTY and AZERTY. The plus key
   itself is `Equal` or `NumpadAdd`, so `+` is always the separator.
@@ -261,11 +261,11 @@ Entering a looping list with prev focuses its last navigable item. Only
 next/prev in lists loop; grids keep their boundaries. See
 [looping lists](/docs/examples/looping-lists).
 
-A page jump travels as far as it can. One that would overshoot lands on the
-last (or first) navigable item rather than doing nothing; in a grid that is the
-grid's last (or first) navigable cell, whatever column the jump started in. The
-row ends are stricter: `Home` and `End` in a grid look only at the focused
-row, so a row of nothing but skipped cells is a consumed no-op.
+A page jump that would overshoot lands on the last (or first) navigable item
+rather than doing nothing; in a grid that is the grid's last (or first)
+navigable cell, whatever column the jump started in. The row ends are
+stricter: `Home` and `End` in a grid look only at the focused row, so a row of
+nothing but skipped cells is a consumed no-op.
 
 A skipped item is never a move's destination, including when every item is
 skipped. Then no move has anywhere to land. From outside the group, the
@@ -343,11 +343,11 @@ editable targets. The reported action is `'focus'`.
   the group above it. `from` is the item of that group holding focus, or `null`
   when focus was outside it.
 - On a non-item destination, `from` is `null` when jumping to it, and no
-  roving stop moves. If focus is already inside it, `from` is that element
-  and the result is a consumed no-op. Make a panel its inner list's root so
-  an arrow after the shortcut enters that list.
+  roving stop moves. If focus is already inside it, `from` is that element.
+  Make a panel its inner list's root so an arrow after the shortcut enters
+  that list.
 - Pressed while focus is already inside its element, the key is a consumed
-  no-op: claimed, with `to: null`.
+  no-op, with `to: null`.
 - The element has to be able to take focus. A panel usually needs
   `tabindex="-1"`, which also keeps it out of the
   <kbd class="kbd">Tab</kbd> order. On an element that cannot take focus, the
@@ -436,8 +436,7 @@ focus left, or `null` when no item was focused or the destination is a non-item.
   element, or `null` for a consumed no-op, where the group owns the key but
   there is nowhere left to go, or no target could take focus.
 
-A non-null result means the key was consumed. Chain handlers with `||` to
-pass only unhandled keys to the next one:
+Chain handlers with `||` to pass only unhandled keys to the next one:
 
 ```ts
 element.addEventListener('keydown', (e) => keyRove(e) || myOwnHandler(e));
@@ -468,7 +467,7 @@ prevButton.addEventListener('click', () => rove(results, 'prev'));
 
 | Parameter | Type                                         | Required | Description                                                          |
 | --------- | -------------------------------------------- | -------- | -------------------------------------------------------------------- |
-| `element` | `Element \| null \| undefined`               | Yes      | Where to find the group, as described below. Nullish returns `null`. |
+| `element` | `Element \| ShadowRoot \| null \| undefined` | Yes      | Where to find the group, as described below. Nullish returns `null`. |
 | `action`  | [`StrideAction`](#groupoptions-strideaction) | Yes      | The move to make, such as `'next'`, `'home'` or `'nextRow'`.         |
 | `options` | [`KeyRoveOptions`](#keyroveoptions)          | No       | The same [options](#options) as `keyRove`; see below.                |
 
@@ -494,8 +493,6 @@ The move starts from, in this order:
 3. Otherwise, the move enters the group. `home`, `next`, `nextRow` and
    `pageDown` go to the first navigable item; `end`, `prev`, `prevRow` and
    `pageUp` go to the last. `homeRow` and `endRow` do nothing.
-
-Row actions apply only to grids; in a list they do nothing.
 
 It accepts the same [options](#options) as `keyRove`, including `onMove`, and
 ignores `keys` and `focusKeys`.
@@ -657,7 +654,7 @@ initRovingTabindex(list);
 
 | Parameter | Type                                                                            | Required | Description                                                                    |
 | --------- | ------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------ |
-| `root`    | `Element \| null \| undefined`                                                  | Yes      | The group's root. Nullish returns `null`.                                      |
+| `root`    | `Element \| ShadowRoot \| null \| undefined`                                    | Yes      | The group's root. Nullish returns `null`.                                      |
 | `options` | [`InitRovingTabindexOptions`](#rovingtabindexoptions-initrovingtabindexoptions) | No       | `items`, `root`, `skip` and `rovingTabindex`, plus `initial`, described below. |
 
 Returns the item holding the stop, or `null`.
@@ -675,8 +672,8 @@ The stop is chosen in this order:
 Skipped and disabled items cannot hold the stop. All other roving items get
 `-1`, including skipped and disabled ones. Only changed attributes are written.
 
-It returns the item holding the stop, or `null` when no roving item is
-navigable. Items that do not carry the stop keep whatever `tabindex` they have.
+It returns `null` when no roving item is navigable. Items that aren't roving
+items keep whatever `tabindex` they have.
 
 It shares `items`, `root`, `skip` and `rovingTabindex` with the other helpers,
 so you can pass the same configuration:
@@ -736,10 +733,7 @@ Returns the item now holding the stop, or `null`.
 - Only attributes that change are written. After one of keyRove's own moves,
   which has already carried the stop, the `focusin` it causes writes nothing.
 
-It returns the item now holding the stop, or `null` when focus is in no item
-that carries one. It takes the same [group settings](#options) as
-[`initRovingTabindex`](#initrovingtabindex-root-options): `items`, `root`,
-`skip` and `rovingTabindex`. See the
+It returns `null` when focus is in no item that carries one. See the
 [complete roving setup](/docs/installation#complete-roving-setup) for all
 the helpers wired together.
 
@@ -771,8 +765,8 @@ nothing needs no guard.
 
 ## Attributes
 
-The table below describes attribute configuration. The [options table](#options)
-maps it to JavaScript; [configuration differences](/docs/attributes-and-options#configuration-differences)
+The [options table](#options) maps these attributes to JavaScript;
+[configuration differences](/docs/attributes-and-options#configuration-differences)
 explains scope and replacement exceptions.
 
 On an item:
