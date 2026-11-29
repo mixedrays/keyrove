@@ -313,14 +313,15 @@ bindings use the physical code (`e.code`).
 
 Typing inside editable fields and Ctrl/Alt/Meta combinations are ignored;
 a press with AltGr held counts as typing.
-Space joins the buffer only after another character. An unmatched character
-stays in the buffer but leaves its browser behavior unchanged.
+Space joins the buffer only after another character, and is then consumed
+whether it matches or not. Any other unmatched character stays in the buffer
+but leaves its browser behavior unchanged.
 
 The result is `null` for an unhandled key or `{ action: 'typeahead', from, to }`
 for a consumed one. `to: null` means focus did not move, including when the
-match was already focused or no match could receive focus. A match that cannot
-receive focus is passed over for the next one. `onMove` runs only after a
-successful move.
+match was already focused, no match could receive focus, or a space typed
+mid-buffer matched nothing. A match that cannot receive focus is passed over
+for the next one. `onMove` runs only after a successful move.
 
 Share `items`, `root`, `skip` and `rovingTabindex` with `keyRove` so both
 handlers use the same group rules. An `onMove` in the shared object receives

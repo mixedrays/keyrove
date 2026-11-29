@@ -50,8 +50,9 @@ const foldMarks = (text: string) =>
  * @param options.onMove - Fired after focus moved — only when it actually did.
  * @returns A handler with the `keyRove` contract: `null` when the key was
  * left untouched; `{ action: 'typeahead', from, to }` when it was consumed,
- * with `to: null` when the match is the item already focused. Chain it after
- * navigation so bound keys win: `keyRove(e) || typeahead(e)`.
+ * with `to: null` when the match is the item already focused or a space typed
+ * mid-buffer matches nothing. Chain it after navigation so bound keys win:
+ * `keyRove(e) || typeahead(e)`.
  */
 export const createTypeahead = ({
   label,
@@ -123,8 +124,9 @@ export const createTypeahead = ({
     }, group.isNavigable);
 
     // The character stays buffered, so a mistyped prefix goes quiet until
-    // the reset.
-    if (!target) return null;
+    // the reset. A space is still consumed: left alone, it would scroll or
+    // activate the focused item mid-label.
+    if (!target && e.key !== ' ') return null;
 
     return group.move({
       e,
