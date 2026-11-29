@@ -42,8 +42,13 @@
 
 ## Skills
 
-To be added
+In `.agents/skills`, linked from `.claude/skills`.
+
+- [pr](.agents/skills/pr/SKILL.md): writes a pull request body as a summary visual, before and after evidence, and its merge danger.
+- [unslop](.agents/skills/unslop/SKILL.md): strips generated-looking code from a diff without changing behavior. Run it last, before you commit.
 
 ## Agents
 
-To be added
+In `.agents/agents`, linked from `.claude/agents`.
+
+- [pr-creator](.agents/agents/pr-creator.md): pushes a committed branch and opens a draft pull request into `develop`, with a title per [contributing/commits.md](contributing/commits.md) and a body from the `pr` skill. Pass it the branch, its worktree and a summary of the task.
