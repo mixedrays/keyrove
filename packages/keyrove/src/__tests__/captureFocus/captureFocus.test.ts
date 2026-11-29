@@ -20,7 +20,6 @@ const button = (id: string, tabindex = '-1') => {
   return element;
 };
 
-/** A roving list of buttons with the stop on `stop`, unfocused. */
 const render = (ids: string[], stop: string) => {
   const root = document.createElement('div');
   root.append(...ids.map((id) => button(id, id === stop ? '0' : '-1')));
@@ -29,7 +28,6 @@ const render = (ids: string[], stop: string) => {
   return root;
 };
 
-/** A roving list of buttons with the stop and focus on `focused`. */
 const list = (ids: string[], focused: string) => {
   const root = render(ids, focused);
   byId(focused).focus();
@@ -43,7 +41,6 @@ const byId = (id: string) => document.getElementById(id)!;
 
 const activeId = () => document.activeElement?.id || null;
 
-/** The `tabindex` of every element in `root`'s list, by id. */
 const tabindexes = (root: Element) =>
   Object.fromEntries(
     Array.from(root.children, (child) => [
@@ -288,7 +285,6 @@ describe('captureFocus', () => {
   it('focuses the neighbour in a group that does not rove, writing no tabindex', () => {
     const root = list(['a', 'b', 'c'], 'b');
     for (const child of root.children) child.removeAttribute('tabindex');
-    byId('b').focus();
 
     const restore = captureFocus(root, { items: 'button' });
     byId('b').remove();
@@ -313,10 +309,6 @@ describe('captureFocus', () => {
   });
 
   describe('nested roots', () => {
-    /**
-     * An outer list `a`, `b`, `c` with its stop on `b`, and inside `b` a
-     * nested root of `b1`, `b2`, `b3` with its stop and focus on `b2`.
-     */
     const tree = () => {
       document.body.innerHTML = `
         <div id="outer" data-keyrove-root>

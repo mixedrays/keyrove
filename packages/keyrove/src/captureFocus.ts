@@ -27,7 +27,7 @@ const destinations = ({ own, index }: Snapshot, group: Group) => {
     : outward(group.own, index).filter(group.isNavigable);
 };
 
-const isFocusLost = (group: Group, root: Element) => {
+const isFocusLost = (group: Group, scope: Element) => {
   const active =
     activeElementOf(group.root) ?? group.root.ownerDocument.activeElement;
 
@@ -35,7 +35,7 @@ const isFocusLost = (group: Group, root: Element) => {
     !active ||
     active === active.ownerDocument.body ||
     active === group.root ||
-    active === root
+    active === scope
   );
 };
 
@@ -97,24 +97,25 @@ export const captureFocus = (
   }
 
   return () => {
-    const found = snapshots.find(({ root }) => root.isConnected);
+    const captured = snapshots.find(({ root }) => root.isConnected);
 
-    if (!found || found.item.isConnected) return null;
+    if (!captured || captured.item.isConnected) return null;
 
-    const now = groups.of(found.root);
+    const group = groups.of(captured.root);
 
-    if (now.focused) return null;
+    if (group.focused) return null;
 
-    const [first, ...rest] = destinations(found, now);
+    const candidates = destinations(captured, group);
+    const [first] = candidates;
 
     if (!first) return null;
 
     const placeStop = (to: Element) => {
-      if (now.roving.includes(to)) now.placeStop(to);
+      if (group.roving.includes(to)) group.placeStop(to);
     };
 
-    if (hadFocus && isFocusLost(now, scope)) {
-      for (const to of [first, ...rest]) {
+    if (hadFocus && isFocusLost(group, scope)) {
+      for (const to of candidates) {
         placeStop(to);
         (to as HTMLElement).focus();
 

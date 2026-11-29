@@ -30,7 +30,6 @@ const LIST = `
   </div>
 `;
 
-/** The list wired as the complete roving setup wires it, focus on `c`. */
 const setup = async () => {
   mount(LIST);
   const list = byId('list');
