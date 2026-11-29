@@ -29,6 +29,7 @@ const isElement = (value: unknown): value is HtmlElement =>
   Array.isArray(value) &&
   typeof value[0] === 'string' &&
   typeof value[1] === 'object' &&
+  !Array.isArray(value[1]) &&
   Array.isArray(value[2]);
 
 // `key` is dropped: the walker keys elements by position.
