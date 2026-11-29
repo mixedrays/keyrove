@@ -65,7 +65,7 @@ pnpm --filter @mixedrays/keyrove-docs build
 
 ## Where things stand
 
-keyrove 2.x is published on npm. `keyRove` handles lists, grids and trees from one keydown listener, with typeahead (`createTypeahead`), roving tab stops (`initRovingTabindex`, `followFocus`), nested roots and moves from code (`rove`) around it. Each feature has unit tests, browser tests where it needs real focus or layout, and an entry in the API reference; most have a docs example with a live demo. Finishing what exists comes before new features.
+keyrove 2.x is published on npm. `keyRove` handles lists, grids and trees from one keydown listener, with typeahead (`createTypeahead`), roving tab stops (`initRovingTabindex`, `followFocus`, `captureFocus`), nested roots and moves from code (`rove`) around it. Each feature has unit tests, browser tests where it needs real focus or layout, and an entry in the API reference; most have a docs example with a live demo. Finishing what exists comes before new features.
 
 ## How we work
 

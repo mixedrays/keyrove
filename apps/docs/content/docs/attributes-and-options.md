@@ -167,9 +167,11 @@ movement settings such as keys, columns and looping. Create the handler once
 per listener; if its options change, create a new handler. Item queries and
 attribute fallbacks still read the current DOM.
 
-[`initRovingTabindex`](/docs/api#initrovingtabindex-root-options) and
-[`followFocus`](/docs/api#followfocus-event-options) share the same four group
-options. Use them to initialize the tab stop and keep it with focus.
+[`initRovingTabindex`](/docs/api#initrovingtabindex-root-options),
+[`followFocus`](/docs/api#followfocus-event-options) and
+[`captureFocus`](/docs/api#capturefocus-root-options) share the same four
+group options. Use them to initialize the tab stop, keep it with focus and
+restore it after a removal.
 
 [`rove`](/docs/api#rove-element-action-options) accepts the same options as
 `keyRove` and ignores `keys` and `focusKeys`. Pass the same configuration to

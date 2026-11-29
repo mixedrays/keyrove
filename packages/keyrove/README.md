@@ -43,7 +43,8 @@ pnpm add @mixedrays/keyrove
   branches. See the [tree example](https://keyrove.pages.dev/docs/examples/tree-view).
 - **Horizontal and RTL navigation:** default horizontal arrows follow text
   direction; explicit bindings remain literal.
-- **Roving tabindex:** give a group one tab stop and move it with focus.
+- **Roving tabindex:** give a group one tab stop, move it with focus, and
+  restore focus after the focused item is removed.
 - **Skipped items:** pass over headings or unavailable cells while preserving
   their positions. Disabled elements are removed from the item sequence.
 - **Nested roots:** each root uses its own movement bindings under one
@@ -283,8 +284,21 @@ list.addEventListener('keydown', (e) => keyRove(e));
 list.addEventListener('focusin', (e) => followFocus(e));
 ```
 
+When the focused item is removed, the browser moves focus to `<body>` and the
+stop goes with the item. Call `captureFocus` before the change, and the
+function it returns after the DOM update. It focuses the next item, or the one
+before when the last item went, and gives it the stop. Focus that moved
+somewhere else meanwhile, such as to a dialog, stays there:
+
+```ts
+const restore = captureFocus(list, config);
+item.remove();
+restore();
+```
+
 See [roving tabindex](https://keyrove.pages.dev/docs/examples/roving-tabindex)
-for initialization and focus tracking, and the
+for initialization and focus tracking, [after removing the focused item](https://keyrove.pages.dev/docs/installation#after-removing-the-focused-item)
+for React, Vue and Svelte, and the
 [complete roving setup](https://keyrove.pages.dev/docs/installation#complete-roving-setup)
 for navigation, a tab stop, focus tracking and typeahead in one example.
 
@@ -395,8 +409,8 @@ while its attribute applies per item. See
 `keyRove` takes every option but `label`. `rove` takes the same options and
 ignores `keys` and `focusKeys`. `createTypeahead` takes `items`,
 `root`, `skip`, `rovingTabindex` and `label` — the settings that bear on
-finding an item. `initRovingTabindex` and `followFocus` take the same four
-without `label`.
+finding an item. `initRovingTabindex`, `followFocus` and `captureFocus` take
+the same four without `label`.
 
 The boolean attributes — `data-keyrove-item`, `data-keyrove-skip`,
 `data-keyrove-roving-tabindex`, `data-keyrove-root`, and `data-keyrove-loop` —
@@ -449,8 +463,9 @@ focus once per press. keyrove never stops propagation. Check
 `e.defaultPrevented` in your own handler if it should skip consumed keys too.
 
 For a whole roving group, `initRovingTabindex(root, options?)` keeps exactly
-one stop, and `followFocus(event, options?)` moves it with focus keyRove did
-not move. For one element's tab stop you manage yourself, set
+one stop, `followFocus(event, options?)` moves it with focus keyRove did
+not move, and `captureFocus(root, options?)` restores focus and the stop after
+the focused item is removed. For one element's tab stop you manage yourself, set
 `element.tabIndex`. `toggleTabIndex({ root, isActive })` is deprecated and
 will be removed in the next major version.
 

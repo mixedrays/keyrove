@@ -158,8 +158,8 @@ export type KeyRoveOptions = GroupOptions & {
 export type Options = KeyRoveOptions;
 
 /**
- * What `initRovingTabindex` and `followFocus` take: the {@link GroupOptions}
- * fields that decide a group's roving items.
+ * What `initRovingTabindex`, `followFocus` and `captureFocus` take: the
+ * {@link GroupOptions} fields that decide a group's roving items.
  */
 export type RovingTabindexOptions = Pick<
   GroupOptions,
