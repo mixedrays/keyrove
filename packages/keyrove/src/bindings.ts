@@ -18,8 +18,10 @@ import type {
 // A tuple rather than an object, so the table minifies to its values.
 type DefaultRow = [
   intent: StrideAction,
-  combo: KnownCode | `ctrl+${KnownCode}`,
+  combo: KnownCode | `ctrl+${KnownCode}` | `${KnownCode}, ${KnownCode}`,
 ];
+
+type StrideArrows = [prev: DefaultRow[1], next: DefaultRow[1]];
 
 // The strides that enter a group from outside; the rest move only within one.
 const ENTERING = /^(next|prev)/;
@@ -43,24 +45,45 @@ const LIST_ROWS: DefaultRow[] = [
   ['end', 'End'],
 ];
 
-// Mirrors the documented keys table. `flip` swaps the horizontal `next`/`prev`
-// arrows for RTL; the row axis never flips.
+const STRIDE_ARROWS: Record<
+  Layout['orientation'],
+  [ltr: StrideArrows, rtl: StrideArrows]
+> = {
+  vertical: [
+    ['ArrowUp', 'ArrowDown'],
+    ['ArrowUp', 'ArrowDown'],
+  ],
+  horizontal: [
+    ['ArrowLeft', 'ArrowRight'],
+    ['ArrowRight', 'ArrowLeft'],
+  ],
+  both: [
+    ['ArrowUp, ArrowLeft', 'ArrowDown, ArrowRight'],
+    ['ArrowUp, ArrowRight', 'ArrowDown, ArrowLeft'],
+  ],
+};
+
+// Mirrors the documented keys table.
 const defaultTable = (
-  { kind, horizontal }: Layout,
+  { kind, orientation }: Layout,
   flip: boolean,
-): DefaultRow[] => [
-  ['prev', horizontal ? (flip ? 'ArrowRight' : 'ArrowLeft') : 'ArrowUp'],
-  ['next', horizontal ? (flip ? 'ArrowLeft' : 'ArrowRight') : 'ArrowDown'],
-  ...(kind === 'grid' ? GRID_ROWS : LIST_ROWS),
-  ['pageUp', 'PageUp'],
-  ['pageDown', 'PageDown'],
-];
+): DefaultRow[] => {
+  const [prev, next] = STRIDE_ARROWS[orientation][flip ? 1 : 0];
+
+  return [
+    ['prev', prev],
+    ['next', next],
+    ...(kind === 'grid' ? GRID_ROWS : LIST_ROWS),
+    ['pageUp', 'PageUp'],
+    ['pageDown', 'PageDown'],
+  ];
+};
 
 // A grid both ways round binds every arrow; a list adds bare Home/End.
 const EVERY_ROW = (
   [
-    { kind: 'grid', cols: 2, horizontal: true, loop: false },
-    { kind: 'list', cols: 1, horizontal: false, loop: false },
+    { kind: 'grid', cols: 2, orientation: 'horizontal', loop: false },
+    { kind: 'list', cols: 1, orientation: 'vertical', loop: false },
   ] satisfies Layout[]
 ).flatMap((layout) =>
   [false, true].flatMap((flip) => defaultTable(layout, flip)),
@@ -105,7 +128,9 @@ export const buildBindings = ({
 }: BuildBindingsArgs): Binding[] => {
   // Direction is read only when a default could flip.
   const flip =
-    layout.horizontal && !(explicit('next') && explicit('prev')) && rtl();
+    layout.orientation !== 'vertical' &&
+    !(explicit('next') && explicit('prev')) &&
+    rtl();
   const rebound: Binding[] = [];
   const defaults: Binding[] = [];
 

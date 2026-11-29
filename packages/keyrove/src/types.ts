@@ -123,8 +123,11 @@ export type GroupOptions = {
   cols?: number | 'auto';
   /** Whether `next`/`prev` wrap at the ends. Lists only. */
   loop?: boolean;
-  /** Which axis `next`/`prev` take their default arrows from. */
-  orientation?: 'horizontal' | 'vertical';
+  /**
+   * Which axis `next`/`prev` take their default arrows from. `'both'` gives
+   * them the arrows of both axes. Lists only.
+   */
+  orientation?: 'horizontal' | 'vertical' | 'both';
   /** Rows per page jump — items, in a list. Defaults to 10. */
   pageLength?: number;
   /**
@@ -262,11 +265,11 @@ export type InitRovingTabindexOptions = RovingTabindexOptions & {
   initial?: Element | null;
 };
 
-// `horizontal` picks only the default arrows for `next`/`prev`.
+// `orientation` picks only the default arrows for `next`/`prev`.
 export type Layout = {
   kind: 'list' | 'grid';
   cols: number;
-  horizontal: boolean;
+  orientation: NonNullable<GroupOptions['orientation']>;
   loop: boolean;
 };
 
@@ -297,7 +300,7 @@ export type BuildBindingsArgs = {
   /** In DOM order. */
   focus?: readonly FocusKey[];
   layout: Layout;
-  /** Called only when an unbound horizontal `next`/`prev` default could flip. */
+  /** Called only when an unbound inline-axis `next`/`prev` default could flip. */
   rtl: () => boolean;
 };
 

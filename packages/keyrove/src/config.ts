@@ -134,16 +134,23 @@ const readLayout = (
   const columns = readColumns(group, cols);
 
   if (columns > 1) {
-    return { kind: 'grid', cols: columns, horizontal: true, loop: false };
+    return {
+      kind: 'grid',
+      cols: columns,
+      orientation: 'horizontal',
+      loop: false,
+    };
   }
+
+  const declared =
+    orientation ??
+    readAttribute(root, KEYROVE_ATTR_ORIENTATION)?.trim().toLowerCase();
 
   return {
     kind: 'list',
     cols: 1,
-    horizontal:
-      (orientation ??
-        readAttribute(root, KEYROVE_ATTR_ORIENTATION)?.trim().toLowerCase()) ===
-      'horizontal',
+    orientation:
+      declared === 'horizontal' || declared === 'both' ? declared : 'vertical',
     loop: loop ?? hasEnabledAttribute(root, KEYROVE_ATTR_LOOP),
   };
 };

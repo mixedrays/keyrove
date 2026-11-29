@@ -3,9 +3,19 @@ import { walkTargets } from '../../position';
 import type { Layout, ResolveTargetArgs } from '../../types';
 import { buildElements, idOf, isNavigable } from './testUtils';
 
-const LIST: Layout = { kind: 'list', cols: 1, horizontal: false, loop: false };
+const LIST: Layout = {
+  kind: 'list',
+  cols: 1,
+  orientation: 'vertical',
+  loop: false,
+};
 const LOOP: Layout = { ...LIST, loop: true };
-const GRID: Layout = { kind: 'grid', cols: 3, horizontal: true, loop: false };
+const GRID: Layout = {
+  kind: 'grid',
+  cols: 3,
+  orientation: 'horizontal',
+  loop: false,
+};
 
 /**
  * The element an intent lands on, or `null`/`undefined` when there is nowhere
