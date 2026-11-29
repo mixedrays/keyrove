@@ -7,6 +7,9 @@ group: Guide
 order: 4
 ---
 
+To find a function by the job it does, see
+[which function?](/docs/introduction#which-function) in the introduction.
+
 | Export                                                                   | Purpose                                           |
 | ------------------------------------------------------------------------ | ------------------------------------------------- |
 | [`keyRove(event, options?)`](#keyrove-event-options)                     | Handles a keydown and reports the focus move.     |
