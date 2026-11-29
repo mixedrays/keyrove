@@ -74,8 +74,8 @@ consumed without moving (amber, _prev · moved nothing_).
 
 Provide a way to leave the inner group:
 
-1. **<kbd class="kbd">Tab</kbd>.** keyrove never binds it, so the browser's
-   focus order is always a way out. With
+1. **<kbd class="kbd">Tab</kbd>.** No default binding uses it, so the
+   browser's focus order is a way out. With
    [roving tabindex](/docs/examples/roving-tabindex) on each group,
    <kbd class="kbd">Tab</kbd> moves group to group and
    <kbd class="kbd">Shift</kbd>+<kbd class="kbd">Tab</kbd> back. No code.
