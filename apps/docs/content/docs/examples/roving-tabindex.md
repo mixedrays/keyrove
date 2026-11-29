@@ -81,7 +81,8 @@ where the group is described in JavaScript. The
 
 The [complete roving setup](/docs/installation#complete-roving-setup) wires
 initialization, navigation, focus tracking and typeahead to one
-configuration object.
+configuration object, in vanilla JavaScript and in
+[React, Vue and Svelte](/docs/installation#in-react-vue-and-svelte).
 
 ## Choosing between the two
 

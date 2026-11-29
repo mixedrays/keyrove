@@ -267,7 +267,156 @@ Call `initRovingTabindex(list, config)` again after a render that may add,
 remove or replace items. It keeps a stop that is still valid and repairs a
 missing one. The listeners stay attached to `list`, so add them once, outside
 the render. In a framework, make the call from the hook that runs after each
-render.
+render, as the [React, Vue and Svelte versions](#in-react-vue-and-svelte) do.
+
+### In React, Vue and Svelte
+
+The same recipe as a component. Each version creates the typeahead once per
+component instance, repairs the stop after the items change, and passes focus
+events to `followFocus`:
+
+```tsx title="React"
+import { useLayoutEffect, useRef, useState } from 'react';
+import {
+  createTypeahead,
+  followFocus,
+  initRovingTabindex,
+  keyRove,
+} from '@mixedrays/keyrove';
+
+type Item = { id: string; label: string };
+
+const config = { items: 'button', rovingTabindex: true };
+
+export const Choices = ({ items }: { items: Item[] }) => {
+  const list = useRef<HTMLDivElement>(null);
+  const [typeahead] = useState(() => createTypeahead(config));
+
+  useLayoutEffect(() => {
+    initRovingTabindex(list.current, config);
+  }, [items]);
+
+  return (
+    <div
+      ref={list}
+      onKeyDown={(e) => keyRove(e, config) || typeahead(e)}
+      onFocus={(e) => followFocus(e, config)}
+    >
+      {items.map((item) => (
+        <button key={item.id} tabIndex={-1}>
+          {item.label}
+        </button>
+      ))}
+    </div>
+  );
+};
+```
+
+```vue title="Vue"
+<script setup lang="ts">
+import { onMounted, onUpdated, ref } from 'vue';
+import {
+  createTypeahead,
+  followFocus,
+  initRovingTabindex,
+  keyRove,
+} from '@mixedrays/keyrove';
+
+defineProps<{ items: { id: string; label: string }[] }>();
+
+const config = { items: 'button', rovingTabindex: true };
+const typeahead = createTypeahead(config);
+const list = ref<HTMLElement>();
+
+const repair = () => initRovingTabindex(list.value, config);
+onMounted(repair);
+onUpdated(repair);
+</script>
+
+<template>
+  <div
+    ref="list"
+    @keydown="keyRove($event, config) || typeahead($event)"
+    @focusin="followFocus($event, config)"
+  >
+    <button v-for="item in items" :key="item.id" tabindex="-1">
+      {{ item.label }}
+    </button>
+  </div>
+</template>
+```
+
+```svelte title="Svelte"
+<script lang="ts">
+  import {
+    createTypeahead,
+    followFocus,
+    initRovingTabindex,
+    keyRove,
+  } from '@mixedrays/keyrove';
+
+  let { items }: { items: { id: string; label: string }[] } = $props();
+
+  const config = { items: 'button', rovingTabindex: true };
+  const typeahead = createTypeahead(config);
+  let list: HTMLElement;
+
+  $effect(() => {
+    $state.snapshot(items);
+    initRovingTabindex(list, config);
+  });
+</script>
+
+<div
+  bind:this={list}
+  onkeydown={(e) => keyRove(e, config) || typeahead(e)}
+  onfocusin={(e) => followFocus(e, config)}
+>
+  {#each items as item (item.id)}
+    <button tabindex="-1">{item.label}</button>
+  {/each}
+</div>
+```
+
+- **React.** `useState(() => createTypeahead(config))` creates the typeahead
+  on the first render only; called in the render body, it would start a new
+  buffer on every render and lose multi-letter matches. `useLayoutEffect`
+  repairs the stop after each render that changes `items`, before the browser
+  paints. `onFocus` is enough: React's focus events bubble from the items, as
+  `focusin` does, so `onFocusCapture` isn't needed.
+- **Vue.** `<script setup>` runs once per component instance, so the
+  typeahead lasts as long as the component. `onMounted` and `onUpdated`
+  repair the stop after the first render and every re-render, including
+  changes made to `items` in place.
+- **Svelte.** The component's script runs once per instance, like Vue's.
+  `$effect` runs after the DOM updates, and `$state.snapshot(items)` reads
+  every item, so the effect runs again when items are added, removed or
+  replaced, in place or not.
+
+### Let keyrove own the tab stop
+
+Render a constant `tabindex="-1"` on the items, or none on native controls
+such as buttons, and let `initRovingTabindex` and keyrove set the stop. A
+framework writes an attribute again when its rendered value changes, so a
+`tabindex` computed from state or the item's index overwrites the stop
+keyrove set. With `tabIndex={index === 0 ? 0 : -1}`, for example, inserting a
+row at the top gives it a stop while the row the user clicked keeps its own,
+and the group has two.
+
+### Where focus went
+
+`keyRove` and `typeahead` [return](/docs/api#return-value)
+`{ action, from, to }` for a key they handle. `to` is the element now focused,
+so there is no need to query `:focus` after the call. It is `null` when focus
+stayed where it was, such as at the end of a list or when typeahead's match
+already has focus.
+
+For state that should also follow clicks and `element.focus()`, such as the
+active row, set it in the focus handler instead. `followFocus` returns the item
+that now holds the stop, and it runs after keyboard moves too, since keyrove
+moves focus with `element.focus()`. In the React version,
+`onFocus={(e) => setActive(followFocus(e, config))}` keeps an `active` state on
+the focused item.
 
 ### Choosing the first stop
 
