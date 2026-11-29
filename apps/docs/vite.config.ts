@@ -4,6 +4,7 @@ import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import viteReact from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
+import { refuseFailedRender } from './build/prerender.ts';
 import { docsContent, listPrerenderPaths } from './vite-plugin-content.ts';
 
 // The source, not `dist`, so `pnpm dev` hot-reloads library edits.
@@ -30,6 +31,9 @@ export default defineConfig(async () => ({
         failOnError: true,
         // Every path is listed below; crawling re-renders per `#section`.
         crawlLinks: false,
+        // A render error inside a Suspense boundary, ours or the router's,
+        // still answers 200, so failOnError never sees it.
+        onSuccess: refuseFailedRender,
       },
       // Discovery skips server routes (twins, llms.txt) and unlinked pages.
       pages: (await listPrerenderPaths()).map((path) => ({ path })),
