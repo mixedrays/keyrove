@@ -5,7 +5,8 @@ import type { IconName } from './icons.ts';
 // Shared by build and browser, so no filesystem access and type-only imports.
 
 /** Chained after `keyRove` in order, as the pages' `||` chains do. */
-export type DemoExtra = 'typeahead' | 'selection' | 'folds' | 'branches';
+export type DemoExtra =
+  'typeahead' | 'selection' | 'folds' | 'branches' | 'rearrange';
 
 /** One icon, or a folder's pair, which `aria-expanded` picks between. */
 export type ItemIcon = IconName | { closed: IconName; open: IconName };
@@ -92,6 +93,7 @@ export const DEMO_DEFINITIONS: Readonly<Record<string, DemoDefinition>> = {
   },
   orientation: {},
   panes: {},
+  rearrange: { extras: ['rearrange'], icons: TOOLS },
   responsive: {},
   roving: {
     icons: {

@@ -4,8 +4,10 @@ import {
   KEYROVE_ATTR_ROOT,
   KEYROVE_ATTR_SKIP,
   type GroupOptions,
+  captureFocus,
   createTypeahead,
   followFocus,
+  initRovingTabindex,
   keyRove,
   matchesCombo,
 } from '@mixedrays/keyrove';
@@ -199,6 +201,60 @@ const wireTree = (
   };
 };
 
+/**
+ * The rearrangeable lists page's snippet made live. Alt+↑ and Alt+↓ reorder,
+ * and a click, Enter or Space moves the tool to the other list. Returns the
+ * keydown half to chain.
+ */
+const wireRearrange = (
+  surface: HTMLElement,
+  readout: Readout,
+  signal: AbortSignal,
+): Handler => {
+  const lists = surface.querySelectorAll(`[${KEYROVE_ATTR_ROOT}]`);
+
+  const move = (place: () => void) => {
+    const restore = captureFocus(surface);
+    place();
+    for (const list of lists) initRovingTabindex(list);
+    restore();
+  };
+
+  surface.addEventListener('focusin', (e) => followFocus(e), { signal });
+
+  surface.addEventListener(
+    'click',
+    (e) => {
+      const row = (e.target as Element).closest('li');
+      const other = Array.from(lists).find(
+        (list) => list !== row?.parentElement,
+      );
+      if (!row || !other) return;
+
+      move(() => other.append(row));
+
+      // No key to name: the click did this, whatever set it off.
+      readout.widget(row, '', `moved to ${other.getAttribute('aria-label')}`);
+    },
+    { signal },
+  );
+
+  return (e) => {
+    const up = matchesCombo(e, 'alt+ArrowUp');
+    if (!up && !matchesCombo(e, 'alt+ArrowDown')) return null;
+
+    const row = (e.target as Element).closest('li');
+    const sibling = up ? row?.previousElementSibling : row?.nextElementSibling;
+    if (!row || !sibling) return null;
+
+    e.preventDefault();
+    move(() => (up ? sibling.before(row) : sibling.after(row)));
+    readout.widget(row, keyLabel(e), up ? 'moved up' : 'moved down');
+
+    return row;
+  };
+};
+
 const EXTRAS: Record<
   DemoExtra,
   (
@@ -217,6 +273,8 @@ const EXTRAS: Record<
     wireFolds(surface, readout, signal),
   branches: (surface, readout, _group, signal) =>
     wireTree(surface, readout, signal),
+  rearrange: (surface, readout, _group, signal) =>
+    wireRearrange(surface, readout, signal),
 };
 
 /**
