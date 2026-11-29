@@ -586,15 +586,17 @@ typing:
 The buffer clears after `resetMs` of silence, and whenever a press resolves to
 a different root than the last one, so one delegated handler serves several
 groups without carrying a prefix between them. There is no timer to clean up.
-A character that matches nothing is left to its browser default but stays in
-the buffer, so a mistyped prefix matches nothing more until the reset clears
-it.
+A space typed while the buffer holds characters is consumed, matched or not.
+Any other character that matches nothing is left to its browser default but
+stays in the buffer, so a mistyped prefix matches nothing more until the reset
+clears it.
 
 The handler follows the `keyRove` contract: `null` when the key was left
 untouched or [already consumed](#return-value), which leaves the buffer
 unchanged, and `{ action: 'typeahead', from, to }` when it was consumed, with
-`to: null` when the match is already focused or no match can receive focus. A
-match that cannot receive focus is passed over for the next one.
+`to: null` when the match is already focused, no match can receive focus, or a
+space typed mid-buffer matches nothing. A match that cannot receive focus is
+passed over for the next one.
 `onMove` fires after focus has moved and only when it actually moved, so both
 handlers can feed the same follow-focus logic. The roving tab stop moves with
 the match, as for an arrow move.
@@ -1099,7 +1101,7 @@ type TypeaheadOptions = Pick<
 type TypeaheadResult = {
   action: 'typeahead';
   from: Element | null;
-  to: Element | null; // null: the match is the item already focused
+  to: Element | null; // null: the match is already focused, or a mid-buffer space matches nothing
 };
 
 // what onMove receives: a move that actually happened

@@ -654,3 +654,28 @@ describe('layout read from the page', () => {
     expect(activeId()).toBe('c0');
   });
 });
+
+describe('a space typed into typeahead', () => {
+  it('clicks no button when the label it extends matches nothing', async () => {
+    mount(`
+      <div id="list">
+        <button id="ada" data-keyrove-item>Ada Lovelace</button>
+        <button id="grace" data-keyrove-item>Grace Hopper</button>
+      </div>
+    `);
+    const typeahead = createTypeahead();
+    const clicked: string[] = [];
+    byId('list').addEventListener('keydown', (e) => keyRove(e) || typeahead(e));
+    byId('list').addEventListener('click', (e) =>
+      clicked.push((e.target as Element).id),
+    );
+    byId('ada').focus();
+
+    await press(' ');
+    expect(clicked).toEqual(['ada']);
+
+    await press('g ');
+    expect(activeId()).toBe('grace');
+    expect(clicked).toEqual(['ada']);
+  });
+});

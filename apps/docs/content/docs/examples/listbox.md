@@ -92,8 +92,8 @@ The readout tells selection from focus movement by its verb:
 - **Picking.** `pick` runs after navigation and typeahead. It uses
   `matchesCombo` for exact <kbd class="kbd">Space</kbd>/<kbd class="kbd">Enter</kbd> matching, so <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">Space</kbd> remains
   unhandled. It returns `null` for other keys, allowing another handler to
-  follow it. Typeahead consumes <kbd class="kbd">Space</kbd> when it extends a matching prefix;
-  otherwise, `pick` handles it.
+  follow it. Typeahead consumes <kbd class="kbd">Space</kbd> while you're typing a label;
+  after the 500 ms reset, `pick` handles it.
 - **The mouse.** `followFocus` updates the roving stop on `focusin`, including
   focus from clicks or code. The click handler then selects the option.
 

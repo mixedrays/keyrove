@@ -241,7 +241,7 @@ export type TypeaheadOptions = RovingTabindexOptions & {
 
 /**
  * What a typeahead handler returns for a consumed keypress. `to` is null when
- * the match is already focused.
+ * the match is already focused or a space typed mid-buffer matches nothing.
  */
 export type TypeaheadResult = ActionResult<'typeahead'>;
 
