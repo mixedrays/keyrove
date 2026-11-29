@@ -268,9 +268,9 @@ Set one navigable item's tabindex to `0` and the others to `-1`, or call
 items. It preserves the first existing navigable stop, otherwise gives the
 first navigable roving item the stop. Nested roots keep their own stops.
 
-The helper shares `items`, `root`, `skip` and `rovingTabindex` with the other
-handlers. Pass `initial` to override the stop for first setup or an intentional
-selection change; omit it during routine render updates:
+The helper shares `items`, `root`, `skip`, `rovingTabindex` and `preferred` with
+the other handlers. Pass `initial` to override the stop for first setup or an
+intentional selection change; omit it during routine render updates:
 
 ```ts
 initRovingTabindex(listbox, {
@@ -285,6 +285,23 @@ programmatic focus and entry from outside the group:
 list.addEventListener('keydown', (e) => keyRove(e));
 list.addEventListener('focusin', (e) => followFocus(e));
 ```
+
+By default, Tab back into the group lands on the last focused item. For tabs,
+radio groups and listboxes, where Tab should land on the selected item, name a
+preferred item with `preferred` (a selector or predicate) or
+`data-keyrove-preferred`, and attach `followFocus` to `focusout` too. Each
+time focus leaves the group, the stop returns to the first navigable roving
+item that matches. In React, pass `onBlur` to the same call:
+
+```ts
+const config = { preferred: '[aria-selected="true"]' };
+
+list.addEventListener('focusin', (e) => followFocus(e, config));
+list.addEventListener('focusout', (e) => followFocus(e, config));
+```
+
+`initRovingTabindex` gives the preferred item the stop too, after `initial`,
+while focus is outside the group.
 
 When the focused item is removed, the browser moves focus to `<body>` and the
 stop goes with the item. Call `captureFocus` before the change, and the
@@ -403,6 +420,7 @@ while its attribute applies per item. See
 | `data-keyrove-item`            | `items`          | item | —           | Marks an element as navigable. As an option: a selector run inside the root, or `(root) => Element[]`.                            |
 | `data-keyrove-skip`            | `skip`           | item | —           | Passed over when moving; stays in the DOM order. As an option: a selector or `(element) => boolean`.                              |
 | `data-keyrove-roving-tabindex` | `rovingTabindex` | item | —           | Moves the `tabindex="0"` tab stop with focus. As an option: one boolean for the whole group.                                      |
+| `data-keyrove-preferred`       | `preferred`      | item | —           | The item the roving stop returns to when focus leaves the group. As an option: a selector or `(item) => boolean`.                 |
 | `data-keyrove-root`            | `root`           | root | —           | Marks the navigation root explicitly, instead of using the listener's element. As an option: the selector a root answers to.      |
 | `data-keyrove-cols`            | `cols`           | root | `1`         | Column count; above 1 the group navigates as a grid. `auto` counts CSS grid tracks, else the first line's items, per keypress.    |
 | `data-keyrove-page-length`     | `pageLength`     | root | `10`        | Items per page jump — whole rows in a grid.                                                                                       |
@@ -427,11 +445,13 @@ while its attribute applies per item. See
 ignores `keys` and `focusKeys`. `createTypeahead` takes `items`,
 `root`, `skip`, `rovingTabindex` and `label` — the settings that bear on
 finding an item. `initRovingTabindex`, `followFocus` and `captureFocus` take
-the same four without `label`.
+the same four without `label`; `initRovingTabindex` and `followFocus` also
+read `preferred`.
 
 The boolean attributes — `data-keyrove-item`, `data-keyrove-skip`,
-`data-keyrove-roving-tabindex`, `data-keyrove-root`, and `data-keyrove-loop` —
-are enabled when bare or set to `"true"`; set one to `"false"` to disable it.
+`data-keyrove-preferred`, `data-keyrove-roving-tabindex`, `data-keyrove-root`,
+and `data-keyrove-loop` — are enabled when bare or set to `"true"`; set one to
+`"false"` to disable it.
 
 A skipped item is never a move's destination. When every item is skipped,
 arrows from outside the group stay unhandled, and keys pressed from a focused
@@ -480,12 +500,13 @@ An event an earlier handler already consumed with `preventDefault()` returns
 focus once per press. keyrove never stops propagation. Check
 `e.defaultPrevented` in your own handler if it should skip consumed keys too.
 
-For a whole roving group, `initRovingTabindex(root, options?)` keeps exactly
-one stop, `followFocus(event, options?)` moves it with focus keyRove did
-not move, and `captureFocus(root, options?)` restores focus and the stop after
-the focused item moves, renders again or is removed. For one element's tab stop you manage yourself, set
-`element.tabIndex`. `toggleTabIndex({ root, isActive })` is deprecated and
-will be removed in the next major version.
+For a whole roving group, `initRovingTabindex(root, options?)` keeps exactly one
+stop, `followFocus(event, options?)` moves it with focus keyRove did not move
+and returns it to a preferred item when focus leaves, and
+`captureFocus(root, options?)` restores focus and the stop after the focused
+item moves, renders again or is removed. For one element's tab stop you manage
+yourself, set `element.tabIndex`. `toggleTabIndex({ root, isActive })` is
+deprecated and will be removed in the next major version.
 
 ## Moves without a keypress
 

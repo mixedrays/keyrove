@@ -3,6 +3,7 @@ import {
   initRovingTabindex,
   keyRove,
   KEYROVE_ATTR_ITEM,
+  KEYROVE_ATTR_PREFERRED,
   KEYROVE_ATTR_ROOT,
   KEYROVE_ATTR_ROVING_TABINDEX,
   KEYROVE_ATTR_SKIP,
@@ -304,6 +305,90 @@ describe('initRovingTabindex', () => {
 
       expect(stop).toBe(document.getElementById('b'));
       expect(tabindexes('a', 'b', 'c')).toEqual({ a: '-1', b: '0', c: '-1' });
+    });
+  });
+
+  describe('the preferred item', () => {
+    const preferred = <T extends Element>(element: T) => {
+      element.setAttribute(KEYROVE_ATTR_PREFERRED, '');
+
+      return element;
+    };
+
+    it('gives the stop to the preferred item over an existing stop while focus is outside the group', () => {
+      const root = group(
+        item('a'),
+        preferred(item('b')),
+        item('c', { tabindex: '0' }),
+      );
+
+      expect(initRovingTabindex(root)).toBe(document.getElementById('b'));
+      expect(tabindexes('a', 'b', 'c')).toEqual({ a: '-1', b: '0', c: '-1' });
+    });
+
+    it('reads the preferred item from a selector or a predicate', () => {
+      const root = group();
+      root.innerHTML = ['a', 'b', 'c']
+        .map(
+          (id) =>
+            `<div id="${id}" role="option" aria-selected="${id === 'b'}" tabindex="${id === 'c' ? 0 : -1}">${id}</div>`,
+        )
+        .join('');
+      const config = { items: '[role="option"]', rovingTabindex: true };
+      const b = document.getElementById('b');
+
+      expect(
+        initRovingTabindex(root, {
+          ...config,
+          preferred: '[aria-selected="true"]',
+        }),
+      ).toBe(b);
+      b!.setAttribute('tabindex', '-1');
+      document.getElementById('c')!.setAttribute('tabindex', '0');
+      expect(
+        initRovingTabindex(root, {
+          ...config,
+          preferred: (el) => el.getAttribute('aria-selected') === 'true',
+        }),
+      ).toBe(b);
+      expect(tabindexes('a', 'b', 'c')).toEqual({ a: '-1', b: '0', c: '-1' });
+    });
+
+    it('still gives the stop to initial over the preferred item', () => {
+      const root = group(
+        item('a'),
+        preferred(item('b')),
+        item('c', { tabindex: '0' }),
+      );
+      const a = document.getElementById('a');
+
+      expect(initRovingTabindex(root, { initial: a })).toBe(a);
+      expect(tabindexes('a', 'b', 'c')).toEqual({ a: '0', b: '-1', c: '-1' });
+    });
+
+    it('keeps an existing stop while focus is inside the group', () => {
+      const root = group(
+        item('a'),
+        preferred(item('b')),
+        item('c', { tabindex: '0' }),
+      );
+      document.getElementById('c')!.focus();
+
+      expect(initRovingTabindex(root)).toBe(document.getElementById('c'));
+      expect(tabindexes('a', 'b', 'c')).toEqual({ a: '-1', b: '-1', c: '0' });
+    });
+
+    it('passes over a preferred item that is not navigable', () => {
+      const skipped = preferred(item('skipped'));
+      skipped.setAttribute(KEYROVE_ATTR_SKIP, '');
+      const root = group(skipped, item('a'), item('c', { tabindex: '0' }));
+
+      expect(initRovingTabindex(root)).toBe(document.getElementById('c'));
+      expect(tabindexes('skipped', 'a', 'c')).toEqual({
+        skipped: '-1',
+        a: '-1',
+        c: '0',
+      });
     });
   });
 

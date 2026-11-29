@@ -84,6 +84,49 @@ initialization, navigation, focus tracking and typeahead to one
 configuration object, in vanilla JavaScript and in
 [React, Vue and Svelte](/docs/installation#in-react-vue-and-svelte).
 
+## Returning to the selected item
+
+By default the stop stays on the last focused item, so
+<kbd class="kbd">Tab</kbd> back into the group lands there. That suits a
+toolbar. In tabs, a radio group or a listbox, <kbd class="kbd">Tab</kbd> should
+land on the selected item instead, whichever item had focus last. Name that
+item with the `preferred` option, a selector or a predicate, and attach
+`followFocus` to `focusout` as well:
+
+```ts
+import { followFocus, keyRove } from '@mixedrays/keyrove';
+
+const config = { rovingTabindex: true, preferred: '[aria-selected="true"]' };
+
+tabs.addEventListener('keydown', (e) => keyRove(e, config));
+tabs.addEventListener('focusin', (e) => followFocus(e, config));
+tabs.addEventListener('focusout', (e) => followFocus(e, config));
+```
+
+Each time focus leaves the group, the stop returns to the first navigable
+roving item that matches. keyrove reads no selection state itself: the
+selector names it, such as `':has(:checked)'` for a radio group. Where no
+selector fits, put `data-keyrove-preferred` on the item and move it with the
+selection.
+
+- Arrowing inside the group still moves the stop with focus, so
+  <kbd class="kbd">Shift</kbd>+<kbd class="kbd">Tab</kbd> leaves from where you
+  are. Only leaving the group returns it.
+- Several matches, as in a multi-select listbox, give the first in the item
+  sequence. Skipped, disabled and non-roving matches are passed over.
+- With no match, such as a radio group with nothing checked, the stop stays
+  where it was. Make the predicate match the first item if it should go there.
+- A nested root returns its own stop to its own preferred item when focus
+  leaves it. Focus moving into a nested root inside the group leaves the outer
+  stop alone.
+- Focus never moves on `focusout`, and the window losing focus doesn't count
+  as leaving.
+
+In React, pass `onBlur` to the same call: it is built on `focusout`.
+`initRovingTabindex` reads the same option, giving the preferred item the stop
+after `initial` while focus is outside the group. The
+[listbox](/docs/examples/listbox) returns to its selected option this way.
+
 ## Choosing between the two
 
 Choose the tab order that fits the widget:

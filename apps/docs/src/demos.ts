@@ -29,6 +29,7 @@ const wireSelection = (
   signal: AbortSignal,
 ): Handler => {
   const OPTION = '[role="option"]';
+  const config = { preferred: '[aria-selected="true"]' };
 
   const select = (option: Element) => {
     for (const each of surface.querySelectorAll(OPTION)) {
@@ -36,7 +37,12 @@ const wireSelection = (
     }
   };
 
-  surface.addEventListener('focusin', (e) => followFocus(e), { signal });
+  surface.addEventListener('focusin', (e) => followFocus(e, config), {
+    signal,
+  });
+  surface.addEventListener('focusout', (e) => followFocus(e, config), {
+    signal,
+  });
 
   surface.addEventListener(
     'click',

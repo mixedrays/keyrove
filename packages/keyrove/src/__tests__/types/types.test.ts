@@ -116,7 +116,10 @@ describe('public type names', () => {
 
   it('builds the typeahead options on the roving tabindex options', () => {
     expectTypeOf<RovingTabindexOptions>().toEqualTypeOf<
-      Pick<GroupOptions, 'items' | 'root' | 'skip' | 'rovingTabindex'>
+      Pick<
+        GroupOptions,
+        'items' | 'root' | 'skip' | 'rovingTabindex' | 'preferred'
+      >
     >();
     expectTypeOf<TypeaheadOptions>().toExtend<RovingTabindexOptions>();
     expectTypeOf<
@@ -130,6 +133,6 @@ describe('public constants', () => {
     expect(
       Object.keys(entry).filter((name) => name.startsWith('KEYROVE_ATTR_')),
     ).toEqual(expect.arrayContaining(Object.keys(attributes)));
-    expect(Object.keys(attributes)).toHaveLength(22);
+    expect(Object.keys(attributes)).toHaveLength(23);
   });
 });

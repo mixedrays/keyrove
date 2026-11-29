@@ -142,6 +142,12 @@ export type GroupOptions = {
   focusKeys?: Record<string, string | Element>;
   /** Which items a move passes over. Defaults to the skip attribute. */
   skip?: string | IsSkipped;
+  /**
+   * Which items the roving stop returns to when focus leaves the group, such
+   * as `'[aria-selected="true"]'`: the first navigable roving one that
+   * matches. Defaults to the preferred attribute.
+   */
+  preferred?: string | IsPreferred;
   /** One tab stop that follows focus, for the whole group. The attribute is per item. */
   rovingTabindex?: boolean;
 };
@@ -162,11 +168,12 @@ export type Options = KeyRoveOptions;
 
 /**
  * What `initRovingTabindex`, `followFocus` and `captureFocus` take: the
- * {@link GroupOptions} fields that decide a group's roving items.
+ * {@link GroupOptions} fields that decide a group's roving items, and which
+ * one the stop returns to.
  */
 export type RovingTabindexOptions = Pick<
   GroupOptions,
-  'items' | 'root' | 'skip' | 'rovingTabindex'
+  'items' | 'root' | 'skip' | 'rovingTabindex' | 'preferred'
 >;
 
 /** Group settings that can be written as attributes on a root. */
@@ -178,6 +185,7 @@ export type RootAttributeOptions = Pick<
 /** Settings on one item, rather than on the whole group. */
 export type ItemAttributeOptions = {
   skip?: boolean;
+  preferred?: boolean;
   rovingTabindex?: boolean;
   focusKey?: KeyCombo;
   typeahead?: string;
@@ -204,6 +212,7 @@ export type RootAttributes = {
 export type ItemAttributes = {
   'data-keyrove-item': 'true';
   'data-keyrove-skip'?: string;
+  'data-keyrove-preferred'?: string;
   'data-keyrove-roving-tabindex'?: string;
   'data-keyrove-focus-key'?: string;
   'data-keyrove-typeahead'?: string;
@@ -260,7 +269,8 @@ export type AnyMove = Move | TypeaheadMove;
 export type InitRovingTabindexOptions = RovingTabindexOptions & {
   /**
    * The item to hold the stop, such as a listbox's selected option; wins over
-   * an existing stop. Ignored unless a navigable roving item, so nullish is fine.
+   * the preferred item and an existing stop. Ignored unless a navigable roving
+   * item, so nullish is fine.
    */
   initial?: Element | null;
 };
@@ -292,6 +302,7 @@ export type FocusKey = {
 
 export type ReadItems = (root: Element) => Element[];
 export type IsSkipped = (element: Element) => boolean;
+export type IsPreferred = (item: Element) => boolean;
 export type IsRoot = (element: Element) => boolean;
 export type IsRoving = (from: Element) => boolean;
 
@@ -342,6 +353,8 @@ export type Group = {
   readonly roving: Element[];
   /** The first enabled own item that {@link Group.holdsStop}. */
   readonly stop: Element | null;
+  /** The first navigable roving item the preferred test matches. */
+  readonly preferred: Element | null;
   /** Neither skipped nor disabled. */
   isNavigable: (item: Element) => boolean;
   /** Roving and `tabindex="0"`. */
