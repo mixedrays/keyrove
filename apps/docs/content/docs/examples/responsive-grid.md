@@ -87,7 +87,7 @@ way.
 A `flex-wrap` row, or inline-block items in a block container, has no track
 list, so `auto` counts the items laid out on the first line: from the first
 item, every item that starts above the first item's bottom edge. Items of
-different heights centred on one line (`align-items: center`) count as that
+different heights centered on one line (`align-items: center`) count as that
 line. Only the first line is measured, plus one item, so the cost grows with
 the column count rather than with the group.
 

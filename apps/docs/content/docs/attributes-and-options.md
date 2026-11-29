@@ -12,7 +12,7 @@ Configure a group with `data-keyrove-*` attributes, JavaScript options, or both.
 Options override attributes one setting at a time. Some options have different
 names or scope; see the [differences below](#configuration-differences).
 
-Here is one group both ways. It is the same list, navigated identically:
+The same list both ways, navigated identically:
 
 ```html title="Attributes"
 <ul id="menu" data-keyrove-loop>
