@@ -2,7 +2,7 @@
 // the item sequence is read before the change.
 
 import { activeElementOf, holdsFocus, readGroups } from './group.js';
-import type { Group, RovingTabindexOptions } from './types.js';
+import type { Group, GroupReader, RovingTabindexOptions } from './types.js';
 
 const outward = (sequence: Element[], index: number) => [
   ...sequence.slice(index),
@@ -27,21 +27,96 @@ const destinations = ({ own, index }: Snapshot, group: Group) => {
     : outward(group.own, index).filter(group.isNavigable);
 };
 
-const isFocusLost = (group: Group, scope: Element) => {
-  const active =
-    activeElementOf(group.root) ?? group.root.ownerDocument.activeElement;
+const activeIn = (element: Element) =>
+  activeElementOf(element) ?? element.ownerDocument.activeElement;
 
-  return (
-    !active ||
-    active === active.ownerDocument.body ||
-    active === group.root ||
-    active === scope
-  );
+const isFocusLost = (active: Element | null, roots: Element[]) =>
+  !active || active === active.ownerDocument.body || roots.includes(active);
+
+const sameId = (item: Element, rootNode: Node) =>
+  item.id
+    ? ((rootNode as Partial<NonElementParentNode>).getElementById?.(item.id) ??
+      null)
+    : null;
+
+type Owner = { group: Group; item: Element };
+
+const ownerOf = (
+  groups: GroupReader,
+  target: Element,
+  scope: Element,
+): Owner | null => {
+  for (
+    let group = groups.at(target, scope);
+    group;
+    group = groups.around(group.root, scope)
+  ) {
+    const item = group.items.find((each) => each.contains(target));
+
+    if (item) return { group, item };
+  }
+
+  return null;
+};
+
+const takesStop = (group: Group, item: Element) =>
+  group.roving.includes(item) && group.isNavigable(item);
+
+const placeStop = (group: Group, item: Element) => {
+  if (takesStop(group, item)) group.placeStop(item);
+};
+
+// Stop before focus: `tabindex="0"` is what makes a bare item focusable.
+const focusIn = ({ group, item }: Owner, target: Element) => {
+  const previous =
+    group.roving.find((each) => each !== item && group.holdsStop(each)) ?? null;
+
+  placeStop(group, item);
+  (target as HTMLElement).focus();
+
+  if (holdsFocus(target)) return true;
+  if (takesStop(group, item)) group.placeStop(previous);
+
+  return false;
+};
+
+const neighbour = (
+  snapshots: Snapshot[],
+  groups: GroupReader,
+  hadFocus: boolean,
+  scope: Element,
+) => {
+  const captured = snapshots.find(({ root }) => root.isConnected);
+
+  if (!captured) return null;
+
+  const group = groups.of(captured.root);
+
+  if (group.focused) return null;
+
+  const candidates = destinations(captured, group);
+  const [first] = candidates;
+
+  if (!first) return null;
+
+  if (hadFocus && isFocusLost(activeIn(group.root), [group.root, scope])) {
+    for (const to of candidates) {
+      placeStop(group, to);
+      (to as HTMLElement).focus();
+
+      if (holdsFocus(to)) return to;
+    }
+  }
+
+  placeStop(group, first);
+
+  return first;
 };
 
 /**
- * Takes a snapshot of a group's position before a change that may remove the
- * focused item, and returns a function that restores it after the render.
+ * Takes a snapshot of a group's position before a change that may move,
+ * replace or remove the focused item, and returns a function that restores
+ * focus and the stop after the render.
  *
  * The group is found the way `followFocus` finds it: the nearest root above
  * the focused element, and the item of its group holding focus, asking the
@@ -51,26 +126,37 @@ const isFocusLost = (group: Group, scope: Element) => {
  * change that removes the whole nested root restores the outer group.
  * Nothing is written.
  *
- * The restore reads the group again. When the captured item has left the
- * document, the first navigable item after it that is still in the group
- * takes its place, else the nearest one before it. When none of the earlier
- * items is left, as after a render that replaced every element, the navigable
- * item at its old position takes it, else the last one. That item gets the
- * stop, and gets focus too when the captured item held focus and focus is now
- * on nothing, `<body>`, or the root itself. Focus anywhere else is left there.
+ * The restore looks for the item again: the element `find` returns for it,
+ * else the item itself while it is in the document, else the element with its
+ * `id` in the same document or shadow root. The group now holding it is found
+ * from there, as `followFocus` finds it, so an item moved into another group
+ * or nested root is restored there. It takes that group's stop, and focus too
+ * when the captured item held focus and focus is now on nothing, `<body>` or
+ * a root. Focus still in it stays; focus anywhere else is left alone, and
+ * nothing is written.
+ *
+ * When the item is not found, or refuses focus, its old group is read again.
+ * The first navigable item after it that is still in the group takes its
+ * place, else the nearest one before it. When none of the earlier items is
+ * left, as after a render that replaced every element, the navigable item at
+ * its old position takes it, else the last one. That item gets the stop, and
+ * gets focus too when the captured item held focus and focus is now on
+ * nothing, `<body>`, or the root itself. Focus anywhere else is left there.
  * @param root - The group's root, or an element around the group: an element,
  * or the shadow root a listener is attached to. Nullish is a no-op.
  * @param options - The group settings that decide what its items are; see
  * {@link RovingTabindexOptions}. The attributes answer where they are left out.
- * @returns The restore, to call once after the render. It returns the item
- * now holding the stop, focused when focus was lost, or `null` when there is
- * nothing to restore: no item was captured, it is still in the document,
- * focus is on another item of its group, or no navigable item is left.
+ * @returns The restore, to call once after the render. Its optional `find`
+ * receives the captured item and returns its element now, or an element
+ * inside it, to focus. It returns the item now holding the stop, focused when
+ * focus was lost, or `null` when there is nothing to restore: no item was
+ * captured, focus moved away from the item found, focus is on another item of
+ * its old group, or no navigable item is left.
  */
 export const captureFocus = (
   root: Element | ShadowRoot | null | undefined,
   options: RovingTabindexOptions = {},
-): (() => Element | null) => {
+): ((find?: (item: Element) => Element | null) => Element | null) => {
   if (!root) return () => null;
 
   const scope = root as Element;
@@ -96,35 +182,38 @@ export const captureFocus = (
     if (group?.stop) snapshots.push(snapshot(group, group.stop));
   }
 
-  return () => {
-    const captured = snapshots.find(({ root }) => root.isConnected);
+  const rootNode = scope.getRootNode();
 
-    if (!captured || captured.item.isConnected) return null;
+  return (find) => {
+    const [innermost] = snapshots;
 
-    const group = groups.of(captured.root);
+    if (!innermost) return null;
 
-    if (group.focused) return null;
+    const { item } = innermost;
+    const target = find
+      ? find(item)
+      : item.isConnected
+        ? item
+        : sameId(item, rootNode);
+    const found = target?.isConnected && ownerOf(groups, target, scope);
 
-    const candidates = destinations(captured, group);
-    const [first] = candidates;
+    if (found) {
+      const active = activeIn(scope);
 
-    if (!first) return null;
+      if (!hadFocus || found.item.contains(active)) {
+        placeStop(found.group, found.item);
 
-    const placeStop = (to: Element) => {
-      if (group.roving.includes(to)) group.placeStop(to);
-    };
-
-    if (hadFocus && isFocusLost(group, scope)) {
-      for (const to of candidates) {
-        placeStop(to);
-        (to as HTMLElement).focus();
-
-        if (holdsFocus(to)) return to;
+        return found.item;
       }
+
+      const movedOn =
+        !isFocusLost(active, [scope, found.group.root, innermost.root]) &&
+        !item.contains(active);
+
+      if (movedOn) return null;
+      if (focusIn(found, target)) return found.item;
     }
 
-    placeStop(first);
-
-    return first;
+    return neighbour(snapshots, groups, hadFocus, scope);
   };
 };

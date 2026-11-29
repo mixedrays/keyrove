@@ -154,3 +154,128 @@ describe('captureFocus in a real browser', () => {
     ]);
   });
 });
+
+describe('captureFocus after a move, in a real browser', () => {
+  const LISTS = `
+    <div id="from" data-keyrove-root>
+      <button id="a">Inbox</button>
+      <button id="b">Drafts</button>
+      <button id="c">Sent</button>
+    </div>
+    <div id="to" data-keyrove-root>
+      <button id="x">Spam</button>
+      <button id="y">Trash</button>
+    </div>
+  `;
+
+  const lists = () => {
+    mount(LISTS);
+    const from = byId('from');
+    const to = byId('to');
+    for (const list of [from, to]) {
+      initRovingTabindex(list, config);
+      list.addEventListener('keydown', (e) => keyRove(e, config));
+      list.addEventListener('focusin', (e) => followFocus(e, config));
+    }
+    byId('b').focus();
+
+    return { from, to };
+  };
+
+  it('puts focus back on an item a DOM move dropped to <body>', async () => {
+    const list = await setup();
+
+    const restore = captureFocus(list, config);
+    list.append(byId('c'));
+    expect(document.activeElement).toBe(document.body);
+
+    expect(restore()).toBe(byId('c'));
+    expect(activeId()).toBe('c');
+    expect(tabindexes(byId('a'), byId('b'), byId('d'), byId('c'))).toEqual([
+      '-1',
+      '-1',
+      '-1',
+      '0',
+    ]);
+
+    await press('{ArrowUp}');
+    expect(activeId()).toBe('d');
+  });
+
+  it('follows an item into another list, and Tab reaches each list once', async () => {
+    const { from, to } = lists();
+
+    const restore = captureFocus(from, config);
+    to.append(byId('b'));
+    expect(document.activeElement).toBe(document.body);
+
+    expect(restore()).toBe(byId('b'));
+    expect(activeId()).toBe('b');
+    initRovingTabindex(from, config);
+
+    await shiftTab();
+    expect(activeId()).toBe('a');
+    await shiftTab();
+    expect(activeId()).toBe('before');
+    await tab();
+    await tab();
+    expect(activeId()).toBe('b');
+    await tab();
+    expect(activeId()).toBe('after');
+  });
+
+  it('falls back to the neighbour when the moved item refuses focus', async () => {
+    const { from, to } = lists();
+
+    const restore = captureFocus(from, config);
+    to.append(byId('b'));
+    byId('b').hidden = true;
+
+    expect(restore()).toBe(byId('c'));
+    expect(activeId()).toBe('c');
+    expect(tabindexes(byId('x'), byId('y'), byId('b'))).toEqual([
+      '0',
+      '-1',
+      '-1',
+    ]);
+  });
+
+  it('fixes the stop when moveBefore keeps focus on the item', async () => {
+    const { from, to } = lists();
+
+    const restore = captureFocus(from, config);
+    (
+      to as Element & { moveBefore: (node: Node, child: Node | null) => void }
+    ).moveBefore(byId('b'), null);
+    expect(activeId()).toBe('b');
+
+    expect(restore()).toBe(byId('b'));
+    expect(activeId()).toBe('b');
+    expect(tabindexes(byId('x'), byId('y'), byId('b'))).toEqual([
+      '-1',
+      '-1',
+      '0',
+    ]);
+  });
+
+  it('puts focus back after a move inside a shadow root', () => {
+    const host = mount('<div id="host"></div>').querySelector('#host')!;
+    const shadow = host.attachShadow({ mode: 'open' });
+    for (const id of ['a', 'b', 'c']) {
+      const button = document.createElement('button');
+      button.id = id;
+      button.textContent = id;
+      shadow.append(button);
+    }
+    initRovingTabindex(shadow, config);
+    (shadow.getElementById('a') as HTMLElement).focus();
+
+    const restore = captureFocus(shadow, config);
+    shadow.append(shadow.getElementById('a')!);
+    expect(active()).toBe(document.body);
+
+    expect(restore()).toBe(shadow.getElementById('a'));
+    expect(active()).toBe(shadow.getElementById('a'));
+    expect(shadow.getElementById('a')!.getAttribute('tabindex')).toBe('0');
+  });
+});

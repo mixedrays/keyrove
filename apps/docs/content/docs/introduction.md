@@ -146,7 +146,7 @@ The [listbox example](/docs/examples/listbox) combines navigation with all three
 - **A move without a keypress**, from an on-screen button or a gamepad: [`rove`](/docs/api#rove-element-action-options), which takes an action name such as `'next'` where `keyRove` takes the event.
 - **Typing a label to focus an item**: [`createTypeahead`](/docs/api#createtypeahead-options), called when `keyRove` returns `null`.
 - **One tab stop for the group**: [`initRovingTabindex`](/docs/api#initrovingtabindex-root-options) after rendering and [`followFocus`](/docs/api#followfocus-event-options) on `focusin`. See the [complete roving setup](/docs/installation#complete-roving-setup), also [in React, Vue and Svelte](/docs/installation#in-react-vue-and-svelte).
-- **Focus after the focused item is removed**: [`captureFocus`](/docs/api#capturefocus-root-options) before the change, and the function it returns after the render. See [after removing the focused item](/docs/installation#after-removing-the-focused-item).
+- **Focus after the focused item moves or is removed**: [`captureFocus`](/docs/api#capturefocus-root-options) before the change, and the function it returns after the render. See [after removing the focused item](/docs/installation#after-removing-the-focused-item), [after moving it](/docs/installation#after-moving-the-focused-item) and [rearrangeable lists](/docs/examples/rearrangeable-lists).
 - **Your own keys**, such as <kbd class="kbd">Enter</kbd>, <kbd class="kbd">Space</kbd> or <kbd class="kbd">←</kbd>/<kbd class="kbd">→</kbd> in a tree: [`matchesCombo`](/docs/api#matchescombo-event-combo) in your handler.
 
 ## Framework support

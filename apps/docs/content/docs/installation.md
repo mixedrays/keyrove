@@ -274,6 +274,11 @@ missing one. The listeners stay attached to `list`, so add them once, outside
 the render. In a framework, make the call from the hook that runs after each
 render, as the [React, Vue and Svelte versions](#in-react-vue-and-svelte) do.
 
+`initRovingTabindex` never moves focus. When a change removes the focused
+item, or moves it or renders it again, focus falls to `<body>`; see
+[after removing the focused item](#after-removing-the-focused-item) and
+[after moving the focused item](#after-moving-the-focused-item).
+
 ### In React, Vue and Svelte
 
 The same recipe as a component. Each version creates the typeahead once per
@@ -475,6 +480,106 @@ const remove = async (id: string) => {
 Call `remove` from the item's own handler, such as a <kbd class="kbd">Delete</kbd>
 key or a delete button. The restore gives the same result whether the
 post-render `initRovingTabindex` ran before it or not.
+
+### After moving the focused item
+
+Moving the focused item with `append`, `before` or `insertBefore` drops focus
+to `<body>` too, and so does a render that replaces its element. Wrap the move
+in the same `captureFocus` call. The restore finds the item where it is now,
+focuses it, and gives it the tab stop of the group that holds it, even when it
+moved to another group. In the recipe above,
+<kbd class="kbd">Alt</kbd>+<kbd class="kbd">↓</kbd> could move the focused
+button down:
+
+```ts
+import { captureFocus, matchesCombo } from '@mixedrays/keyrove';
+
+list.addEventListener('keydown', (e) => {
+  if (!matchesCombo(e, 'alt+ArrowDown')) return;
+
+  const item = (e.target as Element).closest('button');
+  const next = item?.nextElementSibling;
+  if (!item || !next) return;
+
+  e.preventDefault();
+  const restore = captureFocus(list, config);
+  next.after(item);
+  restore();
+});
+```
+
+When focus stays on the item, as when a framework moves the elements around
+it instead, the restore leaves focus alone and still fixes the tab stop. If
+focus has moved somewhere else by the time `restore` runs, it stays there and
+nothing changes.
+
+The framework versions reuse `list`, `config` and `items` as above:
+
+```tsx title="React"
+import { flushSync } from 'react-dom';
+import { captureFocus } from '@mixedrays/keyrove';
+
+const moveDown = (id: string) => {
+  const index = items.findIndex((item) => item.id === id);
+  if (index < 0 || index === items.length - 1) return;
+
+  const moved = [...items];
+  moved.splice(index, 2, items[index + 1], items[index]);
+
+  const restore = captureFocus(list.current, config);
+  flushSync(() => setItems(moved));
+  restore();
+};
+```
+
+```ts title="Vue"
+import { nextTick } from 'vue';
+import { captureFocus } from '@mixedrays/keyrove';
+
+const moveDown = async (id: string) => {
+  const index = items.value.findIndex((item) => item.id === id);
+  if (index < 0 || index === items.value.length - 1) return;
+
+  const restore = captureFocus(list.value, config);
+  items.value.splice(index, 2, items.value[index + 1], items.value[index]);
+  await nextTick();
+  restore();
+};
+```
+
+```ts title="Svelte"
+import { tick } from 'svelte';
+import { captureFocus } from '@mixedrays/keyrove';
+
+const moveDown = async (id: string) => {
+  const index = items.findIndex((item) => item.id === id);
+  if (index < 0 || index === items.length - 1) return;
+
+  const restore = captureFocus(list, config);
+  items.splice(index, 2, items[index + 1], items[index]);
+  await tick();
+  restore();
+};
+```
+
+The timing is the same as after a removal: `flushSync` in React, or a ref
+read from the `useLayoutEffect`; `await nextTick()` in Vue; `await tick()` in
+Svelte.
+
+With keyed items, the framework keeps each element and moves it, so the
+restore finds the item it recorded. When the item is rendered again as a new
+element, such as after a move to another list component, the restore looks
+for an element with the old item's `id`. Without an `id`, pass `find`. It
+receives the old item, and returns its new element:
+
+```ts
+restore((old) =>
+  list.querySelector(`[data-id="${old.getAttribute('data-id')}"]`),
+);
+```
+
+The [rearrangeable lists](/docs/examples/rearrangeable-lists) example moves
+items within and between two lists.
 
 ### Let keyrove own the tab stop
 

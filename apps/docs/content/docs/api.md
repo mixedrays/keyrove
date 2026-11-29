@@ -19,7 +19,7 @@ To find a function by the job it does, see
 | [`matchesCombo(event, combo)`](#matchescombo-event-combo)                | Tests a key combination in your own handlers.     |
 | [`initRovingTabindex(root, options?)`](#initrovingtabindex-root-options) | Initializes or repairs a group's roving tab stop. |
 | [`followFocus(event, options?)`](#followfocus-event-options)             | Updates the roving tab stop on `focusin`.         |
-| [`captureFocus(root, options?)`](#capturefocus-root-options)             | Restores focus after the focused item is removed. |
+| [`captureFocus(root, options?)`](#capturefocus-root-options)             | Keeps focus on an item that moves or is removed.  |
 | [`toggleTabIndex({ root, isActive })`](#toggletabindex-root-isactive)    | Deprecated. Sets one element's `tabindex`.        |
 | [`data-keyrove-*`](#attributes)                                          | Configures items and roots in markup.             |
 | [`KEYROVE_ATTR_*`](#constants)                                           | Constants for attribute names.                    |
@@ -758,15 +758,15 @@ the helpers wired together.
 
 ## captureFocus(root, options?)
 
-Restores focus and the roving tab stop after a change removes the focused
-item. Call it before the change, and call the function it returns once the
-DOM is updated:
+Restores focus and the roving tab stop after a change moves, replaces or
+removes the focused item. Call it before the change, and call the function it
+returns once the DOM is updated:
 
 ```ts
 import { captureFocus } from '@mixedrays/keyrove';
 
 const restore = captureFocus(list, config);
-item.remove();
+otherList.append(item);
 restore();
 ```
 
@@ -775,7 +775,14 @@ restore();
 | `root`    | `Element \| ShadowRoot \| null \| undefined`                                | Yes      | The group's root, or the element a listener is attached to. Nullish is a no-op. |
 | `options` | [`RovingTabindexOptions`](#rovingtabindexoptions-initrovingtabindexoptions) | No       | `items`, `root`, `skip` and `rovingTabindex`.                                   |
 
-Returns a restore function, `() => Element | null`. It returns the item now
+Returns the restore function:
+
+```ts
+type Restore = (find?: (item: Element) => Element | null) => Element | null;
+```
+
+`find` receives the item that held focus at capture, and returns its element
+now, or an element inside it to focus. The restore returns the item now
 holding the stop, or `null` when there was nothing to restore.
 
 `captureFocus` writes nothing. It records the item holding focus and its
@@ -789,39 +796,81 @@ place in the item sequence:
 - With focus in no item of the group, such as on a toolbar button outside it,
   the item holding the group's stop is recorded instead.
 
-The restore reads the group again and picks where to go:
+### Finding the item again
 
-1. The first navigable item after the removed one that was in the group
+The restore first looks for the recorded item:
+
+1. The element `find` returns, when `find` is passed.
+2. Without `find`, the recorded item while it is still in the document, as
+   after a move.
+3. Otherwise the element with the recorded item's `id` in the same document
+   or shadow root, as after a render that replaced it.
+
+The group that now holds it is found from that element, the way
+`followFocus` finds a focused item: the nearest root above it, then the groups
+around it as far as `root`. An item moved to another list, or into or out of
+a nested root, is restored in the group it is in now. Outside `root`, only
+the nearest root above the element counts.
+
+When the element is found:
+
+- Focus still in the item, as after a move with `moveBefore()` or one that
+  moved the other elements, stays where it is. The item takes its group's
+  stop, so a list it moved into is left with one.
+- Focus lost to `<body>` or nothing, on `root` or either group's root, or
+  left on the old element when `find` returned a new one, is taken back. The
+  item takes the stop and the element found takes focus. When `find` wasn't
+  passed and focus was on a control inside the item, the item takes focus,
+  not the control.
+- Focus anywhere else, such as on a dialog, stays there, and nothing is
+  written.
+- With no item focused at capture, the item takes the stop and focus is left
+  alone.
+
+A skipped item takes focus but not the stop, as with `followFocus`. The group
+the item left is not repaired: call
+[`initRovingTabindex`](#initrovingtabindex-root-options) on it after the
+render, as after any render.
+
+### The neighbour rule
+
+When no element is found, or the element refuses focus, such as a hidden one,
+the restore reads the recorded group again and picks where to go:
+
+1. The first navigable item after the recorded one that was in the group
    before the change, else the nearest such item before it. Skipped and
    disabled items are passed over.
 2. When none of those items is left, as after a render that replaced every
-   element, the navigable item now at the removed item's old position, else the
-   last navigable item.
+   element, the navigable item now at the recorded item's old position, else
+   the last navigable item.
 
-That item takes the group's stop. It also takes focus when the removed item
+That item takes the group's stop. It also takes focus when the recorded item
 held focus and focus has since fallen to `<body>`, or to the root itself.
 Focus anywhere else, such as on a dialog, a toolbar button or an item of
 another group, stays where it is, and only the stop moves. An item that
-refuses focus, such as a hidden one, is passed over for the next.
-
-The restore returns `null` and changes nothing when:
-
-- no item was recorded: focus was in no item and the group had no stop;
-- the recorded item is still in the document;
-- focus is on another item of the same group, which already holds or follows
-  the stop;
-- no navigable item is left.
+refuses focus is passed over for the next.
 
 Where a nested root's item is removed, the nested group restores its own stop
 and the outer group's stop stays. Where the outer item goes with the nested
 root inside it, the outer group restores instead.
 
+### When it returns null
+
+The restore returns `null` and changes nothing when:
+
+- no item was recorded: focus was in no item and the group had no stop;
+- the item was found but focus moved somewhere else;
+- the item wasn't found, and focus is on another item of the recorded group,
+  which already holds or follows the stop;
+- the item wasn't found, and no navigable item is left.
+
 The result is the same whether
 [`initRovingTabindex`](#initrovingtabindex-root-options) repaired the stop
 before the restore or not, so the restore can run before or after the
 post-render repair. Call it after your framework updates the DOM; the
-[complete roving setup](/docs/installation#after-removing-the-focused-item)
-shows where in React, Vue and Svelte.
+installation guide shows where in React, Vue and Svelte, after
+[removing](/docs/installation#after-removing-the-focused-item) or
+[moving](/docs/installation#after-moving-the-focused-item) the focused item.
 
 ## toggleTabIndex({ root, isActive })
 

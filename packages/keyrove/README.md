@@ -298,9 +298,24 @@ item.remove();
 restore();
 ```
 
+The same restore keeps focus on an item that moves or renders again. It
+finds the item where it is now: the recorded element while it is still in
+the document, else the element with its `id`, or whatever `find` returns. It
+focuses the item and gives it the stop of the group that holds it, even when
+it moved to another list. Focus still on the item stays, and the stop is
+still fixed:
+
+```ts
+const restore = captureFocus(board, config);
+otherList.append(item);
+restore(); // or restore((old) => board.querySelector(`[data-id="${old.getAttribute('data-id')}"]`))
+```
+
 See [roving tabindex](https://keyrove.pages.dev/docs/examples/roving-tabindex)
 for initialization and focus tracking, [after removing the focused item](https://keyrove.pages.dev/docs/installation#after-removing-the-focused-item)
-for React, Vue and Svelte, and the
+and [after moving it](https://keyrove.pages.dev/docs/installation#after-moving-the-focused-item)
+for React, Vue and Svelte, [rearrangeable lists](https://keyrove.pages.dev/docs/examples/rearrangeable-lists)
+for items moved within and between lists, and the
 [complete roving setup](https://keyrove.pages.dev/docs/installation#complete-roving-setup)
 for navigation, a tab stop, focus tracking and typeahead in one example.
 
@@ -468,7 +483,7 @@ focus once per press. keyrove never stops propagation. Check
 For a whole roving group, `initRovingTabindex(root, options?)` keeps exactly
 one stop, `followFocus(event, options?)` moves it with focus keyRove did
 not move, and `captureFocus(root, options?)` restores focus and the stop after
-the focused item is removed. For one element's tab stop you manage yourself, set
+the focused item moves, renders again or is removed. For one element's tab stop you manage yourself, set
 `element.tabIndex`. `toggleTabIndex({ root, isActive })` is deprecated and
 will be removed in the next major version.
 
