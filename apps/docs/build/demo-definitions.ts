@@ -47,6 +47,7 @@ const TOOLS: Record<string, IconName> = {
 // Typeahead is opt-in: on a page that never mentions it, letters doing
 // something would surprise.
 export const DEMO_DEFINITIONS: Readonly<Record<string, DemoDefinition>> = {
+  both: {},
   editable: {},
   grid: {},
   keys: {

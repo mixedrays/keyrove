@@ -79,6 +79,13 @@ describe('attribute builders', () => {
     });
   });
 
+  it('serializes the both orientation', () => {
+    expect(rootAttributes({ orientation: 'both' })).toEqual({
+      'data-keyrove-root': 'true',
+      'data-keyrove-orientation': 'both',
+    });
+  });
+
   it('serializes item settings, including false and empty labels', () => {
     expect(
       itemAttributes({
@@ -173,6 +180,11 @@ describe('attribute builders', () => {
       config: { orientation: 'horizontal' },
       codes: ['ArrowDown', 'ArrowRight'],
       expected: [0, 1],
+    },
+    {
+      config: { orientation: 'both' },
+      codes: ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'],
+      expected: [1, 2, 1, 0],
     },
     {
       config: { cols: 3, pageLength: 1 },

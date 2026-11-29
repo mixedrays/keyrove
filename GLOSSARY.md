@@ -56,7 +56,7 @@ _Avoid_: Current item, active item, selected item, position
 ## Layout
 
 **List**:
-A group with a column count of one, in either orientation.
+A group with a column count of one, in any orientation.
 _Avoid_: Vertical group, one-dimensional group
 
 **Grid**:
@@ -69,7 +69,7 @@ The number of items per row of a group's item sequence, either fixed or counted 
 _Avoid_: Row length, width
 
 **Orientation**:
-The vertical or horizontal axis of a list's default bindings for next and previous item.
+The axis, or both axes, of a list's default bindings for next and previous item.
 In keyrove, orientation applies only to lists and never reorders the item sequence; a grid's next and previous item actions always run along its rows.
 _Avoid_: Direction, flow
 

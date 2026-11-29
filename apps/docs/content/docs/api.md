@@ -60,6 +60,10 @@ In a list:
 | `PageDown`  | `data-keyrove-page-down-key` | Forward `page-length` items |
 | `PageUp`    | `data-keyrove-page-up-key`   | Back `page-length` items    |
 
+`data-keyrove-orientation` changes the next and prev defaults: `ArrowRight`
+and `ArrowLeft` in a horizontal list, all four arrows in a `both` list. The
+left and right arrows follow the [reading direction](#horizontal-groups-and-rtl).
+
 In a grid (`data-keyrove-cols` above 1; defaults shown for LTR, the cell arrows
 follow the [reading direction](#horizontal-groups-and-rtl)):
 
@@ -316,14 +320,23 @@ or `dir="auto"` falls back to computed style.
   `ArrowLeft` the next and prev defaults. Under RTL they swap, so a toolbar
   reads "forward" the way its text does. A grid ignores the attribute: its
   cell axis is already horizontal.
+- `data-keyrove-orientation="both"` on a list keeps `ArrowDown` and `ArrowUp`
+  and adds the left and right arrows, flipped the same way:
+
+  | Move   | LTR                     | RTL                    |
+  | ------ | ----------------------- | ---------------------- |
+  | `next` | `ArrowDown, ArrowRight` | `ArrowDown, ArrowLeft` |
+  | `prev` | `ArrowUp, ArrowLeft`    | `ArrowUp, ArrowRight`  |
+
 - A grid's default cell arrows follow the reading direction the same way. Under
   RTL, DOM order renders right-to-left, so <kbd class="kbd">←</kbd> is the
   next cell; each arrow keeps moving focus the way it points. The row arrows
   never flip.
 
-Both rules apply to defaults only. An explicit binding is literal, never
+These rules apply to defaults only. An explicit binding is literal, never
 flipped or remapped, and wins over orientation wherever both are set. The
-default arrows it replaces go back to their browser behavior. See
+default arrows it replaces go back to their browser behavior: both of them,
+for a move in a `both` list. See
 [horizontal lists](/docs/examples/horizontal-lists) for both directions at
 work.
 
@@ -380,18 +393,18 @@ keyRove(e, { loop: true }); // override looping only
 keyRove(e, { items: '[role="menuitem"]' }); // override item lookup only
 ```
 
-| Option           | Type                                                                  | Falls back to                  | Meaning                                                                                                                                                                        |
-| ---------------- | --------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `items`          | `string \| (root: Element) => Element[]`                              | `data-keyrove-item`            | The group's items: a selector run inside the root, or a function returning them. Elements carrying `disabled` or matching `:disabled` are never navigable.                     |
-| `root`           | `string`                                                              | `data-keyrove-root`            | Selector a [root](#roots) answers to, matched at or above the event's target.                                                                                                  |
-| `cols`           | `number \| 'auto'`                                                    | `data-keyrove-cols`            | Columns. Above 1 the group is a grid. `'auto'` counts the root's CSS grid tracks on every keypress that could move, or else the items on a wrapping layout's first line.       |
-| `loop`           | `boolean`                                                             | `data-keyrove-loop`            | Whether next/prev wrap at the ends. Lists only.                                                                                                                                |
-| `orientation`    | `'horizontal' \| 'vertical'`                                          | `data-keyrove-orientation`     | `'horizontal'` re-points a list's default arrows; see [RTL](#horizontal-groups-and-rtl). The attribute is trimmed and read in any case.                                        |
-| `pageLength`     | `number`                                                              | `data-keyrove-page-length`     | Rows per page jump — items, in a list.                                                                                                                                         |
-| `keys`           | `Partial<Record<StrideAction \| BoundaryAction, KeyCombo \| 'none'>>` | the `*-key` attributes         | The [combo](#combos) or combos each move answers to: `{ next: 'ArrowDown, KeyJ' }`, or `'none'` for no key. Read move by move. Includes [`exit` and `enter`](#exit-and-enter). |
-| `focusKeys`      | `Record<string, string \| Element>`                                   | `data-keyrove-focus-key`       | Combo, or a list of them, → element or a selector resolved within the listener's reach: `{ 'F6, ctrl+KeyE': '#panel' }`. Replaces the attribute scan rather than adding to it. |
-| `skip`           | `string \| (element: Element) => boolean`                             | `data-keyrove-skip`            | Which items a move passes over: a selector, or a predicate.                                                                                                                    |
-| `rovingTabindex` | `boolean`                                                             | `data-keyrove-roving-tabindex` | Whether the group carries one tab stop. One boolean for the group, where the attribute is read per item.                                                                       |
+| Option           | Type                                                                  | Falls back to                  | Meaning                                                                                                                                                                                           |
+| ---------------- | --------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `items`          | `string \| (root: Element) => Element[]`                              | `data-keyrove-item`            | The group's items: a selector run inside the root, or a function returning them. Elements carrying `disabled` or matching `:disabled` are never navigable.                                        |
+| `root`           | `string`                                                              | `data-keyrove-root`            | Selector a [root](#roots) answers to, matched at or above the event's target.                                                                                                                     |
+| `cols`           | `number \| 'auto'`                                                    | `data-keyrove-cols`            | Columns. Above 1 the group is a grid. `'auto'` counts the root's CSS grid tracks on every keypress that could move, or else the items on a wrapping layout's first line.                          |
+| `loop`           | `boolean`                                                             | `data-keyrove-loop`            | Whether next/prev wrap at the ends. Lists only.                                                                                                                                                   |
+| `orientation`    | `'horizontal' \| 'vertical' \| 'both'`                                | `data-keyrove-orientation`     | `'horizontal'` re-points a list's default arrows, and `'both'` gives next and prev the arrows of both axes; see [RTL](#horizontal-groups-and-rtl). The attribute is trimmed and read in any case. |
+| `pageLength`     | `number`                                                              | `data-keyrove-page-length`     | Rows per page jump — items, in a list.                                                                                                                                                            |
+| `keys`           | `Partial<Record<StrideAction \| BoundaryAction, KeyCombo \| 'none'>>` | the `*-key` attributes         | The [combo](#combos) or combos each move answers to: `{ next: 'ArrowDown, KeyJ' }`, or `'none'` for no key. Read move by move. Includes [`exit` and `enter`](#exit-and-enter).                    |
+| `focusKeys`      | `Record<string, string \| Element>`                                   | `data-keyrove-focus-key`       | Combo, or a list of them, → element or a selector resolved within the listener's reach: `{ 'F6, ctrl+KeyE': '#panel' }`. Replaces the attribute scan rather than adding to it.                    |
+| `skip`           | `string \| (element: Element) => boolean`                             | `data-keyrove-skip`            | Which items a move passes over: a selector, or a predicate.                                                                                                                                       |
+| `rovingTabindex` | `boolean`                                                             | `data-keyrove-roving-tabindex` | Whether the group carries one tab stop. One boolean for the group, where the attribute is read per item.                                                                                          |
 
 `keys` falls back per action. `{ keys: { next: 'KeyJ' } }` changes only next;
 other actions retain their attribute or default bindings. Empty, blank and
@@ -786,25 +799,25 @@ On an item:
 
 On the root, read on every keypress:
 
-| Attribute                    | Default                                                  | Meaning                                                                                                                                                                                                                 |
-| ---------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `data-keyrove-root`          | —                                                        | Marks the root explicitly, instead of the listener's element.                                                                                                                                                           |
-| `data-keyrove-cols`          | `1`                                                      | Column count; above 1 the group navigates as a grid. Values below 1 fall back to the default. `auto` counts grid tracks, or else first-line items, per keypress; see [responsive grid](/docs/examples/responsive-grid). |
-| `data-keyrove-page-length`   | `10`                                                     | Items per page jump; rows, in a grid. Values below 1 fall back to the default.                                                                                                                                          |
-| `data-keyrove-loop`          | —                                                        | Next and prev wrap past the ends of a list. Grids never wrap. See [looping lists](/docs/examples/looping-lists).                                                                                                        |
-| `data-keyrove-orientation`   | —                                                        | `horizontal`, trimmed and in any case, re-points a list's next/prev defaults at `ArrowRight`/`ArrowLeft`, RTL-aware. See [horizontal lists](/docs/examples/horizontal-lists).                                           |
-| `data-keyrove-next-key`      | `ArrowDown`; `ArrowRight` in a horizontal list or a grid | Next item; the next cell, in a grid. E.g. `KeyJ` or `ctrl+ArrowRight`.                                                                                                                                                  |
-| `data-keyrove-prev-key`      | `ArrowUp`; `ArrowLeft` in a horizontal list or a grid    | Previous item.                                                                                                                                                                                                          |
-| `data-keyrove-next-row-key`  | `ArrowDown`                                              | Next row, same column. Grid only.                                                                                                                                                                                       |
-| `data-keyrove-prev-row-key`  | `ArrowUp`                                                | Previous row, same column. Grid only.                                                                                                                                                                                   |
-| `data-keyrove-home-key`      | `Home`; `ctrl+Home` in a grid                            | First item; the grid's first cell.                                                                                                                                                                                      |
-| `data-keyrove-end-key`       | `End`; `ctrl+End` in a grid                              | Last item; the grid's last cell.                                                                                                                                                                                        |
-| `data-keyrove-home-row-key`  | `Home`                                                   | First cell of the focused row. Grid only.                                                                                                                                                                               |
-| `data-keyrove-end-row-key`   | `End`                                                    | Last cell of the focused row. Grid only.                                                                                                                                                                                |
-| `data-keyrove-page-up-key`   | `PageUp`                                                 | Page jump back.                                                                                                                                                                                                         |
-| `data-keyrove-page-down-key` | `PageDown`                                               | Page jump forward.                                                                                                                                                                                                      |
-| `data-keyrove-exit-key`      | —                                                        | From inside this nested root to the group around it. See [exit and enter](#exit-and-enter).                                                                                                                             |
-| `data-keyrove-enter-key`     | —                                                        | From the focused item into the root nested inside it.                                                                                                                                                                   |
+| Attribute                    | Default                                                                         | Meaning                                                                                                                                                                                                                     |
+| ---------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data-keyrove-root`          | —                                                                               | Marks the root explicitly, instead of the listener's element.                                                                                                                                                               |
+| `data-keyrove-cols`          | `1`                                                                             | Column count; above 1 the group navigates as a grid. Values below 1 fall back to the default. `auto` counts grid tracks, or else first-line items, per keypress; see [responsive grid](/docs/examples/responsive-grid).     |
+| `data-keyrove-page-length`   | `10`                                                                            | Items per page jump; rows, in a grid. Values below 1 fall back to the default.                                                                                                                                              |
+| `data-keyrove-loop`          | —                                                                               | Next and prev wrap past the ends of a list. Grids never wrap. See [looping lists](/docs/examples/looping-lists).                                                                                                            |
+| `data-keyrove-orientation`   | —                                                                               | `horizontal` re-points a list's next/prev defaults at `ArrowRight`/`ArrowLeft`, and `both` adds them to `ArrowDown`/`ArrowUp`. RTL-aware, trimmed and in any case. See [horizontal lists](/docs/examples/horizontal-lists). |
+| `data-keyrove-next-key`      | `ArrowDown`; `ArrowRight` in a horizontal list or a grid; both in a `both` list | Next item; the next cell, in a grid. E.g. `KeyJ` or `ctrl+ArrowRight`.                                                                                                                                                      |
+| `data-keyrove-prev-key`      | `ArrowUp`; `ArrowLeft` in a horizontal list or a grid; both in a `both` list    | Previous item.                                                                                                                                                                                                              |
+| `data-keyrove-next-row-key`  | `ArrowDown`                                                                     | Next row, same column. Grid only.                                                                                                                                                                                           |
+| `data-keyrove-prev-row-key`  | `ArrowUp`                                                                       | Previous row, same column. Grid only.                                                                                                                                                                                       |
+| `data-keyrove-home-key`      | `Home`; `ctrl+Home` in a grid                                                   | First item; the grid's first cell.                                                                                                                                                                                          |
+| `data-keyrove-end-key`       | `End`; `ctrl+End` in a grid                                                     | Last item; the grid's last cell.                                                                                                                                                                                            |
+| `data-keyrove-home-row-key`  | `Home`                                                                          | First cell of the focused row. Grid only.                                                                                                                                                                                   |
+| `data-keyrove-end-row-key`   | `End`                                                                           | Last cell of the focused row. Grid only.                                                                                                                                                                                    |
+| `data-keyrove-page-up-key`   | `PageUp`                                                                        | Page jump back.                                                                                                                                                                                                             |
+| `data-keyrove-page-down-key` | `PageDown`                                                                      | Page jump forward.                                                                                                                                                                                                          |
+| `data-keyrove-exit-key`      | —                                                                               | From inside this nested root to the group around it. See [exit and enter](#exit-and-enter).                                                                                                                                 |
+| `data-keyrove-enter-key`     | —                                                                               | From the focused item into the root nested inside it.                                                                                                                                                                       |
 
 The boolean attributes — `data-keyrove-item`, `data-keyrove-skip`,
 `data-keyrove-roving-tabindex`, `data-keyrove-root`, and `data-keyrove-loop` —
@@ -1069,7 +1082,7 @@ type GroupOptions = {
   root?: string;
   cols?: number | 'auto'; // 'auto': the grid's tracks, else the first line's items
   loop?: boolean;
-  orientation?: 'horizontal' | 'vertical';
+  orientation?: 'horizontal' | 'vertical' | 'both';
   pageLength?: number;
   keys?: Partial<Record<StrideAction | BoundaryAction, KeyCombo | 'none'>>;
   focusKeys?: Record<string, string | Element>;
