@@ -5,49 +5,20 @@ import {
   KEYROVE_ATTR_ITEM,
   KEYROVE_ATTR_ROVING_TABINDEX,
 } from '../../index';
+import {
+  activeId,
+  button,
+  byId,
+  config,
+  list,
+  outside,
+  render,
+  tabindexes,
+} from './testUtils';
 
 afterEach(() => {
   document.body.innerHTML = '';
 });
-
-const config = { items: 'button', rovingTabindex: true };
-
-const button = (id: string, tabindex = '-1') => {
-  const element = document.createElement('button');
-  element.id = id;
-  element.setAttribute('tabindex', tabindex);
-
-  return element;
-};
-
-const render = (ids: string[], stop: string) => {
-  const root = document.createElement('div');
-  root.append(...ids.map((id) => button(id, id === stop ? '0' : '-1')));
-  document.body.append(root);
-
-  return root;
-};
-
-const list = (ids: string[], focused: string) => {
-  const root = render(ids, focused);
-  byId(focused).focus();
-
-  return root;
-};
-
-const outside = (id: string) => document.body.appendChild(button(id, '0'));
-
-const byId = (id: string) => document.getElementById(id)!;
-
-const activeId = () => document.activeElement?.id || null;
-
-const tabindexes = (root: Element) =>
-  Object.fromEntries(
-    Array.from(root.children, (child) => [
-      child.id,
-      child.getAttribute('tabindex'),
-    ]),
-  );
 
 describe('captureFocus', () => {
   it('focuses the item after the removed one and gives it the stop', () => {
@@ -235,13 +206,13 @@ describe('captureFocus', () => {
     expect(document.activeElement).toBe(document.body);
   });
 
-  it('changes nothing while the captured item is still in the document', () => {
+  it('keeps focus and the stop on a captured item still in the document', () => {
     const root = list(['a', 'b', 'c'], 'b');
 
     const restore = captureFocus(root, config);
     byId('a').remove();
 
-    expect(restore()).toBeNull();
+    expect(restore()).toBe(byId('b'));
     expect(activeId()).toBe('b');
     expect(tabindexes(root)).toEqual({ b: '0', c: '-1' });
   });

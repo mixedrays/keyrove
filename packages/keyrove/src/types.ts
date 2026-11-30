@@ -95,7 +95,13 @@ export type ActionResult<Action extends string> = {
 };
 
 /** What `keyRove` returns for a consumed keypress. */
-export type MoveResult = ActionResult<MoveAction>;
+export type MoveResult = ActionResult<MoveAction> & {
+  /**
+   * Whether Shift was held on a stride action's key in a group with
+   * `extend` set, so a widget extends its selection to `to`.
+   */
+  extend: boolean;
+};
 
 /** The argument `onMove` receives: a move that actually happened. */
 export type Move = MoveResult & { to: Element };
@@ -131,6 +137,12 @@ export type GroupOptions = {
   /** Rows per page jump — items, in a list. Defaults to 10. */
   pageLength?: number;
   /**
+   * Whether each default key also answers with Shift added, for range
+   * selection, and a list's Home and End with Ctrl+Shift too. The result's
+   * `extend` says Shift was held. Explicit keys get no Shift variant.
+   */
+  extend?: boolean;
+  /**
    * `{ next: 'ArrowDown, KeyJ', exit: 'Escape' }`. A move left out keeps its
    * attribute, then its default. `'none'` frees the default key.
    */
@@ -142,6 +154,12 @@ export type GroupOptions = {
   focusKeys?: Record<string, string | Element>;
   /** Which items a move passes over. Defaults to the skip attribute. */
   skip?: string | IsSkipped;
+  /**
+   * Which items the roving stop returns to when focus leaves the group, such
+   * as `'[aria-selected="true"]'`: the first navigable roving one that
+   * matches. Defaults to the preferred attribute.
+   */
+  preferred?: string | IsPreferred;
   /** One tab stop that follows focus, for the whole group. The attribute is per item. */
   rovingTabindex?: boolean;
 };
@@ -162,22 +180,24 @@ export type Options = KeyRoveOptions;
 
 /**
  * What `initRovingTabindex`, `followFocus` and `captureFocus` take: the
- * {@link GroupOptions} fields that decide a group's roving items.
+ * {@link GroupOptions} fields that decide a group's roving items, and which
+ * one the stop returns to.
  */
 export type RovingTabindexOptions = Pick<
   GroupOptions,
-  'items' | 'root' | 'skip' | 'rovingTabindex'
+  'items' | 'root' | 'skip' | 'rovingTabindex' | 'preferred'
 >;
 
 /** Group settings that can be written as attributes on a root. */
 export type RootAttributeOptions = Pick<
   GroupOptions,
-  'cols' | 'loop' | 'orientation' | 'pageLength' | 'keys'
+  'cols' | 'loop' | 'orientation' | 'pageLength' | 'extend' | 'keys'
 >;
 
 /** Settings on one item, rather than on the whole group. */
 export type ItemAttributeOptions = {
   skip?: boolean;
+  preferred?: boolean;
   rovingTabindex?: boolean;
   focusKey?: KeyCombo;
   typeahead?: string;
@@ -198,12 +218,14 @@ export type RootAttributes = {
   'data-keyrove-loop'?: string;
   'data-keyrove-orientation'?: string;
   'data-keyrove-page-length'?: string;
+  'data-keyrove-extend'?: string;
 } & Partial<Record<KeyAttributeName, string>>;
 
 /** A spreadable item marker and the settings supplied to its builder. */
 export type ItemAttributes = {
   'data-keyrove-item': 'true';
   'data-keyrove-skip'?: string;
+  'data-keyrove-preferred'?: string;
   'data-keyrove-roving-tabindex'?: string;
   'data-keyrove-focus-key'?: string;
   'data-keyrove-typeahead'?: string;
@@ -215,6 +237,7 @@ export type GroupConfig = {
   explicit: ExplicitBinding;
   rtl: () => boolean;
   pageLength: number;
+  extend: boolean;
 };
 
 /**
@@ -252,15 +275,51 @@ export type TypeaheadResult = ActionResult<'typeahead'>;
 export type TypeaheadMove = TypeaheadResult & { to: Element };
 
 /**
- * The `onMove` argument when one config object serves both `keyRove` and
- * `createTypeahead`; {@link Move} alone fits only `keyRove`.
+ * The `onMove` argument when one config object serves `keyRove`,
+ * `createTypeahead` and `treeBranch`; {@link Move} alone fits only `keyRove`.
  */
-export type AnyMove = Move | TypeaheadMove;
+export type AnyMove = Move | TypeaheadMove | TreeBranchMove;
+
+/**
+ * `treeBranch`'s options. The group fields match {@link GroupOptions}, so one
+ * object can serve every handler.
+ */
+export type TreeBranchOptions = RovingTabindexOptions & {
+  /**
+   * Opens or closes a folder. keyrove writes no ARIA, so this updates
+   * `aria-expanded` and shows or hides the folder's rows.
+   */
+  onToggle: (item: Element, open: boolean) => void;
+  /**
+   * Whether a row is an open folder, a closed one or a leaf (`null`). Defaults
+   * to reading `aria-expanded`.
+   */
+  expanded?: (item: Element) => boolean | null;
+  /**
+   * A row's depth. Defaults to `aria-level`, then to one more than the number
+   * of `role="group"` elements around the row inside the root.
+   */
+  level?: (item: Element) => number;
+  /** Fired only when focus actually moved: to a child or to the parent. */
+  onMove?: (move: TreeBranchMove) => void;
+};
+
+/**
+ * What `treeBranch` returns for a consumed keypress. `to` is null for an
+ * expand or a collapse, which leave focus on the row.
+ */
+export type TreeBranchResult = ActionResult<
+  'expand' | 'collapse' | 'child' | 'parent'
+>;
+
+/** The argument a `treeBranch` `onMove` receives: a move that actually happened. */
+export type TreeBranchMove = ActionResult<'child' | 'parent'> & { to: Element };
 
 export type InitRovingTabindexOptions = RovingTabindexOptions & {
   /**
    * The item to hold the stop, such as a listbox's selected option; wins over
-   * an existing stop. Ignored unless a navigable roving item, so nullish is fine.
+   * the preferred item and an existing stop. Ignored unless a navigable roving
+   * item, so nullish is fine.
    */
   initial?: Element | null;
 };
@@ -292,6 +351,7 @@ export type FocusKey = {
 
 export type ReadItems = (root: Element) => Element[];
 export type IsSkipped = (element: Element) => boolean;
+export type IsPreferred = (item: Element) => boolean;
 export type IsRoot = (element: Element) => boolean;
 export type IsRoving = (from: Element) => boolean;
 
@@ -302,6 +362,8 @@ export type BuildBindingsArgs = {
   layout: Layout;
   /** Called only when an unbound inline-axis `next`/`prev` default could flip. */
   rtl: () => boolean;
+  /** Adds a Shift variant to each default. */
+  extend?: boolean;
 };
 
 export type FindBindingArgs = Omit<BuildBindingsArgs, 'layout'> & {
@@ -342,6 +404,8 @@ export type Group = {
   readonly roving: Element[];
   /** The first enabled own item that {@link Group.holdsStop}. */
   readonly stop: Element | null;
+  /** The first navigable roving item the preferred test matches. */
+  readonly preferred: Element | null;
   /** Neither skipped nor disabled. */
   isNavigable: (item: Element) => boolean;
   /** Roving and `tabindex="0"`. */
@@ -352,9 +416,13 @@ export type Group = {
    * Within one group the stop comes from `from`; into a nested group, from
    * that group's own stop. With no `from` nothing is carried.
    */
-  move<Action extends string>(move: MoveArgs<Action>): ActionResult<Action>;
+  move<Action extends string, Fields extends object = object>(
+    move: MoveArgs<Action, Fields>,
+  ): ActionResult<Action> & Fields;
   /** Across a boundary: carries this group's own stop; the left group keeps its. */
-  cross<Action extends string>(move: MoveArgs<Action>): ActionResult<Action>;
+  cross<Action extends string, Fields extends object = object>(
+    move: MoveArgs<Action, Fields>,
+  ): ActionResult<Action> & Fields;
 };
 
 export type GroupReader = {
@@ -372,7 +440,7 @@ export type GroupReader = {
   inside: (item: Element) => Group | null;
 };
 
-export type MoveArgs<Action extends string> = {
+export type MoveArgs<Action extends string, Fields extends object = object> = {
   /** Absent for a move made from code. */
   e?: Pick<KeyRoveEvent, 'preventDefault'>;
   action: Action;
@@ -382,5 +450,9 @@ export type MoveArgs<Action extends string> = {
   retarget?: (
     isNavigable: (item: Element) => boolean,
   ) => Element | null | undefined;
-  onMove?: (move: ActionResult<Action> & { to: Element }) => void;
+  /** Added to the result, such as `keyRove`'s `extend`. */
+  fields?: Fields;
+  onMove?: (
+    move: ActionResult<Action> & NoInfer<Fields> & { to: Element },
+  ) => void;
 };

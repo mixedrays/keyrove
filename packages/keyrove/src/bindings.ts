@@ -104,6 +104,19 @@ const couldMove = (e: KeyRoveEvent, explicit: ExplicitBinding) =>
     return !!combo && combo.includes(e.code) && matchesCombo(e, combo);
   });
 
+// A list's ends also take Ctrl+Shift, the APG listbox's range keys; a bare
+// Ctrl+Home still moves nothing there.
+const withShift = (
+  intent: StrideAction,
+  combo: string,
+  kind: Layout['kind'],
+): string => {
+  const isListEnd = kind === 'list' && (intent === 'home' || intent === 'end');
+  const shiftable = isListEnd ? `${combo}, ctrl+${combo}` : combo;
+
+  return `${combo}, ${shiftable.replace(/(^|, )/g, '$1shift+')}`;
+};
+
 // `none` is unset here: an element has no default key to take away.
 const focusBindings = (focus: readonly FocusKey[]): Binding[] =>
   focus
@@ -125,6 +138,7 @@ export const buildBindings = ({
   focus = [],
   layout,
   rtl,
+  extend,
 }: BuildBindingsArgs): Binding[] => {
   // Direction is read only when a default could flip.
   const flip =
@@ -138,8 +152,15 @@ export const buildBindings = ({
     const combo = explicit(intent);
     const enters = ENTERING.test(intent);
 
-    if (!combo) defaults.push({ combo: fallback, intent, enters });
-    else if (!isNone(combo)) rebound.push({ combo, intent, enters });
+    if (!combo) {
+      defaults.push({
+        combo: extend ? withShift(intent, fallback, layout.kind) : fallback,
+        intent,
+        enters,
+      });
+    } else if (!isNone(combo)) {
+      rebound.push({ combo, intent, enters });
+    }
   }
 
   for (const intent of BOUNDARY) {
@@ -159,13 +180,13 @@ export const buildBindings = ({
 // press could be a move; any other press can match only a focus key.
 export const findBinding = (
   e: KeyRoveEvent,
-  { explicit, focus = [], layout, rtl }: FindBindingArgs,
+  { explicit, focus = [], layout, rtl, extend }: FindBindingArgs,
 ): Binding | undefined => {
   const matches = ({ combo }: Binding) => matchesCombo(e, combo);
 
   if (!couldMove(e, explicit)) return focusBindings(focus).find(matches);
 
-  return buildBindings({ explicit, focus, layout: layout(), rtl }).find(
+  return buildBindings({ explicit, focus, layout: layout(), rtl, extend }).find(
     matches,
   );
 };

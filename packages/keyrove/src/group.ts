@@ -1,5 +1,6 @@
 import {
   KEYROVE_ATTR_ITEM,
+  KEYROVE_ATTR_PREFERRED,
   KEYROVE_ATTR_ROOT,
   KEYROVE_ATTR_ROVING_TABINDEX,
   KEYROVE_ATTR_SKIP,
@@ -10,6 +11,7 @@ import type {
   ActionResult,
   Group,
   GroupReader,
+  IsPreferred,
   IsRoot,
   IsRoving,
   IsSkipped,
@@ -33,6 +35,9 @@ const attributeRoving: IsRoving = (from) =>
 export const attributeSkip: IsSkipped = (element) =>
   hasEnabledAttribute(element, KEYROVE_ATTR_SKIP);
 
+const attributePreferred: IsPreferred = (item) =>
+  hasEnabledAttribute(item, KEYROVE_ATTR_PREFERRED);
+
 // A shadow root handed to `rove` is asked too, and has no `matches`.
 const rootTest = ({ root }: RovingTabindexOptions): IsRoot =>
   root ? (element) => !!element.matches?.(root) : attributeRoot;
@@ -51,6 +56,14 @@ const skipTest = ({ skip }: RovingTabindexOptions): IsSkipped => {
   if (!skip) return attributeSkip;
 
   return typeof skip === 'string' ? (element) => element.matches(skip) : skip;
+};
+
+const preferredTest = ({ preferred }: RovingTabindexOptions): IsPreferred => {
+  if (!preferred) return attributePreferred;
+
+  return typeof preferred === 'string'
+    ? (item) => item.matches(preferred)
+    : preferred;
 };
 
 const rovingTest = ({ rovingTabindex }: RovingTabindexOptions): IsRoving =>
@@ -133,12 +146,15 @@ export const walkOn = (
  * unconditional. A `to` refusing focus (inert, hidden) gets its stop put back
  * and the walk goes on via `retarget`.
  */
-const land = <Action extends string>(
-  { e, action, from, to, retarget, onMove }: MoveArgs<Action>,
+const land = <Action extends string, Fields extends object>(
+  { e, action, from, to, retarget, fields, onMove }: MoveArgs<Action, Fields>,
   isRoving: IsRoving,
   isNavigable: (item: Element) => boolean,
   stopSource: (to: Element) => Element | null,
-): ActionResult<Action> => {
+): ActionResult<Action> & Fields => {
+  // Left out only where `Fields` is its default, so nothing is missing.
+  const extra = fields as Fields;
+
   e?.preventDefault();
 
   let refused: Set<Element> | undefined;
@@ -156,7 +172,7 @@ const land = <Action extends string>(
 
     // `focus()` fails silently.
     if (holdsFocus(to)) {
-      const move = { action, from, to };
+      const move = { action, from, to, ...extra };
       onMove?.(move);
 
       return move;
@@ -171,13 +187,14 @@ const land = <Action extends string>(
     to = retarget((item) => !passed.has(item) && isNavigable(item));
   }
 
-  return { action, from, to: null };
+  return { action, from, to: null, ...extra };
 };
 
 type Readings = {
   isRoot: IsRoot;
   readItems: ReadItems;
   isRoving: IsRoving;
+  isPreferred: IsPreferred;
   isNavigable: (item: Element) => boolean;
   holdsStop: (item: Element) => boolean;
   of: (root: Element | ShadowRoot) => Group;
@@ -197,6 +214,7 @@ class ResolvedGroup implements Group {
   private owned: Element[] | undefined = undefined;
   private shared: Element[] | undefined = undefined;
   private holder: Element | null | undefined = undefined;
+  private preference: Element | null | undefined = undefined;
 
   constructor(root: Element | ShadowRoot, readings: Readings) {
     // A shadow root is read as a root with no attributes.
@@ -248,11 +266,26 @@ class ResolvedGroup implements Group {
     return this.holder;
   }
 
+  get preferred() {
+    if (this.preference === undefined) {
+      const { isPreferred } = this.readings;
+
+      this.preference =
+        this.roving.find(
+          (item) => this.isNavigable(item) && isPreferred(item),
+        ) ?? null;
+    }
+
+    return this.preference;
+  }
+
   placeStop(stop: Element | null) {
     placeStop(this.roving, stop);
   }
 
-  move<Action extends string>(move: MoveArgs<Action>): ActionResult<Action> {
+  move<Action extends string, Fields extends object = object>(
+    move: MoveArgs<Action, Fields>,
+  ): ActionResult<Action> & Fields {
     const { isRoving, isNavigable } = this.readings;
 
     return land(move, isRoving, isNavigable, (to) =>
@@ -260,7 +293,9 @@ class ResolvedGroup implements Group {
     );
   }
 
-  cross<Action extends string>(move: MoveArgs<Action>): ActionResult<Action> {
+  cross<Action extends string, Fields extends object = object>(
+    move: MoveArgs<Action, Fields>,
+  ): ActionResult<Action> & Fields {
     const { isRoving, isNavigable } = this.readings;
 
     return land(move, isRoving, isNavigable, () => this.stop);
@@ -286,11 +321,13 @@ const createReader = (
   readItems: ReadItems,
   isSkipped: IsSkipped,
   isRoving: IsRoving,
+  isPreferred: IsPreferred,
 ): GroupReader => {
   const readings: Readings = {
     isRoot,
     readItems,
     isRoving,
+    isPreferred,
     isNavigable: (item) => !isDisabled(item) && !isSkipped(item),
     holdsStop: (item) =>
       isRoving(item) && item.getAttribute('tabindex') === '0',
@@ -307,18 +344,20 @@ const createReader = (
   };
 };
 
-// Shared by every call that names none of the four readings.
+// Shared by every call that names none of the five readings.
 const attributeReader = createReader(
   attributeRoot,
   attributeItems,
   attributeSkip,
   attributeRoving,
+  attributePreferred,
 );
 
 export const readGroups = (options: RovingTabindexOptions): GroupReader =>
   !options.root &&
   !options.items &&
   !options.skip &&
+  !options.preferred &&
   options.rovingTabindex === undefined
     ? attributeReader
     : createReader(
@@ -326,4 +365,5 @@ export const readGroups = (options: RovingTabindexOptions): GroupReader =>
         itemsReader(options),
         skipTest(options),
         rovingTest(options),
+        preferredTest(options),
       );

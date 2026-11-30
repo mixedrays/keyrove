@@ -123,6 +123,11 @@ The boundary action from a nested root to a navigable own item of the group arou
 In keyrove, exit names this action, never the Escape key or a loss of focus.
 _Avoid_: Back out, collapse, escape
 
+**Extending move**:
+A move by a stride action made with Shift held, in a group set to extend, where each default binding also answers with Shift added. The move reports that it extends, so the widget can extend its selection from its anchor to the destination.
+In keyrove, extending changes only which combos match and what the result reports; the anchor and the range belong to the widget.
+_Avoid_: Range move, shift move, selection move
+
 **Programmatic action**:
 A stride action requested by name from code rather than by a keypress, independent of key bindings. It acts from the focused item, otherwise from the roving tab stop, otherwise as a group entry.
 In keyrove, app code that focuses an element directly makes programmatic focus, not a programmatic action.
@@ -178,8 +183,13 @@ An item that takes part in roving tabindex, whether or not it holds the roving t
 _Avoid_: Tab-stop holder, stop item
 
 **Roving tab stop**:
-The one roving item among a group's own items that Tab reaches when moving into the group. It stays on that item when focus leaves the group, so Tab returns there.
+The one roving item among a group's own items that Tab reaches when moving into the group. It travels with focus inside the group. When focus leaves, it stays on the last focused item, so Tab returns there, unless the group has a preferred item, which takes it back.
 _Avoid_: Tab entry point, anchor item
+
+**Preferred item**:
+The first navigable roving item among a group's own items that the application marks as the one the roving tab stop returns to when focus leaves the group, such as a listbox's selected option or a tab list's active tab. A group needs none.
+In keyrove, the application names it, with an attribute or a selector or predicate; keyrove reads no selection state itself.
+_Avoid_: Selected item, home item, initial item
 
 ## Typeahead
 
@@ -227,6 +237,11 @@ In keyrove, Enter and Space stay unbound, so activation keys belong to the widge
 _Avoid_: Selection, invocation
 
 **Tree navigation**:
-List navigation through a tree widget's visible rows, with branch expansion owned by the widget. The widget marks rows inside collapsed branches as skipped items.
+List navigation through a tree widget's visible rows, with branch expansion owned by the widget. The widget marks rows inside collapsed branches as skipped items, or removes them.
 In keyrove, a tree is one list, not a nested root per branch.
 _Avoid_: Hierarchical navigation, tree traversal
+
+**Branch action**:
+What a tree's left or right arrow resolves to for the focused row: expand or collapse, which the widget performs, or a move to the row's first child or parent. A row's depth, read from `aria-level` or its `role="group"` ancestors, decides which rows are its first child and its parent.
+In keyrove, a branch action is `treeBranch`'s, never a boundary action: a tree has no nested roots.
+_Avoid_: Drill-down, tree expansion, enter, exit

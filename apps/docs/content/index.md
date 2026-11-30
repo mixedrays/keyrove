@@ -373,7 +373,7 @@ Use <kbd class="kbd">↑</kbd>/<kbd class="kbd">↓</kbd> in the menu. Focus a r
 <div data-demo="tree" data-demo-label="project files"></div>
 
 ```ts selected
-import { createTypeahead, keyRove } from '@mixedrays/keyrove';
+import { createTypeahead, keyRove, treeBranch } from '@mixedrays/keyrove';
 
 const tree = document.querySelector('#files');
 const config = {
@@ -383,15 +383,17 @@ const config = {
 };
 const typeahead = createTypeahead(config);
 
-// branch is your application's expand/collapse handler.
-// The full tree example includes its implementation.
+// toggle is your code: it sets aria-expanded and shows or hides the rows.
 tree.addEventListener(
   'keydown',
-  (e) => keyRove(e, config) || typeahead(e) || branch(e),
+  (e) =>
+    keyRove(e, config) ||
+    typeahead(e) ||
+    treeBranch(e, { ...config, onToggle: toggle }),
 );
 ```
 
-Use <kbd class="kbd">→</kbd> to open a folder and <kbd class="kbd">←</kbd> to close it. Type a file name to jump. Your code opens and closes folders and sets their ARIA states.
+Use <kbd class="kbd">→</kbd> to open a folder or enter it, and <kbd class="kbd">←</kbd> to close it or go up. Type a file name to jump. Your code opens and closes folders and sets their ARIA states.
 
 [Full tree implementation](/docs/examples/tree-view#a-full-tree-view)
 

@@ -121,6 +121,7 @@ describe('keyRove', () => {
         action: 'nextRow',
         from: document.getElementById('4'),
         to: document.getElementById('7'),
+        extend: false,
       });
 
       document.getElementById('4')!.focus();
@@ -129,6 +130,7 @@ describe('keyRove', () => {
         action: 'prevRow',
         from: document.getElementById('4'),
         to: document.getElementById('1'),
+        extend: false,
       });
 
       document.getElementById('4')!.focus();
@@ -137,6 +139,7 @@ describe('keyRove', () => {
         action: 'next',
         from: document.getElementById('4'),
         to: document.getElementById('5'),
+        extend: false,
       });
 
       pressKey('ArrowLeft');
@@ -144,6 +147,7 @@ describe('keyRove', () => {
         action: 'prev',
         from: document.getElementById('5'),
         to: document.getElementById('4'),
+        extend: false,
       });
     });
 
@@ -662,6 +666,7 @@ describe('keyRove', () => {
         action: 'homeRow',
         from: document.getElementById('4'),
         to: document.getElementById('3'),
+        extend: false,
       });
 
       pressKey('End', undefined, { ctrlKey: true });
@@ -669,6 +674,7 @@ describe('keyRove', () => {
         action: 'end',
         from: document.getElementById('3'),
         to: document.getElementById('8'),
+        extend: false,
       });
     });
 

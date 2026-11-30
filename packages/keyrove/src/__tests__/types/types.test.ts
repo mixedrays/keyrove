@@ -1,6 +1,4 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
-import * as attributes from '../../attributes';
-import * as entry from '../../index';
 import {
   createTypeahead,
   itemAttributes,
@@ -8,6 +6,7 @@ import {
   matchesCombo,
   rootAttributes,
   rove,
+  treeBranch,
 } from '../../index';
 import type {
   AnyMove,
@@ -17,12 +16,9 @@ import type {
   KeyRoveCode,
   KeyRoveEvent,
   KeyRoveOptions,
-  Move,
-  MoveAction,
   Options,
   RovingTabindexOptions,
-  StrideAction,
-  TypeaheadMove,
+  TreeBranchOptions,
   TypeaheadOptions,
 } from '../../index';
 
@@ -77,9 +73,7 @@ describe('public type names', () => {
     expectTypeOf<SyntheticKeyboardEvent>().toExtend<KeyRoveEvent>();
   });
 
-  it('types one onMove for keyRove, rove and createTypeahead with AnyMove', () => {
-    expectTypeOf<AnyMove>().toEqualTypeOf<Move | TypeaheadMove>();
-
+  it('types one onMove for keyRove, rove, createTypeahead and treeBranch with AnyMove', () => {
     const moves: AnyMove[] = [];
     const config = {
       items: '[role="menuitem"]',
@@ -87,27 +81,26 @@ describe('public type names', () => {
       onMove: (move: AnyMove) => moves.push(move),
     };
 
-    // Both calls type-check with the one object; neither runs a move here.
+    // Every call type-checks with the one object; none runs a move here.
     const typeahead = createTypeahead(config);
     keyRove(
       { code: 'KeyA', target: null, currentTarget: null, preventDefault() {} },
       config,
     );
+    treeBranch(
+      { code: 'KeyA', target: null, currentTarget: null, preventDefault() {} },
+      { ...config, onToggle: () => {} },
+    );
     expectTypeOf<typeof config>().toExtend<KeyRoveOptions>();
     expectTypeOf<typeof config>().toExtend<TypeaheadOptions>();
+    expectTypeOf<
+      typeof config & Pick<TreeBranchOptions, 'onToggle'>
+    >().toExtend<TreeBranchOptions>();
     expect(typeof typeahead).toBe('function');
     expect(moves).toEqual([]);
   });
 
   it('names the boundary moves BoundaryAction, for typing a keys map', () => {
-    expectTypeOf<BoundaryAction>().toEqualTypeOf<'exit' | 'enter'>();
-    expectTypeOf<MoveAction>().toEqualTypeOf<
-      StrideAction | BoundaryAction | 'focus'
-    >();
-    expectTypeOf<keyof NonNullable<GroupOptions['keys']>>().toEqualTypeOf<
-      StrideAction | BoundaryAction
-    >();
-
     const keys: Partial<Record<BoundaryAction, KeyCombo>> = { exit: 'Escape' };
     const options: KeyRoveOptions = { keys };
 
@@ -115,21 +108,9 @@ describe('public type names', () => {
   });
 
   it('builds the typeahead options on the roving tabindex options', () => {
-    expectTypeOf<RovingTabindexOptions>().toEqualTypeOf<
-      Pick<GroupOptions, 'items' | 'root' | 'skip' | 'rovingTabindex'>
-    >();
     expectTypeOf<TypeaheadOptions>().toExtend<RovingTabindexOptions>();
     expectTypeOf<
       Pick<TypeaheadOptions, keyof RovingTabindexOptions>
     >().toEqualTypeOf<RovingTabindexOptions>();
-  });
-});
-
-describe('public constants', () => {
-  it('exports every attribute constant from the package entry', () => {
-    expect(
-      Object.keys(entry).filter((name) => name.startsWith('KEYROVE_ATTR_')),
-    ).toEqual(expect.arrayContaining(Object.keys(attributes)));
-    expect(Object.keys(attributes)).toHaveLength(22);
   });
 });

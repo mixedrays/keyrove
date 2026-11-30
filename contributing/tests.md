@@ -13,7 +13,7 @@ Run from the repo root:
 ```sh
 pnpm test           # Every workspace's tests: the library's unit suite, the docs' and the benchmark's.
 pnpm test:watch     # The library's unit suite, in watch mode.
-pnpm test:browser   # The library's browser suite, in headless Chromium.
+pnpm test:browser   # The browser suites, in headless Chromium: the library's, and React's on React 18 and 19.
 pnpm typecheck      # Every workspace, tests included.
 pnpm lint           # Formatting, with Prettier.
 ```
@@ -24,6 +24,7 @@ pnpm lint           # Formatting, with Prettier.
 | ----------------------------------- | --------------------------------------------------- | ------------------------------------------------------------ |
 | [Unit](#unit-tests)                 | `packages/keyrove/src/__tests__/<module>/*.test.ts` | Vitest, in jsdom                                             |
 | [Browser](#browser-tests)           | `packages/keyrove/browser/*.test.ts`                | Vitest's browser mode, with Playwright, in headless Chromium |
+| [React](#react-tests)               | `tests/react/*.test.tsx`                            | The same, once on React 18 and once on React 19              |
 | [Docs](#docs-tests)                 | `apps/docs/tests/*.test.ts`                         | Node's test runner                                           |
 | [Benchmark](#benchmark-tests)       | `apps/bench/tests/*.test.ts`                        | Node's test runner                                           |
 | [Types](#types-and-formatting)      | Every workspace, tests included                     | `tsc --noEmit`                                               |
@@ -59,6 +60,22 @@ pnpm --filter @mixedrays/keyrove exec vitest run --config vitest.browser.config.
 ```
 
 CI runs the suite on every pull request into `main`. Put a test there only when it needs a real browser; everything else belongs in the unit suite.
+
+## React tests
+
+`tests/react`, the private package `@mixedrays/keyrove-react-tests`, checks what the docs promise React users, in a real browser: that `onFocus` and `onFocusCapture` both pass focus to `followFocus`, and that the docs' React `Choices` recipe enters on Tab, moves with arrow keys and typeahead, keeps the stop through a re-render and repairs a removed one. The library itself has no React dependency; this package has React 18 and React 19 under the aliases `react18`, `react-dom18`, `react19` and `react-dom19`.
+
+Its `vitest.config.ts` runs every file in two projects, `react18` and `react19`, each aliasing `react` and `react-dom` to its version, and a test checks that each project runs the React it names. Like the docs site, it imports `@mixedrays/keyrove` from the library's source, not `dist`, so it needs no build. `testUtils.ts` renders each component after a `#before` button inside `act`, and unmounts it after each test.
+
+`pnpm test:browser` runs it after the library's browser suite, so CI runs it too, with the same Chromium.
+
+```sh
+pnpm --filter @mixedrays/keyrove-react-tests test:browser                            # Both React versions.
+pnpm --filter @mixedrays/keyrove-react-tests exec vitest run --project react18       # One version.
+pnpm --filter @mixedrays/keyrove-react-tests exec vitest run focus.test.tsx          # One file.
+```
+
+Put a test here only when it needs React; a behavior of the library alone belongs in the unit or browser suite.
 
 ## Docs tests
 

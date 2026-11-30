@@ -4,10 +4,13 @@ import {
   KEYROVE_ATTR_ROOT,
   KEYROVE_ATTR_SKIP,
   type GroupOptions,
+  captureFocus,
   createTypeahead,
   followFocus,
+  initRovingTabindex,
   keyRove,
   matchesCombo,
+  treeBranch,
 } from '@mixedrays/keyrove';
 
 import { demoDefinition, type DemoExtra } from '../build/demo-definitions.ts';
@@ -27,6 +30,7 @@ const wireSelection = (
   signal: AbortSignal,
 ): Handler => {
   const OPTION = '[role="option"]';
+  const config = { preferred: '[aria-selected="true"]' };
 
   const select = (option: Element) => {
     for (const each of surface.querySelectorAll(OPTION)) {
@@ -34,7 +38,12 @@ const wireSelection = (
     }
   };
 
-  surface.addEventListener('focusin', (e) => followFocus(e), { signal });
+  surface.addEventListener('focusin', (e) => followFocus(e, config), {
+    signal,
+  });
+  surface.addEventListener('focusout', (e) => followFocus(e, config), {
+    signal,
+  });
 
   surface.addEventListener(
     'click',
@@ -122,80 +131,98 @@ const wireFolds = (
 const wireTree = (
   surface: HTMLElement,
   readout: Readout,
+  group: GroupOptions,
   signal: AbortSignal,
 ): Handler => {
-  const ITEM = '[role="treeitem"]';
-
-  // An item's folder is the row just before the group around it.
-  const groupOf = (item: Element) =>
-    document.getElementById(item.getAttribute('aria-owns') ?? '');
-  const parentOf = (item: Element) =>
-    item.closest('[role="group"]')?.previousElementSibling ?? null;
-
   const toggle = (item: Element, open: boolean) => {
-    const group = groupOf(item);
-    if (!group) return;
+    const owned = document.getElementById(item.getAttribute('aria-owns') ?? '');
+    if (!owned) return;
 
     item.setAttribute('aria-expanded', String(open));
-    group.hidden = !open;
+    owned.hidden = !open;
   };
 
-  const moveTo = (from: Element | null, to: Element) => {
-    from?.setAttribute('tabindex', '-1');
-    to.setAttribute('tabindex', '0');
-    (to as HTMLElement).focus();
-  };
+  surface.addEventListener('focusin', (e) => followFocus(e, group), {
+    signal,
+  });
 
   surface.addEventListener(
     'click',
     (e) => {
-      const item = (e.target as Element).closest(ITEM);
-      if (!item) return;
+      const folder = (e.target as Element).closest('[aria-expanded]');
+      if (!folder) return;
 
-      moveTo(surface.querySelector('[tabindex="0"]'), item);
-
-      const expanded = item.getAttribute('aria-expanded');
-      if (expanded === null) return;
-
-      toggle(item, expanded === 'false');
+      const open = folder.getAttribute('aria-expanded') === 'false';
+      toggle(folder, open);
 
       // No key to name: the pointer did this one.
-      readout.widget(item, '', expanded === 'false' ? 'expanded' : 'collapsed');
+      readout.widget(folder, '', open ? 'expanded' : 'collapsed');
+    },
+    { signal },
+  );
+
+  return (e) =>
+    treeBranch(e, {
+      ...group,
+      onMove: readout.move,
+      onToggle: (item, open) => {
+        toggle(item, open);
+        readout.widget(item, keyLabel(e), open ? 'expanded' : 'collapsed');
+      },
+    });
+};
+
+/**
+ * The rearrangeable lists page's snippet made live. Alt+↑ and Alt+↓ reorder,
+ * and a click, Enter or Space moves the tool to the other list. Returns the
+ * keydown half to chain.
+ */
+const wireRearrange = (
+  surface: HTMLElement,
+  readout: Readout,
+  signal: AbortSignal,
+): Handler => {
+  const lists = surface.querySelectorAll(`[${KEYROVE_ATTR_ROOT}]`);
+
+  const move = (place: () => void) => {
+    const restore = captureFocus(surface);
+    place();
+    for (const list of lists) initRovingTabindex(list);
+    restore();
+  };
+
+  surface.addEventListener('focusin', (e) => followFocus(e), { signal });
+
+  surface.addEventListener(
+    'click',
+    (e) => {
+      const row = (e.target as Element).closest('li');
+      const other = Array.from(lists).find(
+        (list) => list !== row?.parentElement,
+      );
+      if (!row || !other) return;
+
+      move(() => other.append(row));
+
+      // No key to name: the click did this, whatever set it off.
+      readout.widget(row, '', `moved to ${other.getAttribute('aria-label')}`);
     },
     { signal },
   );
 
   return (e) => {
-    const item = (e.target as Element).closest(ITEM);
-    if (!item) return null;
+    const up = matchesCombo(e, 'alt+ArrowUp');
+    if (!up && !matchesCombo(e, 'alt+ArrowDown')) return null;
 
-    // Null on a file.
-    const expanded = item.getAttribute('aria-expanded');
-    const parent = parentOf(item);
-    const key = keyLabel(e);
-
-    if (matchesCombo(e, 'ArrowRight') && expanded === 'false') {
-      toggle(item, true);
-      readout.widget(item, key, 'expanded');
-    } else if (matchesCombo(e, 'ArrowRight') && expanded === 'true') {
-      const child = groupOf(item)?.querySelector(ITEM);
-      if (!child) return null;
-
-      moveTo(item, child);
-      readout.widget(child, key, 'moved to');
-    } else if (matchesCombo(e, 'ArrowLeft') && expanded === 'true') {
-      toggle(item, false);
-      readout.widget(item, key, 'collapsed');
-    } else if (matchesCombo(e, 'ArrowLeft') && parent) {
-      moveTo(item, parent);
-      readout.widget(parent, key, 'moved to');
-    } else {
-      return null;
-    }
+    const row = (e.target as Element).closest('li');
+    const sibling = up ? row?.previousElementSibling : row?.nextElementSibling;
+    if (!row || !sibling) return null;
 
     e.preventDefault();
+    move(() => (up ? sibling.before(row) : sibling.after(row)));
+    readout.widget(row, keyLabel(e), up ? 'moved up' : 'moved down');
 
-    return item;
+    return row;
   };
 };
 
@@ -215,8 +242,10 @@ const EXTRAS: Record<
     wireSelection(surface, readout, signal),
   folds: (surface, readout, _group, signal) =>
     wireFolds(surface, readout, signal),
-  branches: (surface, readout, _group, signal) =>
-    wireTree(surface, readout, signal),
+  branches: (surface, readout, group, signal) =>
+    wireTree(surface, readout, group, signal),
+  rearrange: (surface, readout, _group, signal) =>
+    wireRearrange(surface, readout, signal),
 };
 
 /**

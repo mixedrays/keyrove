@@ -3,6 +3,7 @@
 
 import {
   KEYROVE_ATTR_COLS,
+  KEYROVE_ATTR_EXTEND,
   KEYROVE_ATTR_FOCUS_KEY,
   KEYROVE_ATTR_LOOP,
   KEYROVE_ATTR_ORIENTATION,
@@ -42,7 +43,7 @@ const boxOf = (root: Element): Element =>
 
 // `dir` first, as the DOM resolves it and jsdom can read it; `dir="auto"`
 // needs the browser, so it falls through to the computed style.
-const isRtl = (root: Element): boolean => {
+export const isRtl = (root: Element): boolean => {
   const box = boxOf(root);
   const dir = box.closest('[dir]')?.getAttribute('dir')?.toLowerCase();
 
@@ -214,5 +215,7 @@ export const readConfig = (
     pageLength:
       count(options.pageLength) ??
       parseAttributeInt(group.root, KEYROVE_ATTR_PAGE_LENGTH, 10),
+    extend:
+      options.extend ?? hasEnabledAttribute(group.root, KEYROVE_ATTR_EXTEND),
   };
 };

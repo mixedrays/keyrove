@@ -90,6 +90,7 @@ export const rove = (
     from,
     to: target,
     retarget,
+    fields: { extend: false },
     onMove: options.onMove,
   });
 };

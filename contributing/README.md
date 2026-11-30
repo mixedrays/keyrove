@@ -17,13 +17,14 @@ Everything you need to work on keyrove, for people and agents alike. Start with 
 
 ## The repo
 
-This repository is a pnpm monorepo. Published packages live under `packages/`; the docs site and the benchmark, which are never published, live under `apps/`.
+This repository is a pnpm monorepo. Published packages live under `packages/`; the docs site and the benchmark, which are never published, live under `apps/`, and the React tests under `tests/`.
 
-| Package                    | Path                                    | Description                                                                                                                                                            |
-| -------------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@mixedrays/keyrove`       | [packages/keyrove](../packages/keyrove) | The library, with no runtime dependencies. Published to npm. Its unit tests are in `src/__tests__` and run in jsdom; those that need a real browser are in `browser/`. |
-| `@mixedrays/keyrove-docs`  | [apps/docs](../apps/docs)               | The docs site and landing page, which also serves the live demos and the agent Markdown (`.md` twins, `llms.txt`). Not published.                                      |
-| `@mixedrays/keyrove-bench` | [apps/bench](../apps/bench)             | The browser benchmark for keyrove's keydown handling, its UI and the recorded results. Not published.                                                                  |
+| Package                          | Path                                    | Description                                                                                                                                                            |
+| -------------------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@mixedrays/keyrove`             | [packages/keyrove](../packages/keyrove) | The library, with no runtime dependencies. Published to npm. Its unit tests are in `src/__tests__` and run in jsdom; those that need a real browser are in `browser/`. |
+| `@mixedrays/keyrove-docs`        | [apps/docs](../apps/docs)               | The docs site and landing page, which also serves the live demos and the agent Markdown (`.md` twins, `llms.txt`). Not published.                                      |
+| `@mixedrays/keyrove-bench`       | [apps/bench](../apps/bench)             | The browser benchmark for keyrove's keydown handling, its UI and the recorded results. Not published.                                                                  |
+| `@mixedrays/keyrove-react-tests` | [tests/react](../tests/react)           | Browser tests for the React wiring the docs show, run on React 18 and React 19. Not published. See [tests.md](tests.md#react-tests).                                   |
 
 - `.github/workflows`: CI, the docs deploy and the release.
 - `.agents`: the pr-creator agent and the `pr` and `unslop` skills. `.claude` links to them.
@@ -44,7 +45,7 @@ Run scripts from the repo root:
 | `pnpm dev`            | Starts the docs site on a local dev server.                     |
 | `pnpm test`           | Runs the test suite across the workspace.                       |
 | `pnpm test:watch`     | Runs the library tests in watch mode.                           |
-| `pnpm test:browser`   | Runs the library's browser tests in headless Chromium.          |
+| `pnpm test:browser`   | Runs the browser tests, React's too, in headless Chromium.      |
 | `pnpm lint`           | Checks formatting across the workspace with Prettier.           |
 | `pnpm format`         | Rewrites files to Prettier style.                               |
 | `pnpm build`          | Builds every package.                                           |

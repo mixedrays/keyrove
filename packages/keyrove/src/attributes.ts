@@ -2,6 +2,7 @@
 // minifier renames constants but never object keys.
 export const KEYROVE_ATTR_ITEM = 'data-keyrove-item';
 export const KEYROVE_ATTR_SKIP = 'data-keyrove-skip';
+export const KEYROVE_ATTR_PREFERRED = 'data-keyrove-preferred';
 export const KEYROVE_ATTR_ROOT = 'data-keyrove-root';
 export const KEYROVE_ATTR_NEXT_KEY = 'data-keyrove-next-key';
 export const KEYROVE_ATTR_PREV_KEY = 'data-keyrove-prev-key';
@@ -20,5 +21,6 @@ export const KEYROVE_ATTR_PAGE_LENGTH = 'data-keyrove-page-length';
 export const KEYROVE_ATTR_COLS = 'data-keyrove-cols';
 export const KEYROVE_ATTR_ROVING_TABINDEX = 'data-keyrove-roving-tabindex';
 export const KEYROVE_ATTR_LOOP = 'data-keyrove-loop';
+export const KEYROVE_ATTR_EXTEND = 'data-keyrove-extend';
 export const KEYROVE_ATTR_ORIENTATION = 'data-keyrove-orientation';
 export const KEYROVE_ATTR_TYPEAHEAD = 'data-keyrove-typeahead';
