@@ -1,15 +1,8 @@
-/**
- * Attribute names keyrove reads from the DOM, one constant per attribute.
- *
- * Flat constants rather than a map keyed by role, for the bundle: a bundler
- * drops the constants a build never reads, and a minifier renames a constant
- * but never an object key, so a map would ship every name and every key to
- * every consumer. These are public surface — `index.ts` exports them — and
- * have a module of their own so the group layer and the typeahead handler can
- * read them without importing the handler.
- */
+// Flat constants rather than a map: a bundler drops unused constants, and a
+// minifier renames constants but never object keys.
 export const KEYROVE_ATTR_ITEM = 'data-keyrove-item';
 export const KEYROVE_ATTR_SKIP = 'data-keyrove-skip';
+export const KEYROVE_ATTR_PREFERRED = 'data-keyrove-preferred';
 export const KEYROVE_ATTR_ROOT = 'data-keyrove-root';
 export const KEYROVE_ATTR_NEXT_KEY = 'data-keyrove-next-key';
 export const KEYROVE_ATTR_PREV_KEY = 'data-keyrove-prev-key';
@@ -28,5 +21,6 @@ export const KEYROVE_ATTR_PAGE_LENGTH = 'data-keyrove-page-length';
 export const KEYROVE_ATTR_COLS = 'data-keyrove-cols';
 export const KEYROVE_ATTR_ROVING_TABINDEX = 'data-keyrove-roving-tabindex';
 export const KEYROVE_ATTR_LOOP = 'data-keyrove-loop';
+export const KEYROVE_ATTR_EXTEND = 'data-keyrove-extend';
 export const KEYROVE_ATTR_ORIENTATION = 'data-keyrove-orientation';
 export const KEYROVE_ATTR_TYPEAHEAD = 'data-keyrove-typeahead';

@@ -10,8 +10,20 @@ import type {
   StrideAction,
 } from '../../types';
 
-const LIST: Layout = { kind: 'list', cols: 1, horizontal: false, loop: false };
-const GRID: Layout = { kind: 'grid', cols: 3, horizontal: true, loop: false };
+const LIST: Layout = {
+  kind: 'list',
+  cols: 1,
+  orientation: 'vertical',
+  loop: false,
+};
+const GRID: Layout = {
+  kind: 'grid',
+  cols: 3,
+  orientation: 'horizontal',
+  loop: false,
+};
+
+const BOTH: Layout = { ...LIST, orientation: 'both' };
 
 type Explicit = Partial<Record<StrideAction | BoundaryAction, string>>;
 
@@ -58,9 +70,24 @@ describe('buildBindings', () => {
     });
 
     it('binds a horizontal list, LTR', () => {
-      expect(build({ layout: { ...LIST, horizontal: true } })).toEqual([
-        { combo: 'ArrowLeft', intent: 'prev', enters: true },
-        { combo: 'ArrowRight', intent: 'next', enters: true },
+      expect(build({ layout: { ...LIST, orientation: 'horizontal' } })).toEqual(
+        [
+          { combo: 'ArrowLeft', intent: 'prev', enters: true },
+          { combo: 'ArrowRight', intent: 'next', enters: true },
+          { combo: 'Home', intent: 'home', enters: false },
+          { combo: 'End', intent: 'end', enters: false },
+          { combo: 'PageUp', intent: 'pageUp', enters: false },
+          { combo: 'PageDown', intent: 'pageDown', enters: false },
+        ],
+      );
+    });
+
+    it('binds a horizontal list, RTL — the inline arrows flip', () => {
+      expect(
+        build({ layout: { ...LIST, orientation: 'horizontal' }, rtl: true }),
+      ).toEqual([
+        { combo: 'ArrowRight', intent: 'prev', enters: true },
+        { combo: 'ArrowLeft', intent: 'next', enters: true },
         { combo: 'Home', intent: 'home', enters: false },
         { combo: 'End', intent: 'end', enters: false },
         { combo: 'PageUp', intent: 'pageUp', enters: false },
@@ -68,12 +95,21 @@ describe('buildBindings', () => {
       ]);
     });
 
-    it('binds a horizontal list, RTL — the inline arrows flip', () => {
-      expect(
-        build({ layout: { ...LIST, horizontal: true }, rtl: true }),
-      ).toEqual([
-        { combo: 'ArrowRight', intent: 'prev', enters: true },
-        { combo: 'ArrowLeft', intent: 'next', enters: true },
+    it('binds a list in both orientations, LTR — the block arrow first', () => {
+      expect(build({ layout: BOTH })).toEqual([
+        { combo: 'ArrowUp, ArrowLeft', intent: 'prev', enters: true },
+        { combo: 'ArrowDown, ArrowRight', intent: 'next', enters: true },
+        { combo: 'Home', intent: 'home', enters: false },
+        { combo: 'End', intent: 'end', enters: false },
+        { combo: 'PageUp', intent: 'pageUp', enters: false },
+        { combo: 'PageDown', intent: 'pageDown', enters: false },
+      ]);
+    });
+
+    it('binds a list in both orientations, RTL — only the inline arrows flip', () => {
+      expect(build({ layout: BOTH, rtl: true })).toEqual([
+        { combo: 'ArrowUp, ArrowRight', intent: 'prev', enters: true },
+        { combo: 'ArrowDown, ArrowLeft', intent: 'next', enters: true },
         { combo: 'Home', intent: 'home', enters: false },
         { combo: 'End', intent: 'end', enters: false },
         { combo: 'PageUp', intent: 'pageUp', enters: false },
@@ -305,6 +341,11 @@ describe('buildBindings', () => {
     it.each([
       ['a list', LIST, ['next', 'prev', 'home', 'end', 'pageUp', 'pageDown']],
       [
+        'a list in both orientations',
+        BOTH,
+        ['next', 'prev', 'home', 'end', 'pageUp', 'pageDown'],
+      ],
+      [
         'a grid',
         GRID,
         [
@@ -346,7 +387,7 @@ describe('buildBindings', () => {
       const rtl = vi.fn(() => true);
       const bindings = buildBindings({
         explicit: lookup({ next: 'none' }),
-        layout: { ...LIST, horizontal: true },
+        layout: { ...LIST, orientation: 'horizontal' },
         rtl,
       });
 
@@ -398,6 +439,20 @@ describe('buildBindings', () => {
       expect(rtl).toHaveBeenCalledTimes(1);
     });
 
+    it('reads direction for a list in both orientations only while next or prev is unbound', () => {
+      const rtl = vi.fn(() => true);
+
+      buildBindings({
+        explicit: lookup({ next: 'KeyJ', prev: 'KeyK' }),
+        layout: BOTH,
+        rtl,
+      });
+      expect(rtl).not.toHaveBeenCalled();
+
+      buildBindings({ explicit: lookup({ prev: 'KeyK' }), layout: BOTH, rtl });
+      expect(rtl).toHaveBeenCalledTimes(1);
+    });
+
     it('looks up only the moves the layout has, and the boundary moves', () => {
       const explicit = vi.fn(lookup({}));
 
@@ -437,6 +492,63 @@ describe('buildBindings', () => {
         { combo: 'Escape', intent: 'exit', enters: false },
         { combo: 'Enter, ArrowRight', intent: 'enter', enters: false },
       ]);
+    });
+  });
+
+  describe('extend', () => {
+    it('adds Shift to every default of a vertical list, and Ctrl+Shift to its ends', () => {
+      expect(combos(build({ extend: true }))).toEqual([
+        'ArrowUp, shift+ArrowUp',
+        'ArrowDown, shift+ArrowDown',
+        'Home, shift+Home, shift+ctrl+Home',
+        'End, shift+End, shift+ctrl+End',
+        'PageUp, shift+PageUp',
+        'PageDown, shift+PageDown',
+      ]);
+    });
+
+    it('adds Shift to the flipped arrows of a horizontal list, RTL', () => {
+      expect(
+        combos(
+          build({
+            extend: true,
+            layout: { ...LIST, orientation: 'horizontal' },
+            rtl: true,
+          }),
+        ).slice(0, 2),
+      ).toEqual(['ArrowRight, shift+ArrowRight', 'ArrowLeft, shift+ArrowLeft']);
+    });
+
+    it('adds Shift to all four arrows of a list in both orientations', () => {
+      expect(combos(build({ extend: true, layout: BOTH })).slice(0, 2)).toEqual(
+        [
+          'ArrowUp, ArrowLeft, shift+ArrowUp, shift+ArrowLeft',
+          'ArrowDown, ArrowRight, shift+ArrowDown, shift+ArrowRight',
+        ],
+      );
+    });
+
+    it('adds Shift to every default of a grid', () => {
+      expect(combos(build({ extend: true, layout: GRID }))).toEqual([
+        'ArrowLeft, shift+ArrowLeft',
+        'ArrowRight, shift+ArrowRight',
+        'ArrowUp, shift+ArrowUp',
+        'ArrowDown, shift+ArrowDown',
+        'Home, shift+Home',
+        'End, shift+End',
+        'ctrl+Home, shift+ctrl+Home',
+        'ctrl+End, shift+ctrl+End',
+        'PageUp, shift+PageUp',
+        'PageDown, shift+PageDown',
+      ]);
+    });
+
+    it('leaves explicit bindings literal', () => {
+      expect(
+        build({ extend: true, explicit: { next: 'KeyJ', exit: 'Escape' } })
+          .filter(({ intent }) => intent === 'next' || intent === 'exit')
+          .map(({ combo }) => combo),
+      ).toEqual(['KeyJ', 'Escape']);
     });
   });
 });
@@ -482,6 +594,13 @@ describe('findBinding', () => {
 
   it('leaves the layout unread for a press no move could claim', () => {
     const { binding, readLayout } = find(press('KeyQ'));
+
+    expect(binding).toBeUndefined();
+    expect(readLayout).not.toHaveBeenCalled();
+  });
+
+  it('leaves the layout of a list in both orientations unread for a press no move could claim', () => {
+    const { binding, readLayout } = find(press('KeyQ'), { layout: BOTH });
 
     expect(binding).toBeUndefined();
     expect(readLayout).not.toHaveBeenCalled();
@@ -547,7 +666,10 @@ describe('findBinding', () => {
     const setups: FindOverrides[] = [
       {},
       { layout: GRID },
-      { layout: { ...LIST, horizontal: true }, rtl: true },
+      { layout: { ...LIST, orientation: 'horizontal' }, rtl: true },
+      { layout: BOTH },
+      { layout: BOTH, rtl: true },
+      { layout: BOTH, explicit: { next: 'none', prev: 'KeyK' }, rtl: true },
       { explicit: { next: 'KeyJ', prev: 'none', nextRow: 'KeyN' } },
       { explicit: { home: 'ctrl+Home', exit: 'Escape' }, layout: GRID },
       { focus: [{ combo: 'ArrowDown', target }] },

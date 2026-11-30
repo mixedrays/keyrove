@@ -3,36 +3,15 @@ import {
   followFocus,
   keyRove,
   KEYROVE_ATTR_ITEM,
-  KEYROVE_ATTR_ROOT,
   KEYROVE_ATTR_ROVING_TABINDEX,
   KEYROVE_ATTR_SKIP,
 } from '../../index';
 import type { RovingTabindexOptions } from '../../index';
+import { byId, item, nestedRoot, tabindexes } from './testUtils';
 
 afterEach(() => {
   document.body.innerHTML = '';
 });
-
-type Spec = { tabindex?: string; roving?: boolean };
-
-/** A roving item: `tabindex="-1"` unless the spec says otherwise. */
-const item = (id: string, { tabindex = '-1', roving = true }: Spec = {}) => {
-  const el = document.createElement('button');
-  el.id = id;
-  el.setAttribute(KEYROVE_ATTR_ITEM, 'true');
-  if (roving) el.setAttribute(KEYROVE_ATTR_ROVING_TABINDEX, 'true');
-  el.setAttribute('tabindex', tabindex);
-
-  return el;
-};
-
-const nestedRoot = (...children: Element[]) => {
-  const root = document.createElement('div');
-  root.setAttribute(KEYROVE_ATTR_ROOT, '');
-  root.append(...children);
-
-  return root;
-};
 
 /**
  * A group listening for focusin, as a page wires it: one listener on the
@@ -49,11 +28,6 @@ const listen = (children: Element[], options?: RovingTabindexOptions) => {
 
   return { root, results };
 };
-
-const byId = (id: string) => document.getElementById(id)!;
-
-const tabindexes = (...ids: string[]) =>
-  Object.fromEntries(ids.map((id) => [id, byId(id).getAttribute('tabindex')]));
 
 describe('followFocus', () => {
   it('moves the stop to an item focused without a key: a click, or .focus()', () => {
@@ -146,7 +120,7 @@ describe('followFocus', () => {
     expect(tabindexes('a', 'plain')).toEqual({ a: '0', plain: '0' });
   });
 
-  it('is a no-op for a skipped item, which never holds the stop', () => {
+  it('is a no-op for a skipped item, which it never gives the stop', () => {
     const skipped = item('skipped');
     skipped.setAttribute(KEYROVE_ATTR_SKIP, '');
     const { results } = listen([item('a', { tabindex: '0' }), skipped]);
@@ -155,6 +129,21 @@ describe('followFocus', () => {
 
     expect(results).toEqual([null]);
     expect(tabindexes('a', 'skipped')).toEqual({ a: '0', skipped: '-1' });
+  });
+
+  it('leaves the stop on the skipped item holding it when the group has no navigable item', () => {
+    const cut = item('cut', { tabindex: '0' });
+    const copy = item('copy');
+    for (const skipped of [cut, copy]) {
+      skipped.setAttribute(KEYROVE_ATTR_SKIP, '');
+    }
+    const { results } = listen([cut, copy]);
+
+    cut.focus();
+    copy.focus();
+
+    expect(results).toEqual([null, null]);
+    expect(tabindexes('cut', 'copy')).toEqual({ cut: '0', copy: '-1' });
   });
 
   it('is a no-op for focus outside every item', () => {

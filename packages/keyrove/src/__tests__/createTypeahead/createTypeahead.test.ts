@@ -693,6 +693,59 @@ describe('createTypeahead', () => {
     });
   });
 
+  describe('a space typed mid-buffer', () => {
+    for (const matchMode of ['prefix', 'cycle'] as const) {
+      it(`is consumed when it matches nothing: ${matchMode}`, () => {
+        const now = vi.spyOn(Date, 'now');
+        const onMove = vi.fn();
+        const { results } = renderList(
+          [
+            createItem('ada', 'Ada Lovelace'),
+            createItem('alan', 'Alan Turing'),
+            createItem('grace', 'Grace Hopper'),
+          ],
+          { options: { matchMode, onMove } },
+        );
+        const grace = document.getElementById('grace');
+        document.getElementById('ada')!.focus();
+
+        now.mockReturnValue(1000);
+        pressKey('g');
+        now.mockReturnValue(1100);
+        const space = pressKey(' ', { code: 'Space' });
+
+        expect(space.defaultPrevented).toBe(true);
+        expect(results[results.length - 1]).toEqual({
+          action: 'typeahead',
+          from: grace,
+          to: null,
+        });
+        expect(activeId()).toBe('grace');
+        expect(onMove).toHaveBeenCalledOnce();
+      });
+    }
+
+    it('is consumed after an unmatched letter, which is left alone', () => {
+      const now = vi.spyOn(Date, 'now');
+      const { results } = renderList(mailbox());
+      const sent = document.getElementById('c');
+      sent!.focus();
+
+      now.mockReturnValue(1000);
+      const letter = pressKey('x');
+      now.mockReturnValue(1100);
+      const space = pressKey(' ', { code: 'Space' });
+
+      expect(letter.defaultPrevented).toBe(false);
+      expect(space.defaultPrevented).toBe(true);
+      expect(results).toEqual([
+        null,
+        { action: 'typeahead', from: sent, to: null },
+      ]);
+      expect(activeId()).toBe('c');
+    });
+  });
+
   describe('item filtering', () => {
     it('passes over items carrying the skip attribute', () => {
       renderList([
@@ -831,6 +884,7 @@ describe('createTypeahead', () => {
           action: 'next',
           from: document.getElementById('a'),
           to: document.getElementById('b'),
+          extend: false,
         },
         {
           action: 'typeahead',

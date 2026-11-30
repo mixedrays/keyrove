@@ -52,3 +52,5 @@ with it.
   configured without changing its markup.
 - [Listbox](/docs/examples/listbox) — navigation, typeahead, roving tabindex
   and selection in one widget.
+- [Rearrangeable lists](/docs/examples/rearrangeable-lists) — reorder items
+  and move them between lists, with focus staying on the item.

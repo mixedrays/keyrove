@@ -1,9 +1,6 @@
 <!--
-  Source for public/og.png — the social card, referenced as og:image by every
-  page and uploaded to GitHub as the repo's social preview.
-
-  Kept as HTML so the card can be edited and re-rendered rather than being an
-  unexplainable binary. To regenerate, from apps/docs:
+  Source for public/og.png, also the repo's GitHub social preview. To
+  regenerate, from apps/docs:
 
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
       --headless --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
@@ -11,13 +8,8 @@
 
     npx oxipng -o 4 --strip safe public/og.png
 
-  The window size is the card size: 1200x630 is what Open Graph asks for and
-  what Twitter's summary_large_image crops from.
-
-  Chrome writes the screenshot in 34 IDAT chunks at its default filtering,
-  about a quarter larger than the same pixels need. oxipng recompresses it
-  losslessly — identical image, one chunk — and stays an `npx` call rather than
-  a dependency, since this runs once a redesign and never in CI.
+  oxipng shrinks Chrome's output losslessly by about a quarter; an `npx` call,
+  not a dependency, since this runs once a redesign.
 -->
 <!doctype html>
 <meta charset="utf-8" />
@@ -80,6 +72,7 @@
     line-height: 1.45;
     color: #a1a1aa;
     max-width: 32ch;
+    text-wrap: balance;
   }
   .foot {
     display: flex;
@@ -136,8 +129,8 @@
 <div>
   <h1>Keyboard navigation that <em>behaves itself</em>.</h1>
   <p>
-    Framework-agnostic focus movement for lists, grids and trees, from data
-    attributes or a plain options object. Zero dependencies.
+    For lists, grids and trees. Configure it with data attributes or JavaScript
+    options, in any framework.
   </p>
 </div>
 <div class="foot">

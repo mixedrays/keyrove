@@ -38,8 +38,10 @@ For <kbd class="kbd">←</kbd>/<kbd class="kbd">→</kbd> navigation that follow
 It makes `ArrowRight` / `ArrowLeft` the defaults and flips them under RTL, so
 the "forward" arrow follows the text. Reach for the explicit key attributes when
 the keys are anything other than the reading-direction arrows; they win over
-orientation wherever both are set.
-[Horizontal lists](/docs/examples/horizontal-lists) shows both directions.
+orientation wherever both are set. `data-keyrove-orientation="both"` keeps
+the up and down arrows as well, for a radio group or rating.
+[Horizontal lists](/docs/examples/horizontal-lists) shows both directions and
+[all four arrows](/docs/examples/horizontal-lists#all-four-arrows).
 
 ## Any key, not a shortlist
 
@@ -92,7 +94,7 @@ name. Nothing flips under RTL, and nothing is added back for you.
 ## Modifiers
 
 Prefix the code with any of `mod+`, `ctrl+`, `alt+`, `shift+`, `meta+`; the
-longer `control`, `option`, `cmd` and `command` spell the same modifiers. `mod`
+aliases `control`, `option`, `cmd` and `command` name the same modifiers. `mod`
 is <kbd class="kbd">Cmd</kbd> on Apple platforms and <kbd class="kbd">Ctrl</kbd>
 elsewhere:
 
@@ -201,7 +203,7 @@ Each pair rebinds independently. A full vim-style grid binds all four arrows:
 </div>
 ```
 
-As always, [one keypress resolves to one action](/docs/api#precedence): bind
+[One keypress resolves to one action](/docs/api#precedence): bind
 `data-keyrove-next-key="ArrowDown"` and the default row move stands down.
 Explicit bindings are literal under RTL, too; only the
 [default arrows follow the reading direction](/docs/api#horizontal-groups-and-rtl).

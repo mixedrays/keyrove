@@ -149,7 +149,12 @@ describe('keyRove', () => {
 
       pressKey('KeyB');
 
-      const move = { action: 'focus', from: byId('a'), to: byId('b') };
+      const move = {
+        action: 'focus',
+        from: byId('a'),
+        to: byId('b'),
+        extend: false,
+      };
       expect(results).toEqual([move]);
       expect(onMove).toHaveBeenCalledWith(move);
     });
@@ -166,7 +171,9 @@ describe('keyRove', () => {
       pressKey('KeyB', container);
 
       expect(activeId()).toBe('b');
-      expect(results).toEqual([{ action: 'focus', from: null, to: byId('b') }]);
+      expect(results).toEqual([
+        { action: 'focus', from: null, to: byId('b'), extend: false },
+      ]);
     });
 
     it('is a consumed no-op when the item already holds focus', () => {
@@ -182,7 +189,9 @@ describe('keyRove', () => {
 
       expect(activeId()).toBe('b');
       expect(event.defaultPrevented).toBe(true);
-      expect(results).toEqual([{ action: 'focus', from: byId('b'), to: null }]);
+      expect(results).toEqual([
+        { action: 'focus', from: byId('b'), to: null, extend: false },
+      ]);
       expect(onMove).not.toHaveBeenCalled();
     });
 
@@ -195,7 +204,7 @@ describe('keyRove', () => {
       expect(activeId()).toBe('drafts');
       expect(event.defaultPrevented).toBe(true);
       expect(results).toEqual([
-        { action: 'focus', from: byId('right'), to: null },
+        { action: 'focus', from: byId('right'), to: null, extend: false },
       ]);
     });
   });
@@ -352,7 +361,12 @@ describe('keyRove', () => {
       expect(activeId()).toBe('left');
       // from is the sibling that contained focus, not the row inside it
       expect(results).toEqual([
-        { action: 'focus', from: byId('right'), to: byId('left') },
+        {
+          action: 'focus',
+          from: byId('right'),
+          to: byId('left'),
+          extend: false,
+        },
       ]);
     });
 
@@ -414,7 +428,12 @@ describe('keyRove', () => {
 
       const event = pressKey('KeyB', undefined, CHORD);
 
-      const move = { action: 'focus', from: null, to: byId('right') };
+      const move = {
+        action: 'focus',
+        from: null,
+        to: byId('right'),
+        extend: false,
+      };
       expect(activeId()).toBe('right');
       expect(event.defaultPrevented).toBe(true);
       expect(results).toEqual([move]);
@@ -442,6 +461,7 @@ describe('keyRove', () => {
         action: 'next',
         from: byId('drafts'),
         to: null,
+        extend: false,
       });
     });
 
@@ -455,7 +475,7 @@ describe('keyRove', () => {
       expect(activeId()).toBe('inbox');
       expect(event.defaultPrevented).toBe(true);
       expect(results).toEqual([
-        { action: 'focus', from: byId('right'), to: null },
+        { action: 'focus', from: byId('right'), to: null, extend: false },
       ]);
       expect(onMove).not.toHaveBeenCalled();
     });
@@ -468,7 +488,7 @@ describe('keyRove', () => {
 
       expect(activeId()).toBe('left');
       expect(results).toEqual([
-        { action: 'focus', from: null, to: byId('left') },
+        { action: 'focus', from: null, to: byId('left'), extend: false },
       ]);
       expect(byId('inbox').getAttribute('tabindex')).toBe('0');
       expect(byId('left').getAttribute('tabindex')).toBe('-1');

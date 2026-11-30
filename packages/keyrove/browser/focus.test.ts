@@ -108,6 +108,30 @@ describe('a roving group in the Tab order', () => {
     await tab();
     expect(activeId()).toBe('after');
   });
+
+  it('is reached by Tab with every item skipped, and arrows move nowhere', async () => {
+    mount(`
+      <div id="toolbar" data-keyrove-orientation="horizontal">
+        <button id="cut" data-keyrove-item data-keyrove-roving-tabindex data-keyrove-skip aria-disabled="true">Cut</button>
+        <button id="copy" data-keyrove-item data-keyrove-roving-tabindex data-keyrove-skip aria-disabled="true">Copy</button>
+      </div>
+    `);
+    const results = wire(byId('toolbar'));
+    initRovingTabindex(byId('toolbar'));
+    byId('before').focus();
+
+    await tab();
+    expect(activeId()).toBe('cut');
+
+    await press('{ArrowRight}');
+    expect(activeId()).toBe('cut');
+    expect(results.map(named)).toEqual([
+      { action: 'next', from: 'cut', to: null },
+    ]);
+
+    await tab();
+    expect(activeId()).toBe('after');
+  });
 });
 
 describe('focus arriving without a key', () => {
@@ -652,5 +676,30 @@ describe('layout read from the page', () => {
 
     await press('{ArrowRight}');
     expect(activeId()).toBe('c0');
+  });
+});
+
+describe('a space typed into typeahead', () => {
+  it('clicks no button when the label it extends matches nothing', async () => {
+    mount(`
+      <div id="list">
+        <button id="ada" data-keyrove-item>Ada Lovelace</button>
+        <button id="grace" data-keyrove-item>Grace Hopper</button>
+      </div>
+    `);
+    const typeahead = createTypeahead();
+    const clicked: string[] = [];
+    byId('list').addEventListener('keydown', (e) => keyRove(e) || typeahead(e));
+    byId('list').addEventListener('click', (e) =>
+      clicked.push((e.target as Element).id),
+    );
+    byId('ada').focus();
+
+    await press(' ');
+    expect(clicked).toEqual(['ada']);
+
+    await press('g ');
+    expect(activeId()).toBe('grace');
+    expect(clicked).toEqual(['ada']);
   });
 });

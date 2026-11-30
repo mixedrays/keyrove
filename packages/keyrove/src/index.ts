@@ -3,7 +3,9 @@ export { createTypeahead } from './createTypeahead.js';
 export { rootAttributes, itemAttributes } from './attributeBuilders.js';
 export { followFocus } from './followFocus.js';
 export { initRovingTabindex } from './initRovingTabindex.js';
+export { captureFocus } from './captureFocus.js';
 export { rove } from './rove.js';
+export { treeBranch } from './treeBranch.js';
 export { matchesCombo, toggleTabIndex } from './utils.js';
 // Every `KEYROVE_ATTR_*` constant: the module holds nothing else.
 export * from './attributes.js';
@@ -28,6 +30,9 @@ export type {
   RootAttributes,
   RovingTabindexOptions,
   StrideAction,
+  TreeBranchMove,
+  TreeBranchOptions,
+  TreeBranchResult,
   TypeaheadMove,
   TypeaheadOptions,
   TypeaheadResult,

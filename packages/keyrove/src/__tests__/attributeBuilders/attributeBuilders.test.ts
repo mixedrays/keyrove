@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, expectTypeOf, it } from 'vitest';
 import {
   createTypeahead,
+  initRovingTabindex,
   itemAttributes,
   keyRove,
   rootAttributes,
@@ -79,10 +80,25 @@ describe('attribute builders', () => {
     });
   });
 
+  it('serializes the both orientation', () => {
+    expect(rootAttributes({ orientation: 'both' })).toEqual({
+      'data-keyrove-root': 'true',
+      'data-keyrove-orientation': 'both',
+    });
+  });
+
+  it('serializes extend', () => {
+    expect(rootAttributes({ extend: true })).toEqual({
+      'data-keyrove-root': 'true',
+      'data-keyrove-extend': 'true',
+    });
+  });
+
   it('serializes item settings, including false and empty labels', () => {
     expect(
       itemAttributes({
         skip: false,
+        preferred: true,
         rovingTabindex: true,
         focusKey: 'ctrl+KeyE, KeyF',
         typeahead: '',
@@ -90,6 +106,7 @@ describe('attribute builders', () => {
     ).toEqual({
       'data-keyrove-item': 'true',
       'data-keyrove-skip': 'false',
+      'data-keyrove-preferred': 'true',
       'data-keyrove-roving-tabindex': 'true',
       'data-keyrove-focus-key': 'ctrl+KeyE, KeyF',
       'data-keyrove-typeahead': '',
@@ -115,6 +132,7 @@ describe('attribute builders', () => {
     expect(
       itemAttributes({
         skip: undefined,
+        preferred: undefined,
         rovingTabindex: undefined,
         focusKey: undefined,
         typeahead: undefined,
@@ -140,6 +158,7 @@ describe('attribute builders', () => {
     expectTypeOf<keyof ReturnType<typeof itemAttributes>>().toEqualTypeOf<
       | 'data-keyrove-item'
       | 'data-keyrove-skip'
+      | 'data-keyrove-preferred'
       | 'data-keyrove-roving-tabindex'
       | 'data-keyrove-focus-key'
       | 'data-keyrove-typeahead'
@@ -156,6 +175,8 @@ describe('attribute builders', () => {
     rootAttributes({ keys: { nextrow: 'KeyJ' } });
     // @ts-expect-error Per-item skip is a boolean, not a group selector.
     itemAttributes({ skip: '.heading' });
+    // @ts-expect-error Per-item preferred is a boolean, not a group selector.
+    itemAttributes({ preferred: '[aria-selected="true"]' });
   });
 
   it.each<{
@@ -173,6 +194,11 @@ describe('attribute builders', () => {
       config: { orientation: 'horizontal' },
       codes: ['ArrowDown', 'ArrowRight'],
       expected: [0, 1],
+    },
+    {
+      config: { orientation: 'both' },
+      codes: ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'],
+      expected: [1, 2, 1, 0],
     },
     {
       config: { cols: 3, pageLength: 1 },
@@ -272,5 +298,20 @@ describe('attribute builders', () => {
       new KeyboardEvent('keydown', { key: 'b', code: 'KeyB', bubbles: true }),
     );
     expect(document.activeElement).toBe(last);
+  });
+
+  it('reads a built preferred item as the one to hold the stop', () => {
+    const root = document.createElement('div');
+    const first = item({ rovingTabindex: true });
+    const selected = item({ rovingTabindex: true, preferred: true });
+    const off = item({ rovingTabindex: true, preferred: false });
+    off.tabIndex = 0;
+    root.append(first, selected, off);
+    document.body.append(root);
+
+    expect(initRovingTabindex(root)).toBe(selected);
+    expect([first, selected, off].map((each) => each.tabIndex)).toEqual([
+      -1, 0, -1,
+    ]);
   });
 });
