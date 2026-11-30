@@ -14,8 +14,8 @@ The widget supplies ARIA roles, selection and click handling.
 <kbd class="kbd">Tab</kbd> into it and arrow around, type a first letter to
 jump, then press <kbd class="kbd">Enter</kbd> to pick. <kbd class="kbd">Space</kbd> also selects
 when typeahead is inactive; wait 500 ms after typing to use it. Clicking picks
-too. <kbd class="kbd">Tab</kbd> away and back, and focus returns to where you
-left it.
+too. <kbd class="kbd">Tab</kbd> away and back, and focus returns to the
+selected option.
 
 <div data-demo="listbox" data-demo-label="assignee"></div>
 
@@ -29,6 +29,7 @@ import {
 
 const listbox = document.querySelector('#assignee');
 const typeahead = createTypeahead();
+const config = { preferred: '[aria-selected="true"]' };
 
 const select = (option) => {
   for (const each of listbox.querySelectorAll('[role="option"]')) {
@@ -52,7 +53,8 @@ listbox.addEventListener('keydown', (e) => {
   keyRove(e) || typeahead(e) || pick(e);
 });
 
-listbox.addEventListener('focusin', (e) => followFocus(e));
+listbox.addEventListener('focusin', (e) => followFocus(e, config));
+listbox.addEventListener('focusout', (e) => followFocus(e, config));
 
 listbox.addEventListener('click', (e) => {
   const option = e.target.closest('[role="option"]');
@@ -86,6 +88,12 @@ The readout tells selection from focus movement by its verb:
   Options rendered from data can leave the `tabindex` out and have
   `initRovingTabindex` set the stop from the selection instead:
   `initRovingTabindex(listbox, { initial: listbox.querySelector('[aria-selected="true"]') })`.
+- **Returning to the selection.** `followFocus` on `focusout`, with
+  `preferred` naming the selected option, returns the stop to it each time
+  focus leaves the list, so <kbd class="kbd">Tab</kbd> back in lands on the
+  selection, as the APG listbox pattern asks, rather than on the option you
+  last arrowed to. See
+  [returning to the selected item](/docs/examples/roving-tabindex#returning-to-the-selected-item).
 - **Typeahead.** `createTypeahead()` second in the chain, after navigation and
   before the widget's own keys, so a letter jumps and a bound key never becomes
   typing. See [typeahead](/docs/examples/typeahead).
@@ -114,14 +122,15 @@ listbox.addEventListener('keydown', (e) => {
 
 Use selection on focus for cheap, reversible changes such as filtering or
 sorting. Keep explicit selection when it submits a form or loads a page.
-`onMove` covers these handlers' moves; the separate click and `focusin`
-listeners still handle pointer selection and the tab stop.
+`onMove` covers these handlers' moves; the separate click, `focusin` and
+`focusout` listeners still handle pointer selection and the tab stop.
 
 ## Variations
 
 - **Multi-select.** Add `aria-multiselectable="true"` to the list and make
   `pick` toggle the focused option's `aria-selected` instead of moving a single
-  selection. Nothing about navigation changes.
+  selection. Nothing about navigation changes, and the stop returns to the
+  first selected option.
 - **A grid of options.** `data-keyrove-cols` adds
   [grid navigation](/docs/examples/grid). For an ARIA grid, use `role="grid"`
   with rows and cells (`role="row"` and `role="gridcell"`) and implement

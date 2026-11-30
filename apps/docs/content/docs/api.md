@@ -18,7 +18,7 @@ To find a function by the job it does, see
 | [`createTypeahead(options?)`](#createtypeahead-options)                  | Creates a type-to-focus handler.                  |
 | [`matchesCombo(event, combo)`](#matchescombo-event-combo)                | Tests a key combination in your own handlers.     |
 | [`initRovingTabindex(root, options?)`](#initrovingtabindex-root-options) | Initializes or repairs a group's roving tab stop. |
-| [`followFocus(event, options?)`](#followfocus-event-options)             | Updates the roving tab stop on `focusin`.         |
+| [`followFocus(event, options?)`](#followfocus-event-options)             | Updates the roving tab stop as focus moves.       |
 | [`captureFocus(root, options?)`](#capturefocus-root-options)             | Keeps focus on an item that moves or is removed.  |
 | [`toggleTabIndex({ root, isActive })`](#toggletabindex-root-isactive)    | Deprecated. Sets one element's `tabindex`.        |
 | [`data-keyrove-*`](#attributes)                                          | Configures items and roots in markup.             |
@@ -405,6 +405,7 @@ keyRove(e, { items: '[role="menuitem"]' }); // override item lookup only
 | `keys`           | `Partial<Record<StrideAction \| BoundaryAction, KeyCombo \| 'none'>>` | the `*-key` attributes         | The [combo](#combos) or combos each move answers to: `{ next: 'ArrowDown, KeyJ' }`, or `'none'` for no key. Read move by move. Includes [`exit` and `enter`](#exit-and-enter).                    |
 | `focusKeys`      | `Record<string, string \| Element>`                                   | `data-keyrove-focus-key`       | Combo, or a list of them, → element or a selector resolved within the listener's reach: `{ 'F6, ctrl+KeyE': '#panel' }`. Replaces the attribute scan rather than adding to it.                    |
 | `skip`           | `string \| (element: Element) => boolean`                             | `data-keyrove-skip`            | Which items a move passes over: a selector, or a predicate.                                                                                                                                       |
+| `preferred`      | `string \| (item: Element) => boolean`                                | `data-keyrove-preferred`       | The item the roving stop returns to when focus leaves: a selector, or a predicate. See [`followFocus`](#followfocus-event-options).                                                               |
 | `rovingTabindex` | `boolean`                                                             | `data-keyrove-roving-tabindex` | Whether the group carries one tab stop. One boolean for the group, where the attribute is read per item.                                                                                          |
 
 `keys` falls back per action. `{ keys: { next: 'KeyJ' } }` changes only next;
@@ -574,9 +575,9 @@ const typeahead = createTypeahead(config);
 el.addEventListener('keydown', (e) => keyRove(e, config) || typeahead(e));
 ```
 
-Typeahead ignores movement options: `keys`, `cols`, `loop`, `orientation`
-and `pageLength`. Its options are captured when the handler is created;
-recreate it to change them. Item queries, skip predicates and attribute
+Typeahead ignores `preferred` and the movement options: `keys`, `cols`,
+`loop`, `orientation` and `pageLength`. Its options are captured when the
+handler is created; recreate it to change them. Item queries, skip predicates and attribute
 fallbacks still read the current DOM. The
 [complete roving setup](/docs/installation#complete-roving-setup) shows it
 beside navigation, initialization and focus tracking.
@@ -671,10 +672,10 @@ import { initRovingTabindex } from '@mixedrays/keyrove';
 initRovingTabindex(list);
 ```
 
-| Parameter | Type                                                                            | Required | Description                                                                    |
-| --------- | ------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------ |
-| `root`    | `Element \| ShadowRoot \| null \| undefined`                                    | Yes      | The group's root. Nullish returns `null`.                                      |
-| `options` | [`InitRovingTabindexOptions`](#rovingtabindexoptions-initrovingtabindexoptions) | No       | `items`, `root`, `skip` and `rovingTabindex`, plus `initial`, described below. |
+| Parameter | Type                                                                            | Required | Description                                                                                 |
+| --------- | ------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------- |
+| `root`    | `Element \| ShadowRoot \| null \| undefined`                                    | Yes      | The group's root. Nullish returns `null`.                                                   |
+| `options` | [`InitRovingTabindexOptions`](#rovingtabindexoptions-initrovingtabindexoptions) | No       | `items`, `root`, `skip`, `rovingTabindex` and `preferred`, plus `initial`, described below. |
 
 Returns the item holding the stop, or `null`.
 
@@ -685,8 +686,10 @@ keep their own stops; initialize them separately.
 The stop is chosen in this order:
 
 1. A valid `initial` item: one of the group's navigable roving items.
-2. The first navigable roving item that already has `tabindex="0"`.
-3. The first navigable roving item.
+2. The [preferred item](#followfocus-event-options), while focus is outside
+   the group. With focus inside, the stop stays with the user.
+3. The first navigable roving item that already has `tabindex="0"`.
+4. The first navigable roving item.
 
 Skipped and disabled items cannot hold the stop. All other roving items get
 `-1`, including skipped and disabled ones. Only changed attributes are written.
@@ -694,8 +697,8 @@ Skipped and disabled items cannot hold the stop. All other roving items get
 It returns `null` when no roving item is navigable. Items that aren't roving
 items keep whatever `tabindex` they have.
 
-It shares `items`, `root`, `skip` and `rovingTabindex` with the other helpers,
-so you can pass the same configuration:
+It shares `items`, `root`, `skip`, `rovingTabindex` and `preferred` with the
+other helpers, so you can pass the same configuration:
 
 ```ts
 const config = { items: '[role="menuitem"]', rovingTabindex: true };
@@ -712,18 +715,19 @@ initRovingTabindex(listbox, {
 });
 ```
 
-A valid `initial` overrides the existing stop. Pass it for first setup or an
-intentional external selection change. Omit it on routine renders to preserve
-the user's position. Null, skipped, disabled or non-roving items are ignored,
+A valid `initial` overrides the preferred item and the existing stop. Pass it
+for first setup or an intentional external selection change. Omit it on
+routine renders to preserve the user's position. Null, skipped, disabled or non-roving items are ignored,
 using the fallback order above. The
 [complete roving setup](/docs/installation#complete-roving-setup) shows where
 each call belongs.
 
 ## followFocus(event, options?)
 
-Updates a roving group's tab stop when focus enters an item, including clicks,
-programmatic focus and <kbd class="kbd">Tab</kbd> entering a control inside an item. Attach it to
-`focusin` so returning with <kbd class="kbd">Tab</kbd> reaches the most recently focused item:
+Updates a roving group's tab stop as focus moves. Attach it to `focusin` so
+the stop follows focus that keyrove did not move: clicks, programmatic focus
+and <kbd class="kbd">Tab</kbd> entering a control inside an item. Returning
+with <kbd class="kbd">Tab</kbd> then reaches the most recently focused item:
 
 ```ts
 import { followFocus, keyRove } from '@mixedrays/keyrove';
@@ -732,12 +736,22 @@ list.addEventListener('keydown', (e) => keyRove(e));
 list.addEventListener('focusin', (e) => followFocus(e));
 ```
 
-| Parameter | Type                                                                        | Required | Description                                   |
-| --------- | --------------------------------------------------------------------------- | -------- | --------------------------------------------- |
-| `event`   | `Pick<KeyRoveEvent, 'target' \| 'currentTarget'>`                           | Yes      | The `focusin` event.                          |
-| `options` | [`RovingTabindexOptions`](#rovingtabindexoptions-initrovingtabindexoptions) | No       | `items`, `root`, `skip` and `rovingTabindex`. |
+Attach it to `focusout` as well to return the stop to a preferred item, such
+as the selected option, each time focus leaves the group:
 
-Returns the item now holding the stop, or `null`.
+```ts
+const config = { preferred: '[aria-selected="true"]' };
+
+list.addEventListener('focusin', (e) => followFocus(e, config));
+list.addEventListener('focusout', (e) => followFocus(e, config));
+```
+
+| Parameter | Type                                                                                                       | Required | Description                                                                                              |
+| --------- | ---------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------- |
+| `event`   | `Pick<KeyRoveEvent, 'target' \| 'currentTarget'> & { relatedTarget?: EventTarget \| null; type?: string }` | Yes      | The `focusin` or `focusout` event. React's `onBlur` counts as `focusout`; no `type` counts as `focusin`. |
+| `options` | [`RovingTabindexOptions`](#rovingtabindexoptions-initrovingtabindexoptions)                                | No       | `items`, `root`, `skip`, `rovingTabindex` and `preferred`.                                               |
+
+On `focusin`, it returns the item now holding the stop, or `null`.
 
 - The item is found the way a keypress finds its position: the nearest
   [root](#roots) above the target, and the item of its group holding focus.
@@ -752,9 +766,30 @@ Returns the item now holding the stop, or `null`.
 - Only attributes that change are written. After one of keyRove's own moves,
   which has already carried the stop, the `focusin` it causes writes nothing.
 
-It returns `null` when focus is in no item that carries one. See the
-[complete roving setup](/docs/installation#complete-roving-setup) for all
-the helpers wired together.
+It returns `null` when focus is in no item that carries one.
+
+On `focusout`, each group that focus leaves gives its stop to its preferred
+item. It returns the preferred item of the innermost group that focus left, or
+`null` when none has one.
+
+- The preferred item is the group's first navigable roving item that matches
+  the `preferred` option, or carries `data-keyrove-preferred` when the option
+  is left out. Skipped, disabled and non-roving matches, and a nested root's
+  items, are passed over. With several matches, as in a multi-select
+  listbox, the first in the item sequence wins.
+- The walk starts at the nearest root above the target and goes outward, as
+  far as the listener's element, while each root does not contain the
+  event's `relatedTarget`. Focus moving between items, or from an item into a
+  nested root inside the group, changes nothing.
+- When `relatedTarget` is `null`, focus counts as leaving unless the root
+  still holds it. A click on something that can't take focus returns the
+  stop; the window losing focus, which leaves focus on the item, doesn't.
+- A group with no preferred item keeps its stop, and focus never moves.
+
+See the [complete roving setup](/docs/installation#complete-roving-setup) for
+all the helpers wired together, and
+[returning to the selected item](/docs/examples/roving-tabindex#returning-to-the-selected-item)
+for a preferred item at work.
 
 ## captureFocus(root, options?)
 
@@ -911,6 +946,7 @@ On an item:
 | `data-keyrove-item`            | Marks an element as navigable. It is the position whenever focus is anywhere inside it.                                                                                                                                            |
 | `data-keyrove-skip`            | Passed over when moving; keeps its place in the sequence. A disabled element, carrying `disabled` or inside a `<fieldset disabled>`, is excluded too, but leaves the sequence entirely, so in a grid it shifts the cells after it. |
 | `data-keyrove-roving-tabindex` | Moves the `tabindex="0"` tab stop along with focus.                                                                                                                                                                                |
+| `data-keyrove-preferred`       | The item the roving stop returns to when focus leaves the group, such as the selected option. See [`followFocus`](#followfocus-event-options).                                                                                     |
 | `data-keyrove-focus-key`       | [Combo](#combos) that focuses this element from anywhere under the listener, e.g. `ctrl+shift+KeyE`. Works without `data-keyrove-item`, too.                                                                                       |
 | `data-keyrove-typeahead`       | Label for [type-to-focus](#createtypeahead-options), when the item's own text is not it.                                                                                                                                           |
 
@@ -937,8 +973,9 @@ On the root, read on every keypress:
 | `data-keyrove-enter-key`     | —                                                                               | From the focused item into the root nested inside it.                                                                                                                                                                       |
 
 The boolean attributes — `data-keyrove-item`, `data-keyrove-skip`,
-`data-keyrove-roving-tabindex`, `data-keyrove-root`, and `data-keyrove-loop` —
-are enabled when bare or set to `"true"`; set one to `"false"` to disable it.
+`data-keyrove-preferred`, `data-keyrove-roving-tabindex`, `data-keyrove-root`,
+and `data-keyrove-loop` — are enabled when bare or set to `"true"`; set one
+to `"false"` to disable it.
 
 Every `*-key` attribute takes `none` as well as a combo, which leaves its move
 with no key and its default key to the browser.
@@ -982,8 +1019,8 @@ The root input shares its fields and types with `GroupOptions`. Move bindings
 accept the same combos, comma-separated lists and `'none'`. Bindings are open
 [`KeyCombo`](#keycombo) strings, as in `GroupOptions`; the builders do not
 validate their spelling.
-Per-item `skip` and `rovingTabindex` are booleans, unlike group-wide selectors
-and settings. The public input and output types are:
+Per-item `skip`, `preferred` and `rovingTabindex` are booleans, unlike
+group-wide selectors and settings. The public input and output types are:
 
 ```ts
 type RootAttributeOptions = Pick<
@@ -993,6 +1030,7 @@ type RootAttributeOptions = Pick<
 
 type ItemAttributeOptions = {
   skip?: boolean;
+  preferred?: boolean;
   rovingTabindex?: boolean;
   focusKey?: KeyCombo;
   typeahead?: string;
@@ -1001,8 +1039,9 @@ type ItemAttributeOptions = {
 // RootAttributes and ItemAttributes name the returned object types.
 ```
 
-`items`, the `root` selector, group-wide `skip` and `rovingTabindex`, and
-`focusKeys` stay options; they have no corresponding root attribute.
+`items`, the `root` selector, group-wide `skip`, `preferred` and
+`rovingTabindex`, and `focusKeys` stay options; they have no corresponding
+root attribute.
 
 For plain DOM code:
 
@@ -1204,6 +1243,7 @@ type GroupOptions = {
   keys?: Partial<Record<StrideAction | BoundaryAction, KeyCombo | 'none'>>;
   focusKeys?: Record<string, string | Element>;
   skip?: string | ((element: Element) => boolean);
+  preferred?: string | ((item: Element) => boolean);
   rovingTabindex?: boolean;
 };
 
@@ -1222,7 +1262,7 @@ to both `keyRove` and `createTypeahead`.
 ```ts
 type TypeaheadOptions = Pick<
   GroupOptions,
-  'items' | 'root' | 'skip' | 'rovingTabindex'
+  'items' | 'root' | 'skip' | 'rovingTabindex' | 'preferred'
 > & {
   label?: (item: Element) => string; // the text an item is matched by
   resetMs?: number; // buffer lifetime, default 500
@@ -1249,13 +1289,14 @@ type AnyMove = Move | TypeaheadMove;
 What [`followFocus`](#followfocus-event-options),
 [`captureFocus`](#capturefocus-root-options) and
 [`initRovingTabindex`](#initrovingtabindex-root-options) take: the group
-settings that decide which elements are the group's roving items, and for
-`initRovingTabindex`, the item to give the stop.
+settings that decide which elements are the group's roving items and which
+one the stop returns to, and for `initRovingTabindex`, the item to give the
+stop.
 
 ```ts
 type RovingTabindexOptions = Pick<
   GroupOptions,
-  'items' | 'root' | 'skip' | 'rovingTabindex'
+  'items' | 'root' | 'skip' | 'rovingTabindex' | 'preferred'
 >;
 
 type InitRovingTabindexOptions = RovingTabindexOptions & {

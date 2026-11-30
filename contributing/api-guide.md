@@ -22,6 +22,7 @@ Rules every public function, option and attribute follows, current and future. "
 | A key that focuses one element     | `focusKeys`, and `data-keyrove-focus-key` on the element    |
 | The text an item is matched by     | `label`, and `data-keyrove-typeahead` on the item           |
 | The item to hold the stop first    | `initial`                                                   |
+| The item the stop returns to       | `preferred`, and `data-keyrove-preferred` on the item       |
 | Focus moved                        | `onMove`                                                    |
 | A move with no key                 | `'none'` (§9)                                               |
 
@@ -77,7 +78,7 @@ type Result =
 
 Declare these once, in `types.ts`, with JSDoc, and build the rest from them with `Pick` and `&`.
 
-- **`RovingTabindexOptions`** (`items`, `root`, `skip`, `rovingTabindex`) decides a group's items. Every function takes it, so one object configures all of them.
+- **`RovingTabindexOptions`** (`items`, `root`, `skip`, `rovingTabindex`, `preferred`) decides a group's items, and which one the stop returns to. Every function takes it, so one object configures all of them.
 - **`GroupOptions`** adds the layout and the keys: `cols`, `loop`, `orientation`, `pageLength`, `keys`, `focusKeys`.
 - **`KeyRoveOptions`** adds `onMove`, for `keyRove` and `rove`. `TypeaheadOptions` and `InitRovingTabindexOptions` add their own fields to `RovingTabindexOptions`.
 - **`RootAttributeOptions` and `ItemAttributeOptions`** are the settings that can be written as attributes, on a root or on one item. The attribute builders take them.
@@ -89,7 +90,7 @@ Declare these once, in `types.ts`, with JSDoc, and build the rest from them with
 - **Each has a `KEYROVE_ATTR_<NAME>` constant** in `attributes.ts`, flat rather than a map, so a bundler drops the unused ones. Code reads attributes through the constants, never a string literal.
 - **Values are strings.** A bare attribute is on, and only `"false"` turns it off. A count below 1 falls back to its default. The builders write `"true"` or `"false"` for booleans.
 - **Attributes are inputs.** keyrove never writes its own attributes, and writes no state attributes and no CSS variables.
-- **A new setting offers an attribute and an option of the same name where it can,** as `cols`, `loop`, `orientation`, `pageLength` and `keys` do. Where the two differ in name, scope or what they replace (`items`, `root`, `skip`, `rovingTabindex`, `focusKeys`, the typeahead `label`), the difference goes in the configuration differences table in `apps/docs/content/docs/attributes-and-options.md`.
+- **A new setting offers an attribute and an option of the same name where it can,** as `cols`, `loop`, `orientation`, `pageLength` and `keys` do. Where the two differ in name, scope or what they replace (`items`, `root`, `skip`, `preferred`, `rovingTabindex`, `focusKeys`, the typeahead `label`), the difference goes in the configuration differences table in `apps/docs/content/docs/attributes-and-options.md`.
 
 ## 7. Frameworks
 

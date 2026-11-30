@@ -178,8 +178,13 @@ An item that takes part in roving tabindex, whether or not it holds the roving t
 _Avoid_: Tab-stop holder, stop item
 
 **Roving tab stop**:
-The one roving item among a group's own items that Tab reaches when moving into the group. It stays on that item when focus leaves the group, so Tab returns there.
+The one roving item among a group's own items that Tab reaches when moving into the group. It travels with focus inside the group. When focus leaves, it stays on the last focused item, so Tab returns there, unless the group has a preferred item, which takes it back.
 _Avoid_: Tab entry point, anchor item
+
+**Preferred item**:
+The first navigable roving item among a group's own items that the application marks as the one the roving tab stop returns to when focus leaves the group, such as a listbox's selected option or a tab list's active tab. A group needs none.
+In keyrove, the application names it, with an attribute or a selector or predicate; keyrove reads no selection state itself.
+_Avoid_: Selected item, home item, initial item
 
 ## Typeahead
 
