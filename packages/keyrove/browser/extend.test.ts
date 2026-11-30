@@ -14,13 +14,12 @@ import {
 
 afterEach(unmount);
 
-/** Keeps the result of every press but Shift's own. */
-const wire = (root: Element) => {
+const wire = (root: HTMLElement) => {
   const results: (MoveResult | null)[] = [];
   root.addEventListener('keydown', (e) => {
-    const result = keyRove(e as KeyboardEvent, { extend: true });
+    const result = keyRove(e, { extend: true });
 
-    if ((e as KeyboardEvent).key !== 'Shift') results.push(result);
+    if (e.key !== 'Shift') results.push(result);
   });
   root.addEventListener('focusin', (e) =>
     followFocus(e, { rovingTabindex: true }),

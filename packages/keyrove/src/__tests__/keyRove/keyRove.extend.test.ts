@@ -399,7 +399,7 @@ describe('keyRove extend', () => {
       });
       byId('a').focus();
 
-      container.querySelector('#a')!.dispatchEvent(
+      byId('a').dispatchEvent(
         new KeyboardEvent('keydown', {
           key: 'S',
           code: 'KeyS',
