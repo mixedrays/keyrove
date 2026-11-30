@@ -575,9 +575,9 @@ const typeahead = createTypeahead(config);
 el.addEventListener('keydown', (e) => keyRove(e, config) || typeahead(e));
 ```
 
-Typeahead ignores movement options, `keys`, `cols`, `loop`, `orientation`
-and `pageLength`, and `preferred`. Its options are captured when the handler
-is created; recreate it to change them. Item queries, skip predicates and attribute
+Typeahead ignores `preferred` and the movement options: `keys`, `cols`,
+`loop`, `orientation` and `pageLength`. Its options are captured when the
+handler is created; recreate it to change them. Item queries, skip predicates and attribute
 fallbacks still read the current DOM. The
 [complete roving setup](/docs/installation#complete-roving-setup) shows it
 beside navigation, initialization and focus tracking.

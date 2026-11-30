@@ -29,10 +29,9 @@ const LISTBOX = `
   <p id="text">Some text</p>
 `;
 
-/** `keyRove` on keydown, and `followFocus` on focusin and focusout. */
 const wire = (root: HTMLElement) => {
   const focusouts: Focusout[] = [];
-  root.addEventListener('keydown', (e) => keyRove(e as KeyboardEvent));
+  root.addEventListener('keydown', (e) => keyRove(e));
   root.addEventListener('focusin', (e) => followFocus(e));
   root.addEventListener('focusout', (e) =>
     focusouts.push({
