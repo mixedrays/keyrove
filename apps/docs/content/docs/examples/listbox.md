@@ -125,6 +125,108 @@ sorting. Keep explicit selection when it submits a form or loads a page.
 `onMove` covers these handlers' moves; the separate click, `focusin` and
 `focusout` listeners still handle pointer selection and the tab stop.
 
+## Range selection with Shift
+
+A multi-select listbox extends its selection with
+<kbd class="kbd">Shift</kbd>. Add `aria-multiselectable="true"` and
+`data-keyrove-extend` to the list. <kbd class="kbd">Shift</kbd>+<kbd class="kbd">↓</kbd>
+and <kbd class="kbd">Shift</kbd>+<kbd class="kbd">↑</kbd> then move as the
+plain arrows do, and <kbd class="kbd">Shift</kbd>+<kbd class="kbd">Home</kbd>,
+<kbd class="kbd">Shift</kbd>+<kbd class="kbd">End</kbd> and their
+<kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">Shift</kbd> forms go to the ends.
+Each of those moves reports `extend: true`.
+
+```html
+<ul
+  id="assignee"
+  role="listbox"
+  aria-label="Assignees"
+  aria-multiselectable="true"
+  data-keyrove-extend
+>
+  <li
+    role="option"
+    aria-selected="false"
+    data-keyrove-item
+    data-keyrove-roving-tabindex
+    tabindex="0"
+  >
+    Ada Lovelace
+  </li>
+  <li
+    role="option"
+    aria-selected="false"
+    data-keyrove-item
+    data-keyrove-roving-tabindex
+    tabindex="-1"
+  >
+    Alan Turing
+  </li>
+  <li
+    role="option"
+    aria-selected="false"
+    data-keyrove-item
+    data-keyrove-roving-tabindex
+    tabindex="-1"
+  >
+    Grace Hopper
+  </li>
+</ul>
+```
+
+The widget keeps the anchor: the option last toggled. Replace `select` and the
+keydown and click listeners above with these, and have `pick` call `toggle`
+instead of `select`:
+
+```ts
+let anchor = null;
+
+const toggle = (option) => {
+  anchor = option;
+  option.setAttribute(
+    'aria-selected',
+    String(option.getAttribute('aria-selected') !== 'true'),
+  );
+};
+
+const selectTo = (option) => {
+  const options = [...listbox.querySelectorAll('[role="option"]')];
+  const [first, last] = [
+    options.indexOf(anchor ?? option),
+    options.indexOf(option),
+  ].sort((a, b) => a - b);
+
+  options.forEach((each, i) => {
+    each.setAttribute('aria-selected', String(i >= first && i <= last));
+  });
+};
+
+const onMove = ({ to, extend }) => {
+  if (extend) selectTo(to);
+};
+
+listbox.addEventListener('keydown', (e) => {
+  keyRove(e, { onMove }) || typeahead(e) || pick(e);
+});
+
+listbox.addEventListener('click', (e) => {
+  const option = e.target.closest('[role="option"]');
+  if (!option) return;
+
+  if (e.shiftKey) selectTo(option);
+  else toggle(option);
+});
+```
+
+A move without <kbd class="kbd">Shift</kbd> reports `extend: false` and leaves
+the selection alone. <kbd class="kbd">Shift</kbd>+click is the click
+handler's: the browser focuses the clicked option, `followFocus` moves the
+tab stop to it, and the handler reads `e.shiftKey` to extend from the anchor.
+<kbd class="kbd">Shift</kbd>+<kbd class="kbd">Space</kbd> and
+<kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">A</kbd> are activation keys, so
+they belong in `pick` too. See
+[extending with Shift](/docs/api#extending-with-shift) for every key.
+
 ## Variations
 
 - **Multi-select.** Add `aria-multiselectable="true"` to the list and make

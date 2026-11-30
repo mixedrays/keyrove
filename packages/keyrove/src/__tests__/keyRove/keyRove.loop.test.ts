@@ -110,7 +110,9 @@ describe('keyRove', () => {
       expect(activeId()).toBe('a');
       expect(event.defaultPrevented).toBe(true);
       expect(onMove).not.toHaveBeenCalled();
-      expect(results).toEqual([{ action: 'next', from: item, to: null }]);
+      expect(results).toEqual([
+        { action: 'next', from: item, to: null, extend: false },
+      ]);
     });
   });
 });

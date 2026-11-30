@@ -494,6 +494,63 @@ describe('buildBindings', () => {
       ]);
     });
   });
+
+  describe('extend', () => {
+    it('adds Shift to every default of a vertical list, and Ctrl+Shift to its ends', () => {
+      expect(combos(build({ extend: true }))).toEqual([
+        'ArrowUp, shift+ArrowUp',
+        'ArrowDown, shift+ArrowDown',
+        'Home, shift+Home, shift+ctrl+Home',
+        'End, shift+End, shift+ctrl+End',
+        'PageUp, shift+PageUp',
+        'PageDown, shift+PageDown',
+      ]);
+    });
+
+    it('adds Shift to the flipped arrows of a horizontal list, RTL', () => {
+      expect(
+        combos(
+          build({
+            extend: true,
+            layout: { ...LIST, orientation: 'horizontal' },
+            rtl: true,
+          }),
+        ).slice(0, 2),
+      ).toEqual(['ArrowRight, shift+ArrowRight', 'ArrowLeft, shift+ArrowLeft']);
+    });
+
+    it('adds Shift to all four arrows of a list in both orientations', () => {
+      expect(combos(build({ extend: true, layout: BOTH })).slice(0, 2)).toEqual(
+        [
+          'ArrowUp, ArrowLeft, shift+ArrowUp, shift+ArrowLeft',
+          'ArrowDown, ArrowRight, shift+ArrowDown, shift+ArrowRight',
+        ],
+      );
+    });
+
+    it('adds Shift to every default of a grid', () => {
+      expect(combos(build({ extend: true, layout: GRID }))).toEqual([
+        'ArrowLeft, shift+ArrowLeft',
+        'ArrowRight, shift+ArrowRight',
+        'ArrowUp, shift+ArrowUp',
+        'ArrowDown, shift+ArrowDown',
+        'Home, shift+Home',
+        'End, shift+End',
+        'ctrl+Home, shift+ctrl+Home',
+        'ctrl+End, shift+ctrl+End',
+        'PageUp, shift+PageUp',
+        'PageDown, shift+PageDown',
+      ]);
+    });
+
+    it('leaves explicit bindings literal', () => {
+      expect(
+        build({ extend: true, explicit: { next: 'KeyJ', exit: 'Escape' } })
+          .filter(({ intent }) => intent === 'next' || intent === 'exit')
+          .map(({ combo }) => combo),
+      ).toEqual(['KeyJ', 'Escape']);
+    });
+  });
 });
 
 describe('findBinding', () => {

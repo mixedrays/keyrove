@@ -1,5 +1,6 @@
 import {
   KEYROVE_ATTR_COLS,
+  KEYROVE_ATTR_EXTEND,
   KEYROVE_ATTR_FOCUS_KEY,
   KEYROVE_ATTR_ITEM,
   KEYROVE_ATTR_LOOP,
@@ -24,6 +25,7 @@ import type {
 const rootNames = {
   cols: KEYROVE_ATTR_COLS,
   loop: KEYROVE_ATTR_LOOP,
+  extend: KEYROVE_ATTR_EXTEND,
   orientation: KEYROVE_ATTR_ORIENTATION,
   pageLength: KEYROVE_ATTR_PAGE_LENGTH,
 } satisfies Record<

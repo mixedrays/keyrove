@@ -3,6 +3,7 @@
 
 import {
   KEYROVE_ATTR_COLS,
+  KEYROVE_ATTR_EXTEND,
   KEYROVE_ATTR_FOCUS_KEY,
   KEYROVE_ATTR_LOOP,
   KEYROVE_ATTR_ORIENTATION,
@@ -214,5 +215,7 @@ export const readConfig = (
     pageLength:
       count(options.pageLength) ??
       parseAttributeInt(group.root, KEYROVE_ATTR_PAGE_LENGTH, 10),
+    extend:
+      options.extend ?? hasEnabledAttribute(group.root, KEYROVE_ATTR_EXTEND),
   };
 };

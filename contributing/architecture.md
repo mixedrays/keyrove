@@ -36,11 +36,11 @@ The library imports downward only: names, helpers, roots and strides, groups, th
 2. **Fields.** From a text field, select or editable content, a press goes on only with a command modifier, and only a focus key can fire.
 3. **The group.** `readGroups(options).at(target, currentTarget)` finds the pressed group: the nearest root at or above the target, else the listener's element.
 4. **Settings.** `readConfig` reads the group's settings. `readFocusKeys` reads the focus keys as far as the listener's element reaches, across sibling groups and out of nested roots.
-5. **The binding.** `findBinding` matches the press against the binding table. When no default key and no explicit binding could match, it skips the layout, so `cols: 'auto'` measures the page only for a press that could move.
+5. **The binding.** `findBinding` matches the press against the binding table. When no default key and no explicit binding could match, it skips the layout, so `cols: 'auto'` measures the page only for a press that could move. Under `extend`, each default also answers with Shift added.
 6. **The destination.** A focus key goes to its target, in the group around it. `exit` and `enter` cross between nested roots, and claim the key only where there is somewhere to go. A stride walks from the focused item; from outside the group, only `next`, `prev`, `nextRow` and `prevRow` enter it.
 7. **The landing.** `group.move` calls `preventDefault()`, carries the roving stop to the target before focusing it, since `tabindex="0"` is what makes a bare item focusable, then calls `focus()` and checks it took. A target that refuses focus, hidden or inert, gets the stop put back, and the walk goes on to the next fallback.
 
-It returns `null` for a press it left alone, and `{ action, from, to }` for one it claimed, with `to: null` where the move had nowhere to go. `onMove` fires only when focus moved.
+It returns `null` for a press it left alone, and `{ action, from, to, extend }` for one it claimed, with `to: null` where the move had nowhere to go and `extend` true for a stride made with Shift in an `extend` group. `onMove` fires only when focus moved.
 
 `rove` makes the same walk and landing from code and skips the binding table. `createTypeahead` matches labels instead of keys and lands the same way. `treeBranch` matches only ← and →, swapped in right to left, reads the focused row's folder state and depth from its ARIA, walks to a first child or a parent by depth, and lands the same way; opening and closing go to the caller's `onToggle`.
 

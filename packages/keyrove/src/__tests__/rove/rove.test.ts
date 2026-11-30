@@ -3,6 +3,7 @@ import {
   keyRove,
   rove,
   KEYROVE_ATTR_COLS,
+  KEYROVE_ATTR_EXTEND,
   KEYROVE_ATTR_ITEM,
   KEYROVE_ATTR_NEXT_KEY,
   KEYROVE_ATTR_PAGE_LENGTH,
@@ -248,6 +249,24 @@ describe('rove', () => {
       expect(named(result)).toEqual({ action: 'next', from: 'b', to: null });
       expect(moves).toEqual([]);
       expect(activeId()).toBe('b');
+    });
+
+    it('reports extend false in an extend group', () => {
+      const root = group([item('a', { tabindex: '0' }), item('b')], {
+        [KEYROVE_ATTR_EXTEND]: '',
+      });
+      byId('a').focus();
+      const moves: Move[] = [];
+
+      const result = rove(root, 'next', { onMove: (move) => moves.push(move) });
+
+      expect(result).toEqual({
+        action: 'next',
+        from: byId('a'),
+        to: byId('b'),
+        extend: false,
+      });
+      expect(moves).toEqual([result]);
     });
   });
 

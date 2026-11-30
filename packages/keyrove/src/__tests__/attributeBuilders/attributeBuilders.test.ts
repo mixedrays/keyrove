@@ -87,6 +87,13 @@ describe('attribute builders', () => {
     });
   });
 
+  it('serializes extend', () => {
+    expect(rootAttributes({ extend: true })).toEqual({
+      'data-keyrove-root': 'true',
+      'data-keyrove-extend': 'true',
+    });
+  });
+
   it('serializes item settings, including false and empty labels', () => {
     expect(
       itemAttributes({

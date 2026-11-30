@@ -7,6 +7,8 @@ import { walkTargets } from './position.js';
 import { hasCommandModifier, isEditablePress } from './utils.js';
 import type { KeyRoveEvent, KeyRoveOptions, MoveResult } from './types.js';
 
+const NOT_EXTENDING = { extend: false };
+
 /**
  * Handles keyboard navigation within the provided event's current target.
  * @param e - The keydown event, native or framework-synthetic.
@@ -55,6 +57,7 @@ export const keyRove = (
     focus: readFocusKeys(scope, options),
     layout: () => config.layout,
     rtl: config.rtl,
+    extend: config.extend,
   });
 
   if (!binding) return null;
@@ -78,6 +81,7 @@ export const keyRove = (
       action: 'focus',
       from: holdsFocus(binding.target) ? binding.target : null,
       to: binding.target,
+      fields: NOT_EXTENDING,
       onMove,
     });
   }
@@ -94,6 +98,7 @@ export const keyRove = (
       action: binding.intent,
       from: focused,
       to: crossing.to,
+      fields: NOT_EXTENDING,
       onMove,
     });
   }
@@ -108,6 +113,7 @@ export const keyRove = (
       action: 'focus',
       from: focused,
       to: binding.target,
+      fields: NOT_EXTENDING,
       onMove,
     });
   }
@@ -137,6 +143,7 @@ export const keyRove = (
     from: focused,
     to: target,
     retarget,
+    fields: { extend: config.extend && !!e.shiftKey },
     onMove,
   });
 };

@@ -157,7 +157,8 @@ Every `*-key` value is a combo, or a list of them, matched by
   on its own, so an empty entry or one naming an unknown modifier matches
   nothing and leaves the others working. A list is literal like any explicit
   binding: to keep the default key, name it.
-- The defaults are exact combos too. A modified
+- The defaults are exact combos too, apart from the Shift variants
+  [extend](#extending-with-shift) adds. A modified
   <kbd class="kbd">PageDown</kbd> is left alone, and so are
   <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">Home</kbd> and
   <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">End</kbd> in a list, which has
@@ -343,6 +344,49 @@ for a move in a `both` list. See
 [horizontal lists](/docs/examples/horizontal-lists) for both directions at
 work.
 
+### Extending with Shift
+
+Add `data-keyrove-extend`, or pass `extend: true`, for range selection: each
+default key then also answers with <kbd class="kbd">Shift</kbd> held and
+makes the same move. <kbd class="kbd">Shift</kbd>+<kbd class="kbd">↓</kbd>
+moves to the next item as <kbd class="kbd">↓</kbd> does, following the
+orientation and the reading direction like the plain arrow.
+
+| Default key                    | Under extend, also                                                                |
+| ------------------------------ | --------------------------------------------------------------------------------- |
+| The arrows                     | The same arrows with <kbd class="kbd">Shift</kbd>                                 |
+| `Home`, `End`                  | `shift+Home`, `shift+End`; in a list, also `ctrl+shift+Home` and `ctrl+shift+End` |
+| `ctrl+Home`, `ctrl+End` (grid) | `ctrl+shift+Home`, `ctrl+shift+End`                                               |
+| `PageUp`, `PageDown`           | `shift+PageUp`, `shift+PageDown`                                                  |
+
+The result and `onMove` report `extend: true` for a move made with
+<kbd class="kbd">Shift</kbd> held. keyrove keeps no anchor and changes no
+selection, so the widget extends its selection from its own anchor to `to`,
+here with its own `selectTo`:
+
+```ts
+keyRove(e, {
+  extend: true,
+  onMove: ({ to, extend }) => {
+    if (extend) selectTo(to);
+  },
+});
+```
+
+- Explicit bindings stay literal and get no Shift variant. A `keys` entry or
+  `*-key` attribute that names a `shift+` combo itself still reports
+  `extend: true`.
+- [Focus keys](#focus-keys), exit and enter, and [`rove`](#rove-element-action-options)
+  report `extend: false`.
+- <kbd class="kbd">Shift</kbd>+<kbd class="kbd">Tab</kbd> stays unbound, and
+  in an [editable target](#editable-targets)
+  <kbd class="kbd">Shift</kbd>+arrows still select text.
+- Capitals typed with <kbd class="kbd">Shift</kbd> still reach
+  [typeahead](#createtypeahead-options): no default key is a character.
+
+See [range selection](/docs/examples/listbox#range-selection-with-shift) in
+the listbox example.
+
 ### Focus keys
 
 Set `data-keyrove-focus-key="ctrl+shift+KeyE"` on an element to focus it from
@@ -404,6 +448,7 @@ keyRove(e, { items: '[role="menuitem"]' }); // override item lookup only
 | `loop`           | `boolean`                                                             | `data-keyrove-loop`            | Whether next/prev wrap at the ends. Lists only.                                                                                                                                                   |
 | `orientation`    | `'horizontal' \| 'vertical' \| 'both'`                                | `data-keyrove-orientation`     | `'horizontal'` re-points a list's default arrows, and `'both'` gives next and prev the arrows of both axes; see [RTL](#horizontal-groups-and-rtl). The attribute is trimmed and read in any case. |
 | `pageLength`     | `number`                                                              | `data-keyrove-page-length`     | Rows per page jump — items, in a list.                                                                                                                                                            |
+| `extend`         | `boolean`                                                             | `data-keyrove-extend`          | Whether each default key also answers with Shift held, for range selection; see [extending with Shift](#extending-with-shift).                                                                    |
 | `keys`           | `Partial<Record<StrideAction \| BoundaryAction, KeyCombo \| 'none'>>` | the `*-key` attributes         | The [combo](#combos) or combos each move answers to: `{ next: 'ArrowDown, KeyJ' }`, or `'none'` for no key. Read move by move. Includes [`exit` and `enter`](#exit-and-enter).                    |
 | `focusKeys`      | `Record<string, string \| Element>`                                   | `data-keyrove-focus-key`       | Combo, or a list of them, → element or a selector resolved within the listener's reach: `{ 'F6, ctrl+KeyE': '#panel' }`. Replaces the attribute scan rather than adding to it.                    |
 | `skip`           | `string \| (element: Element) => boolean`                             | `data-keyrove-skip`            | Which items a move passes over: a selector, or a predicate.                                                                                                                                       |
@@ -444,7 +489,9 @@ keyRove(e, {
 `'nextRow'`, `'prevRow'`, `'homeRow'` or `'endRow'` in a grid; `'exit'` or
 `'enter'` between nested groups; or `'focus'` for a shortcut. `from` is the item
 focus left, or `null` when no item was focused or the destination is a non-item.
-`to` is the element that received focus.
+`to` is the element that received focus. `extend` is `true` when
+<kbd class="kbd">Shift</kbd> was held on a move in a group with
+[extend](#extending-with-shift) set, and `false` otherwise.
 
 ### Return value
 
@@ -452,9 +499,10 @@ focus left, or `null` when no item was focused or the destination is a non-item.
 
 - `null`: the key was not keyrove's and is untouched, browser default included.
   This includes a key another handler already consumed.
-- `{ action, from, to }`: the key was consumed. `to` is the newly focused
-  element, or `null` for a consumed no-op, where the group owns the key but
-  there is nowhere left to go, or no target could take focus.
+- `{ action, from, to, extend }`: the key was consumed. `to` is the newly
+  focused element, or `null` for a consumed no-op, where the group owns the key
+  but there is nowhere left to go, or no target could take focus. `extend` is
+  as in [`onMove`](#options-onmove).
 
 Chain handlers with `||` to pass only unhandled keys to the next one:
 
@@ -1042,6 +1090,7 @@ On the root, read on every keypress:
 | `data-keyrove-page-length`   | `10`                                                                            | Items per page jump; rows, in a grid. Values below 1 fall back to the default.                                                                                                                                              |
 | `data-keyrove-loop`          | —                                                                               | Next and prev wrap past the ends of a list. Grids never wrap. See [looping lists](/docs/examples/looping-lists).                                                                                                            |
 | `data-keyrove-orientation`   | —                                                                               | `horizontal` re-points a list's next/prev defaults at `ArrowRight`/`ArrowLeft`, and `both` adds them to `ArrowDown`/`ArrowUp`. RTL-aware, trimmed and in any case. See [horizontal lists](/docs/examples/horizontal-lists). |
+| `data-keyrove-extend`        | —                                                                               | Each default key also answers with Shift held, and the result reports `extend: true`. Enabled when bare or `"true"`. See [extending with Shift](#extending-with-shift).                                                     |
 | `data-keyrove-next-key`      | `ArrowDown`; `ArrowRight` in a horizontal list or a grid; both in a `both` list | Next item; the next cell, in a grid. E.g. `KeyJ` or `ctrl+ArrowRight`.                                                                                                                                                      |
 | `data-keyrove-prev-key`      | `ArrowUp`; `ArrowLeft` in a horizontal list or a grid; both in a `both` list    | Previous item.                                                                                                                                                                                                              |
 | `data-keyrove-next-row-key`  | `ArrowDown`                                                                     | Next row, same column. Grid only.                                                                                                                                                                                           |
@@ -1108,7 +1157,7 @@ group-wide selectors and settings. The public input and output types are:
 ```ts
 type RootAttributeOptions = Pick<
   GroupOptions,
-  'cols' | 'loop' | 'orientation' | 'pageLength' | 'keys'
+  'cols' | 'loop' | 'orientation' | 'pageLength' | 'extend' | 'keys'
 >;
 
 type ItemAttributeOptions = {
@@ -1291,6 +1340,7 @@ type MoveResult = {
   action: MoveAction;
   from: Element | null;
   to: Element | null;
+  extend: boolean; // Shift held on a stride action's key, in an extend group
 };
 
 // what onMove receives: a move that actually happened
@@ -1326,6 +1376,7 @@ type GroupOptions = {
   loop?: boolean;
   orientation?: 'horizontal' | 'vertical' | 'both';
   pageLength?: number;
+  extend?: boolean; // each default key also answers with Shift held
   keys?: Partial<Record<StrideAction | BoundaryAction, KeyCombo | 'none'>>;
   focusKeys?: Record<string, string | Element>;
   skip?: string | ((element: Element) => boolean);

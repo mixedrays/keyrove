@@ -146,12 +146,15 @@ export const walkOn = (
  * unconditional. A `to` refusing focus (inert, hidden) gets its stop put back
  * and the walk goes on via `retarget`.
  */
-const land = <Action extends string>(
-  { e, action, from, to, retarget, onMove }: MoveArgs<Action>,
+const land = <Action extends string, Fields extends object>(
+  { e, action, from, to, retarget, fields, onMove }: MoveArgs<Action, Fields>,
   isRoving: IsRoving,
   isNavigable: (item: Element) => boolean,
   stopSource: (to: Element) => Element | null,
-): ActionResult<Action> => {
+): ActionResult<Action> & Fields => {
+  // Left out only where `Fields` is its default, so nothing is missing.
+  const extra = fields as Fields;
+
   e?.preventDefault();
 
   let refused: Set<Element> | undefined;
@@ -169,7 +172,7 @@ const land = <Action extends string>(
 
     // `focus()` fails silently.
     if (holdsFocus(to)) {
-      const move = { action, from, to };
+      const move = { action, from, to, ...extra };
       onMove?.(move);
 
       return move;
@@ -184,7 +187,7 @@ const land = <Action extends string>(
     to = retarget((item) => !passed.has(item) && isNavigable(item));
   }
 
-  return { action, from, to: null };
+  return { action, from, to: null, ...extra };
 };
 
 type Readings = {
@@ -280,7 +283,9 @@ class ResolvedGroup implements Group {
     placeStop(this.roving, stop);
   }
 
-  move<Action extends string>(move: MoveArgs<Action>): ActionResult<Action> {
+  move<Action extends string, Fields extends object = object>(
+    move: MoveArgs<Action, Fields>,
+  ): ActionResult<Action> & Fields {
     const { isRoving, isNavigable } = this.readings;
 
     return land(move, isRoving, isNavigable, (to) =>
@@ -288,7 +293,9 @@ class ResolvedGroup implements Group {
     );
   }
 
-  cross<Action extends string>(move: MoveArgs<Action>): ActionResult<Action> {
+  cross<Action extends string, Fields extends object = object>(
+    move: MoveArgs<Action, Fields>,
+  ): ActionResult<Action> & Fields {
     const { isRoving, isNavigable } = this.readings;
 
     return land(move, isRoving, isNavigable, () => this.stop);
