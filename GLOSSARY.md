@@ -191,6 +191,11 @@ The first navigable roving item among a group's own items that the application m
 In keyrove, the application names it, with an attribute or a selector or predicate; keyrove reads no selection state itself.
 _Avoid_: Selected item, home item, initial item
 
+**Eligible item**:
+A roving item that a fresh roving tab stop goes to before the others, such as a control the application can use right now. Eligible and non-eligible items stay equally navigable. When the application names no eligible items, every item is eligible.
+In keyrove, the application says what counts as eligible, with a selector or predicate; keyrove reads no ARIA, so an `aria-disabled` item is eligible unless the application says otherwise.
+_Avoid_: Available item, enabled item, preferred item
+
 ## Typeahead
 
 **Typeahead**:

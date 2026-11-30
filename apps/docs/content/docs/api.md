@@ -804,10 +804,10 @@ import { initRovingTabindex } from '@mixedrays/keyrove';
 initRovingTabindex(list);
 ```
 
-| Parameter | Type                                                                            | Required | Description                                                                                 |
-| --------- | ------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------- |
-| `root`    | `Element \| ShadowRoot \| null \| undefined`                                    | Yes      | The group's root. Nullish returns `null`.                                                   |
-| `options` | [`InitRovingTabindexOptions`](#rovingtabindexoptions-initrovingtabindexoptions) | No       | `items`, `root`, `skip`, `rovingTabindex` and `preferred`, plus `initial`, described below. |
+| Parameter | Type                                                                            | Required | Description                                                                                                |
+| --------- | ------------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------- |
+| `root`    | `Element \| ShadowRoot \| null \| undefined`                                    | Yes      | The group's root. Nullish returns `null`.                                                                  |
+| `options` | [`InitRovingTabindexOptions`](#rovingtabindexoptions-initrovingtabindexoptions) | No       | `items`, `root`, `skip`, `rovingTabindex` and `preferred`, plus `initial` and `eligible`, described below. |
 
 Returns the item holding the stop, or `null`.
 
@@ -820,15 +820,19 @@ The stop is chosen in this order:
 1. A valid `initial` item: one of the group's navigable roving items.
 2. The [preferred item](#followfocus-event-options), while focus is outside
    the group. With focus inside, the stop stays with the user.
-3. The first navigable roving item that already has `tabindex="0"`.
-4. The first navigable roving item.
-5. With no navigable roving item, the first skipped roving item that already
-   has `tabindex="0"`, otherwise the first skipped roving item. <kbd class="kbd">Tab</kbd> still
-   reaches the group, but no move lands on that item, so keys pressed from it
-   are consumed without moving. Once an item is navigable, the next call
-   moves the stop to it.
+3. The first navigable roving item that already has `tabindex="0"` and is
+   eligible or holds focus.
+4. The first eligible navigable roving item.
+5. The first navigable roving item.
+6. With no navigable roving item, a skipped roving item, chosen as in steps
+   3 to 5: the first that already has `tabindex="0"` and is eligible or holds
+   focus, otherwise the first eligible one, otherwise the first.
+   <kbd class="kbd">Tab</kbd> still reaches the group, but no move lands on
+   that item, so keys pressed from it are consumed without moving. Once an
+   item is navigable, the next call moves the stop to it.
 
-Disabled items never hold the stop, and skipped items hold it only at step 5.
+Without `eligible`, every item is eligible. Disabled items never hold the
+stop, and skipped items hold it only at step 6.
 All other roving items get `-1`. Only changed attributes are written.
 
 It returns `null` when every roving item is disabled, or the group has none.
@@ -858,6 +862,18 @@ routine renders to preserve the user's position. Null, skipped, disabled or non-
 using the fallback order above. The
 [complete roving setup](/docs/installation#complete-roving-setup) shows where
 each call belongs.
+
+Use `eligible` to keep a fresh stop off items that can't be used yet, such as
+a toolbar's `aria-disabled` buttons. It takes a selector or a predicate:
+
+```ts
+initRovingTabindex(toolbar, { eligible: ':not([aria-disabled="true"])' });
+```
+
+Arrow keys still reach items that aren't eligible. A stop on one of them moves
+to the first eligible item on the next call, unless focus is in it, so a stop
+the user carried there stays while they're using it. `eligible` ranks items
+only for `initRovingTabindex`; `initial` and the preferred item win over it.
 
 ## followFocus(event, options?)
 
@@ -1463,7 +1479,7 @@ What [`followFocus`](#followfocus-event-options),
 [`initRovingTabindex`](#initrovingtabindex-root-options) take: the group
 settings that decide which elements are the group's roving items and which
 one the stop returns to, and for `initRovingTabindex`, the item to give the
-stop.
+stop and the items a fresh stop goes to first.
 
 ```ts
 type RovingTabindexOptions = Pick<
@@ -1473,5 +1489,6 @@ type RovingTabindexOptions = Pick<
 
 type InitRovingTabindexOptions = RovingTabindexOptions & {
   initial?: Element | null; // the item to hold the stop, when it can
+  eligible?: string | ((item: Element) => boolean); // the items a fresh stop goes to first
 };
 ```

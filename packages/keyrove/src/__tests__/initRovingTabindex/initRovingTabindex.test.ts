@@ -27,6 +27,14 @@ const item = (id: string, { tabindex = '-1', roving = true }: Spec = {}) => {
   return el;
 };
 
+const unavailable = <T extends Element>(element: T) => {
+  element.setAttribute('aria-disabled', 'true');
+
+  return element;
+};
+
+const eligible = ':not([aria-disabled="true"])';
+
 const group = (...children: Element[]) => {
   const root = document.createElement('div');
   root.append(...children);
@@ -379,6 +387,180 @@ describe('initRovingTabindex', () => {
     });
   });
 
+  describe('eligible items', () => {
+    it('gives a fresh stop to the first eligible item', () => {
+      const root = group(
+        unavailable(item('undo')),
+        item('bold'),
+        item('italic'),
+      );
+
+      expect(initRovingTabindex(root, { eligible })).toBe(
+        document.getElementById('bold'),
+      );
+      expect(tabindexes('undo', 'bold', 'italic')).toEqual({
+        undo: '-1',
+        bold: '0',
+        italic: '-1',
+      });
+    });
+
+    it('reads eligible items from a predicate as from a selector', () => {
+      const root = group(
+        unavailable(item('undo')),
+        item('bold'),
+        item('italic'),
+      );
+
+      expect(
+        initRovingTabindex(root, {
+          eligible: (el) => el.getAttribute('aria-disabled') !== 'true',
+        }),
+      ).toBe(document.getElementById('bold'));
+      expect(tabindexes('undo', 'bold', 'italic')).toEqual({
+        undo: '-1',
+        bold: '0',
+        italic: '-1',
+      });
+    });
+
+    it('moves the stop off an item that is not eligible', () => {
+      const root = group(
+        item('bold'),
+        unavailable(item('undo', { tabindex: '0' })),
+        item('italic'),
+      );
+
+      expect(initRovingTabindex(root, { eligible })).toBe(
+        document.getElementById('bold'),
+      );
+      expect(tabindexes('bold', 'undo', 'italic')).toEqual({
+        bold: '0',
+        undo: '-1',
+        italic: '-1',
+      });
+    });
+
+    it('keeps the stop on an item that is not eligible while focus is in it', () => {
+      const root = group(
+        item('bold'),
+        unavailable(item('undo', { tabindex: '0' })),
+        item('italic'),
+      );
+      document.getElementById('undo')!.focus();
+
+      expect(initRovingTabindex(root, { eligible })).toBe(
+        document.getElementById('undo'),
+      );
+      expect(tabindexes('bold', 'undo', 'italic')).toEqual({
+        bold: '-1',
+        undo: '0',
+        italic: '-1',
+      });
+    });
+
+    it('keeps the stop keyboard moves carried to an eligible item, across a re-render', () => {
+      const root = group(
+        unavailable(item('undo')),
+        item('bold', { tabindex: '0' }),
+        item('italic'),
+      );
+      root.addEventListener('keydown', (e) => keyRove(e));
+      document.getElementById('bold')!.focus();
+      document.activeElement!.dispatchEvent(
+        new KeyboardEvent('keydown', { code: 'ArrowDown', bubbles: true }),
+      );
+      (document.activeElement as HTMLElement).blur();
+      root.append(item('strike', { tabindex: null }));
+
+      expect(initRovingTabindex(root, { eligible })).toBe(
+        document.getElementById('italic'),
+      );
+      expect(tabindexes('undo', 'bold', 'italic', 'strike')).toEqual({
+        undo: '-1',
+        bold: '-1',
+        italic: '0',
+        strike: '-1',
+      });
+    });
+
+    it('still reaches an item that is not eligible by arrow keys', () => {
+      const root = group(unavailable(item('undo')), item('bold'));
+      root.addEventListener('keydown', (e) => keyRove(e));
+      (initRovingTabindex(root, { eligible }) as HTMLElement).focus();
+
+      document.activeElement!.dispatchEvent(
+        new KeyboardEvent('keydown', { code: 'ArrowUp', bubbles: true }),
+      );
+
+      expect(document.activeElement).toBe(document.getElementById('undo'));
+    });
+
+    it('gives the stop to initial even when it is not eligible', () => {
+      const root = group(
+        unavailable(item('undo')),
+        item('bold', { tabindex: '0' }),
+      );
+      const undo = document.getElementById('undo');
+
+      expect(initRovingTabindex(root, { eligible, initial: undo })).toBe(undo);
+      expect(tabindexes('undo', 'bold')).toEqual({ undo: '0', bold: '-1' });
+    });
+
+    it('gives the stop to the preferred item even when it is not eligible', () => {
+      const undo = unavailable(item('undo'));
+      undo.setAttribute(KEYROVE_ATTR_PREFERRED, '');
+      const root = group(item('bold', { tabindex: '0' }), undo);
+
+      expect(initRovingTabindex(root, { eligible })).toBe(undo);
+      expect(tabindexes('bold', 'undo')).toEqual({ bold: '-1', undo: '0' });
+    });
+
+    it('gives the stop to the first navigable item when none is eligible', () => {
+      const skipped = item('skipped');
+      skipped.setAttribute(KEYROVE_ATTR_SKIP, '');
+      const root = group(
+        skipped,
+        unavailable(item('undo')),
+        unavailable(item('redo')),
+      );
+
+      expect(initRovingTabindex(root, { eligible })).toBe(
+        document.getElementById('undo'),
+      );
+      expect(tabindexes('skipped', 'undo', 'redo')).toEqual({
+        skipped: '-1',
+        undo: '0',
+        redo: '-1',
+      });
+    });
+
+    it('counts every item eligible when the option is left out', () => {
+      const root = group(unavailable(item('undo')), item('bold'));
+
+      expect(initRovingTabindex(root)).toBe(document.getElementById('undo'));
+      expect(tabindexes('undo', 'bold')).toEqual({ undo: '0', bold: '-1' });
+    });
+
+    it("leaves a nested group's stop alone, eligible or not", () => {
+      const root = group(
+        nestedRoot(unavailable(item('n0', { tabindex: '0' })), item('n1')),
+        unavailable(item('o0')),
+        item('o1'),
+      );
+
+      expect(initRovingTabindex(root, { eligible })).toBe(
+        document.getElementById('o1'),
+      );
+      expect(tabindexes('n0', 'n1', 'o0', 'o1')).toEqual({
+        n0: '0',
+        n1: '-1',
+        o0: '-1',
+        o1: '0',
+      });
+    });
+  });
+
   describe('a group with no navigable item', () => {
     const skipped = (id: string, spec?: Spec) => {
       const element = item(id, spec);
@@ -597,6 +779,55 @@ describe('initRovingTabindex', () => {
       expect(tabindexes('n0', 'n1')).toEqual({ n0: '0', n1: '-1' });
       expect(results).toEqual([null]);
       expect(document.activeElement).toBe(outer);
+    });
+
+    it('gives the stop to the first eligible skipped item', () => {
+      const root = group(unavailable(skipped('cut')), skipped('copy'));
+
+      expect(initRovingTabindex(root, { eligible })).toBe(
+        document.getElementById('copy'),
+      );
+      expect(tabindexes('cut', 'copy')).toEqual({ cut: '-1', copy: '0' });
+    });
+
+    it('moves the stop off a skipped item that is not eligible, then keeps it', () => {
+      const root = group(
+        skipped('cut'),
+        unavailable(skipped('copy', { tabindex: '0' })),
+        skipped('paste'),
+      );
+
+      expect(initRovingTabindex(root, { eligible })).toBe(
+        document.getElementById('cut'),
+      );
+      const observer = new MutationObserver(() => {});
+      observer.observe(root, { attributes: true, subtree: true });
+      expect(initRovingTabindex(root, { eligible })).toBe(
+        document.getElementById('cut'),
+      );
+      expect(observer.takeRecords()).toEqual([]);
+      observer.disconnect();
+    });
+
+    it('keeps the stop on an eligible skipped item that holds it', () => {
+      const root = group(skipped('cut'), skipped('copy', { tabindex: '0' }));
+
+      expect(initRovingTabindex(root, { eligible })).toBe(
+        document.getElementById('copy'),
+      );
+      expect(tabindexes('cut', 'copy')).toEqual({ cut: '-1', copy: '0' });
+    });
+
+    it('gives the stop to the first skipped item when none is eligible', () => {
+      const root = group(
+        unavailable(skipped('cut')),
+        unavailable(skipped('copy')),
+      );
+
+      expect(initRovingTabindex(root, { eligible })).toBe(
+        document.getElementById('cut'),
+      );
+      expect(tabindexes('cut', 'copy')).toEqual({ cut: '0', copy: '-1' });
     });
   });
 

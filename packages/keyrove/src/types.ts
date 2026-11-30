@@ -318,10 +318,17 @@ export type TreeBranchMove = ActionResult<'child' | 'parent'> & { to: Element };
 export type InitRovingTabindexOptions = RovingTabindexOptions & {
   /**
    * The item to hold the stop, such as a listbox's selected option; wins over
-   * the preferred item and an existing stop. Ignored unless a navigable roving
-   * item, so nullish is fine.
+   * the preferred item, an existing stop and eligible items. Ignored unless a
+   * navigable roving item, so nullish is fine.
    */
   initial?: Element | null;
+  /**
+   * Which items a fresh stop goes to before the others, such as
+   * `':not([aria-disabled="true"])'`; arrows still reach the rest. An existing
+   * stop on an item that isn't eligible moves unless focus is in it. Defaults
+   * to every item.
+   */
+  eligible?: string | IsEligible;
 };
 
 // `orientation` picks only the default arrows for `next`/`prev`.
@@ -352,6 +359,7 @@ export type FocusKey = {
 export type ReadItems = (root: Element) => Element[];
 export type IsSkipped = (element: Element) => boolean;
 export type IsPreferred = (item: Element) => boolean;
+export type IsEligible = (item: Element) => boolean;
 export type IsRoot = (element: Element) => boolean;
 export type IsRoving = (from: Element) => boolean;
 
