@@ -80,7 +80,8 @@ const leave = (
  * item of the group around it, or on a control of a nested root inside an
  * outer item — the group around it is asked next, as far as the listener's
  * element. The item takes the stop when it carries it and is not skipped;
- * every other roving item of its group gets `-1`.
+ * every other roving item of its group gets `-1`. Focus on a skipped item
+ * writes nothing, so a stop `initRovingTabindex` gave one stays put.
  *
  * On `focusout` (or React's `onBlur`), each group focus leaves returns its
  * stop to its preferred item: the first navigable roving item that matches
@@ -97,8 +98,9 @@ const leave = (
  * which one is preferred; see {@link RovingTabindexOptions}. The attributes
  * answer where they are left out.
  * @returns On focusin, the item now holding the stop, or `null` when focus is
- * in no item that carries one. On focusout, the preferred item that took the
- * stop in the innermost group focus left, or `null` when none did.
+ * in no item that carries one, or in a skipped one. On focusout, the
+ * preferred item that took the stop in the innermost group focus left, or
+ * `null` when none did.
  */
 export const followFocus = (
   e: FocusChange,

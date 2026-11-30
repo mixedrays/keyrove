@@ -108,6 +108,30 @@ describe('a roving group in the Tab order', () => {
     await tab();
     expect(activeId()).toBe('after');
   });
+
+  it('is reached by Tab with every item skipped, and arrows move nowhere', async () => {
+    mount(`
+      <div id="toolbar" data-keyrove-orientation="horizontal">
+        <button id="cut" data-keyrove-item data-keyrove-roving-tabindex data-keyrove-skip aria-disabled="true">Cut</button>
+        <button id="copy" data-keyrove-item data-keyrove-roving-tabindex data-keyrove-skip aria-disabled="true">Copy</button>
+      </div>
+    `);
+    const results = wire(byId('toolbar'));
+    initRovingTabindex(byId('toolbar'));
+    byId('before').focus();
+
+    await tab();
+    expect(activeId()).toBe('cut');
+
+    await press('{ArrowRight}');
+    expect(activeId()).toBe('cut');
+    expect(results.map(named)).toEqual([
+      { action: 'next', from: 'cut', to: null },
+    ]);
+
+    await tab();
+    expect(activeId()).toBe('after');
+  });
 });
 
 describe('focus arriving without a key', () => {

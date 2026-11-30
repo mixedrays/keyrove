@@ -274,7 +274,9 @@ mark every item with `data-keyrove-roving-tabindex`, or pass
 Set one navigable item's tabindex to `0` and the others to `-1`, or call
 `initRovingTabindex` after rendering. Repeat after renders that may replace
 items. It preserves the first existing navigable stop, otherwise gives the
-first navigable roving item the stop. Nested roots keep their own stops.
+first navigable roving item the stop. With no navigable roving item, the
+first skipped one takes the stop, so Tab still reaches the group. Nested roots
+keep their own stops.
 
 The helper shares `items`, `root`, `skip`, `rovingTabindex` and `preferred` with
 the other handlers. Pass `initial` to override the stop for first setup or an
@@ -509,7 +511,8 @@ and `data-keyrove-loop` — are enabled when bare or set to `"true"`; set one to
 
 A skipped item is never a move's destination. When every item is skipped,
 arrows from outside the group stay unhandled, and keys pressed from a focused
-item are consumed without moving. See
+item are consumed without moving. In a roving group, `initRovingTabindex`
+still gives the first skipped item the stop, so Tab reaches the group. See
 [edge behavior](https://keyrove.pages.dev/docs/api#edges-and-looping).
 
 The next/prev defaults follow the group's axis: `ArrowDown`/`ArrowUp` in a
