@@ -653,7 +653,7 @@ tree.addEventListener(
   (e) =>
     keyRove(e, config) ||
     typeahead(e) ||
-    treeBranch(e, { ...config, onToggle: (item, open) => toggle(item, open) }),
+    treeBranch(e, { ...config, onToggle: toggle }),
 );
 ```
 
