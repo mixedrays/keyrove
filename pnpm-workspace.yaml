@@ -1,3 +1,10 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+  - 'tests/*'
+
+# The React tests alias `react` per version when they run; pnpm can't link an
+# aliased package as a peer, so react-dom 18 is linked to React 19.
+peerDependencyRules:
+  allowedVersions:
+    react-dom@18>react: '19'
