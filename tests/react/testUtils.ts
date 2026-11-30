@@ -11,8 +11,6 @@ export const render = (node: ReactNode) => {
   const root = createRoot(container.appendChild(document.createElement('div')));
   act(() => root.render(node));
   mounted.push({ root, container });
-
-  return container;
 };
 
 export const unmount = () => {
