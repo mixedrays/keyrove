@@ -1,0 +1,25 @@
+{
+  "name": "@mixedrays/keyrove-react-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser tests for keyrove's React wiring, run against React 18 and React 19.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test:browser": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@mixedrays/keyrove": "workspace:*",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitest/browser-playwright": "^4.1.11",
+    "playwright": "^1.63.0",
+    "react-dom18": "npm:react-dom@^18.3.1",
+    "react-dom19": "npm:react-dom@^19.3.0",
+    "react18": "npm:react@^18.3.1",
+    "react19": "npm:react@^19.3.0",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
+  }
+}
