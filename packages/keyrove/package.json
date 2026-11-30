@@ -11,11 +11,17 @@
     "tabindex",
     "accessibility",
     "a11y",
+    "aria",
     "focus",
     "focus-management",
     "list",
     "grid",
-    "tree"
+    "tree",
+    "dom",
+    "framework-agnostic",
+    "zero-dependencies",
+    "typescript",
+    "javascript"
   ],
   "license": "MIT",
   "author": "mixedrays <mixedrays@gmail.com>",
