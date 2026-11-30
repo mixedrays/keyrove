@@ -130,6 +130,6 @@ describe('public constants', () => {
     expect(
       Object.keys(entry).filter((name) => name.startsWith('KEYROVE_ATTR_')),
     ).toEqual(expect.arrayContaining(Object.keys(attributes)));
-    expect(Object.keys(attributes)).toHaveLength(22);
+    expect(Object.keys(attributes)).toHaveLength(23);
   });
 });

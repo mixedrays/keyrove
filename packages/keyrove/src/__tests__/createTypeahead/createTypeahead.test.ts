@@ -884,6 +884,7 @@ describe('createTypeahead', () => {
           action: 'next',
           from: document.getElementById('a'),
           to: document.getElementById('b'),
+          extend: false,
         },
         {
           action: 'typeahead',

@@ -200,6 +200,14 @@ At the ends of a list the bound keys are consumed but focus stays put. Add
 `data-keyrove-loop` on the root and next on the last item wraps to the first,
 and vice versa. Grids keep their edges — they never wrap.
 
+For range selection, add `data-keyrove-extend` on the root, or pass
+`extend: true`. Each default key then also answers with Shift held and makes
+the same move, and a list's Home and End also answer Ctrl+Shift+Home and
+Ctrl+Shift+End. The result and `onMove` report `extend: true` for those moves,
+so the widget extends its selection from its own anchor. Explicit bindings get
+no Shift variant. See
+[extending with Shift](https://keyrove.pages.dev/docs/api#extending-with-shift).
+
 Movement bindings do not run in textareas, selects, editable content, or
 inputs with native editing keys, including text, number, range and radio.
 Checkbox and button inputs still navigate. See
@@ -421,10 +429,11 @@ while its attribute applies per item. See
 | `data-keyrove-focus-key`       | `focusKeys`      | any  | —           | Combo focusing this element, from anywhere under the listener, e.g. `ctrl+shift+KeyE`. As an option: combo → element or selector. |
 | `data-keyrove-loop`            | `loop`           | root | —           | Next/prev wrap past the ends of a list. Grids never wrap.                                                                         |
 | `data-keyrove-orientation`     | `orientation`    | root | —           | `horizontal` gives a list's next/prev `ArrowRight`/`ArrowLeft`, `both` all four arrows. RTL-aware, trimmed, any case.             |
+| `data-keyrove-extend`          | `extend`         | root | —           | Each default key also answers with Shift held, and the move reports `extend: true`, for range selection.                          |
 | `data-keyrove-typeahead`       | `label`          | item | text        | Label for type-to-focus, when the item's own text is not it. As an option: `(item) => string`.                                    |
 
 `keyRove` takes every option but `label`. `rove` takes the same options and
-ignores `keys` and `focusKeys`. `createTypeahead` takes `items`,
+ignores `keys`, `focusKeys` and `extend`. `createTypeahead` takes `items`,
 `root`, `skip`, `rovingTabindex` and `label` — the settings that bear on
 finding an item. `initRovingTabindex`, `followFocus` and `captureFocus` take
 the same four without `label`.
@@ -464,11 +473,12 @@ the next one that can.
 `'pageDown'`; the grid actions `'nextRow'`, `'prevRow'`, `'homeRow'`, `'endRow'`;
 `'exit'` and `'enter'` between nested groups; or `'focus'` for a shortcut.
 `from` is the previous item, or `null` when no item was focused or the destination
-is a non-item. `to` is the destination.
+is a non-item. `to` is the destination. `extend` is `true` when Shift was held
+on a move in a group with `extend` set.
 
 `keyRove` returns `null` when it left the key untouched, and
-`{ action, from, to }` when it consumed it — with `to: null` for a consumed
-no-op at an edge. A
+`{ action, from, to, extend }` when it consumed it — with `to: null` for a
+consumed no-op at an edge. A
 non-null result means the key is claimed, so handlers chain with `||`:
 
 ```ts

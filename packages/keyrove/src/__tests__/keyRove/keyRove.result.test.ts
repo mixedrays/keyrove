@@ -29,6 +29,7 @@ describe('keyRove', () => {
         action: 'next',
         from: document.getElementById('a'),
         to: document.getElementById('b'),
+        extend: false,
       });
 
       pressKey('ArrowUp');
@@ -36,6 +37,7 @@ describe('keyRove', () => {
         action: 'prev',
         from: document.getElementById('b'),
         to: document.getElementById('a'),
+        extend: false,
       });
     });
 
@@ -51,6 +53,7 @@ describe('keyRove', () => {
         action: 'end',
         from: document.getElementById('b'),
         to: document.getElementById('c'),
+        extend: false,
       });
 
       pressKey('Home');
@@ -58,6 +61,7 @@ describe('keyRove', () => {
         action: 'home',
         from: document.getElementById('c'),
         to: document.getElementById('a'),
+        extend: false,
       });
     });
 
@@ -73,6 +77,7 @@ describe('keyRove', () => {
         action: 'next',
         from: null,
         to: document.getElementById('a'),
+        extend: false,
       });
     });
 
@@ -122,6 +127,7 @@ describe('keyRove', () => {
           action: 'next',
           from: document.getElementById('a'),
           to: document.getElementById('b'),
+          extend: false,
         },
       ]);
     });
@@ -133,7 +139,12 @@ describe('keyRove', () => {
       pressKey('ArrowDown');
 
       expect(results).toEqual([
-        { action: 'next', from: document.getElementById('b'), to: null },
+        {
+          action: 'next',
+          from: document.getElementById('b'),
+          to: null,
+          extend: false,
+        },
       ]);
     });
 
@@ -173,6 +184,7 @@ describe('keyRove', () => {
           action: 'next',
           from: document.getElementById('a'),
           to: document.getElementById('b'),
+          extend: false,
         },
       ]);
     });
@@ -202,7 +214,9 @@ describe('keyRove', () => {
 
       expect(activeId()).toBe('a');
       expect(onMove).not.toHaveBeenCalled();
-      expect(results).toEqual([{ action: 'next', from: byId('a'), to: null }]);
+      expect(results).toEqual([
+        { action: 'next', from: byId('a'), to: null, extend: false },
+      ]);
       expect(event.defaultPrevented).toBe(true);
     });
 
@@ -222,7 +236,9 @@ describe('keyRove', () => {
 
       expect(activeId()).toBe('a');
       expect(onMove).not.toHaveBeenCalled();
-      expect(results).toEqual([{ action: 'focus', from: null, to: null }]);
+      expect(results).toEqual([
+        { action: 'focus', from: null, to: null, extend: false },
+      ]);
     });
 
     it('puts the roving tab stop back where it was', () => {
@@ -271,13 +287,14 @@ describe('keyRove', () => {
 
       expect(activeId()).toBe('d');
       expect(results).toEqual([
-        { action: 'next', from: byId('a'), to: byId('d') },
+        { action: 'next', from: byId('a'), to: byId('d'), extend: false },
       ]);
       expect(onMove).toHaveBeenCalledTimes(1);
       expect(onMove).toHaveBeenCalledWith({
         action: 'next',
         from: byId('a'),
         to: byId('d'),
+        extend: false,
       });
       expect(items.map((item) => item.getAttribute('tabindex'))).toEqual([
         '-1',
@@ -300,7 +317,9 @@ describe('keyRove', () => {
       pressKey('KeyP');
 
       expect(activeId()).toBe('a');
-      expect(results).toEqual([{ action: 'focus', from: byId('a'), to: null }]);
+      expect(results).toEqual([
+        { action: 'focus', from: byId('a'), to: null, extend: false },
+      ]);
     });
 
     it('still moves to a bare item the roving stop makes focusable', () => {
@@ -336,6 +355,7 @@ describe('keyRove', () => {
         action: 'next',
         from: byId('a'),
         to: b,
+        extend: false,
       });
     });
   });
@@ -372,7 +392,7 @@ describe('keyRove', () => {
       expect(activeId()).toBe('b');
       expect(onMove).toHaveBeenCalledTimes(1);
       expect(results).toEqual([
-        { action: 'next', from: byId('a'), to: byId('b') },
+        { action: 'next', from: byId('a'), to: byId('b'), extend: false },
         null,
       ]);
     });
@@ -404,7 +424,7 @@ describe('keyRove', () => {
       expect(activeId()).toBe('outside');
       expect(results).toEqual([
         null,
-        { action: 'focus', from: byId('a'), to: outside },
+        { action: 'focus', from: byId('a'), to: outside, extend: false },
       ]);
     });
 

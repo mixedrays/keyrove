@@ -206,7 +206,12 @@ describe('keyRove', () => {
       pressKey('ArrowRight');
 
       expect(results).toEqual([
-        { action: 'next', from: a, to: document.getElementById('b') },
+        {
+          action: 'next',
+          from: a,
+          to: document.getElementById('b'),
+          extend: false,
+        },
       ]);
     });
 

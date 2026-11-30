@@ -200,6 +200,7 @@ describe('keyRove', () => {
                 ],
                 from: b,
                 to: null,
+                extend: false,
               })),
             );
           },
@@ -302,6 +303,7 @@ describe('keyRove', () => {
           action: 'next',
           from: document.getElementById('a'),
           to: document.getElementById('c'),
+          extend: false,
         });
 
         pressKey('ArrowUp');
@@ -311,6 +313,7 @@ describe('keyRove', () => {
           action: 'prev',
           from: document.getElementById('c'),
           to: document.getElementById('a'),
+          extend: false,
         });
       });
 

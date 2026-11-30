@@ -95,7 +95,13 @@ export type ActionResult<Action extends string> = {
 };
 
 /** What `keyRove` returns for a consumed keypress. */
-export type MoveResult = ActionResult<MoveAction>;
+export type MoveResult = ActionResult<MoveAction> & {
+  /**
+   * Whether Shift was held on a stride action's key in a group with
+   * `extend` set, so a widget extends its selection to `to`.
+   */
+  extend: boolean;
+};
 
 /** The argument `onMove` receives: a move that actually happened. */
 export type Move = MoveResult & { to: Element };
@@ -130,6 +136,12 @@ export type GroupOptions = {
   orientation?: 'horizontal' | 'vertical' | 'both';
   /** Rows per page jump — items, in a list. Defaults to 10. */
   pageLength?: number;
+  /**
+   * Whether each default key also answers with Shift added, for range
+   * selection, and a list's Home and End with Ctrl+Shift too. The result's
+   * `extend` says Shift was held. Explicit keys get no Shift variant.
+   */
+  extend?: boolean;
   /**
    * `{ next: 'ArrowDown, KeyJ', exit: 'Escape' }`. A move left out keeps its
    * attribute, then its default. `'none'` frees the default key.
@@ -172,7 +184,7 @@ export type RovingTabindexOptions = Pick<
 /** Group settings that can be written as attributes on a root. */
 export type RootAttributeOptions = Pick<
   GroupOptions,
-  'cols' | 'loop' | 'orientation' | 'pageLength' | 'keys'
+  'cols' | 'loop' | 'orientation' | 'pageLength' | 'extend' | 'keys'
 >;
 
 /** Settings on one item, rather than on the whole group. */
@@ -198,6 +210,7 @@ export type RootAttributes = {
   'data-keyrove-loop'?: string;
   'data-keyrove-orientation'?: string;
   'data-keyrove-page-length'?: string;
+  'data-keyrove-extend'?: string;
 } & Partial<Record<KeyAttributeName, string>>;
 
 /** A spreadable item marker and the settings supplied to its builder. */
@@ -215,6 +228,7 @@ export type GroupConfig = {
   explicit: ExplicitBinding;
   rtl: () => boolean;
   pageLength: number;
+  extend: boolean;
 };
 
 /**
@@ -302,6 +316,8 @@ export type BuildBindingsArgs = {
   layout: Layout;
   /** Called only when an unbound inline-axis `next`/`prev` default could flip. */
   rtl: () => boolean;
+  /** Adds a Shift variant to each default. */
+  extend?: boolean;
 };
 
 export type FindBindingArgs = Omit<BuildBindingsArgs, 'layout'> & {
@@ -352,9 +368,13 @@ export type Group = {
    * Within one group the stop comes from `from`; into a nested group, from
    * that group's own stop. With no `from` nothing is carried.
    */
-  move<Action extends string>(move: MoveArgs<Action>): ActionResult<Action>;
+  move<Action extends string, Fields extends object = object>(
+    move: MoveArgs<Action, Fields>,
+  ): ActionResult<Action> & Fields;
   /** Across a boundary: carries this group's own stop; the left group keeps its. */
-  cross<Action extends string>(move: MoveArgs<Action>): ActionResult<Action>;
+  cross<Action extends string, Fields extends object = object>(
+    move: MoveArgs<Action, Fields>,
+  ): ActionResult<Action> & Fields;
 };
 
 export type GroupReader = {
@@ -372,7 +392,7 @@ export type GroupReader = {
   inside: (item: Element) => Group | null;
 };
 
-export type MoveArgs<Action extends string> = {
+export type MoveArgs<Action extends string, Fields extends object = object> = {
   /** Absent for a move made from code. */
   e?: Pick<KeyRoveEvent, 'preventDefault'>;
   action: Action;
@@ -382,5 +402,9 @@ export type MoveArgs<Action extends string> = {
   retarget?: (
     isNavigable: (item: Element) => boolean,
   ) => Element | null | undefined;
-  onMove?: (move: ActionResult<Action> & { to: Element }) => void;
+  /** Added to the result, such as `keyRove`'s `extend`. */
+  fields?: Fields;
+  onMove?: (
+    move: ActionResult<Action> & NoInfer<Fields> & { to: Element },
+  ) => void;
 };

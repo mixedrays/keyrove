@@ -123,6 +123,11 @@ The boundary action from a nested root to a navigable own item of the group arou
 In keyrove, exit names this action, never the Escape key or a loss of focus.
 _Avoid_: Back out, collapse, escape
 
+**Extending move**:
+A move by a stride action made with Shift held, in a group set to extend, where each default binding also answers with Shift added. The move reports that it extends, so the widget can extend its selection from its anchor to the destination.
+In keyrove, extending changes only which combos match and what the result reports; the anchor and the range belong to the widget.
+_Avoid_: Range move, shift move, selection move
+
 **Programmatic action**:
 A stride action requested by name from code rather than by a keypress, independent of key bindings. It acts from the focused item, otherwise from the roving tab stop, otherwise as a group entry.
 In keyrove, app code that focuses an element directly makes programmatic focus, not a programmatic action.
