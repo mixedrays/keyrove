@@ -132,12 +132,11 @@ describe('followFocus', () => {
   });
 
   it('leaves the stop on the skipped item holding it when the group has no navigable item', () => {
-    const [cut, copy] = ['cut', 'copy'].map((id, index) => {
-      const skipped = item(id, { tabindex: index ? '-1' : '0' });
+    const cut = item('cut', { tabindex: '0' });
+    const copy = item('copy');
+    for (const skipped of [cut, copy]) {
       skipped.setAttribute(KEYROVE_ATTR_SKIP, '');
-
-      return skipped;
-    });
+    }
     const { results } = listen([cut, copy]);
 
     cut.focus();

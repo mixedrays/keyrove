@@ -527,8 +527,8 @@ describe('initRovingTabindex', () => {
       const root = group(skipped('cut'), skipped('copy'));
       const results: ReturnType<typeof keyRove>[] = [];
       root.addEventListener('keydown', (e) => results.push(keyRove(e)));
-      const cut = initRovingTabindex(root)!;
-      (cut as HTMLElement).focus();
+      const cut = initRovingTabindex(root) as HTMLElement;
+      cut.focus();
 
       const down = new KeyboardEvent('keydown', {
         code: 'ArrowDown',
@@ -579,10 +579,11 @@ describe('initRovingTabindex', () => {
     });
 
     it('enters no nested group whose stop is the fallback', () => {
+      const nested = nestedRoot(skipped('n0'), skipped('n1'));
       const outer = item('outer', { tabindex: '0' });
-      outer.append(nestedRoot(skipped('n0'), skipped('n1')));
+      outer.append(nested);
       const root = group(outer, item('o1'));
-      initRovingTabindex(outer.firstElementChild!);
+      initRovingTabindex(nested);
       const results: ReturnType<typeof keyRove>[] = [];
       root.addEventListener('keydown', (e) =>
         results.push(keyRove(e, { keys: { enter: 'ArrowRight' } })),
