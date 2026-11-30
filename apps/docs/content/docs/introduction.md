@@ -68,7 +68,7 @@ items or adding a column count requires no navigation instance to update.
 | Nested groups        | Each group has its own keys, with optional enter and exit bindings                                                                                                                              | [Nested roots](/docs/examples/nested-roots)         |
 | Focus shortcuts      | Focus an item or panel from anywhere under the listener                                                                                                                                         | [Focus keys](/docs/examples/focus-keys)             |
 | Typeahead            | Add `createTypeahead()` to focus items by typing their labels                                                                                                                                   | [Typeahead](/docs/examples/typeahead)               |
-| Trees                | Navigate visible rows; your handlers expand and collapse branches                                                                                                                               | [Tree view](/docs/examples/tree-view)               |
+| Trees                | Navigate visible rows; `treeBranch` handles <kbd class="kbd">←</kbd>/<kbd class="kbd">→</kbd>, and your code opens and closes branches                                                          | [Tree view](/docs/examples/tree-view)               |
 | Moves from code      | Call `rove(list, 'next')` from a button, gamepad or remote                                                                                                                                      | [`rove`](/docs/api#rove-element-action-options)     |
 
 Text fields, selects and editable content keep their editing keys. See
@@ -147,7 +147,8 @@ The [listbox example](/docs/examples/listbox) combines navigation with all three
 - **Typing a label to focus an item**: [`createTypeahead`](/docs/api#createtypeahead-options), called when `keyRove` returns `null`.
 - **One tab stop for the group**: [`initRovingTabindex`](/docs/api#initrovingtabindex-root-options) after rendering and [`followFocus`](/docs/api#followfocus-event-options) on `focusin`. See the [complete roving setup](/docs/installation#complete-roving-setup), also [in React, Vue and Svelte](/docs/installation#in-react-vue-and-svelte).
 - **Focus after the focused item moves or is removed**: [`captureFocus`](/docs/api#capturefocus-root-options) before the change, and the function it returns after the render. See [after removing the focused item](/docs/installation#after-removing-the-focused-item), [after moving it](/docs/installation#after-moving-the-focused-item) and [rearrangeable lists](/docs/examples/rearrangeable-lists).
-- **Your own keys**, such as <kbd class="kbd">Enter</kbd>, <kbd class="kbd">Space</kbd> or <kbd class="kbd">←</kbd>/<kbd class="kbd">→</kbd> in a tree: [`matchesCombo`](/docs/api#matchescombo-event-combo) in your handler.
+- **<kbd class="kbd">←</kbd>/<kbd class="kbd">→</kbd> in a tree**: [`treeBranch`](/docs/api#treebranch-event-options), called when `keyRove` returns `null`, with your code to open and close branches.
+- **Your own keys**, such as <kbd class="kbd">Enter</kbd> or <kbd class="kbd">Space</kbd>: [`matchesCombo`](/docs/api#matchescombo-event-combo) in your handler.
 
 ## Framework support
 

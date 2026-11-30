@@ -10,6 +10,7 @@ import {
   initRovingTabindex,
   keyRove,
   matchesCombo,
+  treeBranch,
 } from '@mixedrays/keyrove';
 
 import { demoDefinition, type DemoExtra } from '../build/demo-definitions.ts';
@@ -124,81 +125,45 @@ const wireFolds = (
 const wireTree = (
   surface: HTMLElement,
   readout: Readout,
+  group: GroupOptions,
   signal: AbortSignal,
 ): Handler => {
-  const ITEM = '[role="treeitem"]';
-
-  // An item's folder is the row just before the group around it.
-  const groupOf = (item: Element) =>
-    document.getElementById(item.getAttribute('aria-owns') ?? '');
-  const parentOf = (item: Element) =>
-    item.closest('[role="group"]')?.previousElementSibling ?? null;
-
   const toggle = (item: Element, open: boolean) => {
-    const group = groupOf(item);
-    if (!group) return;
+    const owned = document.getElementById(item.getAttribute('aria-owns') ?? '');
+    if (!owned) return;
 
     item.setAttribute('aria-expanded', String(open));
-    group.hidden = !open;
+    owned.hidden = !open;
   };
 
-  const moveTo = (from: Element | null, to: Element) => {
-    from?.setAttribute('tabindex', '-1');
-    to.setAttribute('tabindex', '0');
-    (to as HTMLElement).focus();
-  };
+  surface.addEventListener('focusin', (e) => followFocus(e, group), {
+    signal,
+  });
 
   surface.addEventListener(
     'click',
     (e) => {
-      const item = (e.target as Element).closest(ITEM);
-      if (!item) return;
+      const folder = (e.target as Element).closest('[aria-expanded]');
+      if (!folder) return;
 
-      moveTo(surface.querySelector('[tabindex="0"]'), item);
-
-      const expanded = item.getAttribute('aria-expanded');
-      if (expanded === null) return;
-
-      toggle(item, expanded === 'false');
+      const open = folder.getAttribute('aria-expanded') === 'false';
+      toggle(folder, open);
 
       // No key to name: the pointer did this one.
-      readout.widget(item, '', expanded === 'false' ? 'expanded' : 'collapsed');
+      readout.widget(folder, '', open ? 'expanded' : 'collapsed');
     },
     { signal },
   );
 
-  return (e) => {
-    const item = (e.target as Element).closest(ITEM);
-    if (!item) return null;
-
-    // Null on a file.
-    const expanded = item.getAttribute('aria-expanded');
-    const parent = parentOf(item);
-    const key = keyLabel(e);
-
-    if (matchesCombo(e, 'ArrowRight') && expanded === 'false') {
-      toggle(item, true);
-      readout.widget(item, key, 'expanded');
-    } else if (matchesCombo(e, 'ArrowRight') && expanded === 'true') {
-      const child = groupOf(item)?.querySelector(ITEM);
-      if (!child) return null;
-
-      moveTo(item, child);
-      readout.widget(child, key, 'moved to');
-    } else if (matchesCombo(e, 'ArrowLeft') && expanded === 'true') {
-      toggle(item, false);
-      readout.widget(item, key, 'collapsed');
-    } else if (matchesCombo(e, 'ArrowLeft') && parent) {
-      moveTo(item, parent);
-      readout.widget(parent, key, 'moved to');
-    } else {
-      return null;
-    }
-
-    e.preventDefault();
-
-    return item;
-  };
+  return (e) =>
+    treeBranch(e, {
+      ...group,
+      onMove: readout.move,
+      onToggle: (item, open) => {
+        toggle(item, open);
+        readout.widget(item, keyLabel(e), open ? 'expanded' : 'collapsed');
+      },
+    });
 };
 
 /**
@@ -271,8 +236,8 @@ const EXTRAS: Record<
     wireSelection(surface, readout, signal),
   folds: (surface, readout, _group, signal) =>
     wireFolds(surface, readout, signal),
-  branches: (surface, readout, _group, signal) =>
-    wireTree(surface, readout, signal),
+  branches: (surface, readout, group, signal) =>
+    wireTree(surface, readout, group, signal),
   rearrange: (surface, readout, _group, signal) =>
     wireRearrange(surface, readout, signal),
 };

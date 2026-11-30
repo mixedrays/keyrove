@@ -39,8 +39,8 @@ pnpm add @mixedrays/keyrove
   shared listener. Ctrl/Alt/Meta focus shortcuts also work in editable fields.
 - **Lists and grids:** move by item, row, ends or pages. Lists can loop;
   grids keep their boundaries.
-- **Trees:** navigate visible rows while your widget expands and collapses
-  branches. See the [tree example](https://keyrove.pages.dev/docs/examples/tree-view).
+- **Trees:** navigate visible rows, and handle ← and → with `treeBranch`
+  while your widget opens and closes branches; see [Trees](#trees).
 - **Horizontal and RTL navigation:** default horizontal arrows follow text
   direction; explicit bindings remain literal.
 - **Roving tabindex:** give a group one tab stop, move it with focus, and
@@ -378,6 +378,51 @@ item starting with `ss`. For menus that cycle through same-letter items, pass
 focused one that starts with it, wrapping, so repeated `S` presses step through
 the `S` items at any pace. A different character typed before the buffer
 resets still refines the prefix.
+
+## Trees
+
+`treeBranch` handles a tree's ← and → as the
+[APG tree pattern](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/) defines
+them. keyrove holds no state, so opening and closing go to your `onToggle`:
+
+```ts
+import { keyRove, createTypeahead, treeBranch } from '@mixedrays/keyrove';
+
+const config = {
+  items: '[role="treeitem"]',
+  skip: '[hidden] [role="treeitem"]',
+  rovingTabindex: true,
+};
+const typeahead = createTypeahead(config);
+
+tree.addEventListener(
+  'keydown',
+  (e) =>
+    keyRove(e, config) ||
+    typeahead(e) ||
+    treeBranch(e, { ...config, onToggle: (item, open) => toggle(item, open) }),
+);
+```
+
+| Key | Row           | Does                    | Returns                                       |
+| --- | ------------- | ----------------------- | --------------------------------------------- |
+| →   | closed folder | `onToggle(row, true)`   | `{ action: 'expand', from: row, to: null }`   |
+| →   | open folder   | focuses its first child | `{ action: 'child', from: row, to }`          |
+| ←   | open folder   | `onToggle(row, false)`  | `{ action: 'collapse', from: row, to: null }` |
+| ←   | child row     | focuses its parent      | `{ action: 'parent', from: row, to }`         |
+
+Any other key, → on a leaf and ← on a top-level row return `null`, as does a
+key an earlier handler consumed. The tree's shape comes from its ARIA: a row
+with `aria-expanded` is a folder, and its depth is its `aria-level`, or the
+`role="group"` elements around it. A first child is the first navigable row
+after the folder that is deeper, and a parent the nearest navigable row before
+it that is shallower, so nested and flat trees both work. The `expanded` and
+`level` options override the markup. ← and → swap in right to left.
+
+Moves to a child or parent carry the roving tab stop and fire `onMove`.
+`treeBranch` takes `items`, `root`, `skip` and `rovingTabindex` like
+`keyRove`, so one configuration serves both. See the
+[tree example](https://keyrove.pages.dev/docs/examples/tree-view).
 
 ## Attributes and options
 
