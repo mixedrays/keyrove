@@ -42,7 +42,7 @@ const boxOf = (root: Element): Element =>
 
 // `dir` first, as the DOM resolves it and jsdom can read it; `dir="auto"`
 // needs the browser, so it falls through to the computed style.
-const isRtl = (root: Element): boolean => {
+export const isRtl = (root: Element): boolean => {
   const box = boxOf(root);
   const dir = box.closest('[dir]')?.getAttribute('dir')?.toLowerCase();
 

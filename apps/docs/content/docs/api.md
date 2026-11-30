@@ -2,7 +2,8 @@
 # Live page: https://keyrove.pages.dev/docs/api
 title: API reference
 description: Reference for keyRove, rove, the typeahead and roving tabindex helpers, key bindings, focus behavior, data attributes and every exported TypeScript type.
-keywords: [api reference, keyRove, rove, createTypeahead, typescript types]
+keywords:
+  [api reference, keyRove, rove, createTypeahead, treeBranch, typescript types]
 group: Guide
 order: 4
 ---
@@ -16,6 +17,7 @@ To find a function by the job it does, see
 | [`options`](#options)                                                    | Configures the group in JavaScript.               |
 | [`rove(element, action, options?)`](#rove-element-action-options)        | Moves focus by action name, without a keypress.   |
 | [`createTypeahead(options?)`](#createtypeahead-options)                  | Creates a type-to-focus handler.                  |
+| [`treeBranch(event, options)`](#treebranch-event-options)                | Opens, closes and climbs a tree on ← and →.       |
 | [`matchesCombo(event, combo)`](#matchescombo-event-combo)                | Tests a key combination in your own handlers.     |
 | [`initRovingTabindex(root, options?)`](#initrovingtabindex-root-options) | Initializes or repairs a group's roving tab stop. |
 | [`followFocus(event, options?)`](#followfocus-event-options)             | Updates the roving tab stop as focus moves.       |
@@ -630,6 +632,87 @@ prefix, and prefixes longer than one character match from the top as usual.
 The trade-off is that a label opening with a doubled letter, such as _Aaron_,
 cannot be found by typing "aa".
 
+## treeBranch(event, options)
+
+Handles a tree's <kbd class="kbd">←</kbd> and <kbd class="kbd">→</kbd> as the
+[APG tree pattern](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/) defines
+them, for the focused row. keyrove writes no ARIA and holds no state, so it
+asks your `onToggle` to open or close a folder, and moves focus itself.
+
+```ts
+import { keyRove, createTypeahead, treeBranch } from '@mixedrays/keyrove';
+
+const config = {
+  items: '[role="treeitem"]',
+  skip: '[hidden] [role="treeitem"]',
+  rovingTabindex: true,
+};
+const typeahead = createTypeahead(config);
+
+tree.addEventListener(
+  'keydown',
+  (e) =>
+    keyRove(e, config) ||
+    typeahead(e) ||
+    treeBranch(e, { ...config, onToggle: toggle }),
+);
+```
+
+| Parameter | Type                                                                      | Required | Description                                                       |
+| --------- | ------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------- |
+| `event`   | [`KeyRoveEvent`](#keyroveevent)                                           | Yes      | The keydown to handle.                                            |
+| `options` | [`TreeBranchOptions`](#treebranchoptions-treebranchresult-treebranchmove) | Yes      | `onToggle`, the overrides below and the group settings it shares. |
+
+Returns a [`TreeBranchResult`](#treebranchoptions-treebranchresult-treebranchmove),
+or `null`.
+
+| Key                      | Row           | Does                    | Returns                                       |
+| ------------------------ | ------------- | ----------------------- | --------------------------------------------- |
+| <kbd class="kbd">→</kbd> | closed folder | `onToggle(row, true)`   | `{ action: 'expand', from: row, to: null }`   |
+| <kbd class="kbd">→</kbd> | open folder   | focuses its first child | `{ action: 'child', from: row, to }`          |
+| <kbd class="kbd">←</kbd> | open folder   | `onToggle(row, false)`  | `{ action: 'collapse', from: row, to: null }` |
+| <kbd class="kbd">←</kbd> | child row     | focuses its parent      | `{ action: 'parent', from: row, to }`         |
+| any other                | —             | nothing                 | `null`                                        |
+
+| Option     | Type                                     | Default                    | Meaning                                                                  |
+| ---------- | ---------------------------------------- | -------------------------- | ------------------------------------------------------------------------ |
+| `onToggle` | `(item: Element, open: boolean) => void` | —                          | Required. Opens or closes a folder: update `aria-expanded` and its rows. |
+| `expanded` | `(item: Element) => boolean \| null`     | `aria-expanded`            | Whether a row is an open folder, a closed one or a leaf (`null`).        |
+| `level`    | `(item: Element) => number`              | `aria-level`, then nesting | A row's depth.                                                           |
+| `onMove`   | `(move: TreeBranchMove) => void`         | —                          | Fired after a move to a child or the parent, and only then.              |
+
+The tree's shape comes from the markup the pattern already needs. A row with
+`aria-expanded` is a folder, and its value says whether it is open. A row's
+depth is its `aria-level`, or else one more than the `role="group"` elements
+around it inside the root. Two rules on depth then cover nested and flat trees
+alike:
+
+- **First child:** the first navigable row after the folder that is deeper
+  than it.
+- **Parent:** the nearest navigable row before the row that is shallower than
+  it.
+
+Skipped and disabled rows are never chosen, so a skipped first child passes
+the move to the next child, and a skipped parent passes it up to the next
+ancestor. A child or parent that refuses focus is passed over in the same way.
+
+It returns `null`, leaving the key to the browser, where there is nothing to
+do: <kbd class="kbd">→</kbd> on a leaf, <kbd class="kbd">←</kbd> on a
+top-level row that is not open, <kbd class="kbd">→</kbd> on an open folder
+with no navigable child, a modified arrow, an
+[editable target](#editable-targets), and a key
+[already consumed](#return-value). The two arrows swap in right to left, as
+they do in [horizontal groups](#horizontal-groups-and-rtl), and can't be
+rebound.
+
+Moves to a child or the parent go through the same path as `keyRove`'s: the
+roving tab stop moves with focus, and `onMove` fires. An expand or a collapse
+leaves focus on the row and fires no `onMove`. It shares `items`, `root`,
+`skip` and `rovingTabindex` with `keyRove`, so spread one configuration into
+both, and type a shared `onMove`
+[`AnyMove`](#typeaheadoptions-typeaheadresult-typeaheadmove). See the
+[tree view](/docs/examples/tree-view) for it at work.
+
 ## matchesCombo(event, combo)
 
 Whether a keydown event matches a [combo](#combos), typed
@@ -1092,6 +1175,9 @@ import type {
   RootAttributes,
   RovingTabindexOptions,
   StrideAction,
+  TreeBranchMove,
+  TreeBranchOptions,
+  TreeBranchResult,
   TypeaheadMove,
   TypeaheadOptions,
   TypeaheadResult,
@@ -1256,8 +1342,8 @@ type BoundaryAction = 'exit' | 'enter';
 
 What [`createTypeahead`](#createtypeahead-options) takes and its handler
 returns. The result has `MoveResult`'s shape with its own action. `AnyMove`
-is either handler's move: type an `onMove` with it when one object is passed
-to both `keyRove` and `createTypeahead`.
+is any handler's move: type an `onMove` with it when one object is passed
+to `keyRove`, `createTypeahead` and `treeBranch`.
 
 ```ts
 type TypeaheadOptions = Pick<
@@ -1280,8 +1366,37 @@ type TypeaheadResult = {
 // what onMove receives: a move that actually happened
 type TypeaheadMove = TypeaheadResult & { to: Element };
 
-// what an onMove shared by both handlers receives
-type AnyMove = Move | TypeaheadMove;
+// what an onMove shared by every handler receives
+type AnyMove = Move | TypeaheadMove | TreeBranchMove;
+```
+
+### TreeBranchOptions, TreeBranchResult, TreeBranchMove
+
+What [`treeBranch`](#treebranch-event-options) takes and returns. The result
+has `MoveResult`'s shape with the tree's own actions.
+
+```ts
+type TreeBranchOptions = Pick<
+  GroupOptions,
+  'items' | 'root' | 'skip' | 'rovingTabindex'
+> & {
+  onToggle: (item: Element, open: boolean) => void; // opens or closes a folder
+  expanded?: (item: Element) => boolean | null; // over aria-expanded
+  level?: (item: Element) => number; // over aria-level and nesting
+  onMove?: (move: TreeBranchMove) => void;
+};
+
+type TreeBranchResult = {
+  action: 'expand' | 'collapse' | 'child' | 'parent';
+  from: Element | null;
+  to: Element | null; // null after an expand or a collapse, or when the target refused focus
+};
+
+// what onMove receives: a move that actually happened
+type TreeBranchMove = TreeBranchResult & {
+  action: 'child' | 'parent';
+  to: Element;
+};
 ```
 
 ### RovingTabindexOptions, InitRovingTabindexOptions

@@ -261,10 +261,45 @@ export type TypeaheadResult = ActionResult<'typeahead'>;
 export type TypeaheadMove = TypeaheadResult & { to: Element };
 
 /**
- * The `onMove` argument when one config object serves both `keyRove` and
- * `createTypeahead`; {@link Move} alone fits only `keyRove`.
+ * The `onMove` argument when one config object serves `keyRove`,
+ * `createTypeahead` and `treeBranch`; {@link Move} alone fits only `keyRove`.
  */
-export type AnyMove = Move | TypeaheadMove;
+export type AnyMove = Move | TypeaheadMove | TreeBranchMove;
+
+/**
+ * `treeBranch`'s options. The group fields match {@link GroupOptions}, so one
+ * object can serve every handler.
+ */
+export type TreeBranchOptions = RovingTabindexOptions & {
+  /**
+   * Opens or closes a folder. keyrove writes no ARIA, so this updates
+   * `aria-expanded` and shows or hides the folder's rows.
+   */
+  onToggle: (item: Element, open: boolean) => void;
+  /**
+   * Whether a row is an open folder, a closed one or a leaf (`null`). Defaults
+   * to reading `aria-expanded`.
+   */
+  expanded?: (item: Element) => boolean | null;
+  /**
+   * A row's depth. Defaults to `aria-level`, then to one more than the number
+   * of `role="group"` elements around the row inside the root.
+   */
+  level?: (item: Element) => number;
+  /** Fired only when focus actually moved: to a child or to the parent. */
+  onMove?: (move: TreeBranchMove) => void;
+};
+
+/**
+ * What `treeBranch` returns for a consumed keypress. `to` is null for an
+ * expand or a collapse, which leave focus on the row.
+ */
+export type TreeBranchResult = ActionResult<
+  'expand' | 'collapse' | 'child' | 'parent'
+>;
+
+/** The argument a `treeBranch` `onMove` receives: a move that actually happened. */
+export type TreeBranchMove = ActionResult<'child' | 'parent'> & { to: Element };
 
 export type InitRovingTabindexOptions = RovingTabindexOptions & {
   /**

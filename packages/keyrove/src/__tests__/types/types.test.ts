@@ -8,6 +8,7 @@ import {
   matchesCombo,
   rootAttributes,
   rove,
+  treeBranch,
 } from '../../index';
 import type {
   AnyMove,
@@ -22,6 +23,8 @@ import type {
   Options,
   RovingTabindexOptions,
   StrideAction,
+  TreeBranchMove,
+  TreeBranchOptions,
   TypeaheadMove,
   TypeaheadOptions,
 } from '../../index';
@@ -77,8 +80,10 @@ describe('public type names', () => {
     expectTypeOf<SyntheticKeyboardEvent>().toExtend<KeyRoveEvent>();
   });
 
-  it('types one onMove for keyRove, rove and createTypeahead with AnyMove', () => {
-    expectTypeOf<AnyMove>().toEqualTypeOf<Move | TypeaheadMove>();
+  it('types one onMove for keyRove, rove, createTypeahead and treeBranch with AnyMove', () => {
+    expectTypeOf<AnyMove>().toEqualTypeOf<
+      Move | TypeaheadMove | TreeBranchMove
+    >();
 
     const moves: AnyMove[] = [];
     const config = {
@@ -93,8 +98,15 @@ describe('public type names', () => {
       { code: 'KeyA', target: null, currentTarget: null, preventDefault() {} },
       config,
     );
+    treeBranch(
+      { code: 'KeyA', target: null, currentTarget: null, preventDefault() {} },
+      { ...config, onToggle: () => {} },
+    );
     expectTypeOf<typeof config>().toExtend<KeyRoveOptions>();
     expectTypeOf<typeof config>().toExtend<TypeaheadOptions>();
+    expectTypeOf<
+      typeof config & Pick<TreeBranchOptions, 'onToggle'>
+    >().toExtend<TreeBranchOptions>();
     expect(typeof typeahead).toBe('function');
     expect(moves).toEqual([]);
   });

@@ -232,6 +232,11 @@ In keyrove, Enter and Space stay unbound, so activation keys belong to the widge
 _Avoid_: Selection, invocation
 
 **Tree navigation**:
-List navigation through a tree widget's visible rows, with branch expansion owned by the widget. The widget marks rows inside collapsed branches as skipped items.
+List navigation through a tree widget's visible rows, with branch expansion owned by the widget. The widget marks rows inside collapsed branches as skipped items, or removes them.
 In keyrove, a tree is one list, not a nested root per branch.
 _Avoid_: Hierarchical navigation, tree traversal
+
+**Branch action**:
+What a tree's left or right arrow resolves to for the focused row: expand or collapse, which the widget performs, or a move to the row's first child or parent. A row's depth, read from `aria-level` or its `role="group"` ancestors, decides which rows are its first child and its parent.
+In keyrove, a branch action is `treeBranch`'s, never a boundary action: a tree has no nested roots.
+_Avoid_: Drill-down, tree expansion, enter, exit
