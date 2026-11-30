@@ -282,8 +282,9 @@ A skipped item is never a move's destination, including when every item is
 skipped. Then no move has anywhere to land. From outside the group, the
 directional keys are unhandled and keep their browser default. With focus
 already inside an item, such as a skipped item the user clicked, a bound move
-is a consumed no-op. Typeahead and roving initialization exclude skipped items
-the same way.
+is a consumed no-op. Typeahead excludes skipped items the same way. In a
+roving group, [`initRovingTabindex`](#initrovingtabindex-root-options) still
+gives the first skipped item the stop, so <kbd class="kbd">Tab</kbd> reaches the group.
 
 ### Editable targets
 
@@ -821,12 +822,17 @@ The stop is chosen in this order:
    the group. With focus inside, the stop stays with the user.
 3. The first navigable roving item that already has `tabindex="0"`.
 4. The first navigable roving item.
+5. With no navigable roving item, the first skipped roving item that already
+   has `tabindex="0"`, otherwise the first skipped roving item. <kbd class="kbd">Tab</kbd> still
+   reaches the group, but no move lands on that item, so keys pressed from it
+   are consumed without moving. Once an item is navigable, the next call
+   moves the stop to it.
 
-Skipped and disabled items cannot hold the stop. All other roving items get
-`-1`, including skipped and disabled ones. Only changed attributes are written.
+Disabled items never hold the stop, and skipped items hold it only at step 5.
+All other roving items get `-1`. Only changed attributes are written.
 
-It returns `null` when no roving item is navigable. Items that aren't roving
-items keep whatever `tabindex` they have.
+It returns `null` when every roving item is disabled, or the group has none.
+Items that aren't roving items keep whatever `tabindex` they have.
 
 It shares `items`, `root`, `skip`, `rovingTabindex` and `preferred` with the
 other helpers, so you can pass the same configuration:

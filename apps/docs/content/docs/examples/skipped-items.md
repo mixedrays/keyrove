@@ -62,5 +62,7 @@ trailing separator.
 
 If every item is skipped, no move lands anywhere. Arrows pressed from outside
 the group keep their browser default, and keys pressed from a focused item are
-consumed without moving. Typeahead and roving initialization behave the same
-way. See [the edge rules](/docs/api#edges-and-looping).
+consumed without moving. Typeahead behaves the same way. In a
+[roving group](/docs/examples/roving-tabindex), `initRovingTabindex` still
+gives the first skipped item the tab stop, so <kbd class="kbd">Tab</kbd> reaches a toolbar whose
+controls are all unavailable for now. See [the edge rules](/docs/api#edges-and-looping).

@@ -120,7 +120,7 @@ describe('followFocus', () => {
     expect(tabindexes('a', 'plain')).toEqual({ a: '0', plain: '0' });
   });
 
-  it('is a no-op for a skipped item, which never holds the stop', () => {
+  it('is a no-op for a skipped item, which it never gives the stop', () => {
     const skipped = item('skipped');
     skipped.setAttribute(KEYROVE_ATTR_SKIP, '');
     const { results } = listen([item('a', { tabindex: '0' }), skipped]);
@@ -129,6 +129,22 @@ describe('followFocus', () => {
 
     expect(results).toEqual([null]);
     expect(tabindexes('a', 'skipped')).toEqual({ a: '0', skipped: '-1' });
+  });
+
+  it('leaves the stop on the skipped item holding it when the group has no navigable item', () => {
+    const [cut, copy] = ['cut', 'copy'].map((id, index) => {
+      const skipped = item(id, { tabindex: index ? '-1' : '0' });
+      skipped.setAttribute(KEYROVE_ATTR_SKIP, '');
+
+      return skipped;
+    });
+    const { results } = listen([cut, copy]);
+
+    cut.focus();
+    copy.focus();
+
+    expect(results).toEqual([null, null]);
+    expect(tabindexes('cut', 'copy')).toEqual({ cut: '0', copy: '-1' });
   });
 
   it('is a no-op for focus outside every item', () => {

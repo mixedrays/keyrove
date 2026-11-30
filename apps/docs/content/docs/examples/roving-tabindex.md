@@ -37,8 +37,10 @@ initRovingTabindex(list);
 
 An existing navigable roving item with `tabindex="0"` keeps the stop. If there
 are several, the first in DOM order wins. If there are none, the first roving
-item that is neither skipped nor disabled gets `0`. All other roving items
-get `-1`.
+item that is neither skipped nor disabled gets `0`. If every roving item is
+skipped or disabled, the first skipped one gets `0`, so <kbd class="kbd">Tab</kbd> still reaches
+the group, and the arrows move nowhere from it until an item becomes
+navigable. All other roving items get `-1`.
 
 Call the helper after a render that may replace items. It preserves a valid
 stop or repairs a missing one. Nested roots keep their own stops; initialize
@@ -58,7 +60,7 @@ intentional selection change, and omit it during routine render updates.
 A null, skipped, disabled or non-roving item is ignored.
 
 If no item has `tabindex="0"`, <kbd class="kbd">Tab</kbd> cannot enter through the items. Keep one
-stop whenever the group has a navigable roving item.
+stop whenever the group has a roving item that isn't disabled.
 
 ## Focus that keyrove did not move
 
@@ -75,7 +77,7 @@ list.addEventListener('focusin', (e) => followFocus(e));
 ```
 
 It reads the group the way `keyRove` does, so it leaves a nested group's stop
-alone, gives no stop to a skipped item, and takes the same options object
+alone, never moves the stop to a skipped item, and takes the same options object
 where the group is described in JavaScript. The
 [listbox](/docs/examples/listbox) uses it for clicks.
 
