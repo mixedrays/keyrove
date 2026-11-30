@@ -1,5 +1,22 @@
 # Changelog
 
+## [2.8.0](https://github.com/mixedrays/keyrove/compare/v2.7.0...v2.8.0) (2026-11-30)
+
+### Features
+
+* add an eligible option that picks which items a fresh roving stop goes to first ([6fb9c30](https://github.com/mixedrays/keyrove/commit/6fb9c304b450374e9e7ad9c8d2718442a095bc74))
+* add captureFocus to restore focus after the focused item is removed ([11a9ae5](https://github.com/mixedrays/keyrove/commit/11a9ae5327ef02b2167482ade1f722be5d9efc59))
+* add extend so Shift with a default key makes the same move and reports it ([6254d3b](https://github.com/mixedrays/keyrove/commit/6254d3bdf906935840bc76922744d5c90fc5fa81))
+* add orientation both so a list's next and prev answer to all four arrows ([fbef239](https://github.com/mixedrays/keyrove/commit/fbef239a0759de8b696352c508ab08ede19370ab))
+* add treeBranch for a tree's ← and → keys ([827933e](https://github.com/mixedrays/keyrove/commit/827933e2fa23076d1f439bf346fdfaa4a29dcd41))
+* keep focus on an item that moves or renders again ([4ca08d5](https://github.com/mixedrays/keyrove/commit/4ca08d5b5dc68554385a8aff535d12f8d6f0d053))
+* return the roving tab stop to a preferred item when focus leaves the group ([a0a67e5](https://github.com/mixedrays/keyrove/commit/a0a67e5eb6ca34825c3a3b428ee907b0691fc374))
+
+### Bug Fixes
+
+* consume a space typed mid-label in typeahead when it matches nothing ([4e2b33c](https://github.com/mixedrays/keyrove/commit/4e2b33c2a00876312c73a002719e7e3965b42d72))
+* give an all-skipped roving group a tab stop so Tab still reaches it ([f00d133](https://github.com/mixedrays/keyrove/commit/f00d13345492246996236a27b9e2e5df79d4994d))
+
 ## [2.7.0](https://github.com/mixedrays/keyrove/compare/v2.6.1...v2.7.0) (2026-11-15)
 
 ### Features
