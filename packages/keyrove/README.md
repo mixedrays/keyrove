@@ -288,6 +288,14 @@ initRovingTabindex(listbox, {
 });
 ```
 
+Pass `eligible`, a selector or predicate, to keep a fresh stop off items that
+can't be used yet. Arrow keys still reach them, and a stop on one moves to the
+first eligible item unless focus is in it:
+
+```ts
+initRovingTabindex(toolbar, { eligible: ':not([aria-disabled="true"])' });
+```
+
 Attach `followFocus` to `focusin` so the stop also follows clicks,
 programmatic focus and entry from outside the group:
 

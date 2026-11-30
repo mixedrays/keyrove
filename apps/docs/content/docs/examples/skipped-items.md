@@ -54,6 +54,16 @@ later cell. To keep its slot, use `aria-disabled="true"` with
 native `disabled` behavior applies only to supported form controls. keyrove
 does not write ARIA states or prevent your activation handlers from running.
 
+To keep an `aria-disabled` control reachable by arrow keys, as the APG toolbar
+and menu patterns recommend, leave out `data-keyrove-skip`. In a
+[roving group](/docs/examples/roving-tabindex), pass
+[`eligible`](/docs/api#initrovingtabindex-root-options) to
+`initRovingTabindex` so the tab stop starts on a control that works:
+
+```ts
+initRovingTabindex(toolbar, { eligible: ':not([aria-disabled="true"])' });
+```
+
 ## <kbd class="kbd">Home</kbd> and <kbd class="kbd">End</kbd>
 
 <kbd class="kbd">Home</kbd> and <kbd class="kbd">End</kbd> respect skipping too:

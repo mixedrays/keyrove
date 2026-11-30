@@ -59,6 +59,18 @@ A valid `initial` overrides the existing stop. Use it for first setup or an
 intentional selection change, and omit it during routine render updates.
 A null, skipped, disabled or non-roving item is ignored.
 
+In a toolbar whose controls can be unavailable, such as an `aria-disabled`
+_Undo_, pass `eligible`, a selector or a predicate, so the stop starts on a
+control that works. Arrow keys still reach the others:
+
+```ts
+initRovingTabindex(toolbar, { eligible: ':not([aria-disabled="true"])' });
+```
+
+A stop on an item that isn't eligible moves to the first eligible item on the
+next call, unless focus is in it. `initial` and the preferred item win over
+`eligible`.
+
 If no item has `tabindex="0"`, <kbd class="kbd">Tab</kbd> cannot enter through the items. Keep one
 stop whenever the group has a roving item that isn't disabled.
 

@@ -24,6 +24,7 @@ Rules every public function, option and attribute follows, current and future. "
 | The text an item is matched by     | `label`, and `data-keyrove-typeahead` on the item           |
 | The item to hold the stop first    | `initial`                                                   |
 | The item the stop returns to       | `preferred`, and `data-keyrove-preferred` on the item       |
+| Items a fresh stop goes to first   | `eligible`                                                  |
 | Focus moved                        | `onMove`                                                    |
 | A move with no key                 | `'none'` (§9)                                               |
 
