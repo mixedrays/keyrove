@@ -141,10 +141,39 @@ describe('public type names', () => {
 });
 
 describe('public constants', () => {
+  const names = [
+    'KEYROVE_ATTR_ITEM',
+    'KEYROVE_ATTR_SKIP',
+    'KEYROVE_ATTR_PREFERRED',
+    'KEYROVE_ATTR_ROOT',
+    'KEYROVE_ATTR_NEXT_KEY',
+    'KEYROVE_ATTR_PREV_KEY',
+    'KEYROVE_ATTR_NEXT_ROW_KEY',
+    'KEYROVE_ATTR_PREV_ROW_KEY',
+    'KEYROVE_ATTR_HOME_KEY',
+    'KEYROVE_ATTR_END_KEY',
+    'KEYROVE_ATTR_HOME_ROW_KEY',
+    'KEYROVE_ATTR_END_ROW_KEY',
+    'KEYROVE_ATTR_PAGE_UP_KEY',
+    'KEYROVE_ATTR_PAGE_DOWN_KEY',
+    'KEYROVE_ATTR_FOCUS_KEY',
+    'KEYROVE_ATTR_EXIT_KEY',
+    'KEYROVE_ATTR_ENTER_KEY',
+    'KEYROVE_ATTR_PAGE_LENGTH',
+    'KEYROVE_ATTR_COLS',
+    'KEYROVE_ATTR_ROVING_TABINDEX',
+    'KEYROVE_ATTR_LOOP',
+    'KEYROVE_ATTR_EXTEND',
+    'KEYROVE_ATTR_ORIENTATION',
+    'KEYROVE_ATTR_TYPEAHEAD',
+  ].sort();
+
   it('exports every attribute constant from the package entry', () => {
+    expect(Object.keys(attributes).sort()).toEqual(names);
     expect(
-      Object.keys(entry).filter((name) => name.startsWith('KEYROVE_ATTR_')),
-    ).toEqual(expect.arrayContaining(Object.keys(attributes)));
-    expect(Object.keys(attributes)).toHaveLength(23);
+      Object.keys(entry)
+        .filter((name) => name.startsWith('KEYROVE_ATTR_'))
+        .sort(),
+    ).toEqual(names);
   });
 });
