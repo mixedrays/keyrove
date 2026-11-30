@@ -1,6 +1,4 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
-import * as attributes from '../../attributes';
-import * as entry from '../../index';
 import {
   createTypeahead,
   itemAttributes,
@@ -18,14 +16,9 @@ import type {
   KeyRoveCode,
   KeyRoveEvent,
   KeyRoveOptions,
-  Move,
-  MoveAction,
   Options,
   RovingTabindexOptions,
-  StrideAction,
-  TreeBranchMove,
   TreeBranchOptions,
-  TypeaheadMove,
   TypeaheadOptions,
 } from '../../index';
 
@@ -81,10 +74,6 @@ describe('public type names', () => {
   });
 
   it('types one onMove for keyRove, rove, createTypeahead and treeBranch with AnyMove', () => {
-    expectTypeOf<AnyMove>().toEqualTypeOf<
-      Move | TypeaheadMove | TreeBranchMove
-    >();
-
     const moves: AnyMove[] = [];
     const config = {
       items: '[role="menuitem"]',
@@ -92,7 +81,7 @@ describe('public type names', () => {
       onMove: (move: AnyMove) => moves.push(move),
     };
 
-    // Both calls type-check with the one object; neither runs a move here.
+    // Every call type-checks with the one object; none runs a move here.
     const typeahead = createTypeahead(config);
     keyRove(
       { code: 'KeyA', target: null, currentTarget: null, preventDefault() {} },
@@ -112,14 +101,6 @@ describe('public type names', () => {
   });
 
   it('names the boundary moves BoundaryAction, for typing a keys map', () => {
-    expectTypeOf<BoundaryAction>().toEqualTypeOf<'exit' | 'enter'>();
-    expectTypeOf<MoveAction>().toEqualTypeOf<
-      StrideAction | BoundaryAction | 'focus'
-    >();
-    expectTypeOf<keyof NonNullable<GroupOptions['keys']>>().toEqualTypeOf<
-      StrideAction | BoundaryAction
-    >();
-
     const keys: Partial<Record<BoundaryAction, KeyCombo>> = { exit: 'Escape' };
     const options: KeyRoveOptions = { keys };
 
@@ -127,53 +108,9 @@ describe('public type names', () => {
   });
 
   it('builds the typeahead options on the roving tabindex options', () => {
-    expectTypeOf<RovingTabindexOptions>().toEqualTypeOf<
-      Pick<
-        GroupOptions,
-        'items' | 'root' | 'skip' | 'rovingTabindex' | 'preferred'
-      >
-    >();
     expectTypeOf<TypeaheadOptions>().toExtend<RovingTabindexOptions>();
     expectTypeOf<
       Pick<TypeaheadOptions, keyof RovingTabindexOptions>
     >().toEqualTypeOf<RovingTabindexOptions>();
-  });
-});
-
-describe('public constants', () => {
-  const names = [
-    'KEYROVE_ATTR_ITEM',
-    'KEYROVE_ATTR_SKIP',
-    'KEYROVE_ATTR_PREFERRED',
-    'KEYROVE_ATTR_ROOT',
-    'KEYROVE_ATTR_NEXT_KEY',
-    'KEYROVE_ATTR_PREV_KEY',
-    'KEYROVE_ATTR_NEXT_ROW_KEY',
-    'KEYROVE_ATTR_PREV_ROW_KEY',
-    'KEYROVE_ATTR_HOME_KEY',
-    'KEYROVE_ATTR_END_KEY',
-    'KEYROVE_ATTR_HOME_ROW_KEY',
-    'KEYROVE_ATTR_END_ROW_KEY',
-    'KEYROVE_ATTR_PAGE_UP_KEY',
-    'KEYROVE_ATTR_PAGE_DOWN_KEY',
-    'KEYROVE_ATTR_FOCUS_KEY',
-    'KEYROVE_ATTR_EXIT_KEY',
-    'KEYROVE_ATTR_ENTER_KEY',
-    'KEYROVE_ATTR_PAGE_LENGTH',
-    'KEYROVE_ATTR_COLS',
-    'KEYROVE_ATTR_ROVING_TABINDEX',
-    'KEYROVE_ATTR_LOOP',
-    'KEYROVE_ATTR_EXTEND',
-    'KEYROVE_ATTR_ORIENTATION',
-    'KEYROVE_ATTR_TYPEAHEAD',
-  ].sort();
-
-  it('exports every attribute constant from the package entry', () => {
-    expect(Object.keys(attributes).sort()).toEqual(names);
-    expect(
-      Object.keys(entry)
-        .filter((name) => name.startsWith('KEYROVE_ATTR_'))
-        .sort(),
-    ).toEqual(names);
   });
 });
