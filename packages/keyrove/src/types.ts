@@ -58,7 +58,8 @@ export type KeyRoveEvent = {
 
 /**
  * A move from the focused position. `next`/`prev` are ±1 in DOM order, across
- * row ends in a grid. The `Row` actions exist only in grids.
+ * row ends in a grid. The `Row` actions exist only in grids; `nextRow` shifts
+ * to the nearest navigable item if a last row below lacks the current column.
  */
 export type StrideAction =
   | 'home'

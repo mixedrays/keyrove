@@ -101,7 +101,7 @@ In keyrove, "move" means focus actually transferred; an action that ends as a co
 _Avoid_: Navigation, focus change
 
 **Stride action**:
-An action through a group's item sequence: next or previous item, next or previous row, the ends of the group or row, or a page jump. Row actions exist only in grids and keep the column, while next and previous item actions continue across rows.
+An action through a group's item sequence: next or previous item, next or previous row, the ends of the group or row, or a page jump. Row actions exist only in grids and keep the column, except a next-row move into a short last row, which lands on the row's nearest navigable item. Next and previous item actions continue across rows.
 _Avoid_: Arrow action, step
 
 **Group entry**:

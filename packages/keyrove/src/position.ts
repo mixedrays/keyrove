@@ -45,9 +45,15 @@ export function* walkTargets({
     case 'prev':
       yield* walk(fromIndex - 1, -1);
       return kind === 'grid' ? null : yield* loop ? last() : first();
-    case 'nextRow':
+    case 'nextRow': {
       yield* walk(fromIndex + cols, cols);
+      const lastRowLacksColumn = fromIndex % cols > lastIndex % cols;
+      if (lastRowLacksColumn) {
+        const lastRow = elements.slice(lastIndex - (lastIndex % cols));
+        yield* walk(lastRow.length - 1, -1, lastRow);
+      }
       return null;
+    }
     case 'prevRow':
       yield* walk(fromIndex - cols, -cols);
       return null;
