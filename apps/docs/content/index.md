@@ -23,7 +23,7 @@ move focus the way keyboard users expect, in any framework.
 </div>
 
 <ul class="hero-facts">
-<li><span data-icon="check" class="size-4"></span><a href="https://bundlejs.com/?q=%40mixedrays%2Fkeyrove">~5 kB gzipped</a></li>
+<li><span data-icon="check" class="size-4"></span><a href="https://bundlejs.com/?q=%40mixedrays%2Fkeyrove">~7 kB gzipped</a></li>
 <li><span data-icon="check" class="size-4"></span><a href="/docs/installation">zero deps</a></li>
 <li><span data-icon="check" class="size-4"></span><a href="/docs/installation">any framework</a></li>
 </ul>
