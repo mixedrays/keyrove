@@ -345,6 +345,22 @@ describe('resolveTarget', () => {
       ).toBe('e7');
     });
 
+    it('keeps the column in a grid past a skipped cell it would have landed on', () => {
+      const page = (intent: 'pageUp' | 'pageDown', fromIndex: number) =>
+        idOf(
+          resolve({
+            intent,
+            fromIndex,
+            elements: buildElements(12, [4, 7]),
+            layout: GRID,
+            pageLength: 2,
+          }),
+        );
+
+      expect(page('pageDown', 1)).toBe('e10');
+      expect(page('pageUp', 10)).toBe('e1');
+    });
+
     it('clamps to the last element when it overshoots the end', () => {
       expect(idOf(resolve({ intent: 'pageDown', fromIndex: 2 }))).toBe('e3');
     });

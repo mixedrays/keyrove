@@ -78,7 +78,9 @@ export function* walkTargets({
       const direction = intent === 'pageUp' ? -1 : 1;
       const landing = fromIndex + pageLength * cols * direction;
 
-      if (landing >= 0 && landing <= lastIndex) yield* walk(landing, direction);
+      if (landing >= 0 && landing <= lastIndex) {
+        yield* walk(landing, cols * direction);
+      }
       return yield* direction < 0 ? first() : last();
     }
   }
