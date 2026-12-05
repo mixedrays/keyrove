@@ -252,6 +252,20 @@ describe('keyRove extend', () => {
       ]);
     });
 
+    it('reports a Shift+ArrowDown landing on a short last row as extending', () => {
+      const results: RoveResult[] = [];
+      renderGrid(5, 3, {
+        options: { extend: true },
+        onResult: (result) => results.push(result),
+      });
+
+      press('ArrowDown', '2');
+
+      expect(results).toEqual([
+        { action: 'nextRow', from: byId('2'), to: byId('4'), extend: true },
+      ]);
+    });
+
     it('goes to the row ends with Shift+Home and Shift+End', () => {
       const results = renderExtendingGrid();
 

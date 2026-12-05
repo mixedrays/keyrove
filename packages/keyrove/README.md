@@ -162,7 +162,9 @@ bindings hold across keyboard layouts. The matcher is exported as
 
 Next and prev move one item in DOM order. With `data-keyrove-cols` above 1,
 items form a grid: next/prev move one cell on the reading-direction arrows,
-and next-row/prev-row move one row on Down/Up.
+and next-row/prev-row move one row on Down/Up. If next-row runs out of cells
+in its column above a short last row, it tries that row's items from last to
+first, passing over skipped items and those that refuse focus.
 
 Home, End, PageUp and PageDown can also be rebound. They act only when focus
 is already inside an item. In grids, Home/End move to row ends and
@@ -517,7 +519,7 @@ while its attribute applies per item. See
 | `data-keyrove-page-length`     | `pageLength`     | root | `10`        | Items per page jump — whole rows in a grid.                                                                                       |
 | `data-keyrove-next-key`        | `keys.next`      | root | axis arrow  | Combo for the next item — the next cell, in a grid. E.g. `KeyJ` or `ctrl+ArrowRight`.                                             |
 | `data-keyrove-prev-key`        | `keys.prev`      | root | axis arrow  | Combo for the previous item.                                                                                                      |
-| `data-keyrove-next-row-key`    | `keys.nextRow`   | root | `ArrowDown` | Combo for the next row, same column. Grids only.                                                                                  |
+| `data-keyrove-next-row-key`    | `keys.nextRow`   | root | `ArrowDown` | Combo for the next row, usually in the same column. Grids only.                                                                   |
 | `data-keyrove-prev-row-key`    | `keys.prevRow`   | root | `ArrowUp`   | Combo for the previous row. Grids only.                                                                                           |
 | `data-keyrove-home-key`        | `keys.home`      | root | `Home`      | Combo for the first item — the grid's first cell, `ctrl+Home` there by default.                                                   |
 | `data-keyrove-end-key`         | `keys.end`       | root | `End`       | Combo for the last item — the grid's last cell, `ctrl+End` there by default.                                                      |

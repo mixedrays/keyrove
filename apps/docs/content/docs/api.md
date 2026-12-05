@@ -50,7 +50,8 @@ is not keyrove's; see [return value](#return-value).
 
 Items form a sequence in DOM order. `next` and `prev` move one item. In a
 grid, `cols` divides that sequence into rows, and `next-row`/`prev-row` move
-one row in the same column. Each move has a `*-key` attribute on the root.
+one row in the same column, with an exception for a [short last row](#edges-and-looping).
+Each move has a `*-key` attribute on the root.
 
 In a list:
 
@@ -74,7 +75,7 @@ follow the [reading direction](#horizontal-groups-and-rtl)):
 | ------------ | ---------------------------- | ---------------------------------- |
 | `ArrowRight` | `data-keyrove-next-key`      | Next cell, flowing across row ends |
 | `ArrowLeft`  | `data-keyrove-prev-key`      | Previous cell                      |
-| `ArrowDown`  | `data-keyrove-next-row-key`  | Next row, same column              |
+| `ArrowDown`  | `data-keyrove-next-row-key`  | Next row, usually the same column  |
 | `ArrowUp`    | `data-keyrove-prev-row-key`  | Previous row, same column          |
 | `Home`       | `data-keyrove-home-row-key`  | First navigable cell of the row    |
 | `End`        | `data-keyrove-end-row-key`   | Last navigable cell of the row     |
@@ -274,6 +275,10 @@ navigable item lands on the first, and back from the first lands on the last.
 Entering a looping list with prev focuses its last navigable item. Only
 next/prev in lists loop; grids keep their boundaries. See
 [looping lists](/docs/examples/looping-lists).
+
+If a next-row move reaches a missing column in a short last row, it tries that
+row's items from last to first, passing over skipped items and those that
+refuse focus. If none can take focus, the key is consumed without moving.
 
 A page jump that would overshoot lands on the last (or first) navigable item
 rather than doing nothing; in a grid that is the grid's last (or first)
@@ -1174,7 +1179,7 @@ On the root, read on every keypress:
 | `data-keyrove-extend`        | —                                                                               | Each default key also answers with Shift held, and the result reports `extend: true`. Enabled when bare or `"true"`. See [extending with Shift](#extending-with-shift).                                                     |
 | `data-keyrove-next-key`      | `ArrowDown`; `ArrowRight` in a horizontal list or a grid; both in a `both` list | Next item; the next cell, in a grid. E.g. `KeyJ` or `ctrl+ArrowRight`.                                                                                                                                                      |
 | `data-keyrove-prev-key`      | `ArrowUp`; `ArrowLeft` in a horizontal list or a grid; both in a `both` list    | Previous item.                                                                                                                                                                                                              |
-| `data-keyrove-next-row-key`  | `ArrowDown`                                                                     | Next row, same column. Grid only.                                                                                                                                                                                           |
+| `data-keyrove-next-row-key`  | `ArrowDown`                                                                     | Next row, usually in the same column. Grid only.                                                                                                                                                                            |
 | `data-keyrove-prev-row-key`  | `ArrowUp`                                                                       | Previous row, same column. Grid only.                                                                                                                                                                                       |
 | `data-keyrove-home-key`      | `Home`; `ctrl+Home` in a grid                                                   | First item; the grid's first cell.                                                                                                                                                                                          |
 | `data-keyrove-end-key`       | `End`; `ctrl+End` in a grid                                                     | Last item; the grid's last cell.                                                                                                                                                                                            |
@@ -1412,7 +1417,7 @@ type MoveAction =
   | 'endRow' // grid only: last cell of the focused row
   | 'next' // +1 item in DOM order: a list item, or a grid cell
   | 'prev'
-  | 'nextRow' // grid only: +1 row, same column
+  | 'nextRow' // grid only: +1 row, shifts on a short last row
   | 'prevRow'
   | 'pageUp'
   | 'pageDown'

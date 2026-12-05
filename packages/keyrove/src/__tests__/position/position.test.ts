@@ -260,6 +260,60 @@ describe('resolveTarget', () => {
     });
   });
 
+  describe('a short last row', () => {
+    // 3 columns over 10 elements: e0 e1 e2 / e3 e4 e5 / e6 e7 e8 / e9
+    const nextRow = (fromIndex: number, elements = buildElements(10)) =>
+      resolve({ intent: 'nextRow', fromIndex, elements, layout: GRID });
+
+    it.each([7, 8])(
+      'moves from e%s, whose column the last row lacks, to the last row',
+      (fromIndex) => {
+        expect(idOf(nextRow(fromIndex))).toBe('e9');
+      },
+    );
+
+    it('passes skipped cells in the column before trying the last row', () => {
+      expect(idOf(nextRow(4, buildElements(10, [7])))).toBe('e9');
+    });
+
+    it('reaches the last row from higher up when the rest of the column is skipped', () => {
+      expect(idOf(nextRow(2, buildElements(10, [5, 8])))).toBe('e9');
+    });
+
+    it('tries the last row from its end, past skipped cells', () => {
+      expect(idOf(nextRow(8, buildElements(11, [10])))).toBe('e9');
+    });
+
+    it('returns null when the whole last row is skipped', () => {
+      expect(nextRow(8, buildElements(11, [9, 10]))).toBeNull();
+    });
+
+    it('keeps the column when the last row has it', () => {
+      expect(idOf(nextRow(7, buildElements(11)))).toBe('e10');
+    });
+
+    it('returns null rather than changing column when the cell below is skipped', () => {
+      expect(nextRow(7, buildElements(11, [10]))).toBeNull();
+    });
+
+    it.each([9, 10])('returns null from e%s in the last row', (fromIndex) => {
+      expect(nextRow(fromIndex, buildElements(11))).toBeNull();
+    });
+
+    it('moves up from the last row in the same column', () => {
+      expect(
+        idOf(
+          resolve({
+            intent: 'prevRow',
+            fromIndex: 10,
+            elements: buildElements(11),
+            layout: GRID,
+          }),
+        ),
+      ).toBe('e7');
+    });
+  });
+
   describe('page moves', () => {
     it('moves a full page', () => {
       const elements = buildElements(10);
@@ -289,6 +343,22 @@ describe('resolveTarget', () => {
           }),
         ),
       ).toBe('e7');
+    });
+
+    it('keeps the column in a grid past a skipped cell it would have landed on', () => {
+      const page = (intent: 'pageUp' | 'pageDown', fromIndex: number) =>
+        idOf(
+          resolve({
+            intent,
+            fromIndex,
+            elements: buildElements(12, [4, 7]),
+            layout: GRID,
+            pageLength: 2,
+          }),
+        );
+
+      expect(page('pageDown', 1)).toBe('e10');
+      expect(page('pageUp', 10)).toBe('e1');
     });
 
     it('clamps to the last element when it overshoots the end', () => {
@@ -384,7 +454,7 @@ describe('walkTargets', () => {
   });
 
   it('hands out, one by one, what resolving again past each one would', () => {
-    const elements = buildElements(12, [2, 7]);
+    const elements = buildElements(11, [2, 7]);
     const layouts = { LIST, LOOP, GRID };
     const intents = [
       'next',
