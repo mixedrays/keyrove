@@ -102,6 +102,8 @@ describe('attribute builders', () => {
         rovingTabindex: true,
         focusKey: 'ctrl+KeyE, KeyF',
         typeahead: '',
+        tabNext: '#first',
+        tabPrev: '#search',
       }),
     ).toEqual({
       'data-keyrove-item': 'true',
@@ -110,6 +112,8 @@ describe('attribute builders', () => {
       'data-keyrove-roving-tabindex': 'true',
       'data-keyrove-focus-key': 'ctrl+KeyE, KeyF',
       'data-keyrove-typeahead': '',
+      'data-keyrove-tab-next': '#first',
+      'data-keyrove-tab-prev': '#search',
     });
     expect(itemAttributes({ skip: true, rovingTabindex: false })).toMatchObject(
       {
@@ -136,6 +140,8 @@ describe('attribute builders', () => {
         rovingTabindex: undefined,
         focusKey: undefined,
         typeahead: undefined,
+        tabNext: undefined,
+        tabPrev: undefined,
       }),
     ).toEqual(itemAttributes());
     expect(
@@ -162,6 +168,8 @@ describe('attribute builders', () => {
       | 'data-keyrove-roving-tabindex'
       | 'data-keyrove-focus-key'
       | 'data-keyrove-typeahead'
+      | 'data-keyrove-tab-next'
+      | 'data-keyrove-tab-prev'
     >();
     // @ts-expect-error A misspelled option is not a root setting.
     rootAttributes({ pageLenght: 3 });

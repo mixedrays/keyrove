@@ -80,9 +80,12 @@ export type BoundaryAction = 'exit' | 'enter';
 
 /**
  * Everything a keypress can resolve to. `focus` reaches an element by its own
- * `data-keyrove-focus-key`, from anywhere under the listener.
+ * `data-keyrove-focus-key`, from anywhere under the listener. `tabNext` and
+ * `tabPrev` send Tab and Shift+Tab where the focused element's
+ * `data-keyrove-tab-next` or `data-keyrove-tab-prev` says.
  */
-export type MoveAction = StrideAction | BoundaryAction | 'focus';
+export type MoveAction =
+  StrideAction | BoundaryAction | 'focus' | 'tabNext' | 'tabPrev';
 
 /**
  * `from` is null when the group was entered from outside; `to` is null for a
@@ -152,6 +155,14 @@ export type GroupOptions = {
    * reach. Replaces the focus-key attribute scan.
    */
   focusKeys?: Record<string, string | Element>;
+  /**
+   * Where Tab goes from the focused element: an element, a selector resolved
+   * in its document or shadow root, or `null` to leave Tab to the browser.
+   * Replaces the tab-next attribute read.
+   */
+  tabNext?: (focused: Element) => Element | string | null;
+  /** Where Shift+Tab goes, as {@link GroupOptions.tabNext} does for Tab. */
+  tabPrev?: (focused: Element) => Element | string | null;
   /** Which items a move passes over. Defaults to the skip attribute. */
   skip?: string | IsSkipped;
   /**
@@ -201,6 +212,10 @@ export type ItemAttributeOptions = {
   rovingTabindex?: boolean;
   focusKey?: KeyCombo;
   typeahead?: string;
+  /** A selector: where Tab goes from this element. */
+  tabNext?: string;
+  /** A selector: where Shift+Tab goes from this element. */
+  tabPrev?: string;
 };
 
 /** The attribute spelling of a camel-cased action. */
@@ -229,6 +244,8 @@ export type ItemAttributes = {
   'data-keyrove-roving-tabindex'?: string;
   'data-keyrove-focus-key'?: string;
   'data-keyrove-typeahead'?: string;
+  'data-keyrove-tab-next'?: string;
+  'data-keyrove-tab-prev'?: string;
 };
 
 export type GroupConfig = {
@@ -446,6 +463,14 @@ export type GroupReader = {
   /** `null` for `reach` (the listener's element) itself, or anything outside it. */
   around: (element: Element, reach: Element) => Group | null;
   inside: (item: Element) => Group | null;
+  /**
+   * Lands on `to` wherever it is. A roving item takes the stop of the group
+   * above it, else of the listener's element.
+   */
+  land<Action extends string, Fields extends object = object>(
+    move: MoveArgs<Action, Fields>,
+    listener: EventTarget | null | undefined,
+  ): ActionResult<Action> & Fields;
 };
 
 export type MoveArgs<Action extends string, Fields extends object = object> = {

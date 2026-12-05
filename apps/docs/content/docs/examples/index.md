@@ -40,6 +40,9 @@ with it.
   keys, and a way back out.
 - [Focus keys](/docs/examples/focus-keys) — shortcuts that focus an item or
   panel from anywhere under the listener.
+- [Tab redirects](/docs/examples/tab-redirects) — keep
+  <kbd class="kbd">Tab</kbd> inside a list or group, or send it somewhere
+  else.
 - [Editable targets](/docs/examples/editable-targets) — text fields and
   sliders keep their own keys.
 

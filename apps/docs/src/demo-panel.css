@@ -373,6 +373,14 @@
   }
 
   /* A row without a caret keeps its room, so names at one depth line up. */
+  .demo-panel[data-demo='tab-loop'] label {
+    @apply mt-1 flex items-center gap-2.5 border-t border-(--demo-rule) px-3 pt-2.5 text-sm text-(--demo-text);
+  }
+
+  .demo-panel[data-demo='tab-loop'] input[type='checkbox'] {
+    @apply outline-transparent outline-offset-2 focus:outline-2 focus:outline-(--demo-accent);
+  }
+
   .demo-panel[data-demo='sidebar'] .demo-surface [data-keyrove-item] {
     @apply flex w-full items-center gap-2.5;
   }

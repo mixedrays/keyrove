@@ -335,12 +335,20 @@ const createReader = (
   };
 
   const ofFound = (root: Element | null) => (root ? readings.of(root) : null);
+  const at: GroupReader['at'] = (target, listener) =>
+    ofFound(rootAt(target, listener, isRoot));
 
   return {
-    at: (target, listener) => ofFound(rootAt(target, listener, isRoot)),
+    at,
     of: readings.of,
     around: (element, reach) => ofFound(outerRoot(element, reach, isRoot)),
     inside: (item) => ofFound(innerRoot(item, isRoot)),
+    land: (move, listener) =>
+      land(move, isRoving, readings.isNavigable, (to) => {
+        const group = at(to.parentElement, listener);
+
+        return group?.roving.includes(to) ? group.stop : null;
+      }),
   };
 };
 

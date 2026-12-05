@@ -24,3 +24,5 @@ export const KEYROVE_ATTR_LOOP = 'data-keyrove-loop';
 export const KEYROVE_ATTR_EXTEND = 'data-keyrove-extend';
 export const KEYROVE_ATTR_ORIENTATION = 'data-keyrove-orientation';
 export const KEYROVE_ATTR_TYPEAHEAD = 'data-keyrove-typeahead';
+export const KEYROVE_ATTR_TAB_NEXT = 'data-keyrove-tab-next';
+export const KEYROVE_ATTR_TAB_PREV = 'data-keyrove-tab-prev';

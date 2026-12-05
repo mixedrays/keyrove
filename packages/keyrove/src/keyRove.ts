@@ -4,6 +4,7 @@ import { readConfig, readFocusKeys } from './config.js';
 import { holdsFocus, readGroups, walkOn } from './group.js';
 import { listenerElement } from './nesting.js';
 import { walkTargets } from './position.js';
+import { redirectTab } from './tabRedirect.js';
 import { hasCommandModifier, isEditablePress } from './utils.js';
 import type { KeyRoveEvent, KeyRoveOptions, MoveResult } from './types.js';
 
@@ -34,6 +35,11 @@ export const keyRove = (
   // Mid-composition, arrows walk the IME's candidate list, and a chorded focus
   // key must not tear focus out of a half-converted word.
   if (e.isComposing) return null;
+
+  // Before the field guard: Tab edits no text, so a redirect works from fields.
+  const redirected = redirectTab(e, options);
+
+  if (redirected) return redirected;
 
   const eventTarget = e.target as Element | null;
   const editable = isEditablePress(e);

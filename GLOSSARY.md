@@ -152,6 +152,10 @@ _Avoid_: Built-in key, fallback key
 A combo assigned to one destination element, item or not, rather than to a stride or boundary action. It takes precedence over key bindings and reaches any root within the listener.
 _Avoid_: Focus shortcut, access key, jump key
 
+**Tab redirect**:
+Where Tab or Shift+Tab goes from one element, named by the application in place of the browser's order. A loop of redirects keeps Tab inside a group; it doesn't hold focus against pointer or code.
+_Avoid_: Focus trap, focus lock, target
+
 **Editable target**:
 An event target inside a text field, select, editable content, or another input whose native behavior uses the keys keyrove binds. From an editable target, only focus keys pressed with Control, Alt, or Meta act, unless AltGr is held.
 In keyrove, buttons, checkboxes, and similar inputs are not editable targets, so navigation works from them.
