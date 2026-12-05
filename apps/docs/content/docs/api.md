@@ -1255,10 +1255,10 @@ type ItemAttributeOptions = {
 ```
 
 `items`, the `root` selector, group-wide `skip`, `preferred` and
-`rovingTabindex`, `focusKeys`, `tabNext` and `tabPrev` stay options; they have
-no corresponding root attribute. `itemAttributes` takes `tabNext` and
-`tabPrev` as selectors; for a roving group's root, set the attributes
-directly.
+`rovingTabindex`, and `focusKeys` stay options; they have no corresponding
+root attribute. `itemAttributes` takes `tabNext` and `tabPrev` as selectors,
+but `rootAttributes` doesn't: on a roving group's root, set
+`data-keyrove-tab-next` and `data-keyrove-tab-prev` directly.
 
 For plain DOM code:
 
