@@ -48,16 +48,17 @@ an action's key.
 
 ### Configuration differences
 
-| Setting         | Attributes                                                                                         | Options                                                                                                                                    |
-| --------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Items           | `data-keyrove-item` marks each item.                                                               | `items` replaces that lookup with a selector or function that returns the items.                                                           |
-| Roots           | `data-keyrove-root` marks each root.                                                               | `root` replaces that test with a selector for finding the nearest root. It is not a root element or boolean.                               |
-| Roving tabindex | `data-keyrove-roving-tabindex` enables roving on individual items.                                 | `rovingTabindex` is one boolean for the group; `false` overrides item attributes.                                                          |
-| Skipping        | `data-keyrove-skip` marks each skipped item.                                                       | `skip` replaces that test with a selector or predicate. Disabled items are always excluded from navigation.                                |
-| Preferred item  | `data-keyrove-preferred` marks the item the roving stop returns to; move it with the selection.    | `preferred` replaces that test with a selector or predicate, such as `'[aria-selected="true"]'`, so the selection's own markup decides.    |
-| Move bindings   | Each `data-keyrove-*-key` sets one action's binding.                                               | `keys` overrides bindings per action; omitted or empty entries fall back.                                                                  |
-| Focus shortcuts | `data-keyrove-focus-key` is scanned under the listener. Skipped and disabled targets are excluded. | `focusKeys` replaces the whole scan, including when it is `{}`. Explicit targets bypass skip checks, but disabled targets remain excluded. |
-| Typeahead label | `data-keyrove-typeahead` sets one item's label.                                                    | `label`, a `createTypeahead` option, is a function over every item. An empty result falls back to the attribute, then the item's text.     |
+| Setting         | Attributes                                                                                                                         | Options                                                                                                                                                    |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Items           | `data-keyrove-item` marks each item.                                                                                               | `items` replaces that lookup with a selector or function that returns the items.                                                                           |
+| Roots           | `data-keyrove-root` marks each root.                                                                                               | `root` replaces that test with a selector for finding the nearest root. It is not a root element or boolean.                                               |
+| Roving tabindex | `data-keyrove-roving-tabindex` enables roving on individual items.                                                                 | `rovingTabindex` is one boolean for the group; `false` overrides item attributes.                                                                          |
+| Skipping        | `data-keyrove-skip` marks each skipped item.                                                                                       | `skip` replaces that test with a selector or predicate. Disabled items are always excluded from navigation.                                                |
+| Preferred item  | `data-keyrove-preferred` marks the item the roving stop returns to; move it with the selection.                                    | `preferred` replaces that test with a selector or predicate, such as `'[aria-selected="true"]'`, so the selection's own markup decides.                    |
+| Move bindings   | Each `data-keyrove-*-key` sets one action's binding.                                                                               | `keys` overrides bindings per action; omitted or empty entries fall back.                                                                                  |
+| Focus shortcuts | `data-keyrove-focus-key` is scanned under the listener. Skipped and disabled targets are excluded.                                 | `focusKeys` replaces the whole scan, including when it is `{}`. Explicit targets bypass skip checks, but disabled targets remain excluded.                 |
+| Tab redirects   | `data-keyrove-tab-next` and `data-keyrove-tab-prev` are selectors, read from the focused element, then from a roving group's root. | `tabNext` and `tabPrev` are functions of the focused element, returning an element, a selector or `null`. Each replaces its attribute read, root included. |
+| Typeahead label | `data-keyrove-typeahead` sets one item's label.                                                                                    | `label`, a `createTypeahead` option, is a function over every item. An empty result falls back to the attribute, then the item's text.                     |
 
 For example, these two options have different replacement rules:
 
@@ -123,8 +124,8 @@ const config = {
 
 `rootAttributes` covers columns, looping, orientation, page length and move
 bindings, and always marks the root. `itemAttributes` always marks the item;
-its `skip`, `rovingTabindex`, `focusKey` and `typeahead` fields describe that
-item. The builders emit explicit `"false"` values and omit `undefined` fields.
+its `skip`, `rovingTabindex`, `focusKey`, `typeahead`, `tabNext` and `tabPrev`
+fields describe that item. The builders emit explicit `"false"` values and omit `undefined` fields.
 
 **Use options when you cannot change the HTML.** Select items by existing roles
 or classes in a component library or CMS:
@@ -175,8 +176,8 @@ group options, and the first two read `preferred` as well. Use them to
 initialize the tab stop, keep it with focus and restore it after a removal.
 
 [`rove`](/docs/api#rove-element-action-options) accepts the same options as
-`keyRove` and ignores `keys` and `focusKeys`. Pass the same configuration to
-move from code: `rove(el, 'next', config)`.
+`keyRove` and ignores `keys`, `focusKeys`, `tabNext` and `tabPrev`. Pass the
+same configuration to move from code: `rove(el, 'next', config)`.
 
 [Options in JavaScript](/docs/examples/javascript-options) shows a complete
 menu configured this way.

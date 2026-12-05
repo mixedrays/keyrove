@@ -6,7 +6,7 @@ import type { IconName } from './icons.ts';
 
 /** Chained after `keyRove` in order, as the pages' `||` chains do. */
 export type DemoExtra =
-  'typeahead' | 'selection' | 'folds' | 'branches' | 'rearrange';
+  'typeahead' | 'selection' | 'folds' | 'branches' | 'rearrange' | 'redirects';
 
 /** One icon, or a folder's pair, which `aria-expanded` picks between. */
 export type ItemIcon = IconName | { closed: IconName; open: IconName };
@@ -116,6 +116,7 @@ export const DEMO_DEFINITIONS: Readonly<Record<string, DemoDefinition>> = {
       'pension-fund.xls': 'file-spreadsheet',
     },
   },
+  'tab-loop': { extras: ['redirects'] },
   tools: { icons: TOOLS },
   // Rows in a closed folder are still items; `skip` keeps moves off them.
   tree: {

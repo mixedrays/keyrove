@@ -8,25 +8,26 @@ Rules every public function, option and attribute follows, current and future. "
 - **Callbacks** are `on<Event>` for things that happen: `onMove`. keyrove holds no state, so there is no `on<Key>Change`.
 - **Same idea, same name:**
 
-| Idea                               | Name                                                        |
-| ---------------------------------- | ----------------------------------------------------------- |
-| Next and previous wrap at the ends | `loop` (default `false`, lists only)                        |
-| Axis                               | `orientation: 'horizontal' \| 'vertical' \| 'both'`         |
-| Columns, given or counted          | `cols`: a number, or `'auto'` to count them from the layout |
-| Rows per page jump                 | `pageLength` (default 10)                                   |
-| Shift with a default key extends   | `extend` (default `false`), and `extend` on the result      |
-| Which elements are items           | `items`: a selector or a function                           |
-| Which elements are roots           | `root`: a selector                                          |
-| Items a move passes over           | `skip`: a selector or a predicate                           |
-| One tab stop for the group         | `rovingTabindex`                                            |
-| The keys of each move              | `keys`, like `{ next: 'ArrowDown, KeyJ' }`                  |
-| A key that focuses one element     | `focusKeys`, and `data-keyrove-focus-key` on the element    |
-| The text an item is matched by     | `label`, and `data-keyrove-typeahead` on the item           |
-| The item to hold the stop first    | `initial`                                                   |
-| The item the stop returns to       | `preferred`, and `data-keyrove-preferred` on the item       |
-| Items a fresh stop goes to first   | `eligible`                                                  |
-| Focus moved                        | `onMove`                                                    |
-| A move with no key                 | `'none'` (§9)                                               |
+| Idea                               | Name                                                         |
+| ---------------------------------- | ------------------------------------------------------------ |
+| Next and previous wrap at the ends | `loop` (default `false`, lists only)                         |
+| Axis                               | `orientation: 'horizontal' \| 'vertical' \| 'both'`          |
+| Columns, given or counted          | `cols`: a number, or `'auto'` to count them from the layout  |
+| Rows per page jump                 | `pageLength` (default 10)                                    |
+| Shift with a default key extends   | `extend` (default `false`), and `extend` on the result       |
+| Which elements are items           | `items`: a selector or a function                            |
+| Which elements are roots           | `root`: a selector                                           |
+| Items a move passes over           | `skip`: a selector or a predicate                            |
+| One tab stop for the group         | `rovingTabindex`                                             |
+| The keys of each move              | `keys`, like `{ next: 'ArrowDown, KeyJ' }`                   |
+| A key that focuses one element     | `focusKeys`, and `data-keyrove-focus-key` on the element     |
+| Where Tab goes from an element     | `tabNext` / `tabPrev`, and `data-keyrove-tab-next` / `-prev` |
+| The text an item is matched by     | `label`, and `data-keyrove-typeahead` on the item            |
+| The item to hold the stop first    | `initial`                                                    |
+| The item the stop returns to       | `preferred`, and `data-keyrove-preferred` on the item        |
+| Items a fresh stop goes to first   | `eligible`                                                   |
+| Focus moved                        | `onMove`                                                     |
+| A move with no key                 | `'none'` (§9)                                                |
 
 - **No `dir` option.** Direction is read from the DOM: the nearest `dir`, then the computed `direction`.
 - **A boolean that turns behavior on or off names what it covers,** so it can't be taken for a value: `rovingTabindex`, `foldDiacritics`.
@@ -67,6 +68,7 @@ type Result =
 | `exit`               | Out of a nested root, to the item in the group around it         | None                                                                                                 |
 | `enter`              | Into the nested group inside the focused item, at its stop       | None                                                                                                 |
 | `focus`              | To an element by its focus key, from anywhere under the listener | The element's own                                                                                    |
+| `tabNext`, `tabPrev` | To the element the focused element's Tab redirect names          | Tab and Shift+Tab, on an element with `tab-next` or `tab-prev`                                       |
 | `typeahead`          | To the next item whose label starts with what was typed          | Printable characters, through `createTypeahead`                                                      |
 | `expand`, `collapse` | Asks the widget to open or close the focused folder; no move     | → and ←, swapped in right to left, through `treeBranch`                                              |
 | `child`, `parent`    | To an open folder's first child, or to the row's parent          | → and ←, swapped in right to left, through `treeBranch`                                              |
@@ -128,7 +130,7 @@ A combo has one syntax everywhere, in attributes and options alike, like `"mod+K
 - **`'none'` takes a move's key away,** and its default key goes back to the browser. An empty value is unset, so the move keeps its default.
 - **Precedence:** focus keys, then the root's explicit bindings, then the defaults of unbound moves. A replaced default isn't added back, so its key keeps its browser behavior. Two elements naming one focus key resolve in DOM order.
 - **Fields and IMEs.** In a text field, select or editable content, nothing fires without a command modifier (Shift and AltGr don't count), and then only focus keys. A press mid-composition belongs to the IME.
-- **Tab, Enter, Space and Escape stay unbound by default.** `exit` and `enter` have no default key, since Escape and Enter already mean something to the page.
+- **Tab, Enter, Space and Escape stay unbound by default.** `exit` and `enter` have no default key, since Escape and Enter already mean something to the page. `tab-next` and `tab-prev` bind Tab and Shift+Tab on the element that carries them.
 
 ## 10. Settled choices
 

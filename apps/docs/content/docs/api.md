@@ -260,6 +260,9 @@ consumed without moving if it cannot take focus.
 
 Unbound keys keep their browser behavior and remain available to your
 handlers. <kbd class="kbd">Tab</kbd>, <kbd class="kbd">Shift</kbd>+<kbd class="kbd">Tab</kbd>, <kbd class="kbd">Enter</kbd>, <kbd class="kbd">Space</kbd> and <kbd class="kbd">Escape</kbd> are unbound by default.
+[Tab redirects](#tab-redirects) bind <kbd class="kbd">Tab</kbd> and
+<kbd class="kbd">Shift</kbd>+<kbd class="kbd">Tab</kbd> on the element that
+carries them.
 The [return value](#return-value) tells your handler whether keyrove consumed
 the key. A key another handler already consumed is left alone.
 
@@ -427,6 +430,49 @@ editable targets. The reported action is `'focus'`.
 
 See [focus keys](/docs/examples/focus-keys) for the pattern at work.
 
+### Tab redirects
+
+Set `data-keyrove-tab-next` on an element to send <kbd class="kbd">Tab</kbd>
+from it to the element a selector names, and `data-keyrove-tab-prev` to do the
+same for <kbd class="kbd">Shift</kbd>+<kbd class="kbd">Tab</kbd>. The reported
+action is `'tabNext'` or `'tabPrev'`.
+
+```html
+<div id="filters">
+  <button id="open" data-keyrove-tab-prev="#merged">Open</button>
+  <button>Closed</button>
+  <button id="merged" data-keyrove-tab-next="#open">Merged</button>
+</div>
+```
+
+- The attribute is read from the focused element, the one the press began on,
+  so an element inside an open shadow root counts. It needs no
+  `data-keyrove-item` and no root.
+- The selector is resolved in the focused element's document or shadow root.
+  Each match is tried in DOM order, and one that cannot take focus, such as a
+  hidden, inert or disabled element, is passed over.
+- A selector that matches nothing, or a blank one, leaves the key untouched,
+  so a typo never stops <kbd class="kbd">Tab</kbd>. When every match refuses
+  focus, the key is a consumed no-op, with `to: null`, and focus stays.
+- Matching is exact: <kbd class="kbd">Tab</kbd> for `tab-next`,
+  <kbd class="kbd">Shift</kbd>+<kbd class="kbd">Tab</kbd> for `tab-prev`.
+  With <kbd class="kbd">Ctrl</kbd>, <kbd class="kbd">Alt</kbd> or
+  <kbd class="kbd">Meta</kbd> held, the press is left to the browser.
+- Redirects work from [editable targets](#editable-targets), since
+  <kbd class="kbd">Tab</kbd> edits no text there. A press another handler
+  already consumed is left alone, so a code editor that keeps
+  <kbd class="kbd">Tab</kbd> calls `preventDefault()` first.
+- From a roving item, when the item has no redirect of its own, the attribute
+  is read from the root of its group, so one `tab-prev` on the root covers
+  whichever item holds the stop.
+- A target that is a roving item takes its group's stop, as an arrow move
+  carries it. Any other target is focused with no `tabindex` written.
+- `from` is the element focus left, and `extend` is `false`.
+
+A redirect moves only <kbd class="kbd">Tab</kbd>: a click or a `focus()` call
+can still take focus elsewhere. See [Tab redirects](/docs/examples/tab-redirects)
+for loops, routes and ends that change.
+
 ### Options
 
 Use options to configure a group in JavaScript. `keyRove` reads them on each
@@ -452,6 +498,8 @@ keyRove(e, { items: '[role="menuitem"]' }); // override item lookup only
 | `extend`         | `boolean`                                                             | `data-keyrove-extend`          | Whether each default key also answers with Shift held, for range selection; see [extending with Shift](#extending-with-shift).                                                                    |
 | `keys`           | `Partial<Record<StrideAction \| BoundaryAction, KeyCombo \| 'none'>>` | the `*-key` attributes         | The [combo](#combos) or combos each move answers to: `{ next: 'ArrowDown, KeyJ' }`, or `'none'` for no key. Read move by move. Includes [`exit` and `enter`](#exit-and-enter).                    |
 | `focusKeys`      | `Record<string, string \| Element>`                                   | `data-keyrove-focus-key`       | Combo, or a list of them, → element or a selector resolved within the listener's reach: `{ 'F6, ctrl+KeyE': '#panel' }`. Replaces the attribute scan rather than adding to it.                    |
+| `tabNext`        | `(focused: Element) => Element \| string \| null`                     | `data-keyrove-tab-next`        | Where <kbd class="kbd">Tab</kbd> goes from the focused element: an element, a selector, or `null` for the browser's order. Replaces the attribute read. See [Tab redirects](#tab-redirects).      |
+| `tabPrev`        | `(focused: Element) => Element \| string \| null`                     | `data-keyrove-tab-prev`        | The same for <kbd class="kbd">Shift</kbd>+<kbd class="kbd">Tab</kbd>.                                                                                                                             |
 | `skip`           | `string \| (element: Element) => boolean`                             | `data-keyrove-skip`            | Which items a move passes over: a selector, or a predicate.                                                                                                                                       |
 | `preferred`      | `string \| (item: Element) => boolean`                                | `data-keyrove-preferred`       | The item the roving stop returns to when focus leaves: a selector, or a predicate. See [`followFocus`](#followfocus-event-options).                                                               |
 | `rovingTabindex` | `boolean`                                                             | `data-keyrove-roving-tabindex` | Whether the group carries one tab stop. One boolean for the group, where the attribute is read per item.                                                                                          |
@@ -463,6 +511,13 @@ comma-only bindings fall back; `'none'` disables the binding.
 A supplied `focusKeys` map, including `{}`, replaces the whole attribute scan.
 Its targets bypass skip checks, but disabled targets remain excluded. Selector
 targets resolve under the listener; element targets are used directly.
+
+A supplied `tabNext` or `tabPrev` replaces the attribute read for its
+direction, on the focused element and on a roving group's root alike. It is
+called on each <kbd class="kbd">Tab</kbd> or
+<kbd class="kbd">Shift</kbd>+<kbd class="kbd">Tab</kbd> press with the
+focused element. A selector it returns is resolved in that element's document
+or shadow root.
 
 Numeric `cols` and `pageLength` options are rounded down to whole numbers.
 Values below 1 or `NaN` fall back to the attribute, then the default if the
@@ -488,8 +543,10 @@ keyRove(e, {
 
 `action` is `'next'`, `'prev'`, `'home'`, `'end'`, `'pageUp'` or `'pageDown'`;
 `'nextRow'`, `'prevRow'`, `'homeRow'` or `'endRow'` in a grid; `'exit'` or
-`'enter'` between nested groups; or `'focus'` for a shortcut. `from` is the item
+`'enter'` between nested groups; `'focus'` for a shortcut; or `'tabNext'` or
+`'tabPrev'` for a [Tab redirect](#tab-redirects). `from` is the item
 focus left, or `null` when no item was focused or the destination is a non-item.
+For a Tab redirect, `from` is the element focus left.
 `to` is the element that received focus. `extend` is `true` when
 <kbd class="kbd">Shift</kbd> was held on a move in a group with
 [extend](#extending-with-shift) set, and `false` otherwise.
@@ -564,7 +621,7 @@ The move starts from, in this order:
    `pageUp` go to the last. `homeRow` and `endRow` do nothing.
 
 It accepts the same [options](#options) as `keyRove`, including `onMove`, and
-ignores `keys` and `focusKeys`.
+ignores `keys`, `focusKeys`, `tabNext` and `tabPrev`.
 
 It returns `{ action, from, to }`, as a keypress does (see
 [Return value](#return-value)). `from` is `null` when the move entered the
@@ -1102,6 +1159,8 @@ On an item:
 | `data-keyrove-preferred`       | The item the roving stop returns to when focus leaves the group, such as the selected option. See [`followFocus`](#followfocus-event-options).                                                                                     |
 | `data-keyrove-focus-key`       | [Combo](#combos) that focuses this element from anywhere under the listener, e.g. `ctrl+shift+KeyE`. Works without `data-keyrove-item`, too.                                                                                       |
 | `data-keyrove-typeahead`       | Label for [type-to-focus](#createtypeahead-options), when the item's own text is not it.                                                                                                                                           |
+| `data-keyrove-tab-next`        | Selector for where <kbd class="kbd">Tab</kbd> goes from this element. Works on any element, and on a roving group's root for its items. See [Tab redirects](#tab-redirects).                                                       |
+| `data-keyrove-tab-prev`        | Selector for where <kbd class="kbd">Shift</kbd>+<kbd class="kbd">Tab</kbd> goes from this element.                                                                                                                                 |
 
 On the root, read on every keypress:
 
@@ -1188,14 +1247,18 @@ type ItemAttributeOptions = {
   rovingTabindex?: boolean;
   focusKey?: KeyCombo;
   typeahead?: string;
+  tabNext?: string; // a selector
+  tabPrev?: string;
 };
 
 // RootAttributes and ItemAttributes name the returned object types.
 ```
 
 `items`, the `root` selector, group-wide `skip`, `preferred` and
-`rovingTabindex`, and `focusKeys` stay options; they have no corresponding
-root attribute.
+`rovingTabindex`, `focusKeys`, `tabNext` and `tabPrev` stay options; they have
+no corresponding root attribute. `itemAttributes` takes `tabNext` and
+`tabPrev` as selectors; for a roving group's root, set the attributes
+directly.
 
 For plain DOM code:
 
@@ -1355,7 +1418,9 @@ type MoveAction =
   | 'pageDown'
   | 'exit' // from a nested root to the group around it
   | 'enter' // from an item into the root nested inside it
-  | 'focus'; // an element's own data-keyrove-focus-key
+  | 'focus' // an element's own data-keyrove-focus-key
+  | 'tabNext' // Tab, sent where data-keyrove-tab-next says
+  | 'tabPrev'; // Shift+Tab, sent where data-keyrove-tab-prev says
 
 // what keyRove returns for a consumed keypress
 type MoveResult = {
@@ -1387,7 +1452,7 @@ type Options = KeyRoveOptions;
 
 All group settings are optional; see [options](#options) for fallbacks.
 `StrideAction` covers movement through the item sequence. It excludes `exit`,
-`enter` and `focus`. `BoundaryAction` names `exit` and `enter`, the moves
+`enter`, `focus`, `tabNext` and `tabPrev`. `BoundaryAction` names `exit` and `enter`, the moves
 [across a nested root's boundary](#exit-and-enter), for typing a `keys` map.
 
 ```ts
@@ -1401,12 +1466,17 @@ type GroupOptions = {
   extend?: boolean; // each default key also answers with Shift held
   keys?: Partial<Record<StrideAction | BoundaryAction, KeyCombo | 'none'>>;
   focusKeys?: Record<string, string | Element>;
+  tabNext?: (focused: Element) => Element | string | null;
+  tabPrev?: (focused: Element) => Element | string | null;
   skip?: string | ((element: Element) => boolean);
   preferred?: string | ((item: Element) => boolean);
   rovingTabindex?: boolean;
 };
 
-type StrideAction = Exclude<MoveAction, BoundaryAction | 'focus'>;
+type StrideAction = Exclude<
+  MoveAction,
+  BoundaryAction | 'focus' | 'tabNext' | 'tabPrev'
+>;
 
 type BoundaryAction = 'exit' | 'enter';
 ```
