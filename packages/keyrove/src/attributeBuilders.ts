@@ -10,6 +10,8 @@ import {
   KEYROVE_ATTR_ROOT,
   KEYROVE_ATTR_ROVING_TABINDEX,
   KEYROVE_ATTR_SKIP,
+  KEYROVE_ATTR_TAB_NEXT,
+  KEYROVE_ATTR_TAB_PREV,
   KEYROVE_ATTR_TYPEAHEAD,
 } from './attributes.js';
 import { keyAttribute } from './keyAttribute.js';
@@ -39,6 +41,8 @@ const itemNames = {
   rovingTabindex: KEYROVE_ATTR_ROVING_TABINDEX,
   focusKey: KEYROVE_ATTR_FOCUS_KEY,
   typeahead: KEYROVE_ATTR_TYPEAHEAD,
+  tabNext: KEYROVE_ATTR_TAB_NEXT,
+  tabPrev: KEYROVE_ATTR_TAB_PREV,
 } satisfies Record<keyof ItemAttributeOptions, keyof ItemAttributes>;
 
 /**

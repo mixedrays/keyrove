@@ -114,7 +114,7 @@ const isEditableTarget = (target: EventTarget | null) => {
 
 // Outside a shadow root `target` is the host; the path starts inside. React's
 // synthetic events lack a path. A path read after dispatch is empty.
-const originOf = (e: KeyRoveEvent): EventTarget | null =>
+export const originOf = (e: KeyRoveEvent): EventTarget | null =>
   e.composedPath?.()[0] ?? e.nativeEvent?.composedPath?.()[0] ?? e.target;
 
 /**
