@@ -3,8 +3,6 @@ import {
   KEYROVE_ATTR_ITEM,
   KEYROVE_ATTR_ROOT,
   KEYROVE_ATTR_SKIP,
-  KEYROVE_ATTR_TAB_NEXT,
-  KEYROVE_ATTR_TAB_PREV,
   type GroupOptions,
   captureFocus,
   createTypeahead,
@@ -228,27 +226,16 @@ const wireRearrange = (
   };
 };
 
-/**
- * The Tab redirects page's snippet made live: the checkbox puts the loop's
- * redirects on and takes them off. Claims no key.
- */
-const wireRedirects = (surface: HTMLElement, signal: AbortSignal): Handler => {
-  const first = surface.querySelector('#first-assignee');
-  const keepInside = surface.querySelector<HTMLInputElement>('#keep-inside');
+/** The Tab redirects page's snippet made live. Claims no key. */
+const wireDialog = (surface: HTMLElement, signal: AbortSignal): Handler => {
+  const dialog = surface.querySelector('dialog');
 
-  keepInside?.addEventListener(
-    'change',
-    () => {
-      if (keepInside.checked) {
-        first?.setAttribute(KEYROVE_ATTR_TAB_PREV, '#keep-inside');
-        keepInside.setAttribute(KEYROVE_ATTR_TAB_NEXT, '#first-assignee');
-      } else {
-        first?.removeAttribute(KEYROVE_ATTR_TAB_PREV);
-        keepInside.removeAttribute(KEYROVE_ATTR_TAB_NEXT);
-      }
-    },
-    { signal },
-  );
+  surface
+    .querySelector('#rename-open')
+    ?.addEventListener('click', () => dialog?.showModal(), { signal });
+  surface
+    .querySelector('#rename-cancel')
+    ?.addEventListener('click', () => dialog?.close(), { signal });
 
   return () => null;
 };
@@ -273,8 +260,7 @@ const EXTRAS: Record<
     wireTree(surface, readout, group, signal),
   rearrange: (surface, readout, _group, signal) =>
     wireRearrange(surface, readout, signal),
-  redirects: (surface, _readout, _group, signal) =>
-    wireRedirects(surface, signal),
+  dialog: (surface, _readout, _group, signal) => wireDialog(surface, signal),
 };
 
 /**

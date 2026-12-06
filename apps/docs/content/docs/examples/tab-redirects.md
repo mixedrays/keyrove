@@ -1,8 +1,9 @@
 ---
 # Live page: https://keyrove.pages.dev/docs/examples/tab-redirects
 title: Tab redirects
-description: Name where Tab and Shift+Tab go from an element, to keep Tab inside a list or group, or to route it past what sits in between.
-keywords: [tab order, tab loop, keep focus inside, focus trap, tab redirect]
+description: Name where Tab and Shift+Tab go from an element, to keep Tab inside a modal dialog, or to route it past what sits in between.
+keywords:
+  [tab order, tab loop, keep focus inside, focus trap, dialog, tab redirect]
 titleTag: Redirect Tab and Shift+Tab from an element — keyrove
 group: Examples
 order: 19.5
@@ -13,45 +14,60 @@ Set `data-keyrove-tab-next` on an element to a selector for where
 <kbd class="kbd">Shift</kbd>+<kbd class="kbd">Tab</kbd>. `keyRove` reads them
 from the focused element on each press.
 
-## Keep Tab inside a list
+> **Warning.** A loop of redirects holds keyboard users inside it.
+> [WCAG 2.1.2 No Keyboard Trap](https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html)
+> (level A) requires a way out by keyboard alone, and telling users what it is
+> when it takes more than <kbd class="kbd">Tab</kbd>, an arrow or another
+> standard exit. Loop only where users expect it, such as a modal dialog or a
+> mode they turned on, and end the loop with <kbd class="kbd">Escape</kbd> or
+> a button inside it.
 
-Point `tab-next` on the last element at the first, and `tab-prev` on the
-first at the last. <kbd class="kbd">Tab</kbd> then goes round the list instead
-of leaving it.
+## Keep Tab inside a modal dialog
 
-<kbd class="kbd">Tab</kbd> through the assignees to the checkbox, then press
-<kbd class="kbd">Tab</kbd> again: focus returns to _Ana Lima_.
-<kbd class="kbd">Shift</kbd>+<kbd class="kbd">Tab</kbd> from _Ana Lima_ goes
-to the checkbox. Clear the checkbox with <kbd class="kbd">Space</kbd> and
-<kbd class="kbd">Tab</kbd> leaves the list as usual.
+A dialog opened with
+[`showModal()`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/showModal)
+makes the rest of the page inert, so a click or a `focus()` call can't take
+focus out of it. <kbd class="kbd">Tab</kbd> still can: from the dialog's last
+element, it leaves the page for the browser's own controls. Point `tab-next`
+on the last element at the first, and `tab-prev` on the first at the last, and
+<kbd class="kbd">Tab</kbd> goes round the dialog instead, as the
+[APG dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
+describes.
 
-<div data-demo="tab-loop" data-demo-label="assignees"></div>
+- <kbd class="kbd">Enter</kbd> on _Rename…_ opens the dialog, with focus on
+  the name.
+- <kbd class="kbd">Tab</kbd> from _Save_ returns to the name, and
+  <kbd class="kbd">Shift</kbd>+<kbd class="kbd">Tab</kbd> from the name goes
+  to _Save_.
+- <kbd class="kbd">Escape</kbd> or _Cancel_ closes the dialog, and so does
+  _Save_. Focus returns to _Rename…_.
+
+<div data-demo="tab-dialog" data-demo-label="rename dialog"></div>
 
 ```ts
 import { keyRove } from '@mixedrays/keyrove';
 
-const assignees = document.querySelector('#assignees');
-const first = document.querySelector('#first-assignee');
-const keepInside = document.querySelector('#keep-inside');
+const open = document.querySelector('#rename-open');
+const dialog = document.querySelector('#rename');
+const cancel = document.querySelector('#rename-cancel');
 
-assignees.addEventListener('keydown', (e) => keyRove(e));
+dialog.addEventListener('keydown', (e) => keyRove(e));
 
-keepInside.addEventListener('change', () => {
-  if (keepInside.checked) {
-    first.setAttribute('data-keyrove-tab-prev', '#keep-inside');
-    keepInside.setAttribute('data-keyrove-tab-next', '#first-assignee');
-  } else {
-    first.removeAttribute('data-keyrove-tab-prev');
-    keepInside.removeAttribute('data-keyrove-tab-next');
-  }
-});
+open.addEventListener('click', () => dialog.showModal());
+cancel.addEventListener('click', () => dialog.close());
 ```
 
-Taking the attributes off lets <kbd class="kbd">Tab</kbd> out again, and so
-does a selector that matches nothing: keyrove then leaves the key to the
-browser, so a typo never stops <kbd class="kbd">Tab</kbd>. The move reports
-`action: 'tabNext'` or `'tabPrev'` to `onMove` and in the
-[return value](/docs/api#return-value).
+<kbd class="kbd">Escape</kbd> is the loop's way out, and `showModal()` binds
+it with no code. _Save_ closes the dialog through its `method="dialog"` form.
+
+The redirects stay on the closed dialog. Its elements are hidden then, so none
+of them takes focus, and keyrove reads a redirect only from the focused
+element: <kbd class="kbd">Tab</kbd> from _Rename…_ follows the page's order,
+with nothing to take off.
+
+A selector that matches nothing leaves the key to the browser, so a typo never
+stops <kbd class="kbd">Tab</kbd>. The move reports `action: 'tabNext'` or
+`'tabPrev'` to `onMove` and in the [return value](/docs/api#return-value).
 
 The attributes need no `data-keyrove-item` or root, and work from text fields
 too, since <kbd class="kbd">Tab</kbd> edits no text there.
@@ -62,10 +78,8 @@ A redirect moves only <kbd class="kbd">Tab</kbd> and
 <kbd class="kbd">Shift</kbd>+<kbd class="kbd">Tab</kbd>, with no other
 modifier held:
 
-- A click or a `focus()` call can still take focus out of a loop. For a modal
-  dialog, use
-  [`showModal()`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/showModal),
-  which makes the rest of the page inert.
+- A click or a `focus()` call can still take focus out of a loop, unless the
+  rest of the page is inert, as behind a dialog opened with `showModal()`.
 - Safari's default <kbd class="kbd">Tab</kbd> reaches only fields, passing
   over buttons and links, so it never lands on a loop's last button to read
   its `tab-next`. Give the last field before that button a `tab-next` pointing
@@ -79,23 +93,26 @@ several elements, the first one that takes focus gets it; a hidden, inert or
 disabled match is passed over. When none takes focus, the key is consumed and
 focus stays where it was.
 
-## Keep Tab inside a group with a roving list in it
+## A roving list in the loop
 
-When the group holds a [roving](/docs/examples/roving-tabindex) list, point
+When the dialog holds a [roving](/docs/examples/roving-tabindex) list, point
 the redirect at the list's current stop, `[tabindex="0"]`, so
-<kbd class="kbd">Tab</kbd> returns to the item the user left:
+<kbd class="kbd">Tab</kbd> returns to the item the user left. The button that
+opens the dialog calls `showModal()`, as in the first section:
 
 ```html
-<div id="filters">
+<dialog id="filters" aria-label="Filter by status">
   <ul id="statuses" data-keyrove-root data-keyrove-tab-prev="#apply">
     <li data-keyrove-item data-keyrove-roving-tabindex tabindex="0">Open</li>
     <li data-keyrove-item data-keyrove-roving-tabindex tabindex="-1">Closed</li>
     <li data-keyrove-item data-keyrove-roving-tabindex tabindex="-1">Merged</li>
   </ul>
-  <button id="apply" data-keyrove-tab-next='#statuses [tabindex="0"]'>
-    Apply
-  </button>
-</div>
+  <form method="dialog">
+    <button id="apply" data-keyrove-tab-next='#statuses [tabindex="0"]'>
+      Apply
+    </button>
+  </form>
+</dialog>
 ```
 
 ```ts
@@ -116,10 +133,12 @@ carry it. `followFocus` keeps the stop with clicks.
 
 ## Ends that change
 
-When items are added, removed or filtered, the first and last elements
-change, and the attributes move with them. Set them where you render the
-items, as a ternary on the first and last, and point them at the ends with
-selectors that follow the markup:
+A dialog that holds only a list, such as a tag picker, loops from its last
+item to its first. When items are added, removed or filtered, the first and
+last items change, and the attributes move with them. Set them where you
+render the items, as a ternary on the first and last, and point them at the
+ends with selectors that follow the markup. Each snippet renders the list that
+sits in the dialog:
 
 ```tsx title="React"
 import { keyRove } from '@mixedrays/keyrove';
@@ -322,9 +341,14 @@ address.addEventListener('keydown', (e) => {
 });
 ```
 
+<kbd class="kbd">Escape</kbd> and _Save_ are the loop's way out.
 <kbd class="kbd">Escape</kbd> is the panel's own key, so it runs only when
 `keyRove` leaves the press alone. A click outside the panel still moves focus
 there; the redirects hold only <kbd class="kbd">Tab</kbd>.
+
+Unlike a closed dialog, the panel stays on screen, so the redirects come off
+when editing ends. Left on, they would hold <kbd class="kbd">Tab</kbd> the
+next time focus reached the panel.
 
 ## The options form
 

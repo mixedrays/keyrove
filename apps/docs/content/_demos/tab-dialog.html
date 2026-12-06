@@ -1,0 +1,20 @@
+<div>
+  <button id="rename-open">Rename…</button>
+  <dialog id="rename" aria-labelledby="rename-title">
+    <p id="rename-title">Rename file</p>
+    <form method="dialog">
+      <label>
+        Name
+        <input
+          id="file-name"
+          type="text"
+          name="name"
+          value="quarterly-report.pdf"
+          data-keyrove-tab-prev="#rename-save"
+        />
+      </label>
+      <button id="rename-cancel" type="button">Cancel</button>
+      <button id="rename-save" data-keyrove-tab-next="#file-name">Save</button>
+    </form>
+  </dialog>
+</div>

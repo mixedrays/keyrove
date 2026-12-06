@@ -372,15 +372,44 @@
     @apply w-full;
   }
 
+  .demo-panel[data-demo='tab-dialog'] button {
+    @apply cursor-pointer rounded-lg border border-(--demo-chip-edge) px-3 py-1.5 text-sm text-(--demo-text) outline-transparent outline-offset-2 transition-colors duration-120 hover:bg-(--demo-hover) focus:outline-2 focus:outline-(--demo-accent);
+  }
+
+  .demo-panel[data-demo='tab-dialog'] .demo-surface > button {
+    @apply justify-self-start;
+  }
+
+  .demo-panel[data-demo='tab-dialog'] form button:not([type='button']) {
+    @apply border-(--demo-accent) bg-(--demo-accent) text-(--demo-on-accent) hover:bg-(--demo-accent);
+  }
+
+  /* Preflight's margin reset would pin the modal to the corner. */
+  .demo-panel[data-demo='tab-dialog'] dialog {
+    @apply m-auto w-80 max-w-[calc(100vw-2rem)] rounded-[1.125rem] border border-(--demo-edge) bg-(--demo-bg) p-5 text-(--demo-text) shadow-xl;
+  }
+
+  .demo-panel[data-demo='tab-dialog'] dialog::backdrop {
+    @apply bg-black/40;
+  }
+
+  .demo-panel[data-demo='tab-dialog'] dialog > p {
+    @apply mb-4 font-semibold;
+  }
+
+  .demo-panel[data-demo='tab-dialog'] form {
+    @apply flex flex-wrap justify-end gap-2;
+  }
+
+  .demo-panel[data-demo='tab-dialog'] label {
+    @apply mb-2 flex w-full items-center gap-3 text-sm;
+  }
+
+  .demo-panel[data-demo='tab-dialog'] input[type='text'] {
+    @apply w-auto flex-1;
+  }
+
   /* A row without a caret keeps its room, so names at one depth line up. */
-  .demo-panel[data-demo='tab-loop'] label {
-    @apply mt-1 flex items-center gap-2.5 border-t border-(--demo-rule) px-3 pt-2.5 text-sm text-(--demo-text);
-  }
-
-  .demo-panel[data-demo='tab-loop'] input[type='checkbox'] {
-    @apply outline-transparent outline-offset-2 focus:outline-2 focus:outline-(--demo-accent);
-  }
-
   .demo-panel[data-demo='sidebar'] .demo-surface [data-keyrove-item] {
     @apply flex w-full items-center gap-2.5;
   }
