@@ -1,6 +1,13 @@
 # keyrove Glossary
 
-keyrove moves keyboard focus through lists, grids, and trees. These terms describe its groups and items, actions and keys, keypress outcomes, roving tab stops, and typeahead, and mark where the application's widget takes over.
+keyrove moves keyboard focus through lists, grids, and trees. These terms describe its handlers, groups and items, actions and keys, keypress outcomes, roving tab stops, and typeahead, and mark where the application's widget takes over.
+
+## Handlers
+
+**Stateless handler**:
+A keypress handler that keeps nothing between keypresses, reading its group's items and settings from the current document and its options on each one.
+In keyrove, the navigation handler and the tree handler are stateless; the typeahead handler keeps its typeahead buffer.
+_Avoid_: Navigation instance, controller, store
 
 ## Groups and items
 
