@@ -39,26 +39,14 @@ export function SiteHeader({
           <SearchTrigger />
           <nav className="hidden items-center gap-4 text-sm md:flex md:gap-6">
             <SiteLink href="/docs/introduction" className="header-link">
-              <Icon name="book" className="size-4" />
               Docs
             </SiteLink>
             <SiteLink href="/docs/examples" className="header-link">
-              <Icon name="grid" className="size-4" />
               Examples
             </SiteLink>
             <SiteLink href="/docs/api" className="header-link">
-              <Icon name="braces" className="size-4" />
               API
             </SiteLink>
-            <a href={meta.repoUrl} className="header-link">
-              <Icon name="github" className="size-4" />
-              GitHub
-            </a>
-            {/* Smaller: a solid mark reads heavier than outlines at one size. */}
-            <a href={meta.npmUrl} className="header-link">
-              <Icon name="npm" className="size-3.5" />
-              npm
-            </a>
           </nav>
           {/* No drawer on the landing page, so narrow screens keep a Docs link. */}
           {layout === 'landing' ? (
@@ -69,10 +57,9 @@ export function SiteHeader({
               Docs
             </SiteLink>
           ) : null}
-          {/* Icon-only on narrow screens, where the nav is hidden. */}
           <a
             href={meta.repoUrl}
-            className="icon-button md:hidden"
+            className="icon-button"
             aria-label="keyrove on GitHub"
           >
             <Icon name="github" className="size-4" />
