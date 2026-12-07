@@ -26,6 +26,7 @@ move focus the way keyboard users expect, in any framework.
 <li><span data-icon="check" class="size-4"></span><a href="https://bundlejs.com/?q=%40mixedrays%2Fkeyrove">~7 kB gzipped</a></li>
 <li><span data-icon="check" class="size-4"></span><a href="/docs/installation">zero deps</a></li>
 <li><span data-icon="check" class="size-4"></span><a href="/docs/installation">any framework</a></li>
+<li><span data-icon="check" class="size-4"></span><a href="/docs/introduction#nothing-to-keep-in-sync">stateless</a></li>
 </ul>
 
 </div>
@@ -452,8 +453,10 @@ it:
 - Right-to-left text, nested groups and roving tabindex
 - Typeahead with case and accent handling, and focus shortcuts
 
-Unlike a component library, it ships no components. It works on the markup
-you already render, so your design system and framework stay as they are.
+Unlike a component library, it ships no components and no navigation instance.
+`keyRove` reads the markup you already render on each keypress, so there is
+nothing to create, update or destroy, and your design system and framework stay
+as they are.
 
 [Introduction](/docs/introduction)
 
