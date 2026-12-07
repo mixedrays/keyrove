@@ -361,16 +361,16 @@ for navigation, a tab stop, focus tracking and typeahead in one example.
 
 ### Tab redirects
 
-To keep Tab inside a group, or send it somewhere other than the next element,
-set `data-keyrove-tab-next` on an element to a selector for where Tab goes
-from it, and `data-keyrove-tab-prev` for Shift+Tab:
+To keep Tab inside a modal dialog, or send it somewhere other than the next
+element, set `data-keyrove-tab-next` on an element to a selector for where Tab
+goes from it, and `data-keyrove-tab-prev` for Shift+Tab:
 
 ```html
-<div id="filters">
-  <button id="open" data-keyrove-tab-prev="#merged">Open</button>
-  <button>Closed</button>
-  <button id="merged" data-keyrove-tab-next="#open">Merged</button>
-</div>
+<dialog id="rename">
+  <input id="file-name" data-keyrove-tab-prev="#save" />
+  <button>Cancel</button>
+  <button id="save" data-keyrove-tab-next="#file-name">Save</button>
+</dialog>
 ```
 
 The selector is resolved in the focused element's document or shadow root,
@@ -382,7 +382,9 @@ or `'tabPrev'`. The `tabNext` and `tabPrev` options, functions of the focused
 element, replace the attribute read.
 
 A redirect moves only Tab: clicks and `focus()` calls can still take focus
-out. See [Tab redirects](https://keyrove.pages.dev/docs/examples/tab-redirects).
+out. A loop of redirects needs a way out by keyboard, such as Escape, to meet
+[WCAG 2.1.2 No Keyboard Trap](https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html).
+See [Tab redirects](https://keyrove.pages.dev/docs/examples/tab-redirects).
 
 ## Typeahead
 

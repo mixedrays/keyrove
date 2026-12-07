@@ -443,11 +443,11 @@ same for <kbd class="kbd">Shift</kbd>+<kbd class="kbd">Tab</kbd>. The reported
 action is `'tabNext'` or `'tabPrev'`.
 
 ```html
-<div id="filters">
-  <button id="open" data-keyrove-tab-prev="#merged">Open</button>
-  <button>Closed</button>
-  <button id="merged" data-keyrove-tab-next="#open">Merged</button>
-</div>
+<dialog id="rename">
+  <input id="file-name" data-keyrove-tab-prev="#save" />
+  <button>Cancel</button>
+  <button id="save" data-keyrove-tab-next="#file-name">Save</button>
+</dialog>
 ```
 
 - The attribute is read from the focused element, the one the press began on,
@@ -475,8 +475,11 @@ action is `'tabNext'` or `'tabPrev'`.
 - `from` is the element focus left, and `extend` is `false`.
 
 A redirect moves only <kbd class="kbd">Tab</kbd>: a click or a `focus()` call
-can still take focus elsewhere. See [Tab redirects](/docs/examples/tab-redirects)
-for loops, routes and ends that change.
+can still take focus elsewhere. A loop of redirects needs a way out by
+keyboard, such as <kbd class="kbd">Escape</kbd>, to meet
+[WCAG 2.1.2 No Keyboard Trap](https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html).
+See [Tab redirects](/docs/examples/tab-redirects) for modal dialogs, routes
+and ends that change.
 
 ### Options
 
