@@ -321,7 +321,33 @@ focus key. Outside a field, such a focus key still fires on the AltGr press.
 When `isComposing` is true, no binding runs, including focus shortcuts. All
 keys remain available to the input method.
 
-See [editable targets](/docs/examples/editable-targets) for a demo.
+Add `data-keyrove-field-edges` to the root, or pass `fieldEdges: true`, to let
+a bare arrow leave a text field at the edge of its text. The press then goes
+on as from any other item, and a key the group doesn't bind is still left to
+the field.
+
+| Field                                                        | ← and →                                                                  | ↑ and ↓ |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------ | ------- |
+| A `text`, `search`, `url`, `tel` or `password` input         | Leave when nothing is selected and the caret is at the end they point to | Leave   |
+| A `textarea`                                                 | The same                                                                 | Stay    |
+| Any other input, a `select` or a `[contenteditable]` element | Stay                                                                     | Stay    |
+
+- The ends follow the field's own direction: in a right-to-left field,
+  <kbd class="kbd">←</kbd> leaves at the end of the text and
+  <kbd class="kbd">→</kbd> at the start.
+- An arrow with any modifier stays, so <kbd class="kbd">Shift</kbd>+arrows
+  still select text, even under [extend](#extending-with-shift). So do
+  <kbd class="kbd">Home</kbd>, <kbd class="kbd">End</kbd>,
+  <kbd class="kbd">PageUp</kbd>, <kbd class="kbd">PageDown</kbd> and every
+  key other than the four arrows.
+- An `email`, `number` or `date` input stays: the browser hides its caret, or
+  its arrows change the value.
+- A move onto a text field item puts its caret at the end the move pointed
+  to: the end of the text after `next`, `nextRow`, `pageDown`, `end` or
+  `endRow`, the start after the other moves. The same arrow pressed again
+  moves on. [`rove`](#rove-element-action-options) leaves the caret alone.
+
+See [editable targets](/docs/examples/editable-targets) for demos.
 
 ### Horizontal groups and RTL
 
@@ -504,6 +530,7 @@ keyRove(e, { items: '[role="menuitem"]' }); // override item lookup only
 | `orientation`    | `'horizontal' \| 'vertical' \| 'both'`                                | `data-keyrove-orientation`     | `'horizontal'` re-points a list's default arrows, and `'both'` gives next and prev the arrows of both axes; see [RTL](#horizontal-groups-and-rtl). The attribute is trimmed and read in any case. |
 | `pageLength`     | `number`                                                              | `data-keyrove-page-length`     | Rows per page jump — items, in a list.                                                                                                                                                            |
 | `extend`         | `boolean`                                                             | `data-keyrove-extend`          | Whether each default key also answers with Shift held, for range selection; see [extending with Shift](#extending-with-shift).                                                                    |
+| `fieldEdges`     | `boolean`                                                             | `data-keyrove-field-edges`     | Whether a bare arrow leaves a text field at the edge of its text, and a move onto one places its caret; see [editable targets](#editable-targets).                                                |
 | `keys`           | `Partial<Record<StrideAction \| BoundaryAction, KeyCombo \| 'none'>>` | the `*-key` attributes         | The [combo](#combos) or combos each move answers to: `{ next: 'ArrowDown, KeyJ' }`, or `'none'` for no key. Read move by move. Includes [`exit` and `enter`](#exit-and-enter).                    |
 | `focusKeys`      | `Record<string, string \| Element>`                                   | `data-keyrove-focus-key`       | Combo, or a list of them, → element or a selector resolved within the listener's reach: `{ 'F6, ctrl+KeyE': '#panel' }`. Replaces the attribute scan rather than adding to it.                    |
 | `tabNext`        | `(focused: Element) => Element \| string \| null`                     | `data-keyrove-tab-next`        | Where <kbd class="kbd">Tab</kbd> goes from the focused element: an element, a selector, or `null` for the browser's order. Replaces the attribute read. See [Tab redirects](#tab-redirects).      |
@@ -629,7 +656,7 @@ The move starts from, in this order:
    `pageUp` go to the last. `homeRow` and `endRow` do nothing.
 
 It accepts the same [options](#options) as `keyRove`, including `onMove`, and
-ignores `keys`, `focusKeys`, `tabNext` and `tabPrev`.
+ignores `keys`, `focusKeys`, `tabNext`, `tabPrev` and `fieldEdges`.
 
 It returns `{ action, from, to }`, as a keypress does (see
 [Return value](#return-value)). `from` is `null` when the move entered the
@@ -1180,6 +1207,7 @@ On the root, read on every keypress:
 | `data-keyrove-loop`          | —                                                                               | Next and prev wrap past the ends of a list. Grids never wrap. See [looping lists](/docs/examples/looping-lists).                                                                                                            |
 | `data-keyrove-orientation`   | —                                                                               | `horizontal` re-points a list's next/prev defaults at `ArrowRight`/`ArrowLeft`, and `both` adds them to `ArrowDown`/`ArrowUp`. RTL-aware, trimmed and in any case. See [horizontal lists](/docs/examples/horizontal-lists). |
 | `data-keyrove-extend`        | —                                                                               | Each default key also answers with Shift held, and the result reports `extend: true`. Enabled when bare or `"true"`. See [extending with Shift](#extending-with-shift).                                                     |
+| `data-keyrove-field-edges`   | —                                                                               | A bare arrow leaves a text field at the edge of its text, and a move onto one places its caret. Enabled when bare or `"true"`. See [editable targets](#editable-targets).                                                   |
 | `data-keyrove-next-key`      | `ArrowDown`; `ArrowRight` in a horizontal list or a grid; both in a `both` list | Next item; the next cell, in a grid. E.g. `KeyJ` or `ctrl+ArrowRight`.                                                                                                                                                      |
 | `data-keyrove-prev-key`      | `ArrowUp`; `ArrowLeft` in a horizontal list or a grid; both in a `both` list    | Previous item.                                                                                                                                                                                                              |
 | `data-keyrove-next-row-key`  | `ArrowDown`                                                                     | Next row, usually in the same column. Grid only.                                                                                                                                                                            |
@@ -1246,7 +1274,13 @@ group-wide selectors and settings. The public input and output types are:
 ```ts
 type RootAttributeOptions = Pick<
   GroupOptions,
-  'cols' | 'loop' | 'orientation' | 'pageLength' | 'extend' | 'keys'
+  | 'cols'
+  | 'loop'
+  | 'orientation'
+  | 'pageLength'
+  | 'extend'
+  | 'fieldEdges'
+  | 'keys'
 >;
 
 type ItemAttributeOptions = {
@@ -1472,6 +1506,7 @@ type GroupOptions = {
   orientation?: 'horizontal' | 'vertical' | 'both';
   pageLength?: number;
   extend?: boolean; // each default key also answers with Shift held
+  fieldEdges?: boolean; // bare arrows leave a text field at its edges
   keys?: Partial<Record<StrideAction | BoundaryAction, KeyCombo | 'none'>>;
   focusKeys?: Record<string, string | Element>;
   tabNext?: (focused: Element) => Element | string | null;

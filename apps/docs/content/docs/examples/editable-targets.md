@@ -10,7 +10,8 @@ order: 21
 
 Movement bindings leave editable fields their native keys. Arrows can move a
 caret or change a value, and letter bindings do not capture typed text. Modified
-focus shortcuts are the [exception](#the-one-exception).
+focus shortcuts are the [exception](#the-one-exception), and a group can let
+the arrows [leave a text field at its edge](#leaving-a-field-at-its-edge).
 
 Arrow between the demo's rows, then <kbd class="kbd">Tab</kbd> into a control. Text fields keep their
 editing behavior, _Font size_ keeps its slider keys, and <kbd class="kbd">↓</kbd> on the checkbox
@@ -67,6 +68,51 @@ reports it as <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">Alt</kbd>. Choose sho
 accented characters on macOS.
 
 [Typeahead](/docs/examples/typeahead) never captures typing inside a field.
+
+## Leaving a field at its edge
+
+A search input in a toolbar keeps <kbd class="kbd">←</kbd> and
+<kbd class="kbd">→</kbd> for its caret, so the arrows stop there until the
+user presses <kbd class="kbd">Tab</kbd>. Add `data-keyrove-field-edges` to the
+root, or pass `fieldEdges: true`, to let a bare arrow leave a text field once
+the caret reaches the edge of its text.
+
+- <kbd class="kbd">→</kbd> lands in _Find_ with the caret at the end of its
+  text, and <kbd class="kbd">→</kbd> again moves on to _Replace_.
+- <kbd class="kbd">←</kbd> lands back at the start of the text, and
+  <kbd class="kbd">←</kbd> again moves on to _Italic_.
+- From inside the text, the arrows move the caret first and leave at its ends.
+- <kbd class="kbd">Tab</kbd> into _Find_ selects its text, and the first arrow
+  only collapses the selection, as in any field.
+
+<div data-demo="field-edges" data-demo-class="flex flex-wrap items-center gap-1" data-demo-label="formatting toolbar"></div>
+
+```ts
+import { keyRove } from '@mixedrays/keyrove';
+
+document
+  .querySelector('#formatting')
+  .addEventListener('keydown', (e) => keyRove(e));
+```
+
+- <kbd class="kbd">←</kbd> and <kbd class="kbd">→</kbd> leave a text input or
+  a `textarea` only when nothing is selected and the caret is at the end they
+  point to. The ends follow the field's own direction, so in a right-to-left
+  field <kbd class="kbd">←</kbd> leaves from the end of the text.
+- <kbd class="kbd">↑</kbd> and <kbd class="kbd">↓</kbd> leave a single-line
+  input from anywhere, as in a grid of inputs, and stay in a `textarea`.
+- An arrow the group doesn't bind stays: <kbd class="kbd">↑</kbd> in this
+  horizontal toolbar still moves the caret.
+- An arrow with a modifier stays, so <kbd class="kbd">Shift</kbd>+arrows still
+  select text. So do <kbd class="kbd">Home</kbd>, <kbd class="kbd">End</kbd>,
+  <kbd class="kbd">PageUp</kbd>, <kbd class="kbd">PageDown</kbd> and letter
+  bindings.
+- `email`, `number` and `date` inputs, selects, sliders, radio buttons and
+  editable content keep every arrow.
+- A move onto a text field puts its caret at the end the move pointed to, so
+  passing the field takes one extra press.
+
+The [API reference](/docs/api#editable-targets) has the full table.
 
 ## While an input method composes
 

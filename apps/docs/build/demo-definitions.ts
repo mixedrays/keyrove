@@ -50,6 +50,9 @@ const TOOLS: Record<string, IconName> = {
 export const DEMO_DEFINITIONS: Readonly<Record<string, DemoDefinition>> = {
   both: {},
   editable: {},
+  'field-edges': {
+    icons: { Bold: 'bold', Italic: 'italic' },
+  },
   grid: {},
   keys: {
     icons: {

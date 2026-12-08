@@ -176,7 +176,8 @@ group options, and the first two read `preferred` as well. Use them to
 initialize the tab stop, keep it with focus and restore it after a removal.
 
 [`rove`](/docs/api#rove-element-action-options) accepts the same options as
-`keyRove` and ignores `keys`, `focusKeys`, `tabNext` and `tabPrev`. Pass the
+`keyRove` and ignores `keys`, `focusKeys`, `tabNext`, `tabPrev` and
+`fieldEdges`. Pass the
 same configuration to move from code: `rove(el, 'next', config)`.
 
 [Options in JavaScript](/docs/examples/javascript-options) shows a complete
