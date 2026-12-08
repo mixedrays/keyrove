@@ -1,14 +1,28 @@
 import { findBinding } from './bindings.js';
 import { crossBoundary } from './boundary.js';
 import { readConfig, readFocusKeys } from './config.js';
+import { leavesField } from './field.js';
 import { holdsFocus, readGroups, walkOn } from './group.js';
 import { listenerElement } from './nesting.js';
 import { walkTargets } from './position.js';
 import { redirectTab } from './tabRedirect.js';
-import { hasCommandModifier, isEditablePress } from './utils.js';
-import type { KeyRoveEvent, KeyRoveOptions, MoveResult } from './types.js';
+import { editableField, hasCommandModifier } from './utils.js';
+import type {
+  KeyRoveEvent,
+  KeyRoveOptions,
+  MoveResult,
+  StrideAction,
+} from './types.js';
 
 const NOT_EXTENDING = { extend: false };
+
+const FORWARD = new Set<StrideAction>([
+  'next',
+  'nextRow',
+  'pageDown',
+  'end',
+  'endRow',
+]);
 
 /**
  * Handles keyboard navigation within the provided event's current target.
@@ -42,7 +56,9 @@ export const keyRove = (
   if (redirected) return redirected;
 
   const eventTarget = e.target as Element | null;
-  const editable = isEditablePress(e);
+  const field = editableField(e);
+  const leaving = !!field && leavesField(e, field);
+  const editable = !!field && !leaving;
 
   // Without a command modifier, nothing keyrove binds fires from a field.
   if (editable && !hasCommandModifier(e)) return null;
@@ -57,6 +73,8 @@ export const keyRove = (
   const scope = listenerElement(e.currentTarget) ?? pressed.root;
   const config = readConfig(pressed, options);
   const { onMove } = options;
+
+  if (leaving && !config.fieldEdges) return null;
 
   const binding = findBinding(e, {
     explicit: config.explicit,
@@ -143,12 +161,15 @@ export const keyRove = (
   // keys up to its boundary.
   if (!target && !focused) return null;
 
+  const caret = FORWARD.has(intent) ? 'end' : 'start';
+
   return group.move({
     e,
     action: intent,
     from: focused,
     to: target,
     retarget,
+    caret: config.fieldEdges ? caret : undefined,
     fields: { extend: config.extend && !!e.shiftKey },
     onMove,
   });

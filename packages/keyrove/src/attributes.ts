@@ -22,6 +22,7 @@ export const KEYROVE_ATTR_COLS = 'data-keyrove-cols';
 export const KEYROVE_ATTR_ROVING_TABINDEX = 'data-keyrove-roving-tabindex';
 export const KEYROVE_ATTR_LOOP = 'data-keyrove-loop';
 export const KEYROVE_ATTR_EXTEND = 'data-keyrove-extend';
+export const KEYROVE_ATTR_FIELD_EDGES = 'data-keyrove-field-edges';
 export const KEYROVE_ATTR_ORIENTATION = 'data-keyrove-orientation';
 export const KEYROVE_ATTR_TYPEAHEAD = 'data-keyrove-typeahead';
 export const KEYROVE_ATTR_TAB_NEXT = 'data-keyrove-tab-next';

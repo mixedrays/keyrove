@@ -94,6 +94,13 @@ describe('attribute builders', () => {
     });
   });
 
+  it('serializes fieldEdges', () => {
+    expect(rootAttributes({ fieldEdges: true })).toEqual({
+      'data-keyrove-root': 'true',
+      'data-keyrove-field-edges': 'true',
+    });
+  });
+
   it('serializes item settings, including false and empty labels', () => {
     expect(
       itemAttributes({

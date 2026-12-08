@@ -6,7 +6,7 @@ import {
   KEYROVE_ATTR_SKIP,
 } from './attributes.js';
 import { innerRoot, outerRoot, ownerRoot, rootAt } from './nesting.js';
-import { hasEnabledAttribute } from './utils.js';
+import { hasCaret, hasEnabledAttribute } from './utils.js';
 import type {
   ActionResult,
   Group,
@@ -147,7 +147,16 @@ export const walkOn = (
  * and the walk goes on via `retarget`.
  */
 const land = <Action extends string, Fields extends object>(
-  { e, action, from, to, retarget, fields, onMove }: MoveArgs<Action, Fields>,
+  {
+    e,
+    action,
+    from,
+    to,
+    retarget,
+    caret,
+    fields,
+    onMove,
+  }: MoveArgs<Action, Fields>,
   isRoving: IsRoving,
   isNavigable: (item: Element) => boolean,
   stopSource: (to: Element) => Element | null,
@@ -172,6 +181,11 @@ const land = <Action extends string, Fields extends object>(
 
     // `focus()` fails silently.
     if (holdsFocus(to)) {
+      if (caret && hasCaret(to)) {
+        const offset = caret === 'end' ? to.value.length : 0;
+        to.setSelectionRange(offset, offset);
+      }
+
       const move = { action, from, to, ...extra };
       onMove?.(move);
 

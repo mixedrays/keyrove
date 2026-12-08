@@ -215,9 +215,11 @@ no Shift variant. See
 
 Movement bindings do not run in textareas, selects, editable content, or
 inputs with native editing keys, including text, number, range and radio.
-Checkbox and button inputs still navigate. See
-[editable targets](https://keyrove.pages.dev/docs/examples/editable-targets)
-for the full list and focus-shortcut exception.
+Checkbox and button inputs still navigate. Add `data-keyrove-field-edges` on
+the root, or pass `fieldEdges: true`, and a bare arrow leaves a text field at
+the edge of its text, so a search input in a toolbar no longer stops ← and →.
+See [editable targets](https://keyrove.pages.dev/docs/examples/editable-targets)
+for the full list, the focus-shortcut exception and leaving at the edges.
 
 ## Focus keys
 
@@ -537,10 +539,11 @@ while its attribute applies per item. See
 | `data-keyrove-loop`            | `loop`           | root | —           | Next/prev wrap past the ends of a list. Grids never wrap.                                                                         |
 | `data-keyrove-orientation`     | `orientation`    | root | —           | `horizontal` gives a list's next/prev `ArrowRight`/`ArrowLeft`, `both` all four arrows. RTL-aware, trimmed, any case.             |
 | `data-keyrove-extend`          | `extend`         | root | —           | Each default key also answers with Shift held, and the move reports `extend: true`, for range selection.                          |
+| `data-keyrove-field-edges`     | `fieldEdges`     | root | —           | A bare arrow leaves a text field at the edge of its text, and a move onto one places its caret there.                             |
 | `data-keyrove-typeahead`       | `label`          | item | text        | Label for type-to-focus, when the item's own text is not it. As an option: `(item) => string`.                                    |
 
 `keyRove` takes every option but `label`. `rove` takes the same options and
-ignores `keys`, `focusKeys`, `tabNext`, `tabPrev` and `extend`. `createTypeahead` takes `items`,
+ignores `keys`, `focusKeys`, `tabNext`, `tabPrev`, `extend` and `fieldEdges`. `createTypeahead` takes `items`,
 `root`, `skip`, `rovingTabindex` and `label` — the settings that bear on
 finding an item. `initRovingTabindex`, `followFocus` and `captureFocus` take
 the same four without `label`; `initRovingTabindex` and `followFocus` also
