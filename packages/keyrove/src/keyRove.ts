@@ -79,7 +79,7 @@ export const keyRove = (
 
   const binding = findBinding(e, {
     explicit: config.explicit,
-    focus: readFocusKeys(scope, options),
+    focus: readFocusKeys(scope, options, e.code),
     layout: () => config.layout,
     rtl: config.rtl,
     extend: config.extend,

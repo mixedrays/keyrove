@@ -171,7 +171,18 @@ const readExplicitBinding =
     return isComboSet(attribute) ? attribute : undefined;
   };
 
+// Any other code would need escaping in a selector, so it scans every key.
+const SELECTOR_SAFE = /^\w+$/;
+
+const scanFocusKeys = (scope: Element, code: string) =>
+  scope.querySelectorAll(
+    SELECTOR_SAFE.test(code)
+      ? `[${KEYROVE_ATTR_FOCUS_KEY}*="${code}"]`
+      : `[${KEYROVE_ATTR_FOCUS_KEY}]`,
+  );
+
 /**
+ * Only keys whose combo names `code` are read, and they may still not match.
  * A `focusKeys` map replaces the attribute scan. Disabled targets and
  * selectors matching nothing drop out. The scan honours the skip attribute;
  * an element a map names ignores the group's `skip`.
@@ -179,19 +190,26 @@ const readExplicitBinding =
 export const readFocusKeys = (
   scope: Element,
   { focusKeys }: GroupOptions,
+  code: string,
 ): FocusKey[] => {
+  if (!code) return [];
+
   const declared: { combo: string; target: Element | null }[] = focusKeys
-    ? Object.entries(focusKeys).map(([combo, target]) => ({
-        combo,
-        target:
-          typeof target === 'string' ? scope.querySelector(target) : target,
-      }))
-    : Array.from(scope.querySelectorAll(`[${KEYROVE_ATTR_FOCUS_KEY}]`))
-        .filter((target) => !attributeSkip(target))
+    ? Object.entries(focusKeys)
+        .filter(([combo]) => combo.includes(code))
+        .map(([combo, target]) => ({
+          combo,
+          target:
+            typeof target === 'string' ? scope.querySelector(target) : target,
+        }))
+    : Array.from(scanFocusKeys(scope, code))
         .map((target) => ({
           combo: target.getAttribute(KEYROVE_ATTR_FOCUS_KEY) ?? '',
           target,
-        }));
+        }))
+        .filter(
+          ({ combo, target }) => combo.includes(code) && !attributeSkip(target),
+        );
 
   return declared.filter(
     (key): key is FocusKey => !!key.target && !isDisabled(key.target),
