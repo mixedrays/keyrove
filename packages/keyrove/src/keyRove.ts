@@ -90,31 +90,36 @@ export const keyRove = (
   // From a field only a focus key fires; moves leave the caret's keys alone.
   if (editable && binding.intent !== 'focus') return null;
 
-  // The group *around* the target: a panel is often itself the root of the
-  // list inside it.
-  const group =
-    binding.intent === 'focus'
-      ? (groups.around(binding.target, scope) ?? groups.of(scope))
-      : pressed;
-  const { items: elements, focused } = group;
+  if (binding.intent === 'focus') {
+    const { target } = binding;
+    // The group *around* the target: a panel is often itself the root of the
+    // list inside it.
+    const group = groups.around(target, scope) ?? groups.of(scope);
+    // A non-item target has no sibling to report as `from` or take the stop
+    // from. Focus already inside it makes the move a consumed no-op.
+    const from = group.items.includes(target)
+      ? group.focused
+      : holdsFocus(target)
+        ? target
+        : null;
 
-  // A non-item target has no sibling to report as `from` or take the stop
-  // from. Focus already inside it makes the move a consumed no-op.
-  if (binding.intent === 'focus' && !elements.includes(binding.target)) {
+    // One destination, so no walk to carry on if it refuses focus.
     return group.move({
       e,
       action: 'focus',
-      from: holdsFocus(binding.target) ? binding.target : null,
-      to: binding.target,
+      from,
+      to: target,
       fields: NOT_EXTENDING,
       onMove,
     });
   }
 
+  const { items: elements, focused } = pressed;
+
   // Claims its key only where there is somewhere to go: Escape and Enter are
   // otherwise the page's.
   if (binding.intent === 'exit' || binding.intent === 'enter') {
-    const crossing = crossBoundary(binding.intent, groups, group, scope);
+    const crossing = crossBoundary(binding.intent, groups, pressed, scope);
 
     if (!crossing) return null;
 
@@ -131,18 +136,6 @@ export const keyRove = (
   // Only directional moves and focus keys enter a group from outside.
   if (!focused && !binding.enters) return null;
 
-  // One destination, so no walk to carry on if it refuses focus.
-  if (binding.intent === 'focus') {
-    return group.move({
-      e,
-      action: 'focus',
-      from: focused,
-      to: binding.target,
-      fields: NOT_EXTENDING,
-      onMove,
-    });
-  }
-
   const { intent } = binding;
   const fromIndex = focused ? elements.indexOf(focused) : -1;
   const { to: target, retarget } = walkOn(
@@ -155,13 +148,13 @@ export const keyRove = (
         pageLength: config.pageLength,
         isNavigable,
       }),
-    group.isNavigable,
+    pressed.isNavigable,
   );
 
   const caret = FORWARD.has(intent) ? 'end' : 'start';
   // From an item the press is ours, even at an edge: the group owns its bound
   // keys up to its boundary. An entry is ours only once an item takes focus.
-  const move = group.move({
+  const move = pressed.move({
     e: focused ? e : undefined,
     action: intent,
     from: focused,
