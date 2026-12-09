@@ -16,6 +16,9 @@ import type {
 
 const NOT_EXTENDING = { extend: false };
 
+// Home, End and page jumps move only within a group, never into one.
+const ENTERING = /^(next|prev)/;
+
 const FORWARD = new Set<StrideAction>([
   'next',
   'nextRow',
@@ -133,10 +136,10 @@ export const keyRove = (
     });
   }
 
-  // Only directional moves and focus keys enter a group from outside.
-  if (!focused && !binding.enters) return null;
-
   const { intent } = binding;
+
+  if (!focused && !ENTERING.test(intent)) return null;
+
   const fromIndex = focused ? elements.indexOf(focused) : -1;
   const { to: target, retarget } = walkOn(
     (isNavigable) =>

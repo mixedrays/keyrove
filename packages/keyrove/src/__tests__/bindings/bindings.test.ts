@@ -60,24 +60,24 @@ describe('buildBindings', () => {
   describe('default tables (the documented keys tables)', () => {
     it('binds a vertical list', () => {
       expect(build()).toEqual([
-        { combo: 'ArrowUp', intent: 'prev', enters: true },
-        { combo: 'ArrowDown', intent: 'next', enters: true },
-        { combo: 'Home', intent: 'home', enters: false },
-        { combo: 'End', intent: 'end', enters: false },
-        { combo: 'PageUp', intent: 'pageUp', enters: false },
-        { combo: 'PageDown', intent: 'pageDown', enters: false },
+        { combo: 'ArrowUp', intent: 'prev' },
+        { combo: 'ArrowDown', intent: 'next' },
+        { combo: 'Home', intent: 'home' },
+        { combo: 'End', intent: 'end' },
+        { combo: 'PageUp', intent: 'pageUp' },
+        { combo: 'PageDown', intent: 'pageDown' },
       ]);
     });
 
     it('binds a horizontal list, LTR', () => {
       expect(build({ layout: { ...LIST, orientation: 'horizontal' } })).toEqual(
         [
-          { combo: 'ArrowLeft', intent: 'prev', enters: true },
-          { combo: 'ArrowRight', intent: 'next', enters: true },
-          { combo: 'Home', intent: 'home', enters: false },
-          { combo: 'End', intent: 'end', enters: false },
-          { combo: 'PageUp', intent: 'pageUp', enters: false },
-          { combo: 'PageDown', intent: 'pageDown', enters: false },
+          { combo: 'ArrowLeft', intent: 'prev' },
+          { combo: 'ArrowRight', intent: 'next' },
+          { combo: 'Home', intent: 'home' },
+          { combo: 'End', intent: 'end' },
+          { combo: 'PageUp', intent: 'pageUp' },
+          { combo: 'PageDown', intent: 'pageDown' },
         ],
       );
     });
@@ -86,64 +86,64 @@ describe('buildBindings', () => {
       expect(
         build({ layout: { ...LIST, orientation: 'horizontal' }, rtl: true }),
       ).toEqual([
-        { combo: 'ArrowRight', intent: 'prev', enters: true },
-        { combo: 'ArrowLeft', intent: 'next', enters: true },
-        { combo: 'Home', intent: 'home', enters: false },
-        { combo: 'End', intent: 'end', enters: false },
-        { combo: 'PageUp', intent: 'pageUp', enters: false },
-        { combo: 'PageDown', intent: 'pageDown', enters: false },
+        { combo: 'ArrowRight', intent: 'prev' },
+        { combo: 'ArrowLeft', intent: 'next' },
+        { combo: 'Home', intent: 'home' },
+        { combo: 'End', intent: 'end' },
+        { combo: 'PageUp', intent: 'pageUp' },
+        { combo: 'PageDown', intent: 'pageDown' },
       ]);
     });
 
     it('binds a list in both orientations, LTR — the block arrow first', () => {
       expect(build({ layout: BOTH })).toEqual([
-        { combo: 'ArrowUp, ArrowLeft', intent: 'prev', enters: true },
-        { combo: 'ArrowDown, ArrowRight', intent: 'next', enters: true },
-        { combo: 'Home', intent: 'home', enters: false },
-        { combo: 'End', intent: 'end', enters: false },
-        { combo: 'PageUp', intent: 'pageUp', enters: false },
-        { combo: 'PageDown', intent: 'pageDown', enters: false },
+        { combo: 'ArrowUp, ArrowLeft', intent: 'prev' },
+        { combo: 'ArrowDown, ArrowRight', intent: 'next' },
+        { combo: 'Home', intent: 'home' },
+        { combo: 'End', intent: 'end' },
+        { combo: 'PageUp', intent: 'pageUp' },
+        { combo: 'PageDown', intent: 'pageDown' },
       ]);
     });
 
     it('binds a list in both orientations, RTL — only the inline arrows flip', () => {
       expect(build({ layout: BOTH, rtl: true })).toEqual([
-        { combo: 'ArrowUp, ArrowRight', intent: 'prev', enters: true },
-        { combo: 'ArrowDown, ArrowLeft', intent: 'next', enters: true },
-        { combo: 'Home', intent: 'home', enters: false },
-        { combo: 'End', intent: 'end', enters: false },
-        { combo: 'PageUp', intent: 'pageUp', enters: false },
-        { combo: 'PageDown', intent: 'pageDown', enters: false },
+        { combo: 'ArrowUp, ArrowRight', intent: 'prev' },
+        { combo: 'ArrowDown, ArrowLeft', intent: 'next' },
+        { combo: 'Home', intent: 'home' },
+        { combo: 'End', intent: 'end' },
+        { combo: 'PageUp', intent: 'pageUp' },
+        { combo: 'PageDown', intent: 'pageDown' },
       ]);
     });
 
     it('binds a grid, LTR', () => {
       expect(build({ layout: GRID })).toEqual([
-        { combo: 'ArrowLeft', intent: 'prev', enters: true },
-        { combo: 'ArrowRight', intent: 'next', enters: true },
-        { combo: 'ArrowUp', intent: 'prevRow', enters: true },
-        { combo: 'ArrowDown', intent: 'nextRow', enters: true },
-        { combo: 'Home', intent: 'homeRow', enters: false },
-        { combo: 'End', intent: 'endRow', enters: false },
-        { combo: 'ctrl+Home', intent: 'home', enters: false },
-        { combo: 'ctrl+End', intent: 'end', enters: false },
-        { combo: 'PageUp', intent: 'pageUp', enters: false },
-        { combo: 'PageDown', intent: 'pageDown', enters: false },
+        { combo: 'ArrowLeft', intent: 'prev' },
+        { combo: 'ArrowRight', intent: 'next' },
+        { combo: 'ArrowUp', intent: 'prevRow' },
+        { combo: 'ArrowDown', intent: 'nextRow' },
+        { combo: 'Home', intent: 'homeRow' },
+        { combo: 'End', intent: 'endRow' },
+        { combo: 'ctrl+Home', intent: 'home' },
+        { combo: 'ctrl+End', intent: 'end' },
+        { combo: 'PageUp', intent: 'pageUp' },
+        { combo: 'PageDown', intent: 'pageDown' },
       ]);
     });
 
     it('binds a grid, RTL — the cell arrows flip, the row arrows do not', () => {
       expect(build({ layout: GRID, rtl: true })).toEqual([
-        { combo: 'ArrowRight', intent: 'prev', enters: true },
-        { combo: 'ArrowLeft', intent: 'next', enters: true },
-        { combo: 'ArrowUp', intent: 'prevRow', enters: true },
-        { combo: 'ArrowDown', intent: 'nextRow', enters: true },
-        { combo: 'Home', intent: 'homeRow', enters: false },
-        { combo: 'End', intent: 'endRow', enters: false },
-        { combo: 'ctrl+Home', intent: 'home', enters: false },
-        { combo: 'ctrl+End', intent: 'end', enters: false },
-        { combo: 'PageUp', intent: 'pageUp', enters: false },
-        { combo: 'PageDown', intent: 'pageDown', enters: false },
+        { combo: 'ArrowRight', intent: 'prev' },
+        { combo: 'ArrowLeft', intent: 'next' },
+        { combo: 'ArrowUp', intent: 'prevRow' },
+        { combo: 'ArrowDown', intent: 'nextRow' },
+        { combo: 'Home', intent: 'homeRow' },
+        { combo: 'End', intent: 'endRow' },
+        { combo: 'ctrl+Home', intent: 'home' },
+        { combo: 'ctrl+End', intent: 'end' },
+        { combo: 'PageUp', intent: 'pageUp' },
+        { combo: 'PageDown', intent: 'pageDown' },
       ]);
     });
   });
@@ -155,7 +155,6 @@ describe('buildBindings', () => {
       expect(bindings[0]).toEqual({
         combo: 'KeyJ',
         intent: 'next',
-        enters: true,
       });
       // the replaced default is gone — ArrowDown is no longer in the table
       expect(combos(bindings)).not.toContain('ArrowDown');
@@ -163,7 +162,6 @@ describe('buildBindings', () => {
       expect(bindings).toContainEqual({
         combo: 'ArrowUp',
         intent: 'prev',
-        enters: true,
       });
     });
 
@@ -175,7 +173,6 @@ describe('buildBindings', () => {
       expect(bindings.find(({ combo }) => combo === 'ArrowUp')).toEqual({
         combo: 'ArrowUp',
         intent: 'next',
-        enters: true,
       });
     });
 
@@ -185,7 +182,6 @@ describe('buildBindings', () => {
       expect(bindings.find(({ combo }) => combo === 'Home')).toEqual({
         combo: 'Home',
         intent: 'next',
-        enters: true,
       });
     });
 
@@ -199,12 +195,10 @@ describe('buildBindings', () => {
       expect(bindings[0]).toEqual({
         combo: 'ArrowLeft',
         intent: 'prev',
-        enters: true,
       });
       expect(bindings[1]).toEqual({
         combo: 'ArrowRight',
         intent: 'next',
-        enters: true,
       });
     });
   });
@@ -226,13 +220,11 @@ describe('buildBindings', () => {
       expect(bindings[0]).toEqual({
         combo: 'KeyX',
         intent: 'focus',
-        enters: true,
         target,
       });
       expect(bindings[1]).toEqual({
         combo: 'KeyJ',
         intent: 'next',
-        enters: true,
       });
     });
 
@@ -246,8 +238,8 @@ describe('buildBindings', () => {
       });
 
       expect(bindings.slice(0, 2)).toEqual([
-        { combo: 'KeyX', intent: 'focus', enters: true, target: a },
-        { combo: 'KeyX', intent: 'focus', enters: true, target: b },
+        { combo: 'KeyX', intent: 'focus', target: a },
+        { combo: 'KeyX', intent: 'focus', target: b },
       ]);
     });
 
@@ -258,7 +250,6 @@ describe('buildBindings', () => {
       expect(bindings.find(({ combo }) => combo === 'Home')).toEqual({
         combo: 'Home',
         intent: 'focus',
-        enters: true,
         target,
       });
       expect(bindings.filter(({ combo }) => combo === 'Home')).toHaveLength(2);
@@ -295,12 +286,12 @@ describe('buildBindings', () => {
       });
 
       expect(bindings).toEqual([
-        { combo: 'KeyG', intent: 'home', enters: false },
-        { combo: 'shift+KeyG', intent: 'end', enters: false },
-        { combo: 'ctrl+KeyU', intent: 'pageUp', enters: false },
-        { combo: 'ctrl+KeyD', intent: 'pageDown', enters: false },
-        { combo: 'ArrowUp', intent: 'prev', enters: true },
-        { combo: 'ArrowDown', intent: 'next', enters: true },
+        { combo: 'KeyG', intent: 'home' },
+        { combo: 'shift+KeyG', intent: 'end' },
+        { combo: 'ctrl+KeyU', intent: 'pageUp' },
+        { combo: 'ctrl+KeyD', intent: 'pageDown' },
+        { combo: 'ArrowUp', intent: 'prev' },
+        { combo: 'ArrowDown', intent: 'next' },
       ]);
     });
 
@@ -314,12 +305,10 @@ describe('buildBindings', () => {
       expect(bindings.find(({ combo }) => combo === 'Home')).toEqual({
         combo: 'Home',
         intent: 'home',
-        enters: false,
       });
       expect(bindings.find(({ combo }) => combo === 'KeyA')).toEqual({
         combo: 'KeyA',
         intent: 'homeRow',
-        enters: false,
       });
       // the replaced ctrl+ defaults are gone
       expect(combos(bindings)).not.toContain('ctrl+Home');
@@ -332,7 +321,6 @@ describe('buildBindings', () => {
       expect(bindings.find(({ combo }) => combo === 'ArrowUp')).toEqual({
         combo: 'ArrowUp',
         intent: 'home',
-        enters: false,
       });
     });
   });
@@ -395,7 +383,6 @@ describe('buildBindings', () => {
       expect(bindings.find(({ intent }) => intent === 'prev')).toEqual({
         combo: 'ArrowRight',
         intent: 'prev',
-        enters: true,
       });
       expect(intents(bindings)).not.toContain('next');
     });
@@ -488,9 +475,9 @@ describe('buildBindings', () => {
       });
 
       expect(bindings.slice(0, 3)).toEqual([
-        { combo: 'KeyJ', intent: 'next', enters: true },
-        { combo: 'Escape', intent: 'exit', enters: false },
-        { combo: 'Enter, ArrowRight', intent: 'enter', enters: false },
+        { combo: 'KeyJ', intent: 'next' },
+        { combo: 'Escape', intent: 'exit' },
+        { combo: 'Enter, ArrowRight', intent: 'enter' },
       ]);
     });
   });
@@ -615,7 +602,6 @@ describe('findBinding', () => {
     expect(binding).toEqual({
       combo: 'alt+KeyF',
       intent: 'focus',
-      enters: true,
       target,
     });
     expect(readLayout).not.toHaveBeenCalled();
