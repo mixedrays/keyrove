@@ -161,6 +161,15 @@ describe('attribute builders', () => {
     });
   });
 
+  it('leaves out a key that names no move', () => {
+    const keys = { nextrow: 'KeyJ', constructor: 'KeyC', next: 'KeyN' };
+
+    expect(rootAttributes({ keys } as RootAttributeOptions)).toEqual({
+      'data-keyrove-root': 'true',
+      'data-keyrove-next-key': 'KeyN',
+    });
+  });
+
   it('retains literal output keys and shares the root input with GroupOptions', () => {
     expectTypeOf<RootAttributeOptions>().toExtend<GroupOptions>();
     expectTypeOf(rootAttributes()['data-keyrove-root']).toEqualTypeOf<'true'>();

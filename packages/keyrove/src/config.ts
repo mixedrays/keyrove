@@ -11,7 +11,7 @@ import {
   KEYROVE_ATTR_PAGE_LENGTH,
 } from './attributes.js';
 import { attributeSkip, isDisabled } from './group.js';
-import { keyAttribute } from './keyAttribute.js';
+import { keyAttributes } from './keyAttributes.js';
 import {
   hasEnabledAttribute,
   isComboSet,
@@ -166,7 +166,7 @@ const readExplicitBinding =
 
     if (isComboSet(option)) return option;
 
-    const attribute = readAttribute(root, keyAttribute(intent));
+    const attribute = readAttribute(root, keyAttributes[intent]);
 
     return isComboSet(attribute) ? attribute : undefined;
   };
