@@ -2,7 +2,8 @@
 // `Date.now()` per press instead of a timer leaves nothing to clean up.
 
 import { KEYROVE_ATTR_TYPEAHEAD } from './attributes.js';
-import { readGroups, walkOn } from './group.js';
+import { readGroups } from './group.js';
+import { walkOn } from './position.js';
 import { editableField, hasCommandModifier } from './utils.js';
 import type {
   KeyRoveEvent,

@@ -2,9 +2,9 @@ import { findBinding } from './bindings.js';
 import { crossBoundary } from './boundary.js';
 import { readConfig, readFocusKeys } from './config.js';
 import { leavesField } from './field.js';
-import { holdsFocus, readGroups, walkOn } from './group.js';
+import { holdsFocus, readGroups } from './group.js';
 import { listenerElement } from './nesting.js';
-import { walkTargets } from './position.js';
+import { walkStride } from './position.js';
 import { redirectTab } from './tabRedirect.js';
 import { editableField, hasCommandModifier } from './utils.js';
 import type {
@@ -141,16 +141,9 @@ export const keyRove = (
   if (!focused && !ENTERING.test(intent)) return null;
 
   const fromIndex = focused ? elements.indexOf(focused) : -1;
-  const { to: target, retarget } = walkOn(
-    (isNavigable) =>
-      walkTargets({
-        intent,
-        elements,
-        fromIndex,
-        layout: config.layout,
-        pageLength: config.pageLength,
-        isNavigable,
-      }),
+  const { to: target, retarget } = walkStride(
+    { intent, elements, fromIndex },
+    config,
     pressed.isNavigable,
   );
 

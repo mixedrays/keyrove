@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { walkTargets } from '../../position';
+import { walkStride, walkTargets } from '../../position';
 import type { Layout, ResolveTargetArgs } from '../../types';
 import { buildElements, idOf, isNavigable } from './testUtils';
 
@@ -506,5 +506,21 @@ describe('walkTargets', () => {
         }
       }
     }
+  });
+});
+
+describe('walkStride', () => {
+  it('lands on the destination, then resumes past it with a stricter test', () => {
+    const elements = buildElements(4, [2]);
+    const { to, retarget } = walkStride(
+      { intent: 'next', elements, fromIndex: 0 },
+      { layout: LIST, pageLength: 10 },
+      isNavigable,
+    );
+
+    expect(idOf(to)).toBe('e1');
+    expect(
+      idOf(retarget((item) => isNavigable(item) && item !== elements[1])),
+    ).toBe('e3');
   });
 });

@@ -1,7 +1,30 @@
 // Pure stride arithmetic. Reading direction never reaches this layer; the
 // binding table resolves it.
 
-import type { ResolveTargetArgs } from './types.js';
+import type { GroupConfig, ResolveTargetArgs } from './types.js';
+
+/**
+ * `retarget` resumes the walk with a stricter test. Since the test only
+ * grows stricter, resuming lands where restarting would, in one pass.
+ */
+export const walkOn = (
+  walk: (
+    isNavigable: (item: Element) => boolean,
+  ) => Iterator<Element, null | undefined>,
+  isNavigable: (item: Element) => boolean,
+) => {
+  let test = isNavigable;
+  const targets = walk((item) => test(item));
+
+  return {
+    to: targets.next().value,
+    retarget: (stricter: (item: Element) => boolean) => {
+      test = stricter;
+
+      return targets.next().value;
+    },
+  };
+};
 
 // Tests each item only when reached, so a test that grows stricter mid-walk
 // is honoured.
@@ -85,3 +108,14 @@ export function* walkTargets({
     }
   }
 }
+
+/** `walkTargets`, resumed with a stricter test when a target refuses focus. */
+export const walkStride = (
+  move: Pick<ResolveTargetArgs, 'intent' | 'elements' | 'fromIndex'>,
+  { layout, pageLength }: Pick<GroupConfig, 'layout' | 'pageLength'>,
+  isNavigable: (item: Element) => boolean,
+) =>
+  walkOn(
+    (test) => walkTargets({ ...move, layout, pageLength, isNavigable: test }),
+    isNavigable,
+  );
