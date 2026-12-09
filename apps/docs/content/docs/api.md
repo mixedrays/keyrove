@@ -242,8 +242,9 @@ on where focus is:
   key is still consumed: a group owns its bound keys up to its own boundary.
 - **Nothing in the group focused.** Only the moves that can enter a group are
   consumed: the four directional moves, which land on the first navigable item
-  (the last, for prev on a looping list), and a [focus key](#focus-keys),
-  which lands on its element. <kbd class="kbd">Home</kbd>, <kbd class="kbd">End</kbd>, the row ends and the page moves act only
+  that takes focus (the last, for prev on a looping list), and a
+  [focus key](#focus-keys), which lands on its element. A directional move that
+  finds no item to take focus is unhandled. <kbd class="kbd">Home</kbd>, <kbd class="kbd">End</kbd>, the row ends and the page moves act only
   once focus is inside an item; pressed here, they keep their browser default.
 - **A group with no items.** Movement keys keep their browser defaults.
   Focus shortcuts can still reach elements that are not items.
@@ -255,7 +256,8 @@ take focus, such as a hidden or inert element, the move passes over it and
 tries the next one it would reach, the same way it passes over a skipped item.
 The roving stop is put back on every item passed over, and `onMove` fires once,
 for the item that took focus. When nothing beyond can take focus, the key is
-consumed without moving. A [focus key](#focus-keys) and
+consumed without moving if focus is in an item, and unhandled if it is outside
+the group. A [focus key](#focus-keys) and
 [exit and enter](#exit-and-enter) name a single destination, so they are
 consumed without moving if it cannot take focus.
 
@@ -290,7 +292,8 @@ A skipped item is never a move's destination, including when every item is
 skipped. Then no move has anywhere to land. From outside the group, the
 directional keys are unhandled and keep their browser default. With focus
 already inside an item, such as a skipped item the user clicked, a bound move
-is a consumed no-op. Typeahead excludes skipped items the same way. In a
+is a consumed no-op. The same holds when no item can take focus, as in a
+focusable root of bare options with `aria-activedescendant`. Typeahead excludes skipped items the same way. In a
 roving group, [`initRovingTabindex`](#initrovingtabindex-root-options) still
 gives the first skipped item the stop, so <kbd class="kbd">Tab</kbd> reaches the group.
 
@@ -594,7 +597,8 @@ For a Tab redirect, `from` is the element focus left.
   This includes a key another handler already consumed.
 - `{ action, from, to, extend }`: the key was consumed. `to` is the newly
   focused element, or `null` for a consumed no-op, where the group owns the key
-  but there is nowhere left to go, or no target could take focus. `extend` is
+  but there is nowhere left to go, or no target could take focus. A
+  directional key from outside the group is consumed only when it lands. `extend` is
   as in [`onMove`](#options-onmove).
 
 Chain handlers with `||` to pass only unhandled keys to the next one:

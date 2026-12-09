@@ -90,7 +90,8 @@ export type MoveAction =
 
 /**
  * `from` is null when the group was entered from outside; `to` is null for a
- * consumed no-op: nowhere to go, or the target is already focused.
+ * consumed no-op: nowhere to go, no target takes focus, or the target is
+ * already focused.
  */
 export type ActionResult<Action extends string> = {
   action: Action;

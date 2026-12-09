@@ -554,8 +554,8 @@ The boolean attributes — `data-keyrove-item`, `data-keyrove-skip`,
 and `data-keyrove-loop` — are enabled when bare or set to `"true"`; set one to
 `"false"` to disable it.
 
-A skipped item is never a move's destination. When every item is skipped,
-arrows from outside the group stay unhandled, and keys pressed from a focused
+A skipped item is never a move's destination. When every item is skipped or
+none takes focus, arrows from outside the group stay unhandled, and keys pressed from a focused
 item are consumed without moving. In a roving group, `initRovingTabindex`
 still gives the first skipped item the stop, so Tab reaches the group. See
 [edge behavior](https://keyrove.pages.dev/docs/api#edges-and-looping).
@@ -580,7 +580,8 @@ const result = keyRove(e, {
 `onMove` runs only after focus moves successfully. Consumed keys at an edge,
 or moves where no target can take focus, do not trigger it. A move passes over
 a target that cannot take focus, such as a hidden or inert item, and lands on
-the next one that can.
+the next one that can. If none can, an arrow from outside the group stays
+unhandled.
 
 `action` names the move: `'next'`, `'prev'`, `'home'`, `'end'`, `'pageUp'`,
 `'pageDown'`; the grid actions `'nextRow'`, `'prevRow'`, `'homeRow'`, `'endRow'`;
@@ -592,7 +593,7 @@ on a move in a group with `extend` set.
 
 `keyRove` returns `null` when it left the key untouched, and
 `{ action, from, to, extend }` when it consumed it — with `to: null` for a
-consumed no-op at an edge. A
+consumed no-op at an edge, or from an item where no target takes focus. A
 non-null result means the key is claimed, so handlers chain with `||`:
 
 ```ts

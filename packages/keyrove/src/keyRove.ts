@@ -33,8 +33,9 @@ const FORWARD = new Set<StrideAction>([
  * marked-up group exactly as before; see {@link KeyRoveOptions}.
  * @param options.onMove - Fired after focus moved — only when it actually did.
  * @returns `null` when the key was left untouched, which includes a press an
- * earlier handler already claimed with `preventDefault()`; `{ action, from,
- * to }` when it was consumed, with `to: null` for a consumed no-op at an edge.
+ * earlier handler already claimed with `preventDefault()` and an arrow from
+ * outside the group where no item takes focus; `{ action, from, to }` when
+ * it was consumed, with `to: null` for a consumed no-op at an edge.
  * A non-null result means the key is claimed, so handlers chain with `||`:
  * `keyRove(e) || myOwnHandler(e)`.
  */
@@ -157,14 +158,11 @@ export const keyRove = (
     group.isNavigable,
   );
 
-  // Past here the press is ours, even at an edge: the group owns its bound
-  // keys up to its boundary.
-  if (!target && !focused) return null;
-
   const caret = FORWARD.has(intent) ? 'end' : 'start';
-
-  return group.move({
-    e,
+  // From an item the press is ours, even at an edge: the group owns its bound
+  // keys up to its boundary. An entry is ours only once an item takes focus.
+  const move = group.move({
+    e: focused ? e : undefined,
     action: intent,
     from: focused,
     to: target,
@@ -173,4 +171,11 @@ export const keyRove = (
     fields: { extend: config.extend && !!e.shiftKey },
     onMove,
   });
+
+  if (focused) return move;
+  if (!move.to) return null;
+
+  e.preventDefault();
+
+  return move;
 };
