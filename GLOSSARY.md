@@ -164,7 +164,7 @@ Where Tab or Shift+Tab goes from one element, named by the application in place 
 _Avoid_: Focus trap, focus lock, target
 
 **Editable target**:
-An event target inside a text field, select, editable content, or another input whose native behavior uses the keys keyrove binds. From an editable target, only focus keys pressed with Control, Alt, or Meta act, unless AltGr is held.
+An event target inside a text field, select, editable content, or another input whose native behavior uses the keys keyrove binds. From an editable target, only focus keys pressed with Control, Alt, or Meta act, unless AltGr is held. Under `fieldEdges`, a bare arrow also leaves a text field at the edge of its text.
 In keyrove, buttons, checkboxes, and similar inputs are not editable targets, so navigation works from them.
 _Avoid_: Input, form field, text input
 

@@ -30,7 +30,8 @@ value](/docs/api#return-value).
 
 A `textarea`, `select` or `[contenteditable]` element, or an `input` whose type
 uses the arrows itself, such as text, number or range. It keeps its native keys
-while the arrows move between the rows around it. See [editable
+while the arrows move between the rows around it. Under `fieldEdges`, a bare
+arrow also leaves a text field at the edge of its text. See [editable
 targets](/docs/examples/editable-targets).
 
 ## Eligible item

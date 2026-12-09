@@ -3,7 +3,7 @@
 
 import { KEYROVE_ATTR_TYPEAHEAD } from './attributes.js';
 import { readGroups, walkOn } from './group.js';
-import { hasCommandModifier, isEditablePress } from './utils.js';
+import { editableField, hasCommandModifier } from './utils.js';
 import type {
   KeyRoveEvent,
   TypeaheadOptions,
@@ -75,7 +75,7 @@ export const createTypeahead = ({
     // Printable keys have a one-character `key`; "ArrowDown", "F6" don't.
     if (e.key?.length !== 1 || hasCommandModifier(e)) return null;
 
-    if (isEditablePress(e)) return null;
+    if (editableField(e)) return null;
 
     const group = groups.at(e.target as Element | null, e.currentTarget);
 

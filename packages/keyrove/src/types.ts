@@ -147,6 +147,13 @@ export type GroupOptions = {
    */
   extend?: boolean;
   /**
+   * Whether a bare arrow leaves a text field at the caret's edge: ← and → when
+   * nothing is selected and the caret is at the end they point to, ↑ and ↓
+   * always from a single-line input. A move landing on a text field puts its
+   * caret at the end the move pointed to.
+   */
+  fieldEdges?: boolean;
+  /**
    * `{ next: 'ArrowDown, KeyJ', exit: 'Escape' }`. A move left out keeps its
    * attribute, then its default. `'none'` frees the default key.
    */
@@ -203,7 +210,13 @@ export type RovingTabindexOptions = Pick<
 /** Group settings that can be written as attributes on a root. */
 export type RootAttributeOptions = Pick<
   GroupOptions,
-  'cols' | 'loop' | 'orientation' | 'pageLength' | 'extend' | 'keys'
+  | 'cols'
+  | 'loop'
+  | 'orientation'
+  | 'pageLength'
+  | 'extend'
+  | 'fieldEdges'
+  | 'keys'
 >;
 
 /** Settings on one item, rather than on the whole group. */
@@ -235,6 +248,7 @@ export type RootAttributes = {
   'data-keyrove-orientation'?: string;
   'data-keyrove-page-length'?: string;
   'data-keyrove-extend'?: string;
+  'data-keyrove-field-edges'?: string;
 } & Partial<Record<KeyAttributeName, string>>;
 
 /** A spreadable item marker and the settings supplied to its builder. */
@@ -256,6 +270,7 @@ export type GroupConfig = {
   rtl: () => boolean;
   pageLength: number;
   extend: boolean;
+  fieldEdges: boolean;
 };
 
 /**
@@ -484,6 +499,8 @@ export type MoveArgs<Action extends string, Fields extends object = object> = {
   retarget?: (
     isNavigable: (item: Element) => boolean,
   ) => Element | null | undefined;
+  /** Where to collapse the caret of a text field `to`, once it holds focus. */
+  caret?: 'start' | 'end';
   /** Added to the result, such as `keyRove`'s `extend`. */
   fields?: Fields;
   onMove?: (

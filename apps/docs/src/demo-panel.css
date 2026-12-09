@@ -233,6 +233,15 @@
     @apply ml-auto w-44 max-w-full rounded-md border border-(--demo-chip-edge) bg-(--demo-bg) px-2 py-1 text-sm text-(--demo-text) outline-transparent outline-offset-2 focus:outline-2 focus:outline-(--demo-accent);
   }
 
+  .demo-panel-preview :where(input[type='search']) {
+    @apply w-36 max-w-full rounded-md border border-(--demo-chip-edge) bg-(--demo-bg) px-2 py-1 text-sm text-(--demo-text) outline-transparent outline-offset-2 placeholder:text-(--demo-muted) focus:outline-2 focus:outline-(--demo-accent);
+  }
+
+  /* A field item takes the ring: the accent fill would hide its caret. */
+  .demo-panel-preview :where(input[data-keyrove-item]):focus {
+    @apply bg-(--demo-bg) text-(--demo-text);
+  }
+
   .demo-panel-preview :where(input[type='range']) {
     @apply ml-auto w-44 max-w-full accent-(--demo-accent);
   }
