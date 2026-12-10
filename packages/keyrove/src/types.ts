@@ -373,12 +373,9 @@ export type Layout = {
   loop: boolean;
 };
 
-// `enters`: whether the move acts with nothing focused in the group. A
-// property of the move, not of the key.
 export type Binding =
-  | { combo: string; intent: StrideAction; enters: boolean }
-  | { combo: string; intent: BoundaryAction; enters: false }
-  | { combo: string; intent: 'focus'; enters: true; target: Element };
+  | { combo: string; intent: StrideAction | BoundaryAction }
+  | { combo: string; intent: 'focus'; target: Element };
 
 // Nullish where the move keeps its default key; `none` where it has no key.
 export type ExplicitBinding = (

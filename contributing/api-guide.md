@@ -93,7 +93,7 @@ Declare these once, in `types.ts`, with JSDoc, and build the rest from them with
 
 ## 6. Data attributes
 
-- **Every attribute is `data-keyrove-` plus the kebab-case option name:** `pageLength` is `data-keyrove-page-length`. A move's key attribute is `data-keyrove-<move>-key`, spelled by `keyAttribute`. Group settings go on the root, item settings on the item.
+- **Every attribute is `data-keyrove-` plus the kebab-case option name:** `pageLength` is `data-keyrove-page-length`. A move's key attribute is `data-keyrove-<move>-key`, spelled in `keyAttributes`. Group settings go on the root, item settings on the item.
 - **Each has a `KEYROVE_ATTR_<NAME>` constant** in `attributes.ts`, flat rather than a map, so a bundler drops the unused ones. Code reads attributes through the constants, never a string literal.
 - **Values are strings.** A bare attribute is on, and only `"false"` turns it off. A count below 1 falls back to its default. The builders write `"true"` or `"false"` for booleans.
 - **Attributes are inputs.** keyrove never writes its own attributes, and writes no state attributes and no CSS variables.

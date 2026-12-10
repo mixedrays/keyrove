@@ -23,9 +23,6 @@ type DefaultRow = [
 
 type StrideArrows = [prev: DefaultRow[1], next: DefaultRow[1]];
 
-// The strides that enter a group from outside; the rest move only within one.
-const ENTERING = /^(next|prev)/;
-
 // No default key: in the table only where a root binds them.
 const BOUNDARY: BoundaryAction[] = ['exit', 'enter'];
 
@@ -124,7 +121,6 @@ const focusBindings = (focus: readonly FocusKey[]): Binding[] =>
     .map(({ combo, target }) => ({
       combo,
       intent: 'focus',
-      enters: true,
       target,
     }));
 
@@ -150,16 +146,14 @@ export const buildBindings = ({
 
   for (const [intent, fallback] of defaultTable(layout, flip)) {
     const combo = explicit(intent);
-    const enters = ENTERING.test(intent);
 
     if (!combo) {
       defaults.push({
         combo: extend ? withShift(intent, fallback, layout.kind) : fallback,
         intent,
-        enters,
       });
     } else if (!isNone(combo)) {
-      rebound.push({ combo, intent, enters });
+      rebound.push({ combo, intent });
     }
   }
 
@@ -167,7 +161,7 @@ export const buildBindings = ({
     const combo = explicit(intent);
 
     if (combo && !isNone(combo)) {
-      rebound.push({ combo, intent, enters: false });
+      rebound.push({ combo, intent });
     }
   }
 

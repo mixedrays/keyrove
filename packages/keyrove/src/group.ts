@@ -119,29 +119,6 @@ const carryStop = (from: Element, to: Element) => {
 };
 
 /**
- * `retarget` resumes the walk with a stricter test. Since the test only
- * grows stricter, resuming lands where restarting would, in one pass.
- */
-export const walkOn = (
-  walk: (
-    isNavigable: (item: Element) => boolean,
-  ) => Iterator<Element, null | undefined>,
-  isNavigable: (item: Element) => boolean,
-) => {
-  let test = isNavigable;
-  const targets = walk((item) => test(item));
-
-  return {
-    to: targets.next().value,
-    retarget: (stricter: (item: Element) => boolean) => {
-      test = stricter;
-
-      return targets.next().value;
-    },
-  };
-};
-
-/**
  * Call only once the press is the handler's own: `preventDefault` is
  * unconditional. A `to` refusing focus (inert, hidden) gets its stop put back
  * and the walk goes on via `retarget`.

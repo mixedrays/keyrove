@@ -349,6 +349,40 @@ describe('keyRove', () => {
       expect(activeId()).toBe('a');
       expect(results).toEqual([null]);
     });
+
+    it('passes a skipped or disabled item over for a later one sharing its combo', () => {
+      renderList([
+        createItem('a'),
+        createItem('b', { skip: true, focusKey: 'KeyX' }),
+        createItem('c', { disabled: true, focusKey: 'KeyX' }),
+        createItem('d', { focusKey: 'KeyX' }),
+      ]);
+      byId('a').focus();
+
+      pressKey('KeyX');
+
+      expect(activeId()).toBe('d');
+    });
+
+    it('reaches a code a CSS selector would have to escape', () => {
+      renderList([createItem('a'), createItem('b', { focusKey: 'My"Key]' })]);
+      byId('a').focus();
+
+      pressKey('My"Key]');
+
+      expect(activeId()).toBe('b');
+    });
+
+    it('resolves only the focusKeys selectors whose combo names the pressed code', () => {
+      renderList([createItem('a'), createItem('b')], {
+        options: { focusKeys: { KeyB: '#b', KeyX: '!!' } },
+      });
+      byId('a').focus();
+
+      pressKey('KeyB');
+
+      expect(activeId()).toBe('b');
+    });
   });
 
   describe('focus key reach', () => {

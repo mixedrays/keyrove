@@ -2,8 +2,8 @@
 // binds, so `rove` skips the binding table.
 
 import { readConfig } from './config.js';
-import { readGroups, walkOn } from './group.js';
-import { walkTargets } from './position.js';
+import { readGroups } from './group.js';
+import { walkStride } from './position.js';
 import type { KeyRoveOptions, MoveResult, StrideAction } from './types.js';
 
 // Entry with no position: forward moves from the start, backward from the
@@ -70,16 +70,9 @@ export const rove = (
 
   // An entry is `home` or `end`, which ignore the index.
   const fromIndex = from ? elements.indexOf(from) : 0;
-  const { to: target, retarget } = walkOn(
-    (isNavigable) =>
-      walkTargets({
-        intent,
-        elements,
-        fromIndex,
-        layout: config.layout,
-        pageLength: config.pageLength,
-        isNavigable,
-      }),
+  const { to: target, retarget } = walkStride(
+    { intent, elements, fromIndex },
+    config,
     group.isNavigable,
   );
 

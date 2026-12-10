@@ -15,7 +15,7 @@ import {
   KEYROVE_ATTR_TAB_PREV,
   KEYROVE_ATTR_TYPEAHEAD,
 } from './attributes.js';
-import { keyAttribute } from './keyAttribute.js';
+import { keyAttributes } from './keyAttributes.js';
 import type {
   ItemAttributeOptions,
   ItemAttributes,
@@ -61,12 +61,9 @@ export const rootAttributes = (
     if (value !== undefined) attributes[name] = String(value);
   }
 
-  for (const [intent, value] of Object.entries(options.keys ?? {})) {
-    if (value !== undefined) {
-      attributes[
-        keyAttribute(intent as keyof NonNullable<RootAttributeOptions['keys']>)
-      ] = value;
-    }
+  for (const [intent, name] of Object.entries(keyAttributes)) {
+    const value = options.keys?.[intent as keyof typeof keyAttributes];
+    if (value !== undefined) attributes[name] = value;
   }
 
   return attributes;

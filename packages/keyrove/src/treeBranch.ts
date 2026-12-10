@@ -1,5 +1,6 @@
 import { isRtl } from './config.js';
-import { readGroups, walkOn } from './group.js';
+import { readGroups } from './group.js';
+import { walkOn } from './position.js';
 import { editableField, matchesCombo, parseAttributeInt } from './utils.js';
 import type {
   KeyRoveEvent,
