@@ -27,7 +27,7 @@ const matchesEntry = (e: KeyRoveEvent, entry: string): boolean => {
   const code = parts.pop()?.trim();
   const declared = { ctrl: false, alt: false, shift: false, meta: false };
 
-  if (!code) return false;
+  if (!code || code !== e.code) return false;
 
   for (const part of parts) {
     const name = part.trim().toLowerCase();
@@ -44,7 +44,6 @@ const matchesEntry = (e: KeyRoveEvent, entry: string): boolean => {
   }
 
   return (
-    e.code === code &&
     !!e.ctrlKey === declared.ctrl &&
     !!e.altKey === declared.alt &&
     !!e.shiftKey === declared.shift &&
@@ -72,6 +71,7 @@ const matchesEntry = (e: KeyRoveEvent, entry: string): boolean => {
  * unknown modifier, matches nothing and does not stop the others matching.
  */
 export const matchesCombo = (e: KeyRoveEvent, combo: KeyCombo): boolean =>
+  combo.includes(e.code) &&
   combo.split(',').some((entry) => matchesEntry(e, entry));
 
 /** An empty, blank or comma-only value is unset. */
