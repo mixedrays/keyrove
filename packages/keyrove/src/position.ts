@@ -1,7 +1,21 @@
 // Pure stride arithmetic. Reading direction never reaches this layer; the
 // binding table resolves it.
 
-import type { GroupConfig, ResolveTargetArgs } from './types.js';
+import type { GroupConfig, ResolveTargetArgs, StrideAction } from './types.js';
+
+// A row end has no row to go by, so it never enters.
+const ENTRY: Record<StrideAction, 'first' | 'last' | null> = {
+  home: 'first',
+  next: 'first',
+  nextRow: 'first',
+  pageDown: 'first',
+  end: 'last',
+  prev: 'last',
+  prevRow: 'last',
+  pageUp: 'last',
+  homeRow: null,
+  endRow: null,
+};
 
 /**
  * `retarget` resumes the walk with a stricter test. Since the test only
@@ -58,7 +72,11 @@ export function* walkTargets({
   const first = () => walk(0, 1);
   const last = () => walk(lastIndex, -1);
 
-  if (fromIndex < 0) return yield* intent === 'prev' && loop ? last() : first();
+  if (fromIndex < 0) {
+    const entry = ENTRY[intent];
+
+    return entry ? yield* entry === 'first' ? first() : last() : null;
+  }
 
   switch (intent) {
     // A grid never wraps, per the APG grid pattern.

@@ -46,8 +46,8 @@ on screen.
   those that refuse focus.
 - Grids never wrap; [`data-keyrove-loop`](/docs/examples/looping-lists) is
   ignored.
-- A grid is entered from outside by any of its four arrows, landing on the
-  first cell.
+- A grid is entered from outside by any of its four arrows. Next and next
+  row land on the first navigable cell, prev and prev row on the last.
 - Rebind any move and the replaced default goes back to its browser behavior;
   see [custom keys](/docs/examples/custom-keys#grids).
 

@@ -71,6 +71,26 @@ describe('keyRove', () => {
       expect(event.defaultPrevented).toBe(true);
     });
 
+    it.each([
+      ['a list', {}],
+      ['a looping list', { 'data-keyrove-loop': '' }],
+    ])(
+      'enters %s from the container at the last item on ArrowUp',
+      (_, containerAttrs) => {
+        const container = renderList(
+          [createItem('a'), createItem('b'), createItem('c', { skip: true })],
+          { containerAttrs },
+        );
+        container.setAttribute('tabindex', '0');
+        container.focus();
+
+        const event = pressKey('ArrowUp', container);
+
+        expect(activeId()).toBe('b');
+        expect(event.defaultPrevented).toBe(true);
+      },
+    );
+
     it('leaves the key unhandled when the group has no items at all', () => {
       const container = renderList([]);
       container.setAttribute('tabindex', '0');

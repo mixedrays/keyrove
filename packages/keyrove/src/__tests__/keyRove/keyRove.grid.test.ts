@@ -208,6 +208,17 @@ describe('keyRove', () => {
       expect(event.defaultPrevented).toBe(true);
     });
 
+    it('enters the grid at the last cell on ArrowUp', () => {
+      const container = renderGrid(8, 3);
+      container.setAttribute('tabindex', '0');
+      container.focus();
+
+      const event = pressKey('ArrowUp', container);
+
+      expect(activeId()).toBe('7');
+      expect(event.defaultPrevented).toBe(true);
+    });
+
     it('still consumes the key at an edge, where the group owns the move', () => {
       renderGrid(9, 3);
       document.getElementById('7')!.focus();
