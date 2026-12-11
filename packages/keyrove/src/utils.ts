@@ -1,8 +1,12 @@
 import type { KeyCombo, KeyRoveEvent, ToggleTabIndexArgs } from './types.js';
 
+// `userAgentData` is Chromium's, and missing from the DOM types.
 const isMacLike = () =>
   typeof navigator !== 'undefined' &&
-  /mac|iphone|ipad|ipod/i.test(navigator.platform);
+  /mac|iphone|ipad|ipod/i.test(
+    (navigator as { userAgentData?: { platform: string } }).userAgentData
+      ?.platform || navigator.platform,
+  );
 
 const MODIFIERS = ['ctrl', 'alt', 'shift', 'meta'] as const;
 
