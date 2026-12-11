@@ -91,6 +91,8 @@ export const holdsFocus = (element: Element): boolean => {
 export const isDisabled = (element: Element) =>
   element.hasAttribute('disabled') || element.matches(':disabled');
 
+export const NOT_EXTENDING = { extend: false };
+
 const placeStop = (items: Element[], stop: Element | null) => {
   for (const item of items) {
     const tabindex = item === stop ? '0' : '-1';

@@ -2,7 +2,7 @@ import { findBinding } from './bindings.js';
 import { crossBoundary } from './boundary.js';
 import { readConfig, readFocusKeys } from './config.js';
 import { leavesField } from './field.js';
-import { holdsFocus, readGroups } from './group.js';
+import { holdsFocus, NOT_EXTENDING, readGroups } from './group.js';
 import { listenerElement } from './nesting.js';
 import { walkStride } from './position.js';
 import { redirectTab } from './tabRedirect.js';
@@ -13,8 +13,6 @@ import type {
   MoveResult,
   StrideAction,
 } from './types.js';
-
-const NOT_EXTENDING = { extend: false };
 
 // Home, End and page jumps move only within a group, never into one.
 const ENTERING = new Set<StrideAction>(['next', 'prev', 'nextRow', 'prevRow']);
