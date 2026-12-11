@@ -13,6 +13,7 @@ import {
 import { attributeSkip, isDisabled } from './group.js';
 import { keyAttributes } from './keyAttributes.js';
 import {
+  count,
   hasEnabledAttribute,
   isComboSet,
   parseAttributeInt,
@@ -54,14 +55,6 @@ export const isRtl = (root: Element): boolean => {
     typeof getComputedStyle !== 'undefined' &&
     getComputedStyle(box).direction === 'rtl'
   );
-};
-
-// Unusable counts fall through to the attribute: a group is never zero
-// columns wide, and a fractional stride would step between items.
-const count = (value: number | undefined): number | undefined => {
-  const whole = Math.floor(value ?? NaN);
-
-  return whole >= 1 ? whole : undefined;
 };
 
 const TRACK = /^\d*\.?\d+px$/;
@@ -182,10 +175,9 @@ const scanFocusKeys = (scope: Element, code: string) =>
   );
 
 /**
- * Only keys whose combo names `code` are read, and they may still not match.
- * A `focusKeys` map replaces the attribute scan. Disabled targets and
- * selectors matching nothing drop out. The scan honours the skip attribute;
- * an element a map names ignores the group's `skip`.
+ * Reads only keys whose combo names `code`; they may still not match. A
+ * `focusKeys` map replaces the attribute scan, which alone honours the skip
+ * attribute. Disabled targets and selectors matching nothing drop out.
  */
 export const readFocusKeys = (
   scope: Element,

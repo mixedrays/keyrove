@@ -2,7 +2,7 @@
 // binds, so `rove` skips the binding table.
 
 import { readConfig } from './config.js';
-import { readGroups } from './group.js';
+import { NOT_EXTENDING, readGroups } from './group.js';
 import { walkStride } from './position.js';
 import type { KeyRoveOptions, MoveResult, StrideAction } from './types.js';
 
@@ -63,7 +63,7 @@ export const rove = (
     from,
     to: target,
     retarget,
-    fields: { extend: false },
+    fields: NOT_EXTENDING,
     onMove: options.onMove,
   });
 };

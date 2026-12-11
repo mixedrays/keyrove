@@ -2,7 +2,7 @@ import { findBinding } from './bindings.js';
 import { crossBoundary } from './boundary.js';
 import { readConfig, readFocusKeys } from './config.js';
 import { leavesField } from './field.js';
-import { holdsFocus, readGroups } from './group.js';
+import { holdsFocus, NOT_EXTENDING, readGroups } from './group.js';
 import { listenerElement } from './nesting.js';
 import { walkStride } from './position.js';
 import { redirectTab } from './tabRedirect.js';
@@ -13,8 +13,6 @@ import type {
   MoveResult,
   StrideAction,
 } from './types.js';
-
-const NOT_EXTENDING = { extend: false };
 
 // Home, End and page jumps move only within a group, never into one.
 const ENTERING = new Set<StrideAction>(['next', 'prev', 'nextRow', 'prevRow']);
@@ -34,7 +32,6 @@ const FORWARD = new Set<StrideAction>([
  * than in markup, and `onMove`. Every setting falls back on its own to the
  * `data-keyrove-*` attribute it stands for, so passing none navigates a
  * marked-up group exactly as before; see {@link KeyRoveOptions}.
- * @param options.onMove - Fired after focus moved — only when it actually did.
  * @returns `null` when the key was left untouched, which includes a press an
  * earlier handler already claimed with `preventDefault()` and an arrow from
  * outside the group where no item takes focus; `{ action, from, to }` when
@@ -54,8 +51,9 @@ export const keyRove = (
   // key must not tear focus out of a half-converted word.
   if (e.isComposing) return null;
 
+  const groups = readGroups(options);
   // Before the field guard: Tab edits no text, so a redirect works from fields.
-  const redirected = redirectTab(e, options);
+  const redirected = redirectTab(e, options, groups);
 
   if (redirected) return redirected;
 
@@ -64,10 +62,8 @@ export const keyRove = (
   const leaving = !!field && leavesField(e, field);
   const editable = !!field && !leaving;
 
-  // Without a command modifier, nothing keyrove binds fires from a field.
   if (editable && !hasCommandModifier(e)) return null;
 
-  const groups = readGroups(options);
   const pressed = groups.at(eventTarget, e.currentTarget);
 
   if (!pressed) return null;
@@ -90,7 +86,7 @@ export const keyRove = (
 
   if (!binding) return null;
 
-  // From a field only a focus key fires; moves leave the caret's keys alone.
+  // A field keeps its caret keys.
   if (editable && binding.intent !== 'focus') return null;
 
   if (binding.intent === 'focus') {

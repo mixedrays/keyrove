@@ -31,7 +31,6 @@ const attributeItems: ReadItems = (root) =>
 const attributeRoving: IsRoving = (from) =>
   hasEnabledAttribute(from, KEYROVE_ATTR_ROVING_TABINDEX);
 
-/** Also read by the focus-key scan, on elements that need not be items. */
 export const attributeSkip: IsSkipped = (element) =>
   hasEnabledAttribute(element, KEYROVE_ATTR_SKIP);
 
@@ -90,6 +89,8 @@ export const holdsFocus = (element: Element): boolean => {
  */
 export const isDisabled = (element: Element) =>
   element.hasAttribute('disabled') || element.matches(':disabled');
+
+export const NOT_EXTENDING = { extend: false };
 
 const placeStop = (items: Element[], stop: Element | null) => {
   for (const item of items) {
@@ -225,9 +226,20 @@ class ResolvedGroup implements Group {
 
   get focused() {
     if (this.focus === undefined) {
-      this.focus = holdsFocus(this.root)
-        ? (this.items.find(holdsFocus) ?? null)
-        : null;
+      const { root } = this;
+      const active = activeElementOf(root);
+      const tree = root.getRootNode();
+
+      // An item in another tree, such as a nested shadow root, holds focus by
+      // that tree's own active element.
+      this.focus =
+        active && root.contains(active)
+          ? (this.items.find(
+              (item) =>
+                item.contains(active) ||
+                (item.getRootNode() !== tree && holdsFocus(item)),
+            ) ?? null)
+          : null;
     }
 
     return this.focus;

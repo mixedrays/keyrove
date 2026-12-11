@@ -78,14 +78,10 @@ const ancestors = (before: Element[], level: number, depth: Depth) =>
  * parent the nearest navigable row before it that is shallower, so nested
  * and flat trees both work.
  *
- * The group settings (`items`, `root`, `skip`, `rovingTabindex`) are the same
- * as `keyRove`'s, so one object can configure both handlers.
  * @param e - The keydown event, native or framework-synthetic.
- * @param options.onToggle - Opens or closes a folder.
- * @param options.expanded - Whether a row is open, closed or a leaf (`null`),
- * over `aria-expanded`.
- * @param options.level - A row's depth, over the markup.
- * @param options.onMove - Fired after focus moved — only when it actually did.
+ * @param options - See {@link TreeBranchOptions}. The group settings (`items`,
+ * `root`, `skip`, `rovingTabindex`) are `keyRove`'s, so one object can
+ * configure both handlers.
  * @returns A result with the `keyRove` contract: `null` when the key was left
  * untouched, which includes → on a leaf, ← on a top-level row, an open folder
  * with no navigable child and a press an earlier handler claimed; `{ action:
