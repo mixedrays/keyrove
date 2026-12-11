@@ -227,9 +227,20 @@ class ResolvedGroup implements Group {
 
   get focused() {
     if (this.focus === undefined) {
-      this.focus = holdsFocus(this.root)
-        ? (this.items.find(holdsFocus) ?? null)
-        : null;
+      const { root } = this;
+      const active = activeElementOf(root);
+      const tree = root.getRootNode();
+
+      // An item in another tree, such as a nested shadow root, holds focus by
+      // that tree's own active element.
+      this.focus =
+        active && root.contains(active)
+          ? (this.items.find(
+              (item) =>
+                item.contains(active) ||
+                (item.getRootNode() !== tree && holdsFocus(item)),
+            ) ?? null)
+          : null;
     }
 
     return this.focus;
