@@ -31,7 +31,6 @@ const attributeItems: ReadItems = (root) =>
 const attributeRoving: IsRoving = (from) =>
   hasEnabledAttribute(from, KEYROVE_ATTR_ROVING_TABINDEX);
 
-/** Also read by the focus-key scan, on elements that need not be items. */
 export const attributeSkip: IsSkipped = (element) =>
   hasEnabledAttribute(element, KEYROVE_ATTR_SKIP);
 

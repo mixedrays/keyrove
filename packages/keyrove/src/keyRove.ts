@@ -63,7 +63,6 @@ export const keyRove = (
   const leaving = !!field && leavesField(e, field);
   const editable = !!field && !leaving;
 
-  // Without a command modifier, nothing keyrove binds fires from a field.
   if (editable && !hasCommandModifier(e)) return null;
 
   const pressed = groups.at(eventTarget, e.currentTarget);
@@ -88,7 +87,7 @@ export const keyRove = (
 
   if (!binding) return null;
 
-  // From a field only a focus key fires; moves leave the caret's keys alone.
+  // A field keeps its caret keys.
   if (editable && binding.intent !== 'focus') return null;
 
   if (binding.intent === 'focus') {

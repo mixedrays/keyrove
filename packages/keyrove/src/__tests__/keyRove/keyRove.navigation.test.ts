@@ -550,10 +550,8 @@ describe('keyRove', () => {
   });
 
   describe('with the listener on a shadow root', () => {
-    // The shadow-DOM counterpart of a `document` listener: a web component
-    // listening on its own shadow root, whose top-level children are the
-    // items. The root falls back to the shadow root itself, a fragment with
-    // no attributes.
+    // A web component listening on its own shadow root: the root falls back
+    // to the shadow root, a fragment with no attributes.
     const renderShadow = (
       html: string,
       options?: Parameters<typeof keyRove>[1],
