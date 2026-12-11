@@ -175,10 +175,9 @@ const scanFocusKeys = (scope: Element, code: string) =>
   );
 
 /**
- * Only keys whose combo names `code` are read, and they may still not match.
- * A `focusKeys` map replaces the attribute scan. Disabled targets and
- * selectors matching nothing drop out. The scan honours the skip attribute;
- * an element a map names ignores the group's `skip`.
+ * Reads only keys whose combo names `code`; they may still not match. A
+ * `focusKeys` map replaces the attribute scan, which alone honours the skip
+ * attribute. Disabled targets and selectors matching nothing drop out.
  */
 export const readFocusKeys = (
   scope: Element,

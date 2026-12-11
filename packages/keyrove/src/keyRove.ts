@@ -32,7 +32,6 @@ const FORWARD = new Set<StrideAction>([
  * than in markup, and `onMove`. Every setting falls back on its own to the
  * `data-keyrove-*` attribute it stands for, so passing none navigates a
  * marked-up group exactly as before; see {@link KeyRoveOptions}.
- * @param options.onMove - Fired after focus moved — only when it actually did.
  * @returns `null` when the key was left untouched, which includes a press an
  * earlier handler already claimed with `preventDefault()` and an arrow from
  * outside the group where no item takes focus; `{ action, from, to }` when
