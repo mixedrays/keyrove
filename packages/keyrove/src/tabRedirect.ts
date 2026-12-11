@@ -1,5 +1,5 @@
 import { KEYROVE_ATTR_TAB_NEXT, KEYROVE_ATTR_TAB_PREV } from './attributes.js';
-import { NOT_EXTENDING, readGroups } from './group.js';
+import { NOT_EXTENDING } from './group.js';
 import { originOf, readAttribute } from './utils.js';
 import type {
   GroupReader,
@@ -73,6 +73,7 @@ const redirectTargets = (
 export const redirectTab = (
   e: KeyRoveEvent,
   options: KeyRoveOptions,
+  groups: GroupReader,
 ): MoveResult | null => {
   const action = tabAction(e);
 
@@ -82,7 +83,6 @@ export const redirectTab = (
 
   if (!origin) return null;
 
-  const groups = readGroups(options);
   const targets = redirectTargets(e, origin, action, options, groups);
 
   if (!targets.length) return null;

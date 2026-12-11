@@ -52,8 +52,9 @@ export const keyRove = (
   // key must not tear focus out of a half-converted word.
   if (e.isComposing) return null;
 
+  const groups = readGroups(options);
   // Before the field guard: Tab edits no text, so a redirect works from fields.
-  const redirected = redirectTab(e, options);
+  const redirected = redirectTab(e, options, groups);
 
   if (redirected) return redirected;
 
@@ -65,7 +66,6 @@ export const keyRove = (
   // Without a command modifier, nothing keyrove binds fires from a field.
   if (editable && !hasCommandModifier(e)) return null;
 
-  const groups = readGroups(options);
   const pressed = groups.at(eventTarget, e.currentTarget);
 
   if (!pressed) return null;
