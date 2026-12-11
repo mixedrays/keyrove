@@ -71,6 +71,26 @@ describe('keyRove', () => {
       expect(event.defaultPrevented).toBe(true);
     });
 
+    it.each([
+      ['a list', {}],
+      ['a looping list', { 'data-keyrove-loop': '' }],
+    ])(
+      'enters %s from the container at the last item on ArrowUp',
+      (_, containerAttrs) => {
+        const container = renderList(
+          [createItem('a'), createItem('b'), createItem('c', { skip: true })],
+          { containerAttrs },
+        );
+        container.setAttribute('tabindex', '0');
+        container.focus();
+
+        const event = pressKey('ArrowUp', container);
+
+        expect(activeId()).toBe('b');
+        expect(event.defaultPrevented).toBe(true);
+      },
+    );
+
     it('leaves the key unhandled when the group has no items at all', () => {
       const container = renderList([]);
       container.setAttribute('tabindex', '0');
@@ -117,6 +137,30 @@ describe('keyRove', () => {
       pressKey('ArrowDown');
 
       expect(activeId()).toBe('c');
+    });
+
+    describe('when nothing navigable lies beyond a skipped focused item', () => {
+      it.each([
+        ['ArrowDown', 'c'],
+        ['ArrowUp', 'a'],
+      ])('consumes %s without moving focus', (code, focused) => {
+        const results: RoveResult[] = [];
+        renderList(
+          [
+            createItem('a', { skip: true }),
+            createItem('b'),
+            createItem('c', { skip: true }),
+          ],
+          { onResult: (result) => results.push(result) },
+        );
+        document.getElementById(focused)!.focus();
+
+        const event = pressKey(code);
+
+        expect(activeId()).toBe(focused);
+        expect(results[0]?.to ?? null).toBeNull();
+        expect(event.defaultPrevented).toBe(true);
+      });
     });
 
     describe('when every item is skipped', () => {
@@ -506,10 +550,8 @@ describe('keyRove', () => {
   });
 
   describe('with the listener on a shadow root', () => {
-    // The shadow-DOM counterpart of a `document` listener: a web component
-    // listening on its own shadow root, whose top-level children are the
-    // items. The root falls back to the shadow root itself, a fragment with
-    // no attributes.
+    // A web component listening on its own shadow root: the root falls back
+    // to the shadow root, a fragment with no attributes.
     const renderShadow = (
       html: string,
       options?: Parameters<typeof keyRove>[1],

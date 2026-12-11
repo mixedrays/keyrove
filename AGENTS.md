@@ -19,6 +19,7 @@
 - Right to left works with no setting: horizontal keys follow the text direction.
 - Roles, ARIA, selection and activation stay with the application.
 - A small, predictable API: one handler, and a group described with attributes, options or both.
+- Stateless: it does not keep any internal state between keypresses; all information is derived from the DOM and the provided options.
 
 ## Read first
 

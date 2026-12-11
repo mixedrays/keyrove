@@ -1,6 +1,13 @@
 # keyrove Glossary
 
-keyrove moves keyboard focus through lists, grids, and trees. These terms describe its groups and items, actions and keys, keypress outcomes, roving tab stops, and typeahead, and mark where the application's widget takes over.
+keyrove moves keyboard focus through lists, grids, and trees. These terms describe its handlers, groups and items, actions and keys, keypress outcomes, roving tab stops, and typeahead, and mark where the application's widget takes over.
+
+## Handlers
+
+**Stateless handler**:
+A keypress handler that keeps nothing between keypresses, reading its group's items and settings from the current document and its options on each one.
+In keyrove, the navigation handler and the tree handler are stateless; the typeahead handler keeps its typeahead buffer.
+_Avoid_: Navigation instance, controller, store
 
 ## Groups and items
 
@@ -101,11 +108,11 @@ In keyrove, "move" means focus actually transferred; an action that ends as a co
 _Avoid_: Navigation, focus change
 
 **Stride action**:
-An action through a group's item sequence: next or previous item, next or previous row, the ends of the group or row, or a page jump. Row actions exist only in grids and keep the column, while next and previous item actions continue across rows.
+An action through a group's item sequence: next or previous item, next or previous row, the ends of the group or row, or a page jump. Row actions exist only in grids and keep the column, except a next-row move into a short last row, which lands on the row's nearest navigable item. Next and previous item actions continue across rows.
 _Avoid_: Arrow action, step
 
 **Group entry**:
-A move into a group while none of its items holds focus. By keypress, only next and previous item or row actions and focus keys can make one.
+A move into a group while none of its items holds focus. By keypress, only next and previous item or row actions and focus keys can make one. A forward action enters at the first navigable item, a backward one at the last, whether or not the list loops.
 In keyrove, group entry is distinct from enter, the boundary action into a nested root.
 _Avoid_: Enter, focus-in
 
@@ -152,8 +159,12 @@ _Avoid_: Built-in key, fallback key
 A combo assigned to one destination element, item or not, rather than to a stride or boundary action. It takes precedence over key bindings and reaches any root within the listener.
 _Avoid_: Focus shortcut, access key, jump key
 
+**Tab redirect**:
+Where Tab or Shift+Tab goes from one element, named by the application in place of the browser's order. A loop of redirects keeps Tab inside a group; it doesn't hold focus against pointer or code.
+_Avoid_: Focus trap, focus lock, target
+
 **Editable target**:
-An event target inside a text field, select, editable content, or another input whose native behavior uses the keys keyrove binds. From an editable target, only focus keys pressed with Control, Alt, or Meta act, unless AltGr is held.
+An event target inside a text field, select, editable content, or another input whose native behavior uses the keys keyrove binds. From an editable target, only focus keys pressed with Control, Alt, or Meta act, unless AltGr is held. Under `fieldEdges`, a bare arrow also leaves a text field at the edge of its text.
 In keyrove, buttons, checkboxes, and similar inputs are not editable targets, so navigation works from them.
 _Avoid_: Input, form field, text input
 

@@ -19,6 +19,7 @@
     "tree",
     "dom",
     "framework-agnostic",
+    "stateless",
     "zero-dependencies",
     "typescript",
     "javascript"

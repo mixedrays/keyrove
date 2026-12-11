@@ -1,7 +1,44 @@
 // Pure stride arithmetic. Reading direction never reaches this layer; the
 // binding table resolves it.
 
-import type { ResolveTargetArgs } from './types.js';
+import type { GroupConfig, ResolveTargetArgs, StrideAction } from './types.js';
+
+// A row end has no row to go by, so it never enters.
+const ENTRY: Record<StrideAction, 'first' | 'last' | null> = {
+  home: 'first',
+  next: 'first',
+  nextRow: 'first',
+  pageDown: 'first',
+  end: 'last',
+  prev: 'last',
+  prevRow: 'last',
+  pageUp: 'last',
+  homeRow: null,
+  endRow: null,
+};
+
+/**
+ * `retarget` resumes the walk with a stricter test. Since the test only
+ * grows stricter, resuming lands where restarting would, in one pass.
+ */
+export const walkOn = (
+  walk: (
+    isNavigable: (item: Element) => boolean,
+  ) => Iterator<Element, null | undefined>,
+  isNavigable: (item: Element) => boolean,
+) => {
+  let test = isNavigable;
+  const targets = walk((item) => test(item));
+
+  return {
+    to: targets.next().value,
+    retarget: (stricter: (item: Element) => boolean) => {
+      test = stricter;
+
+      return targets.next().value;
+    },
+  };
+};
 
 // Tests each item only when reached, so a test that grows stricter mid-walk
 // is honoured.
@@ -35,19 +72,29 @@ export function* walkTargets({
   const first = () => walk(0, 1);
   const last = () => walk(lastIndex, -1);
 
-  if (fromIndex < 0) return yield* intent === 'prev' && loop ? last() : first();
+  if (fromIndex < 0) {
+    const entry = ENTRY[intent];
+
+    return entry ? yield* entry === 'first' ? first() : last() : null;
+  }
 
   switch (intent) {
     // A grid never wraps, per the APG grid pattern.
     case 'next':
       yield* walk(fromIndex + 1, 1);
-      return kind === 'grid' ? null : yield* loop ? first() : last();
+      return loop && kind !== 'grid' ? yield* first() : null;
     case 'prev':
       yield* walk(fromIndex - 1, -1);
-      return kind === 'grid' ? null : yield* loop ? last() : first();
-    case 'nextRow':
+      return loop && kind !== 'grid' ? yield* last() : null;
+    case 'nextRow': {
       yield* walk(fromIndex + cols, cols);
+      const lastRowLacksColumn = fromIndex % cols > lastIndex % cols;
+      if (lastRowLacksColumn) {
+        const lastRow = elements.slice(lastIndex - (lastIndex % cols));
+        yield* walk(lastRow.length - 1, -1, lastRow);
+      }
       return null;
+    }
     case 'prevRow':
       yield* walk(fromIndex - cols, -cols);
       return null;
@@ -72,8 +119,21 @@ export function* walkTargets({
       const direction = intent === 'pageUp' ? -1 : 1;
       const landing = fromIndex + pageLength * cols * direction;
 
-      if (landing >= 0 && landing <= lastIndex) yield* walk(landing, direction);
+      if (landing >= 0 && landing <= lastIndex) {
+        yield* walk(landing, cols * direction);
+      }
       return yield* direction < 0 ? first() : last();
     }
   }
 }
+
+/** `walkTargets`, resumed with a stricter test when a target refuses focus. */
+export const walkStride = (
+  move: Pick<ResolveTargetArgs, 'intent' | 'elements' | 'fromIndex'>,
+  { layout, pageLength }: Pick<GroupConfig, 'layout' | 'pageLength'>,
+  isNavigable: (item: Element) => boolean,
+) =>
+  walkOn(
+    (test) => walkTargets({ ...move, layout, pageLength, isNavigable: test }),
+    isNavigable,
+  );

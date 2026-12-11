@@ -6,7 +6,7 @@ import {
   KEYROVE_ATTR_SKIP,
 } from './attributes.js';
 import { innerRoot, outerRoot, ownerRoot, rootAt } from './nesting.js';
-import { hasEnabledAttribute } from './utils.js';
+import { hasCaret, hasEnabledAttribute } from './utils.js';
 import type {
   ActionResult,
   Group,
@@ -31,7 +31,6 @@ const attributeItems: ReadItems = (root) =>
 const attributeRoving: IsRoving = (from) =>
   hasEnabledAttribute(from, KEYROVE_ATTR_ROVING_TABINDEX);
 
-/** Also read by the focus-key scan, on elements that need not be items. */
 export const attributeSkip: IsSkipped = (element) =>
   hasEnabledAttribute(element, KEYROVE_ATTR_SKIP);
 
@@ -91,6 +90,8 @@ export const holdsFocus = (element: Element): boolean => {
 export const isDisabled = (element: Element) =>
   element.hasAttribute('disabled') || element.matches(':disabled');
 
+export const NOT_EXTENDING = { extend: false };
+
 const placeStop = (items: Element[], stop: Element | null) => {
   for (const item of items) {
     const tabindex = item === stop ? '0' : '-1';
@@ -119,35 +120,21 @@ const carryStop = (from: Element, to: Element) => {
 };
 
 /**
- * `retarget` resumes the walk with a stricter test. Since the test only
- * grows stricter, resuming lands where restarting would, in one pass.
- */
-export const walkOn = (
-  walk: (
-    isNavigable: (item: Element) => boolean,
-  ) => Iterator<Element, null | undefined>,
-  isNavigable: (item: Element) => boolean,
-) => {
-  let test = isNavigable;
-  const targets = walk((item) => test(item));
-
-  return {
-    to: targets.next().value,
-    retarget: (stricter: (item: Element) => boolean) => {
-      test = stricter;
-
-      return targets.next().value;
-    },
-  };
-};
-
-/**
  * Call only once the press is the handler's own: `preventDefault` is
  * unconditional. A `to` refusing focus (inert, hidden) gets its stop put back
  * and the walk goes on via `retarget`.
  */
 const land = <Action extends string, Fields extends object>(
-  { e, action, from, to, retarget, fields, onMove }: MoveArgs<Action, Fields>,
+  {
+    e,
+    action,
+    from,
+    to,
+    retarget,
+    caret,
+    fields,
+    onMove,
+  }: MoveArgs<Action, Fields>,
   isRoving: IsRoving,
   isNavigable: (item: Element) => boolean,
   stopSource: (to: Element) => Element | null,
@@ -172,6 +159,11 @@ const land = <Action extends string, Fields extends object>(
 
     // `focus()` fails silently.
     if (holdsFocus(to)) {
+      if (caret && hasCaret(to)) {
+        const offset = caret === 'end' ? to.value.length : 0;
+        to.setSelectionRange(offset, offset);
+      }
+
       const move = { action, from, to, ...extra };
       onMove?.(move);
 
@@ -234,9 +226,20 @@ class ResolvedGroup implements Group {
 
   get focused() {
     if (this.focus === undefined) {
-      this.focus = holdsFocus(this.root)
-        ? (this.items.find(holdsFocus) ?? null)
-        : null;
+      const { root } = this;
+      const active = activeElementOf(root);
+      const tree = root.getRootNode();
+
+      // An item in another tree, such as a nested shadow root, holds focus by
+      // that tree's own active element.
+      this.focus =
+        active && root.contains(active)
+          ? (this.items.find(
+              (item) =>
+                item.contains(active) ||
+                (item.getRootNode() !== tree && holdsFocus(item)),
+            ) ?? null)
+          : null;
     }
 
     return this.focus;
@@ -335,12 +338,20 @@ const createReader = (
   };
 
   const ofFound = (root: Element | null) => (root ? readings.of(root) : null);
+  const at: GroupReader['at'] = (target, listener) =>
+    ofFound(rootAt(target, listener, isRoot));
 
   return {
-    at: (target, listener) => ofFound(rootAt(target, listener, isRoot)),
+    at,
     of: readings.of,
     around: (element, reach) => ofFound(outerRoot(element, reach, isRoot)),
     inside: (item) => ofFound(innerRoot(item, isRoot)),
+    land: (move, listener) =>
+      land(move, isRoving, readings.isNavigable, (to) => {
+        const group = at(to.parentElement, listener);
+
+        return group?.roving.includes(to) ? group.stop : null;
+      }),
   };
 };
 

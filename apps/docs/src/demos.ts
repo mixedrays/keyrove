@@ -226,6 +226,20 @@ const wireRearrange = (
   };
 };
 
+/** The Tab redirects page's snippet made live. Claims no key. */
+const wireDialog = (surface: HTMLElement, signal: AbortSignal): Handler => {
+  const dialog = surface.querySelector('dialog');
+
+  surface
+    .querySelector('#rename-open')
+    ?.addEventListener('click', () => dialog?.showModal(), { signal });
+  surface
+    .querySelector('#rename-cancel')
+    ?.addEventListener('click', () => dialog?.close(), { signal });
+
+  return () => null;
+};
+
 const EXTRAS: Record<
   DemoExtra,
   (
@@ -246,6 +260,7 @@ const EXTRAS: Record<
     wireTree(surface, readout, group, signal),
   rearrange: (surface, readout, _group, signal) =>
     wireRearrange(surface, readout, signal),
+  dialog: (surface, _readout, _group, signal) => wireDialog(surface, signal),
 };
 
 /**

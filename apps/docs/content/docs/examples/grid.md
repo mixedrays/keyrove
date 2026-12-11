@@ -9,7 +9,7 @@ order: 14
 ---
 
 Set `data-keyrove-cols` above `1` to navigate a grid. <kbd class="kbd">↑</kbd>/<kbd class="kbd">↓</kbd> move one row in
-the same column; <kbd class="kbd">←</kbd>/<kbd class="kbd">→</kbd> move one cell in DOM order.
+the same column, except on a short last row; <kbd class="kbd">←</kbd>/<kbd class="kbd">→</kbd> move one cell in DOM order.
 
 <div data-demo="grid" data-demo-class="grid grid-cols-6 gap-1.5" data-demo-label="time slots"></div>
 
@@ -33,7 +33,7 @@ on screen.
 | ---------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | Next cell        | <kbd class="kbd">→</kbd>                                                                                         | `data-keyrove-next-key`                                   | Flows on to the next row's first cell; stops at the grid's last cell                          |
 | Previous cell    | <kbd class="kbd">←</kbd>                                                                                         | `data-keyrove-prev-key`                                   | Flows back to the previous row's last cell; stops at the first cell                           |
-| Next row         | <kbd class="kbd">↓</kbd>                                                                                         | `data-keyrove-next-row-key`                               | Same column; stops at the bottom                                                              |
+| Next row         | <kbd class="kbd">↓</kbd>                                                                                         | `data-keyrove-next-row-key`                               | Usually the same column; stops at the bottom                                                  |
 | Previous row     | <kbd class="kbd">↑</kbd>                                                                                         | `data-keyrove-prev-row-key`                               | Same column; stops at the top                                                                 |
 | Row start / end  | <kbd class="kbd">Home</kbd> / <kbd class="kbd">End</kbd>                                                         | `data-keyrove-home-row-key` / `data-keyrove-end-row-key`  | First / last navigable cell of the focused row                                                |
 | Grid start / end | <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">Home</kbd> / <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">End</kbd> | `data-keyrove-home-key` / `data-keyrove-end-key`          | First / last navigable cell of the grid                                                       |
@@ -41,10 +41,13 @@ on screen.
 
 - A cell move follows DOM order, like a caret in text, so the cell pair reaches
   every cell in the grid.
+- If a next-row move runs out of cells in its column above a short last row, it
+  tries that row's items from last to first, passing over skipped items and
+  those that refuse focus.
 - Grids never wrap; [`data-keyrove-loop`](/docs/examples/looping-lists) is
   ignored.
-- A grid is entered from outside by any of its four arrows, landing on the
-  first cell.
+- A grid is entered from outside by any of its four arrows. Next and next
+  row land on the first navigable cell, prev and prev row on the last.
 - Rebind any move and the replaced default goes back to its browser behavior;
   see [custom keys](/docs/examples/custom-keys#grids).
 

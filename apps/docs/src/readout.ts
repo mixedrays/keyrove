@@ -46,8 +46,11 @@ export const keyLabel = (e: KeyboardEvent) => {
   return [...held, key].join('+');
 };
 
+// A checkbox has no text of its own; its label names it.
 const nameOf = (item: Element) =>
-  item.textContent?.replace(/\s+/g, ' ').trim() || '—';
+  ((item as HTMLInputElement).labels?.[0] ?? item).textContent
+    ?.replace(/\s+/g, ' ')
+    .trim() || '—';
 
 const isMoveResult = (value: unknown): value is MoveResult =>
   typeof value === 'object' && value !== null && 'action' in value;

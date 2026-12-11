@@ -17,7 +17,8 @@ attributes one setting at a time, with
 [scope and replacement differences](https://keyrove.pages.dev/docs/attributes-and-options#configuration-differences).
 
 keyrove moves DOM focus. Arrow keys are the defaults; bind other keys as needed.
-Tab and unbound keys keep their browser behavior.
+Tab keeps its browser behavior unless an element names a
+[redirect](#tab-redirects), and unbound keys keep theirs.
 
 ```sh
 pnpm add @mixedrays/keyrove
@@ -37,6 +38,8 @@ pnpm add @mixedrays/keyrove
   disable a binding with `none`.
 - **Focus shortcuts:** focus an item or panel directly, across roots under a
   shared listener. Ctrl/Alt/Meta focus shortcuts also work in editable fields.
+- **Tab redirects:** name where Tab and Shift+Tab go from an element, to keep
+  Tab inside a group or route it elsewhere; see [Tab still works](#tab-still-works).
 - **Lists and grids:** move by item, row, ends or pages. Lists can loop;
   grids keep their boundaries.
 - **Trees:** navigate visible rows, and handle ← and → with `treeBranch`
@@ -159,7 +162,9 @@ bindings hold across keyboard layouts. The matcher is exported as
 
 Next and prev move one item in DOM order. With `data-keyrove-cols` above 1,
 items form a grid: next/prev move one cell on the reading-direction arrows,
-and next-row/prev-row move one row on Down/Up.
+and next-row/prev-row move one row on Down/Up. If next-row runs out of cells
+in its column above a short last row, it tries that row's items from last to
+first, passing over skipped items and those that refuse focus.
 
 Home, End, PageUp and PageDown can also be rebound. They act only when focus
 is already inside an item. In grids, Home/End move to row ends and
@@ -210,9 +215,11 @@ no Shift variant. See
 
 Movement bindings do not run in textareas, selects, editable content, or
 inputs with native editing keys, including text, number, range and radio.
-Checkbox and button inputs still navigate. See
-[editable targets](https://keyrove.pages.dev/docs/examples/editable-targets)
-for the full list and focus-shortcut exception.
+Checkbox and button inputs still navigate. Add `data-keyrove-field-edges` on
+the root, or pass `fieldEdges: true`, and a bare arrow leaves a text field at
+the edge of its text, so a search input in a toolbar no longer stops ← and →.
+See [editable targets](https://keyrove.pages.dev/docs/examples/editable-targets)
+for the full list, the focus-shortcut exception and leaving at the edges.
 
 ## Focus keys
 
@@ -354,6 +361,33 @@ for items moved within and between lists, and the
 [complete roving setup](https://keyrove.pages.dev/docs/installation#complete-roving-setup)
 for navigation, a tab stop, focus tracking and typeahead in one example.
 
+### Tab redirects
+
+To keep Tab inside a modal dialog, or send it somewhere other than the next
+element, set `data-keyrove-tab-next` on an element to a selector for where Tab
+goes from it, and `data-keyrove-tab-prev` for Shift+Tab:
+
+```html
+<dialog id="rename">
+  <input id="file-name" data-keyrove-tab-prev="#save" />
+  <button>Cancel</button>
+  <button id="save" data-keyrove-tab-next="#file-name">Save</button>
+</dialog>
+```
+
+The selector is resolved in the focused element's document or shadow root,
+and the first match that takes focus gets it. A selector that matches nothing
+leaves Tab to the browser. Redirects work from text fields too. From a roving
+item without its own, the attribute is read from the group's root, and a
+target that is a roving item takes its group's stop. The action is `'tabNext'`
+or `'tabPrev'`. The `tabNext` and `tabPrev` options, functions of the focused
+element, replace the attribute read.
+
+A redirect moves only Tab: clicks and `focus()` calls can still take focus
+out. A loop of redirects needs a way out by keyboard, such as Escape, to meet
+[WCAG 2.1.2 No Keyboard Trap](https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html).
+See [Tab redirects](https://keyrove.pages.dev/docs/examples/tab-redirects).
+
 ## Typeahead
 
 `createTypeahead` adds type-to-focus: printable characters accumulate in a
@@ -489,7 +523,7 @@ while its attribute applies per item. See
 | `data-keyrove-page-length`     | `pageLength`     | root | `10`        | Items per page jump — whole rows in a grid.                                                                                       |
 | `data-keyrove-next-key`        | `keys.next`      | root | axis arrow  | Combo for the next item — the next cell, in a grid. E.g. `KeyJ` or `ctrl+ArrowRight`.                                             |
 | `data-keyrove-prev-key`        | `keys.prev`      | root | axis arrow  | Combo for the previous item.                                                                                                      |
-| `data-keyrove-next-row-key`    | `keys.nextRow`   | root | `ArrowDown` | Combo for the next row, same column. Grids only.                                                                                  |
+| `data-keyrove-next-row-key`    | `keys.nextRow`   | root | `ArrowDown` | Combo for the next row, usually in the same column. Grids only.                                                                   |
 | `data-keyrove-prev-row-key`    | `keys.prevRow`   | root | `ArrowUp`   | Combo for the previous row. Grids only.                                                                                           |
 | `data-keyrove-home-key`        | `keys.home`      | root | `Home`      | Combo for the first item — the grid's first cell, `ctrl+Home` there by default.                                                   |
 | `data-keyrove-end-key`         | `keys.end`       | root | `End`       | Combo for the last item — the grid's last cell, `ctrl+End` there by default.                                                      |
@@ -500,13 +534,16 @@ while its attribute applies per item. See
 | `data-keyrove-exit-key`        | `keys.exit`      | root | —           | Combo leaving this nested root for the group around it.                                                                           |
 | `data-keyrove-enter-key`       | `keys.enter`     | root | —           | Combo entering the root nested in the focused item.                                                                               |
 | `data-keyrove-focus-key`       | `focusKeys`      | any  | —           | Combo focusing this element, from anywhere under the listener, e.g. `ctrl+shift+KeyE`. As an option: combo → element or selector. |
+| `data-keyrove-tab-next`        | `tabNext`        | any  | —           | Selector for where Tab goes from this element, or from a roving group's items on its root. As an option: `(focused) => target`.   |
+| `data-keyrove-tab-prev`        | `tabPrev`        | any  | —           | Selector for where Shift+Tab goes. As an option: `(focused) => target`.                                                           |
 | `data-keyrove-loop`            | `loop`           | root | —           | Next/prev wrap past the ends of a list. Grids never wrap.                                                                         |
 | `data-keyrove-orientation`     | `orientation`    | root | —           | `horizontal` gives a list's next/prev `ArrowRight`/`ArrowLeft`, `both` all four arrows. RTL-aware, trimmed, any case.             |
 | `data-keyrove-extend`          | `extend`         | root | —           | Each default key also answers with Shift held, and the move reports `extend: true`, for range selection.                          |
+| `data-keyrove-field-edges`     | `fieldEdges`     | root | —           | A bare arrow leaves a text field at the edge of its text, and a move onto one places its caret there.                             |
 | `data-keyrove-typeahead`       | `label`          | item | text        | Label for type-to-focus, when the item's own text is not it. As an option: `(item) => string`.                                    |
 
 `keyRove` takes every option but `label`. `rove` takes the same options and
-ignores `keys`, `focusKeys` and `extend`. `createTypeahead` takes `items`,
+ignores `keys`, `focusKeys`, `tabNext`, `tabPrev`, `extend` and `fieldEdges`. `createTypeahead` takes `items`,
 `root`, `skip`, `rovingTabindex` and `label` — the settings that bear on
 finding an item. `initRovingTabindex`, `followFocus` and `captureFocus` take
 the same four without `label`; `initRovingTabindex` and `followFocus` also
@@ -517,8 +554,8 @@ The boolean attributes — `data-keyrove-item`, `data-keyrove-skip`,
 and `data-keyrove-loop` — are enabled when bare or set to `"true"`; set one to
 `"false"` to disable it.
 
-A skipped item is never a move's destination. When every item is skipped,
-arrows from outside the group stay unhandled, and keys pressed from a focused
+A skipped item is never a move's destination. When every item is skipped or
+none takes focus, arrows from outside the group stay unhandled, and keys pressed from a focused
 item are consumed without moving. In a roving group, `initRovingTabindex`
 still gives the first skipped item the stop, so Tab reaches the group. See
 [edge behavior](https://keyrove.pages.dev/docs/api#edges-and-looping).
@@ -543,18 +580,20 @@ const result = keyRove(e, {
 `onMove` runs only after focus moves successfully. Consumed keys at an edge,
 or moves where no target can take focus, do not trigger it. A move passes over
 a target that cannot take focus, such as a hidden or inert item, and lands on
-the next one that can.
+the next one that can. If none can, an arrow from outside the group stays
+unhandled.
 
 `action` names the move: `'next'`, `'prev'`, `'home'`, `'end'`, `'pageUp'`,
 `'pageDown'`; the grid actions `'nextRow'`, `'prevRow'`, `'homeRow'`, `'endRow'`;
-`'exit'` and `'enter'` between nested groups; or `'focus'` for a shortcut.
-`from` is the previous item, or `null` when no item was focused or the destination
+`'exit'` and `'enter'` between nested groups; `'focus'` for a shortcut; or
+`'tabNext'` and `'tabPrev'` for a Tab redirect, whose `from` is the element
+focus left. Otherwise `from` is the previous item, or `null` when no item was focused or the destination
 is a non-item. `to` is the destination. `extend` is `true` when Shift was held
 on a move in a group with `extend` set.
 
 `keyRove` returns `null` when it left the key untouched, and
 `{ action, from, to, extend }` when it consumed it — with `to: null` for a
-consumed no-op at an edge. A
+consumed no-op at an edge, or from an item where no target takes focus. A
 non-null result means the key is claimed, so handlers chain with `||`:
 
 ```ts
@@ -586,7 +625,7 @@ nextButton.addEventListener('click', () => rove(results, 'next'));
 
 The move starts from the focused item. If focus is elsewhere, such as on the
 button, a roving group starts from its tab stop. Otherwise, `next` enters at
-the first item and `prev` at the last.
+the first item and `prev` at the last, as their keys do.
 
 ## License
 

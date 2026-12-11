@@ -1,0 +1,1476 @@
+{
+  "environment": {
+    "Library": "2.7.0 (v2.7.0, fe5fa7b)",
+    "Browser": "Chrome/158.0.8127.108 (headless), V8 15.8.62.84",
+    "OS": "darwin 25.2.0 arm64",
+    "CPU": "Apple M1 Pro × 10",
+    "Memory": "16 GB",
+    "Node": "v25.2.1",
+    "Cross-origin isolated": true,
+    "Timing": "100 ms warmup, then 15 batches of ≥ 10 ms per case",
+    "Date": "2026-12-09"
+  },
+  "library": {
+    "version": "2.7.0",
+    "ref": "v2.7.0",
+    "commit": "fe5fa7b"
+  },
+  "results": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "hardwareConcurrency": 10,
+    "crossOriginIsolated": true,
+    "options": {
+      "samples": 15,
+      "minBatchMs": 10,
+      "warmupMs": 100
+    },
+    "supports": {
+      "focusKeysMap": true,
+      "autoColumns": true,
+      "refusedFocus": true,
+      "wrapColumns": true
+    },
+    "fixtures": [
+      {
+        "name": "S",
+        "groups": 10,
+        "buildMs": 1.4599997997283936,
+        "elements": 618
+      },
+      {
+        "name": "M",
+        "groups": 100,
+        "buildMs": 10.669999837875366,
+        "elements": 6108
+      },
+      {
+        "name": "L",
+        "groups": 1000,
+        "buildMs": 148.7900002002716,
+        "elements": 61008
+      },
+      {
+        "name": "L, 0 focus keys",
+        "groups": 1000,
+        "focusKeys": 0,
+        "buildMs": 109.43500018119812,
+        "elements": 61008
+      },
+      {
+        "name": "L, 10 focus keys",
+        "groups": 1000,
+        "focusKeys": 10,
+        "buildMs": 151.70499992370605,
+        "elements": 61008
+      },
+      {
+        "name": "L, 100 focus keys",
+        "groups": 1000,
+        "focusKeys": 100,
+        "buildMs": 143.5400002002716,
+        "elements": 61008
+      },
+      {
+        "name": "L, 1000 focus keys",
+        "groups": 1000,
+        "focusKeys": 1000,
+        "buildMs": 105.25,
+        "elements": 61008
+      },
+      {
+        "name": "M, cols=\"4\"",
+        "groups": 100,
+        "grid": "4",
+        "buildMs": 11.329999923706055,
+        "elements": 6108
+      },
+      {
+        "name": "M, cols=\"auto\"",
+        "groups": 100,
+        "grid": "auto",
+        "buildMs": 11.730000019073486,
+        "elements": 6108
+      },
+      {
+        "name": "M, flex-wrap, cols=\"4\"",
+        "groups": 100,
+        "grid": "4",
+        "buildMs": 12.879999876022339,
+        "elements": 6108
+      },
+      {
+        "name": "M, flex-wrap, cols=\"auto\"",
+        "groups": 100,
+        "grid": "auto",
+        "buildMs": 13.049999952316284,
+        "elements": 6108
+      },
+      {
+        "name": "M, flex row, cols=\"auto\"",
+        "groups": 100,
+        "grid": "auto",
+        "buildMs": 11.644999980926514,
+        "elements": 6108
+      },
+      {
+        "name": "M, flex column, cols=\"1\"",
+        "groups": 100,
+        "grid": "1",
+        "buildMs": 9.599999904632568,
+        "elements": 6108
+      },
+      {
+        "name": "M, flex column, cols=\"auto\"",
+        "groups": 100,
+        "grid": "auto",
+        "buildMs": 9.579999923706055,
+        "elements": 6108
+      },
+      {
+        "name": "1 × display: none",
+        "groups": 1,
+        "items": 3,
+        "buildMs": 0.31999993324279785,
+        "elements": 18
+      },
+      {
+        "name": "10 × display: none",
+        "groups": 1,
+        "items": 12,
+        "buildMs": 0.19499993324279785,
+        "elements": 45
+      },
+      {
+        "name": "100 × display: none",
+        "groups": 1,
+        "items": 102,
+        "buildMs": 0.49000000953674316,
+        "elements": 315
+      },
+      {
+        "name": "1000 × display: none",
+        "groups": 1,
+        "items": 1002,
+        "buildMs": 1.7450001239776611,
+        "elements": 3015
+      },
+      {
+        "name": "1000 × visibility: hidden",
+        "groups": 1,
+        "items": 1002,
+        "buildMs": 5.819999933242798,
+        "elements": 3015
+      },
+      {
+        "name": "1000 × display: none, roving",
+        "groups": 1,
+        "items": 1002,
+        "buildMs": 1.9449999332427979,
+        "elements": 3015
+      },
+      {
+        "name": "1000 × display: none, skipped",
+        "groups": 1,
+        "items": 1002,
+        "buildMs": 1.4300000667572021,
+        "elements": 3015
+      }
+    ],
+    "cases": [
+      {
+        "section": "baseline",
+        "label": "harness only, no handler",
+        "fixture": {
+          "name": "S",
+          "groups": 10,
+          "buildMs": 1.4599997997283936,
+          "elements": 618
+        },
+        "result": "-",
+        "batch": 16777216,
+        "median": 0.0004595518134919985,
+        "p10": 0.00045269726456353965,
+        "p90": 0.0005236267952568596
+      },
+      {
+        "section": "listener",
+        "label": "local, unbound",
+        "fixture": {
+          "name": "S",
+          "groups": 10,
+          "buildMs": 1.4599997997283936,
+          "elements": 618
+        },
+        "result": "unhandled",
+        "batch": 16384,
+        "median": 1.214599615195766,
+        "p10": 1.06048583984375,
+        "p90": 1.3635253853863105
+      },
+      {
+        "section": "listener",
+        "label": "local, bound, no move",
+        "fixture": {
+          "name": "S",
+          "groups": 10,
+          "buildMs": 1.4599997997283936,
+          "elements": 618
+        },
+        "result": "consumed no-op",
+        "batch": 2048,
+        "median": 6.403808598406613,
+        "p10": 6.218261667527258,
+        "p90": 7.788085960783064
+      },
+      {
+        "section": "listener",
+        "label": "local, bound, moves focus",
+        "fixture": {
+          "name": "S",
+          "groups": 10,
+          "buildMs": 1.4599997997283936,
+          "elements": 618
+        },
+        "result": "moved",
+        "batch": 512,
+        "median": 19.873046781867743,
+        "p10": 19.511718302965164,
+        "p90": 21.86523424461484
+      },
+      {
+        "section": "listener",
+        "label": "document, unbound",
+        "fixture": {
+          "name": "S",
+          "groups": 10,
+          "buildMs": 1.4599997997283936,
+          "elements": 618
+        },
+        "result": "unhandled",
+        "batch": 16384,
+        "median": 1.15203857421875,
+        "p10": 1.0443115170346573,
+        "p90": 1.25885009765625
+      },
+      {
+        "section": "listener",
+        "label": "document, bound, no move",
+        "fixture": {
+          "name": "S",
+          "groups": 10,
+          "buildMs": 1.4599997997283936,
+          "elements": 618
+        },
+        "result": "consumed no-op",
+        "batch": 2048,
+        "median": 6.2500000931322575,
+        "p10": 6.005859351716936,
+        "p90": 7.258300669491291
+      },
+      {
+        "section": "listener",
+        "label": "document, bound, moves focus",
+        "fixture": {
+          "name": "S",
+          "groups": 10,
+          "buildMs": 1.4599997997283936,
+          "elements": 618
+        },
+        "result": "moved",
+        "batch": 1024,
+        "median": 20.024413941428065,
+        "p10": 19.155273446813226,
+        "p90": 21.58691408112645
+      },
+      {
+        "section": "listener",
+        "label": "local, unbound",
+        "fixture": {
+          "name": "M",
+          "groups": 100,
+          "buildMs": 10.669999837875366,
+          "elements": 6108
+        },
+        "result": "unhandled",
+        "batch": 16384,
+        "median": 1.1254882847424597,
+        "p10": 1.0000610491260886,
+        "p90": 1.1746215750463307
+      },
+      {
+        "section": "listener",
+        "label": "local, bound, no move",
+        "fixture": {
+          "name": "M",
+          "groups": 100,
+          "buildMs": 10.669999837875366,
+          "elements": 6108
+        },
+        "result": "consumed no-op",
+        "batch": 2048,
+        "median": 6.159667973406613,
+        "p10": 5.993652390316129,
+        "p90": 7.614746107719839
+      },
+      {
+        "section": "listener",
+        "label": "local, bound, moves focus",
+        "fixture": {
+          "name": "M",
+          "groups": 100,
+          "buildMs": 10.669999837875366,
+          "elements": 6108
+        },
+        "result": "moved",
+        "batch": 512,
+        "median": 22.431640420109034,
+        "p10": 21.328124683350325,
+        "p90": 24.990234524011612
+      },
+      {
+        "section": "listener",
+        "label": "document, unbound",
+        "fixture": {
+          "name": "M",
+          "groups": 100,
+          "buildMs": 10.669999837875366,
+          "elements": 6108
+        },
+        "result": "unhandled",
+        "batch": 16384,
+        "median": 1.3461303751682863,
+        "p10": 1.1080932599725202,
+        "p90": 1.4898681693011895
+      },
+      {
+        "section": "listener",
+        "label": "document, bound, no move",
+        "fixture": {
+          "name": "M",
+          "groups": 100,
+          "buildMs": 10.669999837875366,
+          "elements": 6108
+        },
+        "result": "consumed no-op",
+        "batch": 2048,
+        "median": 7.04589847009629,
+        "p10": 6.464843754656613,
+        "p90": 8.75488284509629
+      },
+      {
+        "section": "listener",
+        "label": "document, bound, moves focus",
+        "fixture": {
+          "name": "M",
+          "groups": 100,
+          "buildMs": 10.669999837875366,
+          "elements": 6108
+        },
+        "result": "moved",
+        "batch": 512,
+        "median": 21.02539036422968,
+        "p10": 19.65820323675871,
+        "p90": 22.646484430879354
+      },
+      {
+        "section": "listener",
+        "label": "local, unbound",
+        "fixture": {
+          "name": "L",
+          "groups": 1000,
+          "buildMs": 148.7900002002716,
+          "elements": 61008
+        },
+        "result": "unhandled",
+        "batch": 16384,
+        "median": 1.1819458013633266,
+        "p10": 1.031188978231512,
+        "p90": 1.2582397466758266
+      },
+      {
+        "section": "listener",
+        "label": "local, bound, no move",
+        "fixture": {
+          "name": "L",
+          "groups": 1000,
+          "buildMs": 148.7900002002716,
+          "elements": 61008
+        },
+        "result": "consumed no-op",
+        "batch": 2048,
+        "median": 6.8994141183793545,
+        "p10": 6.19873043615371,
+        "p90": 7.497558603063226
+      },
+      {
+        "section": "listener",
+        "label": "local, bound, moves focus",
+        "fixture": {
+          "name": "L",
+          "groups": 1000,
+          "buildMs": 148.7900002002716,
+          "elements": 61008
+        },
+        "result": "moved",
+        "batch": 512,
+        "median": 20.712890662252903,
+        "p10": 19.40429722890258,
+        "p90": 21.640624850988388
+      },
+      {
+        "section": "listener",
+        "label": "document, unbound",
+        "fixture": {
+          "name": "L",
+          "groups": 1000,
+          "buildMs": 148.7900002002716,
+          "elements": 61008
+        },
+        "result": "unhandled",
+        "batch": 8192,
+        "median": 1.0803222539834678,
+        "p10": 1.0229492327198386,
+        "p90": 1.3482666108757257
+      },
+      {
+        "section": "listener",
+        "label": "document, bound, no move",
+        "fixture": {
+          "name": "L",
+          "groups": 1000,
+          "buildMs": 148.7900002002716,
+          "elements": 61008
+        },
+        "result": "consumed no-op",
+        "batch": 2048,
+        "median": 6.3500977121293545,
+        "p10": 6.101074279285967,
+        "p90": 7.451171870343387
+      },
+      {
+        "section": "listener",
+        "label": "document, bound, moves focus",
+        "fixture": {
+          "name": "L",
+          "groups": 1000,
+          "buildMs": 148.7900002002716,
+          "elements": 61008
+        },
+        "result": "moved",
+        "batch": 512,
+        "median": 21.49414038285613,
+        "p10": 20.263671875,
+        "p90": 22.871093824505806
+      },
+      {
+        "section": "focus keys",
+        "label": "0 × attribute scan",
+        "fixture": {
+          "name": "L, 0 focus keys",
+          "groups": 1000,
+          "focusKeys": 0,
+          "buildMs": 109.43500018119812,
+          "elements": 61008
+        },
+        "result": "unhandled",
+        "batch": 16384,
+        "median": 1.1889648449141532,
+        "p10": 1.0461425845278427,
+        "p90": 1.510925285401754
+      },
+      {
+        "section": "focus keys",
+        "label": "0 × focusKeys map, elements",
+        "fixture": {
+          "name": "L, 0 focus keys",
+          "groups": 1000,
+          "focusKeys": 0,
+          "buildMs": 109.43500018119812,
+          "elements": 61008
+        },
+        "result": "unhandled",
+        "batch": 16384,
+        "median": 1.0122680687345564,
+        "p10": 0.9698486246634275,
+        "p90": 1.1102294811280444
+      },
+      {
+        "section": "focus keys",
+        "label": "0 × focusKeys map, selectors",
+        "fixture": {
+          "name": "L, 0 focus keys",
+          "groups": 1000,
+          "focusKeys": 0,
+          "buildMs": 109.43500018119812,
+          "elements": 61008
+        },
+        "result": "unhandled",
+        "batch": 16384,
+        "median": 1.004028323222883,
+        "p10": 0.9265136759495363,
+        "p90": 1.0241699346806854
+      },
+      {
+        "section": "diagnostics",
+        "label": "0 × querySelectorAll over the document",
+        "fixture": {
+          "name": "L, 0 focus keys",
+          "groups": 1000,
+          "focusKeys": 0,
+          "buildMs": 109.43500018119812,
+          "elements": 61008
+        },
+        "result": "-",
+        "batch": 131072,
+        "median": 0.08228302067436744,
+        "p10": 0.08148193410306703,
+        "p90": 0.08708953828318045
+      },
+      {
+        "section": "diagnostics",
+        "label": "0 × matchesCombo, none matching",
+        "fixture": {
+          "name": "L, 0 focus keys",
+          "groups": 1000,
+          "focusKeys": 0,
+          "buildMs": 109.43500018119812,
+          "elements": 61008
+        },
+        "result": "-",
+        "batch": 2097152,
+        "median": 0.005428791041595105,
+        "p10": 0.005135536184752709,
+        "p90": 0.005657672886627552
+      },
+      {
+        "section": "focus keys",
+        "label": "10 × attribute scan",
+        "fixture": {
+          "name": "L, 10 focus keys",
+          "groups": 1000,
+          "focusKeys": 10,
+          "buildMs": 151.70499992370605,
+          "elements": 61008
+        },
+        "result": "unhandled",
+        "batch": 1024,
+        "median": 15.883789164945483,
+        "p10": 15.527343610301614,
+        "p90": 16.56738272868097
+      },
+      {
+        "section": "focus keys",
+        "label": "10 × focusKeys map, elements",
+        "fixture": {
+          "name": "L, 10 focus keys",
+          "groups": 1000,
+          "focusKeys": 10,
+          "buildMs": 151.70499992370605,
+          "elements": 61008
+        },
+        "result": "unhandled",
+        "batch": 4096,
+        "median": 3.3593749976716936,
+        "p10": 3.269042994361371,
+        "p90": 3.461914020590484
+      },
+      {
+        "section": "focus keys",
+        "label": "10 × focusKeys map, selectors",
+        "fixture": {
+          "name": "L, 10 focus keys",
+          "groups": 1000,
+          "focusKeys": 10,
+          "buildMs": 151.70499992370605,
+          "elements": 61008
+        },
+        "result": "unhandled",
+        "batch": 4096,
+        "median": 4.1613769717514515,
+        "p10": 3.8952636532485485,
+        "p90": 5.130615259986371
+      },
+      {
+        "section": "diagnostics",
+        "label": "10 × querySelectorAll over the document",
+        "fixture": {
+          "name": "L, 10 focus keys",
+          "groups": 1000,
+          "focusKeys": 10,
+          "buildMs": 151.70499992370605,
+          "elements": 61008
+        },
+        "result": "-",
+        "batch": 2048,
+        "median": 9.492187411524355,
+        "p10": 9.348144521936774,
+        "p90": 9.660644573159516
+      },
+      {
+        "section": "diagnostics",
+        "label": "10 × matchesCombo, none matching",
+        "fixture": {
+          "name": "L, 10 focus keys",
+          "groups": 1000,
+          "focusKeys": 10,
+          "buildMs": 151.70499992370605,
+          "elements": 61008
+        },
+        "result": "-",
+        "batch": 16384,
+        "median": 1.098937980714254,
+        "p10": 1.0794067347887903,
+        "p90": 1.1578369158087298
+      },
+      {
+        "section": "focus keys",
+        "label": "100 × attribute scan",
+        "fixture": {
+          "name": "L, 100 focus keys",
+          "groups": 1000,
+          "focusKeys": 100,
+          "buildMs": 143.5400002002716,
+          "elements": 61008
+        },
+        "result": "unhandled",
+        "batch": 256,
+        "median": 68.30078177154064,
+        "p10": 64.82421886175871,
+        "p90": 72.92968686670065
+      },
+      {
+        "section": "focus keys",
+        "label": "100 × focusKeys map, elements",
+        "fixture": {
+          "name": "L, 100 focus keys",
+          "groups": 1000,
+          "focusKeys": 100,
+          "buildMs": 143.5400002002716,
+          "elements": 61008
+        },
+        "result": "unhandled",
+        "batch": 256,
+        "median": 45.64453195780516,
+        "p10": 44.64843776077032,
+        "p90": 50.52734352648258
+      },
+      {
+        "section": "focus keys",
+        "label": "100 × focusKeys map, selectors",
+        "fixture": {
+          "name": "L, 100 focus keys",
+          "groups": 1000,
+          "focusKeys": 100,
+          "buildMs": 143.5400002002716,
+          "elements": 61008
+        },
+        "result": "unhandled",
+        "batch": 256,
+        "median": 53.65234427154064,
+        "p10": 52.167968824505806,
+        "p90": 55.351562798023224
+      },
+      {
+        "section": "diagnostics",
+        "label": "100 × querySelectorAll over the document",
+        "fixture": {
+          "name": "L, 100 focus keys",
+          "groups": 1000,
+          "focusKeys": 100,
+          "buildMs": 143.5400002002716,
+          "elements": 61008
+        },
+        "result": "-",
+        "batch": 512,
+        "median": 25.16601560637355,
+        "p10": 24.179687723517418,
+        "p90": 39.755858946591616
+      },
+      {
+        "section": "diagnostics",
+        "label": "100 × matchesCombo, none matching",
+        "fixture": {
+          "name": "L, 100 focus keys",
+          "groups": 1000,
+          "focusKeys": 100,
+          "buildMs": 143.5400002002716,
+          "elements": 61008
+        },
+        "result": "-",
+        "batch": 512,
+        "median": 25.214843917638063,
+        "p10": 24.609374813735485,
+        "p90": 25.634765625
+      },
+      {
+        "section": "focus keys",
+        "label": "1000 × attribute scan",
+        "fixture": {
+          "name": "L, 1000 focus keys",
+          "groups": 1000,
+          "focusKeys": 1000,
+          "buildMs": 105.25,
+          "elements": 61008
+        },
+        "result": "unhandled",
+        "batch": 32,
+        "median": 616.0937547683716,
+        "p10": 565.3125047683716,
+        "p90": 652.4999961256981
+      },
+      {
+        "section": "focus keys",
+        "label": "1000 × focusKeys map, elements",
+        "fixture": {
+          "name": "L, 1000 focus keys",
+          "groups": 1000,
+          "focusKeys": 1000,
+          "buildMs": 105.25,
+          "elements": 61008
+        },
+        "result": "unhandled",
+        "batch": 32,
+        "median": 483.59374701976776,
+        "p10": 469.37499940395355,
+        "p90": 530.0000011920929
+      },
+      {
+        "section": "focus keys",
+        "label": "1000 × focusKeys map, selectors",
+        "fixture": {
+          "name": "L, 1000 focus keys",
+          "groups": 1000,
+          "focusKeys": 1000,
+          "buildMs": 105.25,
+          "elements": 61008
+        },
+        "result": "unhandled",
+        "batch": 16,
+        "median": 818.4375017881393,
+        "p10": 765.3124928474426,
+        "p90": 1082.812488079071
+      },
+      {
+        "section": "focus keys",
+        "label": "1000 on page, local listener",
+        "fixture": {
+          "name": "L, 1000 focus keys",
+          "groups": 1000,
+          "focusKeys": 1000,
+          "buildMs": 105.25,
+          "elements": 61008
+        },
+        "result": "unhandled",
+        "batch": 4096,
+        "median": 2.2521972423419356,
+        "p10": 2.2045898367650807,
+        "p90": 2.6525878929533064
+      },
+      {
+        "section": "diagnostics",
+        "label": "1000 × querySelectorAll over the document",
+        "fixture": {
+          "name": "L, 1000 focus keys",
+          "groups": 1000,
+          "focusKeys": 1000,
+          "buildMs": 105.25,
+          "elements": 61008
+        },
+        "result": "-",
+        "batch": 128,
+        "median": 104.96093705296516,
+        "p10": 103.63281145691872,
+        "p90": 108.71093720197678
+      },
+      {
+        "section": "diagnostics",
+        "label": "1000 × matchesCombo, none matching",
+        "fixture": {
+          "name": "L, 1000 focus keys",
+          "groups": 1000,
+          "focusKeys": 1000,
+          "buildMs": 105.25,
+          "elements": 61008
+        },
+        "result": "-",
+        "batch": 64,
+        "median": 228.90624776482582,
+        "p10": 226.0156236588955,
+        "p90": 231.95312544703484
+      },
+      {
+        "section": "columns",
+        "label": "cols=\"4\", unbound",
+        "fixture": {
+          "name": "M, cols=\"4\"",
+          "groups": 100,
+          "grid": "4",
+          "buildMs": 11.329999923706055,
+          "elements": 6108
+        },
+        "result": "unhandled",
+        "batch": 16384,
+        "median": 1.1785888636950403,
+        "p10": 1.0470581037225202,
+        "p90": 1.2301635724725202
+      },
+      {
+        "section": "columns",
+        "label": "cols=\"4\", unbound, layout dirtied",
+        "fixture": {
+          "name": "M, cols=\"4\"",
+          "groups": 100,
+          "grid": "4",
+          "buildMs": 11.329999923706055,
+          "elements": 6108
+        },
+        "result": "unhandled",
+        "batch": 2048,
+        "median": 1.2280273949727416,
+        "p10": 1.1914062779396772,
+        "p90": 1.2841797433793545
+      },
+      {
+        "section": "columns",
+        "label": "cols=\"4\", bound, moves focus",
+        "fixture": {
+          "name": "M, cols=\"4\"",
+          "groups": 100,
+          "grid": "4",
+          "buildMs": 11.329999923706055,
+          "elements": 6108
+        },
+        "result": "moved",
+        "batch": 512,
+        "median": 24.55078111961484,
+        "p10": 23.232421837747097,
+        "p90": 28.476562350988388
+      },
+      {
+        "section": "columns",
+        "label": "cols=\"4\", bound, moves focus, layout dirtied",
+        "fixture": {
+          "name": "M, cols=\"4\"",
+          "groups": 100,
+          "grid": "4",
+          "buildMs": 11.329999923706055,
+          "elements": 6108
+        },
+        "result": "moved",
+        "batch": 16,
+        "median": 1027.5000035762787,
+        "p10": 992.1875,
+        "p90": 1288.7499928474426
+      },
+      {
+        "section": "columns",
+        "label": "layout dirtied, then read, no handler",
+        "fixture": {
+          "name": "M, cols=\"4\"",
+          "groups": 100,
+          "grid": "4",
+          "buildMs": 11.329999923706055,
+          "elements": 6108
+        },
+        "result": "-",
+        "batch": 16,
+        "median": 962.4999910593033,
+        "p10": 931.2500059604645,
+        "p90": 1262.8124952316284
+      },
+      {
+        "section": "columns",
+        "label": "cols=\"auto\", unbound",
+        "fixture": {
+          "name": "M, cols=\"auto\"",
+          "groups": 100,
+          "grid": "auto",
+          "buildMs": 11.730000019073486,
+          "elements": 6108
+        },
+        "result": "unhandled",
+        "batch": 16384,
+        "median": 1.1700439499691129,
+        "p10": 1.0321044828742743,
+        "p90": 1.1956787056988105
+      },
+      {
+        "section": "columns",
+        "label": "cols=\"auto\", unbound, layout dirtied",
+        "fixture": {
+          "name": "M, cols=\"auto\"",
+          "groups": 100,
+          "grid": "auto",
+          "buildMs": 11.730000019073486,
+          "elements": 6108
+        },
+        "result": "unhandled",
+        "batch": 16384,
+        "median": 1.3201904366724193,
+        "p10": 1.1843872052850202,
+        "p90": 1.3751220685662702
+      },
+      {
+        "section": "columns",
+        "label": "cols=\"auto\", bound, moves focus",
+        "fixture": {
+          "name": "M, cols=\"auto\"",
+          "groups": 100,
+          "grid": "auto",
+          "buildMs": 11.730000019073486,
+          "elements": 6108
+        },
+        "result": "moved",
+        "batch": 512,
+        "median": 26.845702901482582,
+        "p10": 25.74218763038516,
+        "p90": 30.371093656867743
+      },
+      {
+        "section": "columns",
+        "label": "cols=\"auto\", bound, moves focus, layout dirtied",
+        "fixture": {
+          "name": "M, cols=\"auto\"",
+          "groups": 100,
+          "grid": "auto",
+          "buildMs": 11.730000019073486,
+          "elements": 6108
+        },
+        "result": "moved",
+        "batch": 16,
+        "median": 1143.1249976158142,
+        "p10": 1075.9375095367432,
+        "p90": 1437.5
+      },
+      {
+        "section": "columns",
+        "label": "layout dirtied, then read, no handler",
+        "fixture": {
+          "name": "M, cols=\"auto\"",
+          "groups": 100,
+          "grid": "auto",
+          "buildMs": 11.730000019073486,
+          "elements": 6108
+        },
+        "result": "-",
+        "batch": 16,
+        "median": 986.2499982118607,
+        "p10": 947.1874982118607,
+        "p90": 1146.8749940395355
+      },
+      {
+        "section": "columns",
+        "label": "cols=\"4\", unbound",
+        "fixture": {
+          "name": "M, flex-wrap, cols=\"4\"",
+          "groups": 100,
+          "grid": "4",
+          "buildMs": 12.879999876022339,
+          "elements": 6108
+        },
+        "result": "unhandled",
+        "batch": 8192,
+        "median": 1.0540771472733468,
+        "p10": 1.026611338602379,
+        "p90": 1.3085937243886292
+      },
+      {
+        "section": "columns",
+        "label": "cols=\"4\", unbound, layout dirtied",
+        "fixture": {
+          "name": "M, flex-wrap, cols=\"4\"",
+          "groups": 100,
+          "grid": "4",
+          "buildMs": 12.879999876022339,
+          "elements": 6108
+        },
+        "result": "unhandled",
+        "batch": 8192,
+        "median": 1.2341308465693146,
+        "p10": 1.198730489704758,
+        "p90": 1.623535150429234
+      },
+      {
+        "section": "columns",
+        "label": "cols=\"4\", bound, moves focus",
+        "fixture": {
+          "name": "M, flex-wrap, cols=\"4\"",
+          "groups": 100,
+          "grid": "4",
+          "buildMs": 12.879999876022339,
+          "elements": 6108
+        },
+        "result": "moved",
+        "batch": 512,
+        "median": 24.43359373137355,
+        "p10": 23.369140457361937,
+        "p90": 25.00000037252903
+      },
+      {
+        "section": "columns",
+        "label": "cols=\"4\", bound, moves focus, layout dirtied",
+        "fixture": {
+          "name": "M, flex-wrap, cols=\"4\"",
+          "groups": 100,
+          "grid": "4",
+          "buildMs": 12.879999876022339,
+          "elements": 6108
+        },
+        "result": "moved",
+        "batch": 256,
+        "median": 50.83984415978193,
+        "p10": 49.78515673428774,
+        "p90": 54.1601562872529
+      },
+      {
+        "section": "columns",
+        "label": "layout dirtied, then read, no handler",
+        "fixture": {
+          "name": "M, flex-wrap, cols=\"4\"",
+          "groups": 100,
+          "grid": "4",
+          "buildMs": 12.879999876022339,
+          "elements": 6108
+        },
+        "result": "-",
+        "batch": 512,
+        "median": 21.054687444120646,
+        "p10": 20.361328031867743,
+        "p90": 25.097656063735485
+      },
+      {
+        "section": "columns",
+        "label": "cols=\"auto\", unbound",
+        "fixture": {
+          "name": "M, flex-wrap, cols=\"auto\"",
+          "groups": 100,
+          "grid": "auto",
+          "buildMs": 13.049999952316284,
+          "elements": 6108
+        },
+        "result": "unhandled",
+        "batch": 16384,
+        "median": 1.1999511625617743,
+        "p10": 1.0659790132194757,
+        "p90": 1.2716674682451412
+      },
+      {
+        "section": "columns",
+        "label": "cols=\"auto\", unbound, layout dirtied",
+        "fixture": {
+          "name": "M, flex-wrap, cols=\"auto\"",
+          "groups": 100,
+          "grid": "auto",
+          "buildMs": 13.049999952316284,
+          "elements": 6108
+        },
+        "result": "unhandled",
+        "batch": 16384,
+        "median": 1.3195800711400807,
+        "p10": 1.1953735374845564,
+        "p90": 1.3986206031404436
+      },
+      {
+        "section": "columns",
+        "label": "cols=\"auto\", bound, moves focus",
+        "fixture": {
+          "name": "M, flex-wrap, cols=\"auto\"",
+          "groups": 100,
+          "grid": "auto",
+          "buildMs": 13.049999952316284,
+          "elements": 6108
+        },
+        "result": "moved",
+        "batch": 512,
+        "median": 28.378906194120646,
+        "p10": 27.46093738824129,
+        "p90": 32.470703125
+      },
+      {
+        "section": "columns",
+        "label": "cols=\"auto\", bound, moves focus, layout dirtied",
+        "fixture": {
+          "name": "M, flex-wrap, cols=\"auto\"",
+          "groups": 100,
+          "grid": "auto",
+          "buildMs": 13.049999952316284,
+          "elements": 6108
+        },
+        "result": "moved",
+        "batch": 256,
+        "median": 53.35937440395355,
+        "p10": 52.36328113824129,
+        "p90": 54.80468738824129
+      },
+      {
+        "section": "columns",
+        "label": "layout dirtied, then read, no handler",
+        "fixture": {
+          "name": "M, flex-wrap, cols=\"auto\"",
+          "groups": 100,
+          "grid": "auto",
+          "buildMs": 13.049999952316284,
+          "elements": 6108
+        },
+        "result": "-",
+        "batch": 512,
+        "median": 20.117187406867743,
+        "p10": 19.765624776482582,
+        "p90": 20.917968824505806
+      },
+      {
+        "section": "columns",
+        "label": "cols=\"auto\", unbound",
+        "fixture": {
+          "name": "M, flex row, cols=\"auto\"",
+          "groups": 100,
+          "grid": "auto",
+          "buildMs": 11.644999980926514,
+          "elements": 6108
+        },
+        "result": "unhandled",
+        "batch": 16384,
+        "median": 1.1569213966140524,
+        "p10": 1.0284423915436491,
+        "p90": 1.1898803641088307
+      },
+      {
+        "section": "columns",
+        "label": "cols=\"auto\", unbound, layout dirtied",
+        "fixture": {
+          "name": "M, flex row, cols=\"auto\"",
+          "groups": 100,
+          "grid": "auto",
+          "buildMs": 11.644999980926514,
+          "elements": 6108
+        },
+        "result": "unhandled",
+        "batch": 16384,
+        "median": 1.2274169857846573,
+        "p10": 1.190185546875,
+        "p90": 1.4550781197613105
+      },
+      {
+        "section": "columns",
+        "label": "cols=\"auto\", bound, moves focus",
+        "fixture": {
+          "name": "M, flex row, cols=\"auto\"",
+          "groups": 100,
+          "grid": "auto",
+          "buildMs": 11.644999980926514,
+          "elements": 6108
+        },
+        "result": "moved",
+        "batch": 512,
+        "median": 34.55078136175871,
+        "p10": 33.96484348922968,
+        "p90": 40.5664062127471
+      },
+      {
+        "section": "columns",
+        "label": "cols=\"auto\", bound, moves focus, layout dirtied",
+        "fixture": {
+          "name": "M, flex row, cols=\"auto\"",
+          "groups": 100,
+          "grid": "auto",
+          "buildMs": 11.644999980926514,
+          "elements": 6108
+        },
+        "result": "moved",
+        "batch": 16,
+        "median": 840.9374952316284,
+        "p10": 782.4999988079071,
+        "p90": 954.0624916553497
+      },
+      {
+        "section": "columns",
+        "label": "layout dirtied, then read, no handler",
+        "fixture": {
+          "name": "M, flex row, cols=\"auto\"",
+          "groups": 100,
+          "grid": "auto",
+          "buildMs": 11.644999980926514,
+          "elements": 6108
+        },
+        "result": "-",
+        "batch": 16,
+        "median": 789.0625,
+        "p10": 741.5625005960464,
+        "p90": 977.1874994039536
+      },
+      {
+        "section": "columns",
+        "label": "cols=\"1\", unbound",
+        "fixture": {
+          "name": "M, flex column, cols=\"1\"",
+          "groups": 100,
+          "grid": "1",
+          "buildMs": 9.599999904632568,
+          "elements": 6108
+        },
+        "result": "unhandled",
+        "batch": 16384,
+        "median": 1.1618041899055243,
+        "p10": 1.0281372087774798,
+        "p90": 1.1965942394454032
+      },
+      {
+        "section": "columns",
+        "label": "cols=\"1\", unbound, layout dirtied",
+        "fixture": {
+          "name": "M, flex column, cols=\"1\"",
+          "groups": 100,
+          "grid": "1",
+          "buildMs": 9.599999904632568,
+          "elements": 6108
+        },
+        "result": "unhandled",
+        "batch": 16384,
+        "median": 1.1996459943475202,
+        "p10": 1.1840820225188509,
+        "p90": 1.4486694271909073
+      },
+      {
+        "section": "columns",
+        "label": "cols=\"1\", bound, moves focus",
+        "fixture": {
+          "name": "M, flex column, cols=\"1\"",
+          "groups": 100,
+          "grid": "1",
+          "buildMs": 9.599999904632568,
+          "elements": 6108
+        },
+        "result": "moved",
+        "batch": 512,
+        "median": 22.636718582361937,
+        "p10": 22.314453031867743,
+        "p90": 24.06249986961484
+      },
+      {
+        "section": "columns",
+        "label": "cols=\"1\", bound, moves focus, layout dirtied",
+        "fixture": {
+          "name": "M, flex column, cols=\"1\"",
+          "groups": 100,
+          "grid": "1",
+          "buildMs": 9.599999904632568,
+          "elements": 6108
+        },
+        "result": "moved",
+        "batch": 4,
+        "median": 3367.5000071525574,
+        "p10": 3126.2500286102295,
+        "p90": 4627.499997615814
+      },
+      {
+        "section": "columns",
+        "label": "layout dirtied, then read, no handler",
+        "fixture": {
+          "name": "M, flex column, cols=\"1\"",
+          "groups": 100,
+          "grid": "1",
+          "buildMs": 9.599999904632568,
+          "elements": 6108
+        },
+        "result": "-",
+        "batch": 2,
+        "median": 3152.500033378601,
+        "p10": 2992.500066757202,
+        "p90": 5522.499918937683
+      },
+      {
+        "section": "columns",
+        "label": "cols=\"auto\", unbound",
+        "fixture": {
+          "name": "M, flex column, cols=\"auto\"",
+          "groups": 100,
+          "grid": "auto",
+          "buildMs": 9.579999923706055,
+          "elements": 6108
+        },
+        "result": "unhandled",
+        "batch": 16384,
+        "median": 1.166992195066996,
+        "p10": 1.0305786126991734,
+        "p90": 1.1877441284013912
+      },
+      {
+        "section": "columns",
+        "label": "cols=\"auto\", unbound, layout dirtied",
+        "fixture": {
+          "name": "M, flex column, cols=\"auto\"",
+          "groups": 100,
+          "grid": "auto",
+          "buildMs": 9.579999923706055,
+          "elements": 6108
+        },
+        "result": "unhandled",
+        "batch": 16384,
+        "median": 1.2167358509032056,
+        "p10": 1.1837768543045968,
+        "p90": 1.469421389629133
+      },
+      {
+        "section": "columns",
+        "label": "cols=\"auto\", bound, moves focus",
+        "fixture": {
+          "name": "M, flex column, cols=\"auto\"",
+          "groups": 100,
+          "grid": "auto",
+          "buildMs": 9.579999923706055,
+          "elements": 6108
+        },
+        "result": "moved",
+        "batch": 512,
+        "median": 25.224609300494194,
+        "p10": 24.833984673023224,
+        "p90": 29.541015625
+      },
+      {
+        "section": "columns",
+        "label": "cols=\"auto\", bound, moves focus, layout dirtied",
+        "fixture": {
+          "name": "M, flex column, cols=\"auto\"",
+          "groups": 100,
+          "grid": "auto",
+          "buildMs": 9.579999923706055,
+          "elements": 6108
+        },
+        "result": "moved",
+        "batch": 4,
+        "median": 3423.7499833106995,
+        "p10": 3157.4999690055847,
+        "p90": 4583.750009536743
+      },
+      {
+        "section": "columns",
+        "label": "layout dirtied, then read, no handler",
+        "fixture": {
+          "name": "M, flex column, cols=\"auto\"",
+          "groups": 100,
+          "grid": "auto",
+          "buildMs": 9.579999923706055,
+          "elements": 6108
+        },
+        "result": "-",
+        "batch": 4,
+        "median": 3163.7499928474426,
+        "p10": 3018.750011920929,
+        "p90": 4543.749988079071
+      },
+      {
+        "section": "refused focus",
+        "label": "local, moves past the run",
+        "fixture": {
+          "name": "1 × display: none",
+          "groups": 1,
+          "items": 3,
+          "buildMs": 0.31999993324279785,
+          "elements": 18
+        },
+        "result": "moved",
+        "batch": 512,
+        "median": 21.152343600988388,
+        "p10": 20.371093414723873,
+        "p90": 25.52734361961484
+      },
+      {
+        "section": "refused focus",
+        "label": "local, moves past the run",
+        "fixture": {
+          "name": "10 × display: none",
+          "groups": 1,
+          "items": 12,
+          "buildMs": 0.19499993324279785,
+          "elements": 45
+        },
+        "result": "moved",
+        "batch": 512,
+        "median": 26.99218736961484,
+        "p10": 25.839843787252903,
+        "p90": 28.232421725988388
+      },
+      {
+        "section": "refused focus",
+        "label": "local, moves past the run",
+        "fixture": {
+          "name": "100 × display: none",
+          "groups": 1,
+          "items": 102,
+          "buildMs": 0.49000000953674316,
+          "elements": 315
+        },
+        "result": "moved",
+        "batch": 256,
+        "median": 78.28124985098839,
+        "p10": 77.49999966472387,
+        "p90": 87.30468712747097
+      },
+      {
+        "section": "refused focus",
+        "label": "local, moves past the run",
+        "fixture": {
+          "name": "1000 × display: none",
+          "groups": 1,
+          "items": 1002,
+          "buildMs": 1.7450001239776611,
+          "elements": 3015
+        },
+        "result": "moved",
+        "batch": 32,
+        "median": 580.1562443375587,
+        "p10": 564.3749982118607,
+        "p90": 645.9375023841858
+      },
+      {
+        "section": "refused focus",
+        "label": "local, moves past the run",
+        "fixture": {
+          "name": "1000 × visibility: hidden",
+          "groups": 1,
+          "items": 1002,
+          "buildMs": 5.819999933242798,
+          "elements": 3015
+        },
+        "result": "moved",
+        "batch": 16,
+        "median": 585.9375,
+        "p10": 560.9375089406967,
+        "p90": 696.2500065565109
+      },
+      {
+        "section": "refused focus",
+        "label": "local, moves past the run",
+        "fixture": {
+          "name": "1000 × display: none, roving",
+          "groups": 1,
+          "items": 1002,
+          "buildMs": 1.9449999332427979,
+          "elements": 3015
+        },
+        "result": "moved",
+        "batch": 8,
+        "median": 1407.499998807907,
+        "p10": 1337.5000059604645,
+        "p90": 1664.3750071525574
+      },
+      {
+        "section": "refused focus",
+        "label": "local, moves past the run",
+        "fixture": {
+          "name": "1000 × display: none, skipped",
+          "groups": 1,
+          "items": 1002,
+          "buildMs": 1.4300000667572021,
+          "elements": 3015
+        },
+        "result": "moved",
+        "batch": 64,
+        "median": 256.4062513411045,
+        "p10": 248.90625104308128,
+        "p90": 290.4687486588955
+      }
+    ],
+    "skipped": []
+  }
+}

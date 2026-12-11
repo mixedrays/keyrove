@@ -1,6 +1,7 @@
 import {
   KEYROVE_ATTR_COLS,
   KEYROVE_ATTR_EXTEND,
+  KEYROVE_ATTR_FIELD_EDGES,
   KEYROVE_ATTR_FOCUS_KEY,
   KEYROVE_ATTR_ITEM,
   KEYROVE_ATTR_LOOP,
@@ -10,9 +11,11 @@ import {
   KEYROVE_ATTR_ROOT,
   KEYROVE_ATTR_ROVING_TABINDEX,
   KEYROVE_ATTR_SKIP,
+  KEYROVE_ATTR_TAB_NEXT,
+  KEYROVE_ATTR_TAB_PREV,
   KEYROVE_ATTR_TYPEAHEAD,
 } from './attributes.js';
-import { keyAttribute } from './keyAttribute.js';
+import { keyAttributes } from './keyAttributes.js';
 import type {
   ItemAttributeOptions,
   ItemAttributes,
@@ -26,6 +29,7 @@ const rootNames = {
   cols: KEYROVE_ATTR_COLS,
   loop: KEYROVE_ATTR_LOOP,
   extend: KEYROVE_ATTR_EXTEND,
+  fieldEdges: KEYROVE_ATTR_FIELD_EDGES,
   orientation: KEYROVE_ATTR_ORIENTATION,
   pageLength: KEYROVE_ATTR_PAGE_LENGTH,
 } satisfies Record<
@@ -39,6 +43,8 @@ const itemNames = {
   rovingTabindex: KEYROVE_ATTR_ROVING_TABINDEX,
   focusKey: KEYROVE_ATTR_FOCUS_KEY,
   typeahead: KEYROVE_ATTR_TYPEAHEAD,
+  tabNext: KEYROVE_ATTR_TAB_NEXT,
+  tabPrev: KEYROVE_ATTR_TAB_PREV,
 } satisfies Record<keyof ItemAttributeOptions, keyof ItemAttributes>;
 
 /**
@@ -55,12 +61,9 @@ export const rootAttributes = (
     if (value !== undefined) attributes[name] = String(value);
   }
 
-  for (const [intent, value] of Object.entries(options.keys ?? {})) {
-    if (value !== undefined) {
-      attributes[
-        keyAttribute(intent as keyof NonNullable<RootAttributeOptions['keys']>)
-      ] = value;
-    }
+  for (const [intent, name] of Object.entries(keyAttributes)) {
+    const value = options.keys?.[intent as keyof typeof keyAttributes];
+    if (value !== undefined) attributes[name] = value;
   }
 
   return attributes;

@@ -58,7 +58,8 @@ export type KeyRoveEvent = {
 
 /**
  * A move from the focused position. `next`/`prev` are ±1 in DOM order, across
- * row ends in a grid. The `Row` actions exist only in grids.
+ * row ends in a grid. The `Row` actions exist only in grids; `nextRow` shifts
+ * to the nearest navigable item if a last row below lacks the current column.
  */
 export type StrideAction =
   | 'home'
@@ -80,13 +81,17 @@ export type BoundaryAction = 'exit' | 'enter';
 
 /**
  * Everything a keypress can resolve to. `focus` reaches an element by its own
- * `data-keyrove-focus-key`, from anywhere under the listener.
+ * `data-keyrove-focus-key`, from anywhere under the listener. `tabNext` and
+ * `tabPrev` send Tab and Shift+Tab where the focused element's
+ * `data-keyrove-tab-next` or `data-keyrove-tab-prev` says.
  */
-export type MoveAction = StrideAction | BoundaryAction | 'focus';
+export type MoveAction =
+  StrideAction | BoundaryAction | 'focus' | 'tabNext' | 'tabPrev';
 
 /**
  * `from` is null when the group was entered from outside; `to` is null for a
- * consumed no-op: nowhere to go, or the target is already focused.
+ * consumed no-op: nowhere to go, no target takes focus, or the target is
+ * already focused.
  */
 export type ActionResult<Action extends string> = {
   action: Action;
@@ -143,6 +148,13 @@ export type GroupOptions = {
    */
   extend?: boolean;
   /**
+   * Whether a bare arrow leaves a text field at the caret's edge: ← and → when
+   * nothing is selected and the caret is at the end they point to, ↑ and ↓
+   * always from a single-line input. A move landing on a text field puts its
+   * caret at the end the move pointed to.
+   */
+  fieldEdges?: boolean;
+  /**
    * `{ next: 'ArrowDown, KeyJ', exit: 'Escape' }`. A move left out keeps its
    * attribute, then its default. `'none'` frees the default key.
    */
@@ -152,6 +164,14 @@ export type GroupOptions = {
    * reach. Replaces the focus-key attribute scan.
    */
   focusKeys?: Record<string, string | Element>;
+  /**
+   * Where Tab goes from the focused element: an element, a selector resolved
+   * in its document or shadow root, or `null` to leave Tab to the browser.
+   * Replaces the tab-next attribute read.
+   */
+  tabNext?: (focused: Element) => Element | string | null;
+  /** Where Shift+Tab goes, as {@link GroupOptions.tabNext} does for Tab. */
+  tabPrev?: (focused: Element) => Element | string | null;
   /** Which items a move passes over. Defaults to the skip attribute. */
   skip?: string | IsSkipped;
   /**
@@ -191,7 +211,13 @@ export type RovingTabindexOptions = Pick<
 /** Group settings that can be written as attributes on a root. */
 export type RootAttributeOptions = Pick<
   GroupOptions,
-  'cols' | 'loop' | 'orientation' | 'pageLength' | 'extend' | 'keys'
+  | 'cols'
+  | 'loop'
+  | 'orientation'
+  | 'pageLength'
+  | 'extend'
+  | 'fieldEdges'
+  | 'keys'
 >;
 
 /** Settings on one item, rather than on the whole group. */
@@ -201,6 +227,10 @@ export type ItemAttributeOptions = {
   rovingTabindex?: boolean;
   focusKey?: KeyCombo;
   typeahead?: string;
+  /** A selector: where Tab goes from this element. */
+  tabNext?: string;
+  /** A selector: where Shift+Tab goes from this element. */
+  tabPrev?: string;
 };
 
 /** The attribute spelling of a camel-cased action. */
@@ -219,6 +249,7 @@ export type RootAttributes = {
   'data-keyrove-orientation'?: string;
   'data-keyrove-page-length'?: string;
   'data-keyrove-extend'?: string;
+  'data-keyrove-field-edges'?: string;
 } & Partial<Record<KeyAttributeName, string>>;
 
 /** A spreadable item marker and the settings supplied to its builder. */
@@ -229,6 +260,8 @@ export type ItemAttributes = {
   'data-keyrove-roving-tabindex'?: string;
   'data-keyrove-focus-key'?: string;
   'data-keyrove-typeahead'?: string;
+  'data-keyrove-tab-next'?: string;
+  'data-keyrove-tab-prev'?: string;
 };
 
 export type GroupConfig = {
@@ -238,6 +271,7 @@ export type GroupConfig = {
   rtl: () => boolean;
   pageLength: number;
   extend: boolean;
+  fieldEdges: boolean;
 };
 
 /**
@@ -339,12 +373,9 @@ export type Layout = {
   loop: boolean;
 };
 
-// `enters`: whether the move acts with nothing focused in the group. A
-// property of the move, not of the key.
 export type Binding =
-  | { combo: string; intent: StrideAction; enters: boolean }
-  | { combo: string; intent: BoundaryAction; enters: false }
-  | { combo: string; intent: 'focus'; enters: true; target: Element };
+  | { combo: string; intent: StrideAction | BoundaryAction }
+  | { combo: string; intent: 'focus'; target: Element };
 
 // Nullish where the move keeps its default key; `none` where it has no key.
 export type ExplicitBinding = (
@@ -446,6 +477,14 @@ export type GroupReader = {
   /** `null` for `reach` (the listener's element) itself, or anything outside it. */
   around: (element: Element, reach: Element) => Group | null;
   inside: (item: Element) => Group | null;
+  /**
+   * Lands on `to` wherever it is. A roving item takes the stop of the group
+   * above it, else of the listener's element.
+   */
+  land<Action extends string, Fields extends object = object>(
+    move: MoveArgs<Action, Fields>,
+    listener: EventTarget | null | undefined,
+  ): ActionResult<Action> & Fields;
 };
 
 export type MoveArgs<Action extends string, Fields extends object = object> = {
@@ -458,6 +497,8 @@ export type MoveArgs<Action extends string, Fields extends object = object> = {
   retarget?: (
     isNavigable: (item: Element) => boolean,
   ) => Element | null | undefined;
+  /** Where to collapse the caret of a text field `to`, once it holds focus. */
+  caret?: 'start' | 'end';
   /** Added to the result, such as `keyRove`'s `extend`. */
   fields?: Fields;
   onMove?: (

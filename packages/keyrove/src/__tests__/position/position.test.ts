@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { walkTargets } from '../../position';
+import { walkStride, walkTargets } from '../../position';
 import type { Layout, ResolveTargetArgs } from '../../types';
 import { buildElements, idOf, isNavigable } from './testUtils';
 
@@ -39,21 +39,36 @@ const resolve = (args: ResolveArgs) =>
 
 describe('resolveTarget', () => {
   describe('entry', () => {
-    it('enters at the first element from nothing focused', () => {
-      expect(idOf(resolve({ intent: 'next', fromIndex: -1 }))).toBe('e0');
-      expect(idOf(resolve({ intent: 'prev', fromIndex: -1 }))).toBe('e0');
+    it.each([LIST, LOOP])(
+      'enters at the first element going forward, the last going back',
+      (layout) => {
+        expect(idOf(resolve({ intent: 'next', fromIndex: -1, layout }))).toBe(
+          'e0',
+        );
+        expect(idOf(resolve({ intent: 'prev', fromIndex: -1, layout }))).toBe(
+          'e3',
+        );
+      },
+    );
+
+    it.each([
+      ['home', 'e0'],
+      ['pageDown', 'e0'],
+      ['end', 'e3'],
+      ['pageUp', 'e3'],
+    ] as const)('enters on %s at %s', (intent, id) => {
+      expect(idOf(resolve({ intent, fromIndex: -1 }))).toBe(id);
     });
 
-    it('enters at the first (next) or last (prev) element when looping', () => {
-      const layout = LOOP;
+    it.each(['homeRow', 'endRow'] as const)(
+      'does not enter on %s, with no row to go by',
+      (intent) => {
+        const layout = GRID;
+        const elements = buildElements(9);
 
-      expect(idOf(resolve({ intent: 'next', fromIndex: -1, layout }))).toBe(
-        'e0',
-      );
-      expect(idOf(resolve({ intent: 'prev', fromIndex: -1, layout }))).toBe(
-        'e3',
-      );
-    });
+        expect(resolve({ intent, fromIndex: -1, elements, layout })).toBeNull();
+      },
+    );
 
     it('enters past skipped elements', () => {
       const elements = buildElements(4, [0]);
@@ -63,13 +78,16 @@ describe('resolveTarget', () => {
       );
     });
 
-    it('enters a grid at its first cell, whatever the move', () => {
-      const elements = buildElements(9);
+    it('enters a grid at its first cell going forward, the last going back', () => {
+      const elements = buildElements(8, [7]);
       const layout = GRID;
 
       expect(
-        idOf(resolve({ intent: 'prevRow', fromIndex: -1, elements, layout })),
+        idOf(resolve({ intent: 'nextRow', fromIndex: -1, elements, layout })),
       ).toBe('e0');
+      expect(
+        idOf(resolve({ intent: 'prevRow', fromIndex: -1, elements, layout })),
+      ).toBe('e6');
     });
 
     it('returns undefined for an empty group', () => {
@@ -160,8 +178,8 @@ describe('resolveTarget', () => {
     });
 
     it('holds at the ends rather than wrapping', () => {
-      expect(idOf(resolve({ intent: 'next', fromIndex: 3 }))).toBe('e3');
-      expect(idOf(resolve({ intent: 'prev', fromIndex: 0 }))).toBe('e0');
+      expect(resolve({ intent: 'next', fromIndex: 3 })).toBeNull();
+      expect(resolve({ intent: 'prev', fromIndex: 0 })).toBeNull();
     });
 
     it('wraps around the ends when looping', () => {
@@ -260,6 +278,60 @@ describe('resolveTarget', () => {
     });
   });
 
+  describe('a short last row', () => {
+    // 3 columns over 10 elements: e0 e1 e2 / e3 e4 e5 / e6 e7 e8 / e9
+    const nextRow = (fromIndex: number, elements = buildElements(10)) =>
+      resolve({ intent: 'nextRow', fromIndex, elements, layout: GRID });
+
+    it.each([7, 8])(
+      'moves from e%s, whose column the last row lacks, to the last row',
+      (fromIndex) => {
+        expect(idOf(nextRow(fromIndex))).toBe('e9');
+      },
+    );
+
+    it('passes skipped cells in the column before trying the last row', () => {
+      expect(idOf(nextRow(4, buildElements(10, [7])))).toBe('e9');
+    });
+
+    it('reaches the last row from higher up when the rest of the column is skipped', () => {
+      expect(idOf(nextRow(2, buildElements(10, [5, 8])))).toBe('e9');
+    });
+
+    it('tries the last row from its end, past skipped cells', () => {
+      expect(idOf(nextRow(8, buildElements(11, [10])))).toBe('e9');
+    });
+
+    it('returns null when the whole last row is skipped', () => {
+      expect(nextRow(8, buildElements(11, [9, 10]))).toBeNull();
+    });
+
+    it('keeps the column when the last row has it', () => {
+      expect(idOf(nextRow(7, buildElements(11)))).toBe('e10');
+    });
+
+    it('returns null rather than changing column when the cell below is skipped', () => {
+      expect(nextRow(7, buildElements(11, [10]))).toBeNull();
+    });
+
+    it.each([9, 10])('returns null from e%s in the last row', (fromIndex) => {
+      expect(nextRow(fromIndex, buildElements(11))).toBeNull();
+    });
+
+    it('moves up from the last row in the same column', () => {
+      expect(
+        idOf(
+          resolve({
+            intent: 'prevRow',
+            fromIndex: 10,
+            elements: buildElements(11),
+            layout: GRID,
+          }),
+        ),
+      ).toBe('e7');
+    });
+  });
+
   describe('page moves', () => {
     it('moves a full page', () => {
       const elements = buildElements(10);
@@ -289,6 +361,22 @@ describe('resolveTarget', () => {
           }),
         ),
       ).toBe('e7');
+    });
+
+    it('keeps the column in a grid past a skipped cell it would have landed on', () => {
+      const page = (intent: 'pageUp' | 'pageDown', fromIndex: number) =>
+        idOf(
+          resolve({
+            intent,
+            fromIndex,
+            elements: buildElements(12, [4, 7]),
+            layout: GRID,
+            pageLength: 2,
+          }),
+        );
+
+      expect(page('pageDown', 1)).toBe('e10');
+      expect(page('pageUp', 10)).toBe('e1');
     });
 
     it('clamps to the last element when it overshoots the end', () => {
@@ -366,7 +454,6 @@ describe('walkTargets', () => {
   };
 
   it.each<[string, ResolveArgs]>([
-    ['next, clamping', { intent: 'next', fromIndex: 10 }],
     ['next, looping', { intent: 'next', fromIndex: 10, layout: LOOP }],
     ['pageDown', { intent: 'pageDown', fromIndex: 10, pageLength: 5 }],
     ['end', { intent: 'end', fromIndex: 10 }],
@@ -384,7 +471,7 @@ describe('walkTargets', () => {
   });
 
   it('hands out, one by one, what resolving again past each one would', () => {
-    const elements = buildElements(12, [2, 7]);
+    const elements = buildElements(11, [2, 7]);
     const layouts = { LIST, LOOP, GRID };
     const intents = [
       'next',
@@ -436,5 +523,21 @@ describe('walkTargets', () => {
         }
       }
     }
+  });
+});
+
+describe('walkStride', () => {
+  it('lands on the destination, then resumes past it with a stricter test', () => {
+    const elements = buildElements(4, [2]);
+    const { to, retarget } = walkStride(
+      { intent: 'next', elements, fromIndex: 0 },
+      { layout: LIST, pageLength: 10 },
+      isNavigable,
+    );
+
+    expect(idOf(to)).toBe('e1');
+    expect(
+      idOf(retarget((item) => isNavigable(item) && item !== elements[1])),
+    ).toBe('e3');
   });
 });

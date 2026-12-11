@@ -596,6 +596,27 @@ describe('a move past a target that refuses focus', () => {
     ]);
   });
 
+  it('leaves the entry to a chained handler when no item takes focus', async () => {
+    mount(`
+      <div id="list" tabindex="0">
+        ${item('a', 'hidden')}${item('b', 'inert')}
+      </div>
+    `);
+    const chained = vi.fn();
+    const prevented: boolean[] = [];
+    byId('list').addEventListener('keydown', (e) => {
+      if (!keyRove(e)) chained(e.code);
+      prevented.push(e.defaultPrevented);
+    });
+    byId('list').focus();
+
+    await press('{ArrowDown}');
+
+    expect(activeId()).toBe('list');
+    expect(chained).toHaveBeenCalledWith('ArrowDown');
+    expect(prevented).toEqual([false]);
+  });
+
   it('lands typeahead on the next match', async () => {
     mount(`
       <div id="list">

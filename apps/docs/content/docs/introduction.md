@@ -2,7 +2,8 @@
 # Live page: https://keyrove.pages.dev/docs/introduction
 title: Introduction
 description: Add keyboard navigation to lists, grids and trees with one keydown handler, then choose keys and options while native Tab behavior keeps working.
-keywords: [keyboard navigation, getting started, focus management, tab order]
+keywords:
+  [keyboard navigation, getting started, focus management, tab order, stateless]
 titleTag: Introduction to keyboard navigation — keyrove
 group: Guide
 order: 1
@@ -50,8 +51,18 @@ with [attributes, options, or both](#where-a-group-is-described).
    focuses it. It calls `preventDefault()` for handled keys, so navigation does
    not also scroll the page. Unhandled keys keep their browser defaults.
 
-The handler reads the current DOM and settings on every keypress. Changing
-items or adding a column count requires no navigation instance to update.
+## Nothing to keep in sync
+
+`keyRove` is stateless: it keeps nothing between keypresses. On each keypress
+it reads the items and settings from the current DOM and the options you pass.
+Add or remove items, change an attribute or resize a responsive grid, and the
+next keypress follows the change, with no navigation instance to create, update
+or destroy.
+
+Some helpers keep what their job needs. The handler from `createTypeahead`
+keeps the typed characters until a pause, and
+[roving tabindex](/docs/examples/roving-tabindex) writes `tabindex` to the
+items.
 
 ## What it handles
 

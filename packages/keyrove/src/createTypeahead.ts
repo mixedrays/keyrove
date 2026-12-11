@@ -2,8 +2,9 @@
 // `Date.now()` per press instead of a timer leaves nothing to clean up.
 
 import { KEYROVE_ATTR_TYPEAHEAD } from './attributes.js';
-import { readGroups, walkOn } from './group.js';
-import { hasCommandModifier, isEditablePress } from './utils.js';
+import { readGroups } from './group.js';
+import { walkOn } from './position.js';
+import { editableField, hasCommandModifier } from './utils.js';
 import type {
   KeyRoveEvent,
   TypeaheadOptions,
@@ -39,15 +40,9 @@ const foldMarks = (text: string) =>
  * wrapping, and repeating it cycles through those matches rather than growing
  * the buffer.
  *
- * The group settings (`items`, `root`, `skip`, `rovingTabindex`) are the same
- * as `keyRove`'s, so one object can configure both handlers.
- * @param options.label - The text an item is matched by.
- * @param options.resetMs - Buffer lifetime between keystrokes. Default 500.
- * @param options.matchMode - Whether repeated characters extend the prefix
- * (`'prefix'`) or cycle through its matches (`'cycle'`). Default `'prefix'`.
- * @param options.foldDiacritics - Whether accents and other combining marks
- * are ignored on both sides, so "e" matches "Émilie". Default `true`.
- * @param options.onMove - Fired after focus moved — only when it actually did.
+ * @param options - See {@link TypeaheadOptions}. The group settings (`items`,
+ * `root`, `skip`, `rovingTabindex`) are `keyRove`'s, so one object can
+ * configure both handlers.
  * @returns A handler with the `keyRove` contract: `null` when the key was
  * left untouched; `{ action: 'typeahead', from, to }` when it was consumed,
  * with `to: null` when the match is the item already focused or a space typed
@@ -75,7 +70,7 @@ export const createTypeahead = ({
     // Printable keys have a one-character `key`; "ArrowDown", "F6" don't.
     if (e.key?.length !== 1 || hasCommandModifier(e)) return null;
 
-    if (isEditablePress(e)) return null;
+    if (editableField(e)) return null;
 
     const group = groups.at(e.target as Element | null, e.currentTarget);
 

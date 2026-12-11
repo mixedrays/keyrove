@@ -81,15 +81,26 @@ describe('keyRove', () => {
       expect(activeId()).toBe('1');
     });
 
-    it('does not move below when the last row is partially filled', () => {
-      // 5 items, 3 columns -> rows: [0 1 2], [3 4]
+    it('moves to the last item when the last row is short', () => {
       renderGrid(5, 3);
       document.getElementById('2')!.focus();
 
       pressKey('ArrowDown');
 
-      // index 2 + 3 = 5 is out of bounds (column 2 has no second row) -> stays
-      expect(activeId()).toBe('2');
+      expect(activeId()).toBe('4');
+    });
+
+    it('consumes ArrowDown without moving when the whole short last row is skipped', () => {
+      const items = Array.from({ length: 11 }, (_, i) =>
+        createItem(`${i}`, { skip: i >= 9 }),
+      );
+      renderList(items, { containerAttrs: { [KEYROVE_ATTR_COLS]: '3' } });
+      document.getElementById('8')!.focus();
+
+      const event = pressKey('ArrowDown');
+
+      expect(event.defaultPrevented).toBe(true);
+      expect(activeId()).toBe('8');
     });
 
     it('steps over skipped cells while staying in the same column', () => {
@@ -194,6 +205,17 @@ describe('keyRove', () => {
 
       // directional keys are a way *into* a group — grids included
       expect(activeId()).toBe('0');
+      expect(event.defaultPrevented).toBe(true);
+    });
+
+    it('enters the grid at the last cell on ArrowUp', () => {
+      const container = renderGrid(8, 3);
+      container.setAttribute('tabindex', '0');
+      container.focus();
+
+      const event = pressKey('ArrowUp', container);
+
+      expect(activeId()).toBe('7');
       expect(event.defaultPrevented).toBe(true);
     });
 

@@ -26,9 +26,8 @@ import type { RoveResult } from './testUtils';
 
 afterEach(resetTestState);
 
-// Every stride with the constant that rebinds it. keyRove derives the
-// attribute name from the move instead of listing it, so this pins the two
-// spellings together; `satisfies` fails here when a move is added without one.
+// Every stride with the constant that rebinds it; `satisfies` fails here when
+// a move is added without one.
 const KEY_ATTRIBUTES = {
   next: KEYROVE_ATTR_NEXT_KEY,
   prev: KEYROVE_ATTR_PREV_KEY,

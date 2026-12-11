@@ -4,14 +4,16 @@
 import {
   KEYROVE_ATTR_COLS,
   KEYROVE_ATTR_EXTEND,
+  KEYROVE_ATTR_FIELD_EDGES,
   KEYROVE_ATTR_FOCUS_KEY,
   KEYROVE_ATTR_LOOP,
   KEYROVE_ATTR_ORIENTATION,
   KEYROVE_ATTR_PAGE_LENGTH,
 } from './attributes.js';
 import { attributeSkip, isDisabled } from './group.js';
-import { keyAttribute } from './keyAttribute.js';
+import { keyAttributes } from './keyAttributes.js';
 import {
+  count,
   hasEnabledAttribute,
   isComboSet,
   parseAttributeInt,
@@ -53,14 +55,6 @@ export const isRtl = (root: Element): boolean => {
     typeof getComputedStyle !== 'undefined' &&
     getComputedStyle(box).direction === 'rtl'
   );
-};
-
-// Unusable counts fall through to the attribute: a group is never zero
-// columns wide, and a fractional stride would step between items.
-const count = (value: number | undefined): number | undefined => {
-  const whole = Math.floor(value ?? NaN);
-
-  return whole >= 1 ? whole : undefined;
 };
 
 const TRACK = /^\d*\.?\d+px$/;
@@ -165,32 +159,49 @@ const readExplicitBinding =
 
     if (isComboSet(option)) return option;
 
-    const attribute = readAttribute(root, keyAttribute(intent));
+    const attribute = readAttribute(root, keyAttributes[intent]);
 
     return isComboSet(attribute) ? attribute : undefined;
   };
 
+// Any other code would need escaping in a selector, so it scans every key.
+const SELECTOR_SAFE = /^\w+$/;
+
+const scanFocusKeys = (scope: Element, code: string) =>
+  scope.querySelectorAll(
+    SELECTOR_SAFE.test(code)
+      ? `[${KEYROVE_ATTR_FOCUS_KEY}*="${code}"]`
+      : `[${KEYROVE_ATTR_FOCUS_KEY}]`,
+  );
+
 /**
- * A `focusKeys` map replaces the attribute scan. Disabled targets and
- * selectors matching nothing drop out. The scan honours the skip attribute;
- * an element a map names ignores the group's `skip`.
+ * Reads only keys whose combo names `code`; they may still not match. A
+ * `focusKeys` map replaces the attribute scan, which alone honours the skip
+ * attribute. Disabled targets and selectors matching nothing drop out.
  */
 export const readFocusKeys = (
   scope: Element,
   { focusKeys }: GroupOptions,
+  code: string,
 ): FocusKey[] => {
+  if (!code) return [];
+
   const declared: { combo: string; target: Element | null }[] = focusKeys
-    ? Object.entries(focusKeys).map(([combo, target]) => ({
-        combo,
-        target:
-          typeof target === 'string' ? scope.querySelector(target) : target,
-      }))
-    : Array.from(scope.querySelectorAll(`[${KEYROVE_ATTR_FOCUS_KEY}]`))
-        .filter((target) => !attributeSkip(target))
+    ? Object.entries(focusKeys)
+        .filter(([combo]) => combo.includes(code))
+        .map(([combo, target]) => ({
+          combo,
+          target:
+            typeof target === 'string' ? scope.querySelector(target) : target,
+        }))
+    : Array.from(scanFocusKeys(scope, code))
         .map((target) => ({
           combo: target.getAttribute(KEYROVE_ATTR_FOCUS_KEY) ?? '',
           target,
-        }));
+        }))
+        .filter(
+          ({ combo, target }) => combo.includes(code) && !attributeSkip(target),
+        );
 
   return declared.filter(
     (key): key is FocusKey => !!key.target && !isDisabled(key.target),
@@ -217,5 +228,8 @@ export const readConfig = (
       parseAttributeInt(group.root, KEYROVE_ATTR_PAGE_LENGTH, 10),
     extend:
       options.extend ?? hasEnabledAttribute(group.root, KEYROVE_ATTR_EXTEND),
+    fieldEdges:
+      options.fieldEdges ??
+      hasEnabledAttribute(group.root, KEYROVE_ATTR_FIELD_EDGES),
   };
 };

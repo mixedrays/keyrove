@@ -233,6 +233,15 @@
     @apply ml-auto w-44 max-w-full rounded-md border border-(--demo-chip-edge) bg-(--demo-bg) px-2 py-1 text-sm text-(--demo-text) outline-transparent outline-offset-2 focus:outline-2 focus:outline-(--demo-accent);
   }
 
+  .demo-panel-preview :where(input[type='search']) {
+    @apply w-36 max-w-full rounded-md border border-(--demo-chip-edge) bg-(--demo-bg) px-2 py-1 text-sm text-(--demo-text) outline-transparent outline-offset-2 placeholder:text-(--demo-muted) focus:outline-2 focus:outline-(--demo-accent);
+  }
+
+  /* A field item takes the ring: the accent fill would hide its caret. */
+  .demo-panel-preview :where(input[data-keyrove-item]):focus {
+    @apply bg-(--demo-bg) text-(--demo-text);
+  }
+
   .demo-panel-preview :where(input[type='range']) {
     @apply ml-auto w-44 max-w-full accent-(--demo-accent);
   }
@@ -370,6 +379,49 @@
 
   .demo-panel[data-demo='rearrange'] .demo-panel-preview [data-keyrove-item] {
     @apply w-full;
+  }
+
+  .demo-panel[data-demo='tab-dialog'] .demo-panel-preview button {
+    @apply cursor-pointer rounded-lg border border-(--demo-chip-edge) px-3 py-1.5 text-sm text-(--demo-text) outline-transparent outline-offset-2 transition-colors duration-120 hover:bg-(--demo-hover) focus:outline-2 focus:outline-(--demo-accent);
+  }
+
+  .demo-panel[data-demo='tab-dialog']
+    .demo-panel-preview
+    .demo-surface
+    > button {
+    @apply justify-self-start;
+  }
+
+  .demo-panel[data-demo='tab-dialog']
+    .demo-panel-preview
+    form
+    button:not([type='button']) {
+    @apply border-(--demo-accent) bg-(--demo-accent) text-(--demo-on-accent) hover:bg-(--demo-accent);
+  }
+
+  /* Preflight's margin reset would pin the modal to the corner. */
+  .demo-panel[data-demo='tab-dialog'] .demo-panel-preview dialog {
+    @apply m-auto w-80 max-w-[calc(100vw-2rem)] rounded-[1.125rem] border border-(--demo-edge) bg-(--demo-bg) p-5 text-(--demo-text) shadow-xl;
+  }
+
+  .demo-panel[data-demo='tab-dialog'] .demo-panel-preview dialog::backdrop {
+    @apply bg-black/40;
+  }
+
+  .demo-panel[data-demo='tab-dialog'] .demo-panel-preview dialog > p {
+    @apply mb-4 font-semibold;
+  }
+
+  .demo-panel[data-demo='tab-dialog'] .demo-panel-preview form {
+    @apply flex flex-wrap justify-end gap-2;
+  }
+
+  .demo-panel[data-demo='tab-dialog'] .demo-panel-preview label {
+    @apply mb-2 flex w-full items-center gap-3 text-sm;
+  }
+
+  .demo-panel[data-demo='tab-dialog'] .demo-panel-preview input[type='text'] {
+    @apply w-auto flex-1;
   }
 
   /* A row without a caret keeps its room, so names at one depth line up. */

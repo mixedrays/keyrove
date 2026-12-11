@@ -252,6 +252,36 @@ describe('matchesCombo', () => {
       false,
     );
   });
+
+  describe('with userAgentData', () => {
+    const mockUserAgentData = (platform: string) =>
+      Object.defineProperty(navigator, 'userAgentData', {
+        value: { platform },
+        configurable: true,
+      });
+
+    afterEach(() => {
+      delete (navigator as { userAgentData?: unknown }).userAgentData;
+    });
+
+    it('reads the platform from it first', () => {
+      mockPlatform('Win32');
+      mockUserAgentData('macOS');
+
+      expect(
+        matchesCombo(keyEvent('KeyK', { metaKey: true }), 'mod+KeyK'),
+      ).toBe(true);
+    });
+
+    it('falls back to navigator.platform where it names none', () => {
+      mockPlatform('MacIntel');
+      mockUserAgentData('');
+
+      expect(
+        matchesCombo(keyEvent('KeyK', { metaKey: true }), 'mod+KeyK'),
+      ).toBe(true);
+    });
+  });
 });
 
 describe('hasCommandModifier', () => {

@@ -200,6 +200,23 @@ describe('rove', () => {
       }
     });
 
+    it('lands a next-row move on a short last row exactly as the key does', () => {
+      const ids = Array.from({ length: 11 }, (_, i) => `c${i}`);
+      const { byKey, byRove } = twin(
+        ids.map((id) => item(id)),
+        { [KEYROVE_ATTR_COLS]: '3' },
+      );
+
+      const moved = byRove('c8', 'nextRow');
+
+      expect(moved.result).toEqual({
+        action: 'nextRow',
+        from: 'c8',
+        to: 'c10',
+      });
+      expect(moved).toEqual(byKey('c8', ['ArrowDown']));
+    });
+
     it('walks every move past items that refuse focus exactly as the key does', () => {
       const ids = ['a', 'b', 'c', 'd', 'e', 'f'];
       const children = ids.map((id) => item(id));
@@ -224,6 +241,22 @@ describe('rove', () => {
           );
         }
       }
+    });
+
+    it('makes no move past the end of a list when the focused end is skipped', () => {
+      const root = group([
+        item('a', { skip: true }),
+        item('b'),
+        item('c', { skip: true }),
+      ]);
+
+      byId('c').focus();
+      expect(rove(root, 'next')?.to ?? null).toBeNull();
+      expect(activeId()).toBe('c');
+
+      byId('a').focus();
+      expect(rove(root, 'prev')?.to ?? null).toBeNull();
+      expect(activeId()).toBe('a');
     });
 
     it('carries the roving stop and reports the move', () => {

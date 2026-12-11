@@ -1,8 +1,12 @@
 import type { KeyCombo, KeyRoveEvent, ToggleTabIndexArgs } from './types.js';
 
+// `userAgentData` is Chromium's, and missing from the DOM types.
 const isMacLike = () =>
   typeof navigator !== 'undefined' &&
-  /mac|iphone|ipad|ipod/i.test(navigator.platform);
+  /mac|iphone|ipad|ipod/i.test(
+    (navigator as { userAgentData?: { platform: string } }).userAgentData
+      ?.platform || navigator.platform,
+  );
 
 const MODIFIERS = ['ctrl', 'alt', 'shift', 'meta'] as const;
 
@@ -27,7 +31,7 @@ const matchesEntry = (e: KeyRoveEvent, entry: string): boolean => {
   const code = parts.pop()?.trim();
   const declared = { ctrl: false, alt: false, shift: false, meta: false };
 
-  if (!code) return false;
+  if (!code || code !== e.code) return false;
 
   for (const part of parts) {
     const name = part.trim().toLowerCase();
@@ -44,7 +48,6 @@ const matchesEntry = (e: KeyRoveEvent, entry: string): boolean => {
   }
 
   return (
-    e.code === code &&
     !!e.ctrlKey === declared.ctrl &&
     !!e.altKey === declared.alt &&
     !!e.shiftKey === declared.shift &&
@@ -72,6 +75,7 @@ const matchesEntry = (e: KeyRoveEvent, entry: string): boolean => {
  * unknown modifier, matches nothing and does not stop the others matching.
  */
 export const matchesCombo = (e: KeyRoveEvent, combo: KeyCombo): boolean =>
+  combo.includes(e.code) &&
   combo.split(',').some((entry) => matchesEntry(e, entry));
 
 /** An empty, blank or comma-only value is unset. */
@@ -100,35 +104,48 @@ const INERT_INPUT_TYPES = new Set([
   'submit',
 ]);
 
-const isEditableTarget = (target: EventTarget | null) => {
+const editableAt = (target: EventTarget | null): Element | null => {
   const editable = (target as Element | null)?.closest?.(EDITABLE_SELECTOR);
 
-  if (!editable) return false;
+  if (!editable) return null;
 
   if (editable.tagName === 'INPUT') {
-    return !INERT_INPUT_TYPES.has((editable as HTMLInputElement).type);
+    return INERT_INPUT_TYPES.has((editable as HTMLInputElement).type)
+      ? null
+      : editable;
   }
 
-  return editable.getAttribute('contenteditable')?.toLowerCase() !== 'false';
+  return editable.getAttribute('contenteditable')?.toLowerCase() === 'false'
+    ? null
+    : editable;
 };
 
 // Outside a shadow root `target` is the host; the path starts inside. React's
 // synthetic events lack a path. A path read after dispatch is empty.
-const originOf = (e: KeyRoveEvent): EventTarget | null =>
+export const originOf = (e: KeyRoveEvent): EventTarget | null =>
   e.composedPath?.()[0] ?? e.nativeEvent?.composedPath?.()[0] ?? e.target;
 
 /**
- * Checks both the origin and `target`: `closest` stops at a shadow root, so
- * neither alone covers a field in a shadow tree and a shadow tree inside a
- * light-DOM `contenteditable`.
+ * The field a press began in. Checks both the origin and `target`: `closest`
+ * stops at a shadow root, so neither alone covers a field in a shadow tree and
+ * a shadow tree inside a light-DOM `contenteditable`.
  */
-export const isEditablePress = (e: KeyRoveEvent): boolean => {
-  if (isEditableTarget(e.target)) return true;
+export const editableField = (e: KeyRoveEvent): Element | null => {
+  const field = editableAt(e.target);
+
+  if (field) return field;
 
   const origin = originOf(e);
 
-  return origin !== e.target && isEditableTarget(origin);
+  return origin === e.target ? null : editableAt(origin);
 };
+
+type TextField = HTMLInputElement | HTMLTextAreaElement;
+
+// `null` on an input with no caret API, like `email` or `number`, and absent
+// on a `select` or editable content.
+export const hasCaret = (element: Element): element is TextField =>
+  typeof (element as TextField).selectionStart === 'number';
 
 /**
  * Sets `tabindex` to `0` / `-1` on `root`.
@@ -153,16 +170,22 @@ export const readAttribute = (
   attribute: string,
 ): string | null => element.getAttribute?.(attribute) ?? null;
 
-/** Falls back below 1: a negative page length would flip a jump. */
+/**
+ * `undefined` below 1: a group is never zero columns wide, a negative page
+ * length would flip a jump, and a fractional stride would step between items.
+ */
+export const count = (value: number | undefined): number | undefined => {
+  const whole = Math.floor(value ?? NaN);
+
+  return whole >= 1 ? whole : undefined;
+};
+
 export const parseAttributeInt = (
   element: Element,
   attribute: string,
   fallback: number,
-): number => {
-  const value = parseInt(readAttribute(element, attribute) ?? '');
-
-  return value >= 1 ? value : fallback;
-};
+): number =>
+  count(parseInt(readAttribute(element, attribute) ?? '')) ?? fallback;
 
 /** A bare attribute is enabled; only "false" disables it. */
 export const hasEnabledAttribute = (element: Element, attribute: string) => {

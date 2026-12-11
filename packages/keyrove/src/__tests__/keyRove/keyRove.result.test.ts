@@ -358,6 +358,134 @@ describe('keyRove', () => {
         extend: false,
       });
     });
+
+    describe('entered from a focused root', () => {
+      // DOM focus stays on the root, as in an APG listbox with
+      // `aria-activedescendant`, and the app's own handler is chained after.
+      const renderListbox = (
+        items: HTMLElement[],
+        { containerAttrs = {}, options }: RenderOptions = {},
+      ) => {
+        const root = document.createElement('div');
+        root.setAttribute('tabindex', '0');
+        root.setAttribute('role', 'listbox');
+        Object.entries(containerAttrs).forEach(([key, value]) =>
+          root.setAttribute(key, value),
+        );
+        root.append(...items);
+        document.body.appendChild(root);
+        const results: RoveResult[] = [];
+        const chained = vi.fn();
+        root.addEventListener('keydown', (e) => {
+          const result = keyRove(e, options);
+          results.push(result);
+          if (!result) chained(e.code);
+        });
+        root.focus();
+
+        return { root, results, chained };
+      };
+
+      const ACTIVE = { 'aria-activedescendant': 'a' };
+      const CASES: Record<string, RenderOptions> = {
+        'with aria-activedescendant': { containerAttrs: ACTIVE },
+        'without aria-activedescendant': {},
+        'in a looping list': {
+          containerAttrs: { ...ACTIVE, 'data-keyrove-loop': '' },
+        },
+        'with the rovingTabindex option': {
+          containerAttrs: ACTIVE,
+          options: { rovingTabindex: true },
+        },
+      };
+
+      for (const [name, render] of Object.entries(CASES)) {
+        it(`leaves ↓ and ↑ untouched when no item takes focus: ${name}`, () => {
+          const onMove = vi.fn();
+          const { root, results, chained } = renderListbox(
+            [bareItem('a'), bareItem('b')],
+            { ...render, options: { ...render.options, onMove } },
+          );
+
+          const down = pressKey('ArrowDown');
+          const up = pressKey('ArrowUp');
+
+          expect(document.activeElement).toBe(root);
+          expect(results).toEqual([null, null]);
+          expect(down.defaultPrevented).toBe(false);
+          expect(up.defaultPrevented).toBe(false);
+          expect(chained.mock.calls).toEqual([['ArrowDown'], ['ArrowUp']]);
+          expect(onMove).not.toHaveBeenCalled();
+        });
+      }
+
+      it('leaves ↓ untouched over bare roving items, writing no stop', () => {
+        const items = ['a', 'b'].map((id) => {
+          const item = bareItem(id);
+          item.setAttribute(KEYROVE_ATTR_ROVING_TABINDEX, 'true');
+
+          return item;
+        });
+        const { results } = renderListbox(items);
+
+        const event = pressKey('ArrowDown');
+
+        expect(results).toEqual([null]);
+        expect(event.defaultPrevented).toBe(false);
+        expect(items.map((item) => item.getAttribute('tabindex'))).toEqual([
+          null,
+          null,
+        ]);
+      });
+
+      it('leaves row and column moves untouched in a grid of bare cells', () => {
+        const { root, results } = renderListbox(
+          ['a', 'b', 'c', 'd'].map(bareItem),
+          { containerAttrs: { 'data-keyrove-cols': '2' } },
+        );
+
+        const down = pressKey('ArrowDown');
+        const right = pressKey('ArrowRight');
+
+        expect(document.activeElement).toBe(root);
+        expect(results).toEqual([null, null]);
+        expect(down.defaultPrevented).toBe(false);
+        expect(right.defaultPrevented).toBe(false);
+      });
+
+      it('leaves ↓ untouched when every focusable item refuses focus', () => {
+        const items = ['a', 'b'].map((id) =>
+          createItem(id, { tabindex: '-1' }),
+        );
+        // Inert or hidden in a browser.
+        items.forEach((item) =>
+          vi.spyOn(item, 'focus').mockImplementation(() => {}),
+        );
+        const { results } = renderListbox(items);
+
+        const event = pressKey('ArrowDown');
+
+        expect(results).toEqual([null]);
+        expect(event.defaultPrevented).toBe(false);
+      });
+
+      it('still claims an entry that lands past a refusing item', () => {
+        const items = ['a', 'b'].map((id) =>
+          createItem(id, { tabindex: '-1' }),
+        );
+        vi.spyOn(items[0], 'focus').mockImplementation(() => {});
+        const { results, chained } = renderListbox(items);
+
+        const event = pressKey('ArrowDown');
+
+        expect(activeId()).toBe('b');
+        expect(results).toEqual([
+          { action: 'next', from: null, to: byId('b'), extend: false },
+        ]);
+        expect(event.defaultPrevented).toBe(true);
+        expect(chained).not.toHaveBeenCalled();
+      });
+    });
   });
 
   describe('an event already consumed', () => {
@@ -393,6 +521,22 @@ describe('keyRove', () => {
       expect(onMove).toHaveBeenCalledTimes(1);
       expect(results).toEqual([
         { action: 'next', from: byId('a'), to: byId('b'), extend: false },
+        null,
+      ]);
+    });
+
+    it('enters once when two ancestors call keyRove on the same press', () => {
+      const onMove = vi.fn();
+      const { inner, results } = renderNested(onMove);
+      inner.tabIndex = -1;
+      inner.focus();
+
+      pressKey('ArrowDown');
+
+      expect(activeId()).toBe('a');
+      expect(onMove).toHaveBeenCalledTimes(1);
+      expect(results).toEqual([
+        { action: 'next', from: null, to: byId('a'), extend: false },
         null,
       ]);
     });

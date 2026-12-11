@@ -244,6 +244,23 @@ describe('readGroups', () => {
         shadow.getElementById('b'),
       );
     });
+
+    it('finds a focused item that an items function reads from a shadow root inside the group', () => {
+      render(`
+        <div id="root">
+          <button id="a" data-keyrove-item></button>
+          <div id="host"></div>
+        </div>
+      `);
+      const shadow = byId('host').attachShadow({ mode: 'open' });
+      shadow.innerHTML = `<button id="b"></button>`;
+      const b = shadow.getElementById('b')!;
+      const groups = readGroups({ items: () => [byId('a'), b] });
+
+      b.focus();
+
+      expect(groups.of(byId('root')).focused).toBe(b);
+    });
   });
 
   describe('navigable items', () => {

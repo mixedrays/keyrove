@@ -2,24 +2,9 @@
 // binds, so `rove` skips the binding table.
 
 import { readConfig } from './config.js';
-import { readGroups, walkOn } from './group.js';
-import { walkTargets } from './position.js';
+import { NOT_EXTENDING, readGroups } from './group.js';
+import { walkStride } from './position.js';
 import type { KeyRoveOptions, MoveResult, StrideAction } from './types.js';
-
-// Entry with no position: forward moves from the start, backward from the
-// end. A row end has no row to go by.
-const ENTRY: Record<StrideAction, 'home' | 'end' | null> = {
-  home: 'home',
-  next: 'home',
-  nextRow: 'home',
-  pageDown: 'home',
-  end: 'end',
-  prev: 'end',
-  prevRow: 'end',
-  pageUp: 'end',
-  homeRow: null,
-  endRow: null,
-};
 
 /**
  * Makes a move in a group, as its key would, without a keypress.
@@ -64,22 +49,10 @@ export const rove = (
 
   const { items: elements, focused } = group;
   const from = focused ?? group.stop;
-  const intent = from ? action : ENTRY[action];
-
-  if (!intent) return null;
-
-  // An entry is `home` or `end`, which ignore the index.
-  const fromIndex = from ? elements.indexOf(from) : 0;
-  const { to: target, retarget } = walkOn(
-    (isNavigable) =>
-      walkTargets({
-        intent,
-        elements,
-        fromIndex,
-        layout: config.layout,
-        pageLength: config.pageLength,
-        isNavigable,
-      }),
+  const fromIndex = from ? elements.indexOf(from) : -1;
+  const { to: target, retarget } = walkStride(
+    { intent: action, elements, fromIndex },
+    config,
     group.isNavigable,
   );
 
@@ -90,7 +63,7 @@ export const rove = (
     from,
     to: target,
     retarget,
-    fields: { extend: false },
+    fields: NOT_EXTENDING,
     onMove: options.onMove,
   });
 };
