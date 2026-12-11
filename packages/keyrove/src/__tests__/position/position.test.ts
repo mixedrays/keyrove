@@ -39,21 +39,36 @@ const resolve = (args: ResolveArgs) =>
 
 describe('resolveTarget', () => {
   describe('entry', () => {
-    it('enters at the first element from nothing focused', () => {
-      expect(idOf(resolve({ intent: 'next', fromIndex: -1 }))).toBe('e0');
-      expect(idOf(resolve({ intent: 'prev', fromIndex: -1 }))).toBe('e0');
+    it.each([LIST, LOOP])(
+      'enters at the first element going forward, the last going back',
+      (layout) => {
+        expect(idOf(resolve({ intent: 'next', fromIndex: -1, layout }))).toBe(
+          'e0',
+        );
+        expect(idOf(resolve({ intent: 'prev', fromIndex: -1, layout }))).toBe(
+          'e3',
+        );
+      },
+    );
+
+    it.each([
+      ['home', 'e0'],
+      ['pageDown', 'e0'],
+      ['end', 'e3'],
+      ['pageUp', 'e3'],
+    ] as const)('enters on %s at %s', (intent, id) => {
+      expect(idOf(resolve({ intent, fromIndex: -1 }))).toBe(id);
     });
 
-    it('enters at the first (next) or last (prev) element when looping', () => {
-      const layout = LOOP;
+    it.each(['homeRow', 'endRow'] as const)(
+      'does not enter on %s, with no row to go by',
+      (intent) => {
+        const layout = GRID;
+        const elements = buildElements(9);
 
-      expect(idOf(resolve({ intent: 'next', fromIndex: -1, layout }))).toBe(
-        'e0',
-      );
-      expect(idOf(resolve({ intent: 'prev', fromIndex: -1, layout }))).toBe(
-        'e3',
-      );
-    });
+        expect(resolve({ intent, fromIndex: -1, elements, layout })).toBeNull();
+      },
+    );
 
     it('enters past skipped elements', () => {
       const elements = buildElements(4, [0]);
@@ -63,13 +78,16 @@ describe('resolveTarget', () => {
       );
     });
 
-    it('enters a grid at its first cell, whatever the move', () => {
-      const elements = buildElements(9);
+    it('enters a grid at its first cell going forward, the last going back', () => {
+      const elements = buildElements(8, [7]);
       const layout = GRID;
 
       expect(
-        idOf(resolve({ intent: 'prevRow', fromIndex: -1, elements, layout })),
+        idOf(resolve({ intent: 'nextRow', fromIndex: -1, elements, layout })),
       ).toBe('e0');
+      expect(
+        idOf(resolve({ intent: 'prevRow', fromIndex: -1, elements, layout })),
+      ).toBe('e6');
     });
 
     it('returns undefined for an empty group', () => {
@@ -160,8 +178,8 @@ describe('resolveTarget', () => {
     });
 
     it('holds at the ends rather than wrapping', () => {
-      expect(idOf(resolve({ intent: 'next', fromIndex: 3 }))).toBe('e3');
-      expect(idOf(resolve({ intent: 'prev', fromIndex: 0 }))).toBe('e0');
+      expect(resolve({ intent: 'next', fromIndex: 3 })).toBeNull();
+      expect(resolve({ intent: 'prev', fromIndex: 0 })).toBeNull();
     });
 
     it('wraps around the ends when looping', () => {
@@ -436,7 +454,6 @@ describe('walkTargets', () => {
   };
 
   it.each<[string, ResolveArgs]>([
-    ['next, clamping', { intent: 'next', fromIndex: 10 }],
     ['next, looping', { intent: 'next', fromIndex: 10, layout: LOOP }],
     ['pageDown', { intent: 'pageDown', fromIndex: 10, pageLength: 5 }],
     ['end', { intent: 'end', fromIndex: 10 }],

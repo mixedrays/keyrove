@@ -17,7 +17,7 @@ import type {
 const NOT_EXTENDING = { extend: false };
 
 // Home, End and page jumps move only within a group, never into one.
-const ENTERING = /^(next|prev)/;
+const ENTERING = new Set<StrideAction>(['next', 'prev', 'nextRow', 'prevRow']);
 
 const FORWARD = new Set<StrideAction>([
   'next',
@@ -138,7 +138,7 @@ export const keyRove = (
 
   const { intent } = binding;
 
-  if (!focused && !ENTERING.test(intent)) return null;
+  if (!focused && !ENTERING.has(intent)) return null;
 
   const fromIndex = focused ? elements.indexOf(focused) : -1;
   const { to: target, retarget } = walkStride(

@@ -112,7 +112,7 @@ An action through a group's item sequence: next or previous item, next or previo
 _Avoid_: Arrow action, step
 
 **Group entry**:
-A move into a group while none of its items holds focus. By keypress, only next and previous item or row actions and focus keys can make one.
+A move into a group while none of its items holds focus. By keypress, only next and previous item or row actions and focus keys can make one. A forward action enters at the first navigable item, a backward one at the last, whether or not the list loops.
 In keyrove, group entry is distinct from enter, the boundary action into a nested root.
 _Avoid_: Enter, focus-in
 

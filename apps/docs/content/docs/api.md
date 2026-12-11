@@ -241,10 +241,10 @@ on where focus is:
   At the end of a list or the edge of a grid there is nowhere to go, and the
   key is still consumed: a group owns its bound keys up to its own boundary.
 - **Nothing in the group focused.** Only the moves that can enter a group are
-  consumed: the four directional moves, which land on the first navigable item
-  that takes focus (the last, for prev on a looping list), and a
-  [focus key](#focus-keys), which lands on its element. A directional move that
-  finds no item to take focus is unhandled. <kbd class="kbd">Home</kbd>, <kbd class="kbd">End</kbd>, the row ends and the page moves act only
+  consumed: the four directional moves and a [focus key](#focus-keys). Next
+  and next row land on the first navigable item that takes focus, prev and
+  prev row on the last, and a focus key lands on its element. A directional
+  move that finds no item to take focus is unhandled. <kbd class="kbd">Home</kbd>, <kbd class="kbd">End</kbd>, the row ends and the page moves act only
   once focus is inside an item; pressed here, they keep their browser default.
 - **A group with no items.** Movement keys keep their browser defaults.
   Focus shortcuts can still reach elements that are not items.
@@ -274,8 +274,7 @@ the key. A key another handler already consumed is left alone.
 At the ends of a list, next and prev are consumed without moving. Add
 `data-keyrove-loop` to the root and they wrap instead: forward from the last
 navigable item lands on the first, and back from the first lands on the last.
-Entering a looping list with prev focuses its last navigable item. Only
-next/prev in lists loop; grids keep their boundaries. See
+Only next/prev in lists loop; grids keep their boundaries. See
 [looping lists](/docs/examples/looping-lists).
 
 If a next-row move reaches a missing column in a short last row, it tries that
@@ -657,7 +656,8 @@ The move starts from, in this order:
    pressed, so this lets repeated presses continue from the user's position.
 3. Otherwise, the move enters the group. `home`, `next`, `nextRow` and
    `pageDown` go to the first navigable item; `end`, `prev`, `prevRow` and
-   `pageUp` go to the last. `homeRow` and `endRow` do nothing.
+   `pageUp` go to the last, so `next`, `prev`, `nextRow` and `prevRow` enter
+   where their keys do. `homeRow` and `endRow` do nothing.
 
 It accepts the same [options](#options) as `keyRove`, including `onMove`, and
 ignores `keys`, `focusKeys`, `tabNext`, `tabPrev` and `fieldEdges`.

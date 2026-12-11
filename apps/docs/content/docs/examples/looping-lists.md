@@ -44,8 +44,8 @@ In JSX, pass a boolean directly:
 ## Entering at either end
 
 When no item is focused and the group's listener receives a directional key,
-keyrove focuses the first navigable item. In a looping list, `prev` enters at
-the last navigable item instead. With the default bindings:
+`next` enters at the first navigable item and `prev` at the last, whether or
+not the list loops. With the default bindings:
 
 - <kbd class="kbd">↓</kbd> enters at the first item.
 - <kbd class="kbd">↑</kbd> enters at the last item.

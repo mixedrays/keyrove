@@ -6,21 +6,6 @@ import { readGroups } from './group.js';
 import { walkStride } from './position.js';
 import type { KeyRoveOptions, MoveResult, StrideAction } from './types.js';
 
-// Entry with no position: forward moves from the start, backward from the
-// end. A row end has no row to go by.
-const ENTRY: Record<StrideAction, 'home' | 'end' | null> = {
-  home: 'home',
-  next: 'home',
-  nextRow: 'home',
-  pageDown: 'home',
-  end: 'end',
-  prev: 'end',
-  prevRow: 'end',
-  pageUp: 'end',
-  homeRow: null,
-  endRow: null,
-};
-
 /**
  * Makes a move in a group, as its key would, without a keypress.
  *
@@ -64,14 +49,9 @@ export const rove = (
 
   const { items: elements, focused } = group;
   const from = focused ?? group.stop;
-  const intent = from ? action : ENTRY[action];
-
-  if (!intent) return null;
-
-  // An entry is `home` or `end`, which ignore the index.
-  const fromIndex = from ? elements.indexOf(from) : 0;
+  const fromIndex = from ? elements.indexOf(from) : -1;
   const { to: target, retarget } = walkStride(
-    { intent, elements, fromIndex },
+    { intent: action, elements, fromIndex },
     config,
     group.isNavigable,
   );
