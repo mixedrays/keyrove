@@ -170,16 +170,22 @@ export const readAttribute = (
   attribute: string,
 ): string | null => element.getAttribute?.(attribute) ?? null;
 
-/** Falls back below 1: a negative page length would flip a jump. */
+/**
+ * `undefined` below 1: a group is never zero columns wide, a negative page
+ * length would flip a jump, and a fractional stride would step between items.
+ */
+export const count = (value: number | undefined): number | undefined => {
+  const whole = Math.floor(value ?? NaN);
+
+  return whole >= 1 ? whole : undefined;
+};
+
 export const parseAttributeInt = (
   element: Element,
   attribute: string,
   fallback: number,
-): number => {
-  const value = parseInt(readAttribute(element, attribute) ?? '');
-
-  return value >= 1 ? value : fallback;
-};
+): number =>
+  count(parseInt(readAttribute(element, attribute) ?? '')) ?? fallback;
 
 /** A bare attribute is enabled; only "false" disables it. */
 export const hasEnabledAttribute = (element: Element, attribute: string) => {

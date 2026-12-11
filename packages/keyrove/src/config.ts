@@ -13,6 +13,7 @@ import {
 import { attributeSkip, isDisabled } from './group.js';
 import { keyAttributes } from './keyAttributes.js';
 import {
+  count,
   hasEnabledAttribute,
   isComboSet,
   parseAttributeInt,
@@ -54,14 +55,6 @@ export const isRtl = (root: Element): boolean => {
     typeof getComputedStyle !== 'undefined' &&
     getComputedStyle(box).direction === 'rtl'
   );
-};
-
-// Unusable counts fall through to the attribute: a group is never zero
-// columns wide, and a fractional stride would step between items.
-const count = (value: number | undefined): number | undefined => {
-  const whole = Math.floor(value ?? NaN);
-
-  return whole >= 1 ? whole : undefined;
 };
 
 const TRACK = /^\d*\.?\d+px$/;
