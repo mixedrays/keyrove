@@ -160,8 +160,8 @@ describe('resolveTarget', () => {
     });
 
     it('holds at the ends rather than wrapping', () => {
-      expect(idOf(resolve({ intent: 'next', fromIndex: 3 }))).toBe('e3');
-      expect(idOf(resolve({ intent: 'prev', fromIndex: 0 }))).toBe('e0');
+      expect(resolve({ intent: 'next', fromIndex: 3 })).toBeNull();
+      expect(resolve({ intent: 'prev', fromIndex: 0 })).toBeNull();
     });
 
     it('wraps around the ends when looping', () => {
@@ -436,7 +436,6 @@ describe('walkTargets', () => {
   };
 
   it.each<[string, ResolveArgs]>([
-    ['next, clamping', { intent: 'next', fromIndex: 10 }],
     ['next, looping', { intent: 'next', fromIndex: 10, layout: LOOP }],
     ['pageDown', { intent: 'pageDown', fromIndex: 10, pageLength: 5 }],
     ['end', { intent: 'end', fromIndex: 10 }],

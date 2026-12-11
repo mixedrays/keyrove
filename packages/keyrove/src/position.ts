@@ -64,10 +64,10 @@ export function* walkTargets({
     // A grid never wraps, per the APG grid pattern.
     case 'next':
       yield* walk(fromIndex + 1, 1);
-      return kind === 'grid' ? null : yield* loop ? first() : last();
+      return loop && kind !== 'grid' ? yield* first() : null;
     case 'prev':
       yield* walk(fromIndex - 1, -1);
-      return kind === 'grid' ? null : yield* loop ? last() : first();
+      return loop && kind !== 'grid' ? yield* last() : null;
     case 'nextRow': {
       yield* walk(fromIndex + cols, cols);
       const lastRowLacksColumn = fromIndex % cols > lastIndex % cols;

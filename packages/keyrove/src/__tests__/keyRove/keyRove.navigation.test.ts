@@ -119,6 +119,30 @@ describe('keyRove', () => {
       expect(activeId()).toBe('c');
     });
 
+    describe('when nothing navigable lies beyond a skipped focused item', () => {
+      it.each([
+        ['ArrowDown', 'c'],
+        ['ArrowUp', 'a'],
+      ])('consumes %s without moving focus', (code, focused) => {
+        const results: RoveResult[] = [];
+        renderList(
+          [
+            createItem('a', { skip: true }),
+            createItem('b'),
+            createItem('c', { skip: true }),
+          ],
+          { onResult: (result) => results.push(result) },
+        );
+        document.getElementById(focused)!.focus();
+
+        const event = pressKey(code);
+
+        expect(activeId()).toBe(focused);
+        expect(results[0]?.to ?? null).toBeNull();
+        expect(event.defaultPrevented).toBe(true);
+      });
+    });
+
     describe('when every item is skipped', () => {
       // The same group skipped two ways: by attribute, and by the `skip`
       // option over otherwise plain items.

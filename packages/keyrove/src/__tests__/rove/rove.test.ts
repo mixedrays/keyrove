@@ -243,6 +243,22 @@ describe('rove', () => {
       }
     });
 
+    it('makes no move past the end of a list when the focused end is skipped', () => {
+      const root = group([
+        item('a', { skip: true }),
+        item('b'),
+        item('c', { skip: true }),
+      ]);
+
+      byId('c').focus();
+      expect(rove(root, 'next')?.to ?? null).toBeNull();
+      expect(activeId()).toBe('c');
+
+      byId('a').focus();
+      expect(rove(root, 'prev')?.to ?? null).toBeNull();
+      expect(activeId()).toBe('a');
+    });
+
     it('carries the roving stop and reports the move', () => {
       const root = group([item('a', { tabindex: '0' }), item('b'), item('c')]);
       byId('a').focus();
