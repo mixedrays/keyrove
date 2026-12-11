@@ -1,5 +1,26 @@
 # Changelog
 
+## [2.9.0](https://github.com/mixedrays/keyrove/compare/v2.8.0...v2.9.0) (2026-12-11)
+
+### Features
+
+* add tab-next and tab-prev attributes to redirect Tab from an element ([dfcfaf1](https://github.com/mixedrays/keyrove/commit/dfcfaf1791ffa32bc83991ef964d18cd12276d54))
+* land next-row moves on a short last row ([a805359](https://github.com/mixedrays/keyrove/commit/a80535982ba06d6c434ab709d21955400bdb6bd1))
+* let a bare arrow leave a text field at the caret's edge under fieldEdges ([282d227](https://github.com/mixedrays/keyrove/commit/282d227e8badd83030e956ff4d974c1c7c10dc67))
+
+### Bug Fixes
+
+* enter a group by the move's direction, looping or not ([a4a7677](https://github.com/mixedrays/keyrove/commit/a4a76779e55813d23174c40b0b61898413bd9819))
+* keep the column when a grid page jump lands on a skipped cell ([0b996e8](https://github.com/mixedrays/keyrove/commit/0b996e87f7a3ed1a32c39366b0b48cc60dd3bbc2))
+* leave an arrow from outside a group untouched when no item takes focus ([8eaa191](https://github.com/mixedrays/keyrove/commit/8eaa1918cbd34472e4ab5be777fe9b75bb5b3ce0))
+* stop a stride at the list's edge when nothing navigable lies beyond the focused item ([95e7016](https://github.com/mixedrays/keyrove/commit/95e70163e0f8ad97391ebc8442d8d29c98e27b8b))
+
+### Performance Improvements
+
+* read only the focus keys whose combo names the pressed code ([5905d89](https://github.com/mixedrays/keyrove/commit/5905d8981e19bc9d303485ef63db4be6b8498e3e))
+* read the active element once to find a group's focused item ([1732abc](https://github.com/mixedrays/keyrove/commit/1732abcb32616d2d76d0895ae26c77d16e12b9d4))
+* skip a key combo that can't name the pressed code before parsing it ([db11d9f](https://github.com/mixedrays/keyrove/commit/db11d9fb413a782b3870f535e569224210afb17d))
+
 ## [2.8.0](https://github.com/mixedrays/keyrove/compare/v2.7.0...v2.8.0) (2026-11-30)
 
 ### Features
