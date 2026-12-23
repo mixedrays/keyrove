@@ -3,7 +3,7 @@
 
 import { readConfig } from './config.js';
 import { NOT_EXTENDING, readGroups } from './group.js';
-import { walkStride, walkTargets } from './position.js';
+import { walkFromStop, walkStride, walkTargets } from './position.js';
 import type { KeyRoveOptions, MoveResult, StrideAction } from './types.js';
 
 /**
@@ -14,7 +14,8 @@ import type { KeyRoveOptions, MoveResult, StrideAction } from './types.js';
  * itself. The move goes from the item holding focus, as a key's does. With
  * focus elsewhere — on the button that asked for the move, as often as not —
  * a roving group still has a position: the item holding its tab stop, where
- * the user left off. Failing both, the move enters the group: `home`, `next`,
+ * the user left off, and a move with nowhere to go from there focuses that
+ * item. Failing both, the move enters the group: `home`, `next`,
  * `nextRow` and `pageDown` at the first navigable item, `end`, `prev`,
  * `prevRow` and `pageUp` at the last, and `homeRow` and `endRow`, which have
  * no row to go by, not at all.
@@ -32,7 +33,8 @@ import type { KeyRoveOptions, MoveResult, StrideAction } from './types.js';
  * @returns `null` when there is no move to make: no group, no position to go
  * from and none to enter at, or a row move in a list. Otherwise what a
  * keypress returns: `{ action, from, to }`, with `to: null` where the move has
- * nowhere to go from `from`, and `from: null` where it entered the group.
+ * nowhere to go from the focused item or no target takes focus, and
+ * `from: null` where it entered the group.
  */
 export const rove = (
   element: Element | ShadowRoot | null | undefined,
@@ -54,7 +56,7 @@ export const rove = (
     { intent: action, elements, fromIndex },
     config,
     group.isNavigable,
-    walkTargets,
+    focused ? walkTargets : walkFromStop,
   );
 
   if (!target && !from) return null;

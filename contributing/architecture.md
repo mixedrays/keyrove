@@ -45,7 +45,7 @@ The library imports downward only: names, helpers, roots and strides, groups, th
 
 It returns `null` for a press it left alone, and `{ action, from, to, extend }` for one it claimed, with `to: null` where the move had nowhere to go and `extend` true for a stride made with Shift in an `extend` group. `onMove` fires only when focus moved.
 
-`rove` makes the same walk and landing from code and skips the binding table. `createTypeahead` matches labels instead of keys and lands the same way. `treeBranch` matches only ← and →, swapped in right to left, reads the focused row's folder state and depth from its ARIA, walks to a first child or a parent by depth, and lands the same way; opening and closing go to the caller's `onToggle`.
+`rove` makes the same walk and landing from code and skips the binding table. With no item focused it steps from the roving stop, and lands on it when the walk finds nothing (`walkFromStop`). `createTypeahead` matches labels instead of keys and lands the same way. `treeBranch` matches only ← and →, swapped in right to left, reads the focused row's folder state and depth from its ARIA, walks to a first child or a parent by depth, and lands the same way; opening and closing go to the caller's `onToggle`.
 
 ## Rules
 

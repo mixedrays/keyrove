@@ -144,6 +144,22 @@ export function* walkEntry(
   return yield* walkTargets({ ...move, fromIndex: -1 });
 }
 
+/**
+ * A move from code with no item focused. It steps from the stop, since the
+ * button asking takes focus back each time, and settles for it at an edge.
+ */
+export function* walkFromStop(
+  move: ResolveTargetArgs,
+): Generator<Element, undefined> {
+  const { elements, fromIndex, isNavigable } = move;
+
+  yield* walkTargets(move);
+
+  if (fromIndex >= 0 && isNavigable(elements[fromIndex])) {
+    yield elements[fromIndex];
+  }
+}
+
 /** Resumed with a stricter test when a target refuses focus. */
 export const walkStride = (
   move: Pick<ResolveTargetArgs, 'intent' | 'elements' | 'fromIndex'>,

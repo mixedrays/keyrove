@@ -656,8 +656,9 @@ The move starts from, in this order:
    stop and `onMove`.
 2. In a roving group, the item holding the tab stop. A button takes focus when
    pressed, so this lets repeated presses continue from the user's position.
-   A move that lands on that item, such as `home` from the first one, focuses
-   it.
+   A move with nowhere to go from that item, such as `next` from the last one,
+   focuses it, and so does a move that lands on it, such as `home` from the
+   first.
 3. Otherwise, the move enters the group. `home`, `next`, `nextRow` and
    `pageDown` go to the first navigable item; `end`, `prev`, `prevRow` and
    `pageUp` go to the last, so `next`, `prev`, `nextRow` and `prevRow` enter
@@ -667,11 +668,12 @@ It accepts the same [options](#options) as `keyRove`, including `onMove`, and
 ignores `keys`, `focusKeys`, `tabNext`, `tabPrev` and `fieldEdges`.
 
 It returns `{ action, from, to }`, as a keypress does (see
-[Return value](#return-value)). `from` is `null` when the move entered the
-group. A target that cannot take focus is passed over for the next one, as
-for a keypress. `to` is `null` when there was nowhere to go or no target could
-take focus. It returns `null` when there is no move to make: no group, no item
-to enter, or a row action in a list.
+[Return value](#return-value)). `from` is the item the move started from, or
+`null` when the move entered the group. A target that cannot take focus is
+passed over for the next one, as for a keypress. `to` is `null` when there was
+nowhere to go from a focused item, or no target could take focus. It returns
+`null` when there is no move to make: no group, no item to enter, or a row
+action in a list.
 
 ## createTypeahead(options?)
 

@@ -630,8 +630,9 @@ nextButton.addEventListener('click', () => rove(results, 'next'));
 ```
 
 The move starts from the focused item. If focus is elsewhere, such as on the
-button, a roving group starts from its tab stop. Otherwise, `next` enters at
-the first item and `prev` at the last, as their keys do.
+button, a roving group starts from its tab stop, and focuses it when there is
+nowhere to go from there. Otherwise, `next` enters at the first item and `prev`
+at the last, as their keys do.
 
 ## License
 
