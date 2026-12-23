@@ -1,7 +1,10 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import {
   KEYROVE_ATTR_COLS,
+  KEYROVE_ATTR_LOOP,
   KEYROVE_ATTR_NEXT_KEY,
+  KEYROVE_ATTR_ORIENTATION,
+  KEYROVE_ATTR_PAGE_LENGTH,
   KEYROVE_ATTR_SKIP,
 } from '../../attributes';
 import { keyRove } from '../../keyRove';
@@ -43,6 +46,23 @@ describe('keyRove', () => {
       pressKey('ArrowDown');
 
       expect(activeId()).toBe('b');
+    });
+
+    it('follows the order a function returns them in, not DOM order', () => {
+      renderMenu(menuItems('a', 'b', 'c'), {
+        items: (root) =>
+          Array.from(root.querySelectorAll('[role="menuitem"]')).reverse(),
+      });
+      document.getElementById('c')!.focus();
+
+      pressKey('ArrowDown');
+      expect(activeId()).toBe('b');
+
+      pressKey('End');
+      expect(activeId()).toBe('a');
+
+      pressKey('Home');
+      expect(activeId()).toBe('c');
     });
   });
 
@@ -109,6 +129,72 @@ describe('keyRove', () => {
       pressKey('End');
       expect(activeId()).toBe('c');
     });
+
+    it.each<[string, Record<string, string>, Options, string, string, string]>([
+      [
+        'loop: false',
+        { [KEYROVE_ATTR_LOOP]: 'true' },
+        { loop: false },
+        '11',
+        'ArrowDown',
+        '11',
+      ],
+      [
+        "orientation: 'vertical'",
+        { [KEYROVE_ATTR_ORIENTATION]: 'horizontal' },
+        { orientation: 'vertical' },
+        '0',
+        'ArrowDown',
+        '1',
+      ],
+      [
+        'pageLength: 5',
+        { [KEYROVE_ATTR_PAGE_LENGTH]: '2' },
+        { pageLength: 5 },
+        '0',
+        'PageDown',
+        '5',
+      ],
+      [
+        'cols: 1',
+        { [KEYROVE_ATTR_COLS]: '3' },
+        { cols: 1 },
+        '0',
+        'ArrowDown',
+        '1',
+      ],
+    ])(
+      'lets %s win over the opposite attribute',
+      (_, containerAttrs, options, from, code, to) => {
+        renderList(
+          Array.from({ length: 12 }, (_, i) => createItem(`${i}`)),
+          { containerAttrs, options },
+        );
+        document.getElementById(from)!.focus();
+
+        pressKey(code);
+
+        expect(activeId()).toBe(to);
+      },
+    );
+
+    it.each<[string, Record<string, string>, string]>([
+      ['the attribute', { [KEYROVE_ATTR_PAGE_LENGTH]: '2' }, '2'],
+      ['10 without one', {}, '10'],
+    ])(
+      'falls back to %s for a page length below one',
+      (_, containerAttrs, to) => {
+        renderList(
+          Array.from({ length: 12 }, (_, i) => createItem(`${i}`)),
+          { containerAttrs, options: { pageLength: 0 } },
+        );
+        document.getElementById('0')!.focus();
+
+        pressKey('PageDown');
+
+        expect(activeId()).toBe(to);
+      },
+    );
 
     it('falls back to the attribute for a column count below one', () => {
       renderList(

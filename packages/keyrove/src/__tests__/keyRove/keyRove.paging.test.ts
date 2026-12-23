@@ -122,6 +122,19 @@ describe('keyRove', () => {
       expect(activeId()).toBe('7');
     });
 
+    it('clamps to the last and first cell when a jump overshoots the grid', () => {
+      renderGrid(9, 3);
+      document.getElementById('1')!.focus();
+
+      pressKey('PageDown');
+      expect(activeId()).toBe('8');
+
+      document.getElementById('7')!.focus();
+
+      pressKey('PageUp');
+      expect(activeId()).toBe('0');
+    });
+
     it('leaves the key unhandled when no item has focus', () => {
       const container = renderList([createItem('a'), createItem('b')]);
       container.setAttribute('tabindex', '0');

@@ -118,9 +118,10 @@ describe('keyRove', () => {
       document.getElementById('1')!.focus();
 
       pressKey('ArrowDown');
-
-      // 1 -> 4 (skipped) -> 7, still in the middle column
       expect(activeId()).toBe('7');
+
+      pressKey('ArrowUp');
+      expect(activeId()).toBe('1');
     });
 
     it('fires onMove naming the row and cell moves apart', () => {
@@ -755,12 +756,12 @@ describe('keyRove', () => {
       renderList(items, { containerAttrs: { [KEYROVE_ATTR_COLS]: '3' } });
       document.getElementById('4')!.focus();
 
-      pressKey('End');
-      // 5 is skipped, so the row ends at 4 — a consumed no-op here
-      expect(activeId()).toBe('4');
-
       pressKey('Home');
       expect(activeId()).toBe('3');
+
+      // 5 is skipped, so the row ends at 4
+      pressKey('End');
+      expect(activeId()).toBe('4');
     });
 
     it('reports row and grid jumps apart in onMove', () => {

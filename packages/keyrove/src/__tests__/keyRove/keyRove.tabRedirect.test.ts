@@ -6,7 +6,7 @@ import {
   KEYROVE_ATTR_TAB_PREV,
 } from '../../attributes';
 import { keyRove } from '../../keyRove';
-import { activeId, pressKey, resetTestState } from './testUtils';
+import { activeId, named, pressKey, resetTestState } from './testUtils';
 import type { RoveResult } from './testUtils';
 
 afterEach(resetTestState);
@@ -113,6 +113,26 @@ describe('keyRove — Tab redirects', () => {
 
     expect(() => pressKey('Tab')).not.toThrow();
     expect(results).toEqual([null]);
+  });
+
+  it('leaves every other key to the group', () => {
+    const results = render(`
+      <div id="filters">
+        <button id="a" ${KEYROVE_ATTR_ITEM} ${KEYROVE_ATTR_TAB_NEXT}="#after">Open</button>
+        <button id="b" ${KEYROVE_ATTR_ITEM}>Closed</button>
+        <button id="after">After</button>
+      </div>`);
+    focus('a');
+
+    pressKey('KeyX');
+    expect(activeId()).toBe('a');
+
+    pressKey('ArrowDown');
+    expect(activeId()).toBe('b');
+    expect(results.map(named)).toEqual([
+      null,
+      { action: 'next', from: 'a', to: 'b' },
+    ]);
   });
 
   it('leaves a press an earlier handler claimed alone', () => {
@@ -248,6 +268,19 @@ describe('keyRove — Tab redirects', () => {
 
       expect(results).toEqual([null]);
       expect(activeId()).toBe('last');
+    });
+
+    it.each([
+      ['an empty', ''],
+      ['a blank', '  '],
+    ])('leaves Tab to the browser for %s selector', (_, selector) => {
+      const results = render(LOOP, { tabNext: () => selector });
+      focus('last');
+
+      const event = pressKey('Tab');
+
+      expect(results).toEqual([null]);
+      expect(event.defaultPrevented).toBe(false);
     });
 
     it('leaves the other direction to its attribute', () => {

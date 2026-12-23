@@ -611,7 +611,12 @@ describe('createTypeahead', () => {
       const now = vi.spyOn(Date, 'now');
       const multiword = createItem('a', '');
       multiword.innerHTML = '<span>New</span>\n  <span>York</span>';
-      renderList([multiword, createItem('b', 'Boston')]);
+      // New Jersey holds focus from "n" on, unless "new y" matches.
+      renderList([
+        createItem('b', 'Boston'),
+        createItem('j', 'New Jersey'),
+        multiword,
+      ]);
       document.getElementById('b')!.focus();
 
       for (const key of ['n', 'e', 'w', ' ', 'y']) {
@@ -664,8 +669,13 @@ describe('createTypeahead', () => {
       expect(results).toEqual([null, null, null]);
     });
 
-    it('ignores non-printable keys', () => {
-      const { results } = renderList(mailbox());
+    it('ignores non-printable keys, even where a label spells one out', () => {
+      const { results } = renderList([
+        createItem('a', 'ArrowDown'),
+        createItem('b', 'Enter'),
+        createItem('c', 'Sent'),
+        createItem('d', 'F6'),
+      ]);
       document.getElementById('c')!.focus();
 
       pressKey('ArrowDown', { code: 'ArrowDown' });
@@ -674,6 +684,31 @@ describe('createTypeahead', () => {
 
       expect(activeId()).toBe('c');
       expect(results).toEqual([null, null, null]);
+    });
+
+    it('keeps Shift pressed mid-buffer out of the buffer', () => {
+      vi.spyOn(Date, 'now').mockReturnValue(1000);
+      renderList([
+        createItem('a', 'Ada'),
+        createItem('b', 'Dale'),
+        createItem('c', 'Dora'),
+      ]);
+      document.getElementById('a')!.focus();
+
+      pressKey('d');
+      expect(activeId()).toBe('b');
+
+      pressKey('Shift', { shiftKey: true });
+      pressKey('O', { shiftKey: true });
+      expect(activeId()).toBe('c');
+    });
+
+    it('ignores an event with no key, as autofill sends', () => {
+      const { container, results } = renderList(mailbox());
+
+      container.dispatchEvent(new Event('keydown', { cancelable: true }));
+
+      expect(results).toEqual([null]);
     });
 
     it('leaves typing inside an editable target alone', () => {
@@ -691,7 +726,11 @@ describe('createTypeahead', () => {
 
     it('never captures a leading space, only one inside a match', () => {
       const now = vi.spyOn(Date, 'now');
-      renderList([createItem('a', 'New York'), createItem('b', 'Boston')]);
+      renderList([
+        createItem('b', 'Boston'),
+        createItem('j', 'New Jersey'),
+        createItem('a', 'New York'),
+      ]);
       document.getElementById('b')!.focus();
 
       now.mockReturnValue(1000);

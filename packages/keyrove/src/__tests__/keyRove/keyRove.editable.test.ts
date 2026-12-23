@@ -100,7 +100,15 @@ describe('keyRove', () => {
       expect(activeId()).toBe('b');
     });
 
-    it.each([['checkbox'], ['button']])(
+    it.each([
+      ['button'],
+      ['checkbox'],
+      ['color'],
+      ['file'],
+      ['image'],
+      ['reset'],
+      ['submit'],
+    ])(
       'still navigates from a %s input, where the bound keys are inert',
       (type) => {
         const input = document.createElement('input');

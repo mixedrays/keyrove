@@ -235,6 +235,24 @@ describe('keyRove', () => {
       expect(activeId()).toBe('copy');
     });
 
+    it('never leaves the listener for a root around it', () => {
+      const { listener, results } = render(`
+        <div data-keyrove-root data-keyrove-exit-key="Escape">
+          <button id="i0" data-keyrove-item>i0</button>
+        </div>
+      `);
+      const around = document.createElement('div');
+      around.setAttribute('data-keyrove-root', '');
+      around.innerHTML = '<button id="o0" data-keyrove-item>o0</button>';
+      document.body.append(around);
+      around.append(listener);
+      focus('i0');
+
+      expect(press('Escape')).toBe(false);
+      expect(results).toEqual([null]);
+      expect(activeId()).toBe('i0');
+    });
+
     it('leaves the key alone on a root that is an item of the group around it, focused itself', () => {
       render(`
         <div id="panel" data-keyrove-item data-keyrove-root data-keyrove-exit-key="Escape" tabindex="0">

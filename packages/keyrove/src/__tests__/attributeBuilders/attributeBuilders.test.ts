@@ -40,6 +40,8 @@ describe('attribute builders', () => {
         loop: false,
         orientation: 'horizontal',
         pageLength: 2,
+        extend: true,
+        fieldEdges: true,
         keys: {
           next: 'KeyJ, ArrowDown',
           prev: 'none',
@@ -61,6 +63,8 @@ describe('attribute builders', () => {
       'data-keyrove-loop': 'false',
       'data-keyrove-orientation': 'horizontal',
       'data-keyrove-page-length': '2',
+      'data-keyrove-extend': 'true',
+      'data-keyrove-field-edges': 'true',
       'data-keyrove-next-key': 'KeyJ, ArrowDown',
       'data-keyrove-prev-key': 'none',
       'data-keyrove-next-row-key': 'KeyN',

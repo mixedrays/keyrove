@@ -274,11 +274,19 @@ describe('rove', () => {
       ]);
 
       byId('c').focus();
-      expect(rove(root, 'next')?.to ?? null).toBeNull();
+      expect(named(rove(root, 'next'))).toEqual({
+        action: 'next',
+        from: 'c',
+        to: null,
+      });
       expect(activeId()).toBe('c');
 
       byId('a').focus();
-      expect(rove(root, 'prev')?.to ?? null).toBeNull();
+      expect(named(rove(root, 'prev'))).toEqual({
+        action: 'prev',
+        from: 'a',
+        to: null,
+      });
       expect(activeId()).toBe('a');
     });
 

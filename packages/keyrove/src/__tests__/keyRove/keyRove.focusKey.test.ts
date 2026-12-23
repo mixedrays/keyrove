@@ -429,12 +429,17 @@ describe('keyRove', () => {
       const panel = document.createElement('div');
       panel.append(first, second);
       document.body.appendChild(panel);
-      panel.addEventListener('keydown', (e) => keyRove(e));
+      const results: RoveResult[] = [];
+      panel.addEventListener('keydown', (e) => results.push(keyRove(e)));
       byId('a').focus();
 
       pressKey('KeyD');
 
       expect(activeId()).toBe('d');
+      // No item of the target's own group held focus.
+      expect(results).toEqual([
+        { action: 'focus', from: null, to: byId('d'), extend: false },
+      ]);
     });
 
     it('works with the listener on the document and no root above the target', () => {

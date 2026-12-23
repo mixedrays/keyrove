@@ -426,6 +426,24 @@ describe('treeBranch with skipped and disabled rows', () => {
     expect(document.activeElement?.id).toBe('src');
   });
 
+  it('counts depth by role="group" alone, not by other wrappers', () => {
+    const { results } = render({
+      html: `<ul role="tree">
+        <li role="none">
+          ${row('src', 'aria-expanded="true"')}
+          <ul role="group"></ul>
+        </li>
+        <li role="none"><div>${row('README')}</div></li>
+      </ul>`,
+      focus: 'src',
+    });
+
+    pressKey('ArrowRight');
+
+    expect(results[0]).toBeNull();
+    expect(document.activeElement?.id).toBe('src');
+  });
+
   it.each([
     ['skipped', 'data-draft'],
     ['disabled', 'disabled'],
@@ -450,6 +468,65 @@ describe('treeBranch with skipped and disabled rows', () => {
     pressKey('ArrowLeft');
 
     expect(document.activeElement?.id).toBe('src');
+  });
+});
+
+describe('treeBranch with rows that refuse focus', () => {
+  // Inert or hidden in a browser: focusable by its attributes, yet it refuses.
+  const refuse = (id: string) =>
+    vi.spyOn(byId(id), 'focus').mockImplementation(() => {});
+
+  const stops = () =>
+    Array.from(document.querySelectorAll('[tabindex="0"]'), ({ id }) => id);
+
+  it('passes over a child that refuses focus, putting its stop back', () => {
+    const { results } = render({ focus: 'src' });
+    refuse('lib');
+
+    pressKey('ArrowRight');
+
+    expect(document.activeElement?.id).toBe('main.ts');
+    expect(named(results[0])).toEqual({
+      action: 'child',
+      from: 'src',
+      to: 'main.ts',
+    });
+    expect(stops()).toEqual(['main.ts']);
+  });
+
+  it('passes over a parent that refuses focus, putting its stop back', () => {
+    const { results } = render({
+      html: NESTED.replace('hidden', ''),
+      focus: 'a.ts',
+    });
+    refuse('lib');
+
+    pressKey('ArrowLeft');
+
+    expect(document.activeElement?.id).toBe('src');
+    expect(named(results[0])).toEqual({
+      action: 'parent',
+      from: 'a.ts',
+      to: 'src',
+    });
+    expect(stops()).toEqual(['src']);
+  });
+
+  it('claims the key and stays when every child refuses focus', () => {
+    const { results } = render({ focus: 'src' });
+    refuse('lib');
+    refuse('main.ts');
+
+    const event = pressKey('ArrowRight');
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(document.activeElement?.id).toBe('src');
+    expect(named(results[0])).toEqual({
+      action: 'child',
+      from: 'src',
+      to: null,
+    });
+    expect(stops()).toEqual(['src']);
   });
 });
 

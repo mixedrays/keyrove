@@ -3,12 +3,13 @@ import { KEYROVE_ATTR_LOOP } from '../../attributes';
 import {
   activeId,
   createItem,
+  named,
   pressKey,
   renderGrid,
   renderList,
   resetTestState,
 } from './testUtils';
-import type { RoveResult } from './testUtils';
+import type { RenderOptions, RoveResult } from './testUtils';
 
 afterEach(resetTestState);
 
@@ -70,15 +71,26 @@ describe('keyRove', () => {
       expect(activeId()).toBe('c');
     });
 
-    it('is ignored in a grid, where the edge stays a consumed no-op', () => {
-      renderGrid(9, 3, { containerAttrs: { [KEYROVE_ATTR_LOOP]: 'true' } });
-      document.getElementById('7')!.focus();
+    it.each<[string, RenderOptions]>([
+      ['the attribute', { containerAttrs: { [KEYROVE_ATTR_LOOP]: 'true' } }],
+      ['the option', { options: { loop: true } }],
+    ])(
+      'is ignored in a grid, whose first and last cells stay edges, set by %s',
+      (_, loop) => {
+        const results: RoveResult[] = [];
+        renderGrid(9, 3, { ...loop, onResult: (r) => results.push(r) });
 
-      const event = pressKey('ArrowDown');
+        document.getElementById('8')!.focus();
+        pressKey('ArrowRight');
+        document.getElementById('0')!.focus();
+        pressKey('ArrowLeft');
 
-      expect(activeId()).toBe('7');
-      expect(event.defaultPrevented).toBe(true);
-    });
+        expect(results.map(named)).toEqual([
+          { action: 'next', from: '8', to: null },
+          { action: 'prev', from: '0', to: null },
+        ]);
+      },
+    );
 
     it('enters the group at the last item on the prev key', () => {
       const container = renderList([createItem('a'), createItem('b')], {
