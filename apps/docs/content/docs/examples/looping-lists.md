@@ -98,8 +98,8 @@ navigation guidance.
 
 ## When a list should wrap
 
-Wrapping works well for short menus, pickers, and tab lists where both ends
-are visible.
+Wrapping works well for short menus, pickers, and
+[tab lists](/docs/examples/tabs) where both ends are visible.
 
 For long, scrolling lists, keeping the ends helps users track their position.
 Wrapping can unexpectedly jump the viewport back to the top and may be hard to

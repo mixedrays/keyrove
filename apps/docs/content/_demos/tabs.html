@@ -1,0 +1,79 @@
+<div id="product">
+  <div id="product-tabs" role="tablist" aria-label="Product information">
+    <button
+      type="button"
+      role="tab"
+      id="tab-description"
+      aria-controls="panel-description"
+      aria-selected="true"
+    >
+      Description
+    </button>
+    <button
+      type="button"
+      role="tab"
+      id="tab-specs"
+      aria-controls="panel-specs"
+      aria-selected="false"
+    >
+      Specs
+    </button>
+    <!-- fold -->
+    <button
+      type="button"
+      role="tab"
+      id="tab-reviews"
+      aria-controls="panel-reviews"
+      aria-selected="false"
+    >
+      Reviews
+    </button>
+    <button
+      type="button"
+      role="tab"
+      id="tab-shipping"
+      aria-controls="panel-shipping"
+      aria-selected="false"
+    >
+      Shipping
+    </button>
+    <!-- /fold -->
+  </div>
+  <div
+    role="tabpanel"
+    id="panel-description"
+    aria-labelledby="tab-description"
+    tabindex="0"
+  >
+    A 65% wireless keyboard with hot-swappable switches.
+  </div>
+  <div
+    role="tabpanel"
+    id="panel-specs"
+    aria-labelledby="tab-specs"
+    tabindex="0"
+    hidden
+  >
+    68 keys, 780 g, USB-C, up to 200 hours per charge.
+  </div>
+  <!-- fold -->
+  <div
+    role="tabpanel"
+    id="panel-reviews"
+    aria-labelledby="tab-reviews"
+    tabindex="0"
+    hidden
+  >
+    4.7 out of 5, from 312 reviews.
+  </div>
+  <div
+    role="tabpanel"
+    id="panel-shipping"
+    aria-labelledby="tab-shipping"
+    tabindex="0"
+    hidden
+  >
+    Ships in two days, with free returns for 30 days.
+  </div>
+  <!-- /fold -->
+</div>

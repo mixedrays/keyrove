@@ -240,6 +240,64 @@ const wireDialog = (surface: HTMLElement, signal: AbortSignal): Handler => {
   return () => null;
 };
 
+/**
+ * The tabs page's snippet made live. Selects on every move, so it calls
+ * `keyRove` itself. Returns the keydown half to chain.
+ */
+const wireTabs = (
+  surface: HTMLElement,
+  readout: Readout,
+  group: GroupOptions,
+  signal: AbortSignal,
+): Handler => {
+  const TAB = '[role="tab"]';
+  const tabs = surface.querySelector<HTMLElement>('[role="tablist"]')!;
+
+  const select = (selected: Element) => {
+    for (const tab of tabs.querySelectorAll(TAB)) {
+      const panel = document.getElementById(
+        tab.getAttribute('aria-controls')!,
+      )!;
+
+      tab.setAttribute('aria-selected', String(tab === selected));
+      panel.hidden = tab !== selected;
+    }
+  };
+
+  tabs.addEventListener('focusin', (e) => followFocus(e, group), { signal });
+  tabs.addEventListener('focusout', (e) => followFocus(e, group), { signal });
+
+  tabs.addEventListener(
+    'click',
+    (e) => {
+      const tab = (e.target as Element).closest<HTMLElement>(TAB);
+      if (!tab) return;
+
+      tab.focus();
+      select(tab);
+
+      // No key to name: the click did this, whatever set it off.
+      readout.widget(tab, '', 'selected');
+    },
+    { signal },
+  );
+
+  initRovingTabindex(tabs, group);
+
+  return (e) => {
+    // The page listens on the tab list, so a panel's arrows stay its own.
+    if (!tabs.contains(e.target as Element)) return null;
+
+    return keyRove(e, {
+      ...group,
+      onMove: (move) => {
+        select(move.to);
+        readout.move(move);
+      },
+    });
+  };
+};
+
 const EXTRAS: Record<
   DemoExtra,
   (
@@ -261,6 +319,7 @@ const EXTRAS: Record<
   rearrange: (surface, readout, _group, signal) =>
     wireRearrange(surface, readout, signal),
   dialog: (surface, _readout, _group, signal) => wireDialog(surface, signal),
+  tabs: wireTabs,
 };
 
 /**
@@ -359,10 +418,12 @@ export const mountDemo = (demo: HTMLElement, signal: AbortSignal) => {
 
   const readout = createReadout(demo, surface, signal);
   wireKeypad(demo, surface, () => firstItem(surface, group), signal);
-  const handlers: Handler[] = [
-    (e) => keyRove(e, { ...group, onMove: readout.move }),
-    ...extras.map((extra) => EXTRAS[extra](surface, readout, group, signal)),
-  ];
+  const handlers: Handler[] = extras.map((extra) =>
+    EXTRAS[extra](surface, readout, group, signal),
+  );
+  if (!extras.includes('tabs')) {
+    handlers.unshift((e) => keyRove(e, { ...group, onMove: readout.move }));
+  }
 
   // One listener serves nested roots too: keyrove resolves from the target.
   surface.addEventListener(

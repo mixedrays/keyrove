@@ -113,12 +113,22 @@
   }
 
   .demo-panel-preview
-    :where([data-keyrove-item], [role='menuitem'], [role='treeitem']) {
+    :where(
+      [data-keyrove-item],
+      [role='menuitem'],
+      [role='treeitem'],
+      [role='tab']
+    ) {
     @apply block min-w-0 cursor-pointer rounded-lg px-3 py-1.5 text-left text-sm text-body outline-transparent outline-offset-2 transition-colors duration-120 hover:bg-wash;
   }
 
   .demo-panel-preview
-    :where([data-keyrove-item], [role='menuitem'], [role='treeitem']):focus {
+    :where(
+      [data-keyrove-item],
+      [role='menuitem'],
+      [role='treeitem'],
+      [role='tab']
+    ):focus {
     @apply bg-accent text-on-accent outline-2 outline-accent;
   }
 
@@ -207,6 +217,18 @@
   .demo-panel-preview
     :where([role='option'][aria-selected='true']:focus)::after {
     @apply text-current;
+  }
+
+  .demo-panel-preview :where([role='tablist']) {
+    @apply flex flex-wrap gap-1 border-b border-rule pb-2;
+  }
+
+  .demo-panel-preview :where([role='tab'][aria-selected='true']) {
+    @apply text-accent underline decoration-2 underline-offset-4;
+  }
+
+  .demo-panel-preview :where([role='tabpanel']) {
+    @apply rounded-lg px-3 py-2 text-sm text-body outline-transparent outline-offset-2 focus:outline-2 focus:outline-accent;
   }
 
   .demo-panel-preview :has(> .demo-item-icon) {
