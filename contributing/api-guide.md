@@ -45,7 +45,7 @@ type Result =
 ```
 
 - **`to: null` is a claimed no-op:** nowhere to go, or the target is already focused.
-- **`from` is where the move started:** the focused item, else, for an arrow or `rove`, the item holding the roving stop, else `null`. A move that lands on that stop has `from === to`.
+- **`from` is where the move started:** the focused item, else, for an arrow, an item's focus key or `rove`, the item holding the roving stop, else `null`. A move that lands on that stop has `from === to`. A focus key to a non-item reports `null`.
 - **`keyRove`'s result adds `extend`,** always present: `true` when Shift was held on a stride action's key in an `extend` group, so a widget extends its selection without reading the event. `rove` reports `false`, and a typeahead result has no `extend`.
 - **Non-null means claimed,** so handlers chain with `||`: `keyRove(e) || typeahead(e)`. A new handler follows the same contract, as `createTypeahead`'s does.
 - **A press an earlier handler claimed is left alone.** Every handler returns `null` when `defaultPrevented` is set.

@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { KEYROVE_ATTR_COLS } from '../../attributes';
+import { KEYROVE_ATTR_COLS, KEYROVE_ATTR_ROOT } from '../../attributes';
 import type { Move, MoveResult } from '../../types';
 import {
   activeId,
@@ -35,11 +35,13 @@ const renderEntered = ({
   count = 5,
   stop,
   skip = [],
+  focusKeys = {},
   containerAttrs = {},
 }: {
   count?: number;
   stop: string;
   skip?: string[];
+  focusKeys?: Record<string, string>;
   containerAttrs?: Record<string, string>;
 }) => {
   const results: ReturnType<typeof named>[] = [];
@@ -51,6 +53,7 @@ const renderEntered = ({
         roving: true,
         tabindex: id === stop ? '0' : '-1',
         skip: skip.includes(id),
+        focusKey: focusKeys[id],
       }),
     ),
     {
@@ -203,5 +206,63 @@ describe('keyRove', () => {
         expect(stops(root)).toEqual(['i3']);
       },
     );
+  });
+
+  describe('a focus key pressed with no item of its group focused', () => {
+    it('moves from the stop to its item', () => {
+      const { root, results } = renderEntered({
+        stop: 'i1',
+        focusKeys: { i3: 'KeyF' },
+      });
+
+      pressKey('KeyF');
+
+      expect(activeId()).toBe('i3');
+      expect(results).toEqual([{ action: 'focus', from: 'i1', to: 'i3' }]);
+      expect(stops(root)).toEqual(['i3']);
+    });
+
+    it('is a move when its item already holds the stop', () => {
+      const { results, moves } = renderEntered({
+        stop: 'i2',
+        focusKeys: { i2: 'KeyF' },
+      });
+
+      pressKey('KeyF');
+
+      const resumed = { action: 'focus', from: 'i2', to: 'i2' };
+      expect(activeId()).toBe('i2');
+      expect(results).toEqual([resumed]);
+      expect(moves).toEqual([resumed]);
+    });
+
+    it("moves from its own group's stop, leaving a sibling group's in place", () => {
+      const sibling = (first: Element, second: Element) => {
+        const root = document.createElement('div');
+        root.setAttribute(KEYROVE_ATTR_ROOT, '');
+        root.append(first, second);
+
+        return root;
+      };
+      const left = sibling(
+        createItem('l1', { roving: true, tabindex: '0' }),
+        createItem('l2', { roving: true, tabindex: '-1' }),
+      );
+      const right = sibling(
+        createItem('r1', { roving: true, tabindex: '0' }),
+        createItem('r2', { roving: true, tabindex: '-1', focusKey: 'KeyF' }),
+      );
+      const results: ReturnType<typeof named>[] = [];
+      renderList([left, right], {
+        onResult: (result) => results.push(named(result)),
+      });
+      document.getElementById('l1')!.focus();
+
+      pressKey('KeyF');
+
+      expect(results).toEqual([{ action: 'focus', from: 'r1', to: 'r2' }]);
+      expect(stops(left)).toEqual(['l1']);
+      expect(stops(right)).toEqual(['r2']);
+    });
   });
 });

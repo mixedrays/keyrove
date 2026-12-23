@@ -591,7 +591,7 @@ unhandled.
 `'pageDown'`; the grid actions `'nextRow'`, `'prevRow'`, `'homeRow'`, `'endRow'`;
 `'exit'` and `'enter'` between nested groups; `'focus'` for a shortcut; or
 `'tabNext'` and `'tabPrev'` for a Tab redirect, whose `from` is the element
-focus left. For the rest, `from` is the previous item. When an arrow
+focus left. For the rest, `from` is the previous item. When an arrow or a focus key
 enters a roving group from outside, it is the item holding the tab stop.
 Otherwise it is `null` when no item was focused or the destination is a
 non-item. `to` is the destination. `extend` is `true` when Shift was held on a

@@ -444,7 +444,8 @@ editable targets. The reported action is `'focus'`.
 - On an item, the move happens in the item's own group: the nearest root above
   it, else the listener's element. An item that is itself a root belongs to
   the group above it. `from` is the item of that group holding focus. When focus
-  was outside it, `from` is `null`.
+  was outside it, `from` is the item holding the roving tab stop, or `null`
+  without one.
 - On a non-item destination, `from` is `null` when jumping to it, and no
   roving stop moves. If focus is already inside it, `from` is that element.
   Make a panel its inner list's root so an arrow after the shortcut enters
@@ -581,7 +582,7 @@ keyRove(e, {
 `'nextRow'`, `'prevRow'`, `'homeRow'` or `'endRow'` in a grid; `'exit'` or
 `'enter'` between nested groups; `'focus'` for a shortcut; or `'tabNext'` or
 `'tabPrev'` for a [Tab redirect](#tab-redirects). `from` is the item
-focus left. When an arrow enters a roving group from outside, it
+focus left. When an arrow or a focus key enters a roving group from outside, it
 is the item holding the tab stop, so a move that lands on the stop has the same
 item in `from` and `to`. Otherwise it is `null` when no item was focused or the
 destination is a non-item. For a Tab redirect, `from` is the element focus left.

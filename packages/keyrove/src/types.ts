@@ -90,9 +90,9 @@ export type MoveAction =
 
 /**
  * `from` is the focused item. With none focused, it is the item holding the
- * roving stop for an arrow or `rove`, else null. `to` is null for a consumed
- * no-op: nowhere to go, no target takes focus, or the target is already
- * focused.
+ * roving stop for an arrow, a focus key or `rove`, else null. `to` is null for
+ * a consumed no-op: nowhere to go, no target takes focus, or the target is
+ * already focused.
  */
 export type ActionResult<Action extends string> = {
   action: Action;

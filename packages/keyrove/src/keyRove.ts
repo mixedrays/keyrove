@@ -97,7 +97,7 @@ export const keyRove = (
     // A non-item target has no sibling to report as `from` or take the stop
     // from. Focus already inside it makes the move a consumed no-op.
     const from = group.items.includes(target)
-      ? group.focused
+      ? (group.focused ?? group.stop)
       : holdsFocus(target)
         ? target
         : null;
