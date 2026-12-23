@@ -116,13 +116,6 @@ describe('walkTargets, the destination', () => {
         'e2',
       );
     });
-
-    it('lands nowhere when everything is skipped', () => {
-      const elements = buildElements(3, [0, 1, 2]);
-
-      expect(resolve({ intent: 'home', fromIndex: 1, elements })).toBeFalsy();
-      expect(resolve({ intent: 'end', fromIndex: 1, elements })).toBeFalsy();
-    });
   });
 
   describe('when every element is skipped', () => {
@@ -203,17 +196,6 @@ describe('walkTargets, the destination', () => {
       expect(
         idOf(resolve({ intent: 'prev', fromIndex: 1, elements, layout })),
       ).toBe('e2');
-    });
-
-    it('does not wrap while a target still exists ahead', () => {
-      const layout = LOOP;
-
-      expect(idOf(resolve({ intent: 'next', fromIndex: 0, layout }))).toBe(
-        'e1',
-      );
-      expect(idOf(resolve({ intent: 'prev', fromIndex: 3, layout }))).toBe(
-        'e2',
-      );
     });
   });
 

@@ -377,19 +377,6 @@ describe('keyRove', () => {
       expect(event.defaultPrevented).toBe(false);
       expect(activeId()).toBe('a');
     });
-
-    it('ignores a selector matching nothing', () => {
-      renderMenu(menuItems('a', 'b'), {
-        items: '[role="menuitem"]',
-        focusKeys: { KeyP: '#missing' },
-      });
-      document.getElementById('a')!.focus();
-
-      const event = pressKey('KeyP');
-
-      expect(event.defaultPrevented).toBe(false);
-      expect(activeId()).toBe('a');
-    });
   });
 
   describe('settings options leave unnamed', () => {

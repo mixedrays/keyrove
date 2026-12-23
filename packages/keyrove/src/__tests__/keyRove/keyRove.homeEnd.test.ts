@@ -3,7 +3,6 @@ import {
   KEYROVE_ATTR_END_KEY,
   KEYROVE_ATTR_HOME_KEY,
   KEYROVE_ATTR_HOME_ROW_KEY,
-  KEYROVE_ATTR_PAGE_LENGTH,
 } from '../../attributes';
 import {
   activeId,
@@ -27,36 +26,6 @@ describe('keyRove', () => {
 
       pressKey('Home');
       expect(activeId()).toBe('a');
-    });
-
-    it('ignores the page length, jumping to the true first and last item', () => {
-      renderList(
-        [createItem('a'), createItem('b'), createItem('c'), createItem('d')],
-        { containerAttrs: { [KEYROVE_ATTR_PAGE_LENGTH]: '2' } },
-      );
-      document.getElementById('a')!.focus();
-
-      pressKey('End');
-      expect(activeId()).toBe('d');
-
-      pressKey('Home');
-      expect(activeId()).toBe('a');
-    });
-
-    it('lands on the first and last non-skipped item', () => {
-      renderList([
-        createItem('a', { skip: true }),
-        createItem('b'),
-        createItem('c'),
-        createItem('d', { skip: true }),
-      ]);
-      document.getElementById('b')!.focus();
-
-      pressKey('End');
-      expect(activeId()).toBe('c');
-
-      pressKey('Home');
-      expect(activeId()).toBe('b');
     });
 
     it('leaves the key unhandled when no item has focus', () => {

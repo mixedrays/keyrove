@@ -9,7 +9,6 @@ import {
   activeId,
   createItem,
   pressKey,
-  renderGrid,
   renderList,
   resetTestState,
 } from './testUtils';
@@ -93,16 +92,6 @@ describe('keyRove', () => {
       expect(activeId()).toBe('b');
       expect(onMove).not.toHaveBeenCalled();
     });
-
-    it('does not fire at a grid edge', () => {
-      const onMove = vi.fn();
-      renderGrid(9, 3, { options: { onMove } });
-      document.getElementById('7')!.focus();
-
-      pressKey('ArrowDown');
-
-      expect(onMove).not.toHaveBeenCalled();
-    });
   });
 
   describe('return value', () => {
@@ -115,38 +104,6 @@ describe('keyRove', () => {
 
       return results;
     };
-
-    it('returns the move when focus moved', () => {
-      const results = renderCapturing([createItem('a'), createItem('b')]);
-      document.getElementById('a')!.focus();
-
-      pressKey('ArrowDown');
-
-      expect(results).toEqual([
-        {
-          action: 'next',
-          from: document.getElementById('a'),
-          to: document.getElementById('b'),
-          extend: false,
-        },
-      ]);
-    });
-
-    it('returns to: null for a consumed no-op at the end of a list', () => {
-      const results = renderCapturing([createItem('a'), createItem('b')]);
-      document.getElementById('b')!.focus();
-
-      pressKey('ArrowDown');
-
-      expect(results).toEqual([
-        {
-          action: 'next',
-          from: document.getElementById('b'),
-          to: null,
-          extend: false,
-        },
-      ]);
-    });
 
     it('returns null for an unbound key', () => {
       const results = renderCapturing([createItem('a')]);

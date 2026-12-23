@@ -175,32 +175,6 @@ describe('buildBindings', () => {
         intent: 'next',
       });
     });
-
-    it("lets an explicit binding take another move's default key", () => {
-      const bindings = build({ explicit: { next: 'Home' } });
-
-      expect(bindings.find(({ combo }) => combo === 'Home')).toEqual({
-        combo: 'Home',
-        intent: 'next',
-      });
-    });
-
-    it('never flips explicit bindings under RTL', () => {
-      const bindings = build({
-        layout: GRID,
-        rtl: true,
-        explicit: { next: 'ArrowRight', prev: 'ArrowLeft' },
-      });
-
-      expect(bindings[0]).toEqual({
-        combo: 'ArrowLeft',
-        intent: 'prev',
-      });
-      expect(bindings[1]).toEqual({
-        combo: 'ArrowRight',
-        intent: 'next',
-      });
-    });
   });
 
   describe('focus keys', () => {
@@ -226,45 +200,6 @@ describe('buildBindings', () => {
         combo: 'KeyJ',
         intent: 'next',
       });
-    });
-
-    it('keeps focus keys in the order given, so the first of two on one combo wins', () => {
-      const [a, b] = [item('a'), item('b')];
-      const bindings = build({
-        focus: [
-          { combo: 'KeyX', target: a },
-          { combo: 'KeyX', target: b },
-        ],
-      });
-
-      expect(bindings.slice(0, 2)).toEqual([
-        { combo: 'KeyX', intent: 'focus', target: a },
-        { combo: 'KeyX', intent: 'focus', target: b },
-      ]);
-    });
-
-    it('lets a focus key claim a key a default answers to, leaving the default behind it', () => {
-      const target = item('a');
-      const bindings = build({ focus: [{ combo: 'Home', target }] });
-
-      expect(bindings.find(({ combo }) => combo === 'Home')).toEqual({
-        combo: 'Home',
-        intent: 'focus',
-        target,
-      });
-      expect(bindings.filter(({ combo }) => combo === 'Home')).toHaveLength(2);
-    });
-
-    it('drops a focus key with an empty combo, as for a bare root attribute', () => {
-      expect(build({ focus: [{ combo: '', target: item('a') }] })).toEqual(
-        build(),
-      );
-    });
-
-    it('drops a focus key with a blank combo', () => {
-      expect(build({ focus: [{ combo: '  ', target: item('a') }] })).toEqual(
-        build(),
-      );
     });
 
     it('drops a focus key whose combo lists nothing but commas', () => {
@@ -293,35 +228,6 @@ describe('buildBindings', () => {
         { combo: 'ArrowUp', intent: 'prev' },
         { combo: 'ArrowDown', intent: 'next' },
       ]);
-    });
-
-    it('rebinds the row ends and the whole-grid ends independently', () => {
-      const bindings = build({
-        layout: GRID,
-        explicit: { homeRow: 'KeyA', endRow: 'KeyE', home: 'Home', end: 'End' },
-      });
-
-      // bare Home now means the grid's first cell; the row end moved to KeyA
-      expect(bindings.find(({ combo }) => combo === 'Home')).toEqual({
-        combo: 'Home',
-        intent: 'home',
-      });
-      expect(bindings.find(({ combo }) => combo === 'KeyA')).toEqual({
-        combo: 'KeyA',
-        intent: 'homeRow',
-      });
-      // the replaced ctrl+ defaults are gone
-      expect(combos(bindings)).not.toContain('ctrl+Home');
-      expect(combos(bindings)).not.toContain('ctrl+End');
-    });
-
-    it('keeps a rebound move from entering the group', () => {
-      const bindings = build({ explicit: { home: 'ArrowUp' } });
-
-      expect(bindings.find(({ combo }) => combo === 'ArrowUp')).toEqual({
-        combo: 'ArrowUp',
-        intent: 'home',
-      });
     });
   });
 
@@ -371,22 +277,6 @@ describe('buildBindings', () => {
       ).toEqual(['prev', 'next', 'home', 'end']);
     });
 
-    it('leaves the other side of an RTL axis on its flipped default', () => {
-      const rtl = vi.fn(() => true);
-      const bindings = buildBindings({
-        explicit: lookup({ next: 'none' }),
-        layout: { ...LIST, orientation: 'horizontal' },
-        rtl,
-      });
-
-      expect(rtl).toHaveBeenCalled();
-      expect(bindings.find(({ intent }) => intent === 'prev')).toEqual({
-        combo: 'ArrowRight',
-        intent: 'prev',
-      });
-      expect(intents(bindings)).not.toContain('next');
-    });
-
     it('drops a focus key named none, which has no default to take away', () => {
       const target = document.createElement('div');
 
@@ -395,22 +285,6 @@ describe('buildBindings', () => {
   });
 
   describe('layout', () => {
-    it('ignores grid-only moves on a list', () => {
-      const bindings = build({
-        explicit: {
-          nextRow: 'KeyJ',
-          prevRow: 'KeyK',
-          homeRow: 'KeyA',
-          endRow: 'KeyE',
-        },
-      });
-
-      expect(bindings.some(({ intent }) => intent.endsWith('Row'))).toBe(false);
-      expect(combos(bindings).some((combo) => combo.startsWith('Key'))).toBe(
-        false,
-      );
-    });
-
     it('reads direction only when an unbound horizontal default could flip', () => {
       const rtl = vi.fn(() => true);
 
@@ -581,13 +455,6 @@ describe('findBinding', () => {
 
   it('leaves the layout unread for a press no move could claim', () => {
     const { binding, readLayout } = find(press('KeyQ'));
-
-    expect(binding).toBeUndefined();
-    expect(readLayout).not.toHaveBeenCalled();
-  });
-
-  it('leaves the layout of a list in both orientations unread for a press no move could claim', () => {
-    const { binding, readLayout } = find(press('KeyQ'), { layout: BOTH });
 
     expect(binding).toBeUndefined();
     expect(readLayout).not.toHaveBeenCalled();

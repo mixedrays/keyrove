@@ -185,7 +185,7 @@ describe('rove', () => {
     });
 
     it('makes every grid move exactly as the key does, from every cell', () => {
-      const ids = Array.from({ length: 9 }, (_, i) => `c${i}`);
+      const ids = Array.from({ length: 11 }, (_, i) => `c${i}`);
       const { byKey, byRove } = twin(
         ids.map((id) => item(id, { skip: id === 'c4' })),
         { [KEYROVE_ATTR_COLS]: '3', [KEYROVE_ATTR_PAGE_LENGTH]: '1' },
@@ -221,23 +221,6 @@ describe('rove', () => {
       byId('c4').setAttribute('disabled', '');
 
       expect(everyMove()).toEqual(pastSkipped);
-    });
-
-    it('lands a next-row move on a short last row exactly as the key does', () => {
-      const ids = Array.from({ length: 11 }, (_, i) => `c${i}`);
-      const { byKey, byRove } = twin(
-        ids.map((id) => item(id)),
-        { [KEYROVE_ATTR_COLS]: '3' },
-      );
-
-      const moved = byRove('c8', 'nextRow');
-
-      expect(moved.result).toEqual({
-        action: 'nextRow',
-        from: 'c8',
-        to: 'c10',
-      });
-      expect(moved).toEqual(byKey('c8', ['ArrowDown']));
     });
 
     it('walks every move past items that refuse focus exactly as the key does', () => {

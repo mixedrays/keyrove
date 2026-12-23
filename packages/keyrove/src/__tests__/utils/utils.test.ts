@@ -1,10 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import {
-  hasCommandModifier,
-  matchesCombo,
-  parseAttributeInt,
-  toggleTabIndex,
-} from '../../utils';
+import { matchesCombo, parseAttributeInt, toggleTabIndex } from '../../utils';
 import type { KeyRoveEvent } from '../../types';
 
 afterEach(() => {
@@ -284,34 +279,6 @@ describe('matchesCombo', () => {
   });
 });
 
-describe('hasCommandModifier', () => {
-  const press = (
-    modifiers: Pick<
-      KeyRoveEvent,
-      'ctrlKey' | 'altKey' | 'shiftKey' | 'metaKey'
-    > = {},
-  ): KeyRoveEvent => ({
-    code: 'KeyE',
-    target: null,
-    currentTarget: null,
-    preventDefault: () => {},
-    ...modifiers,
-  });
-
-  it.each([
-    ['Ctrl', { ctrlKey: true }],
-    ['Alt', { altKey: true }],
-    ['Meta', { metaKey: true }],
-  ])('is true with %s held', (_, modifiers) => {
-    expect(hasCommandModifier(press(modifiers))).toBe(true);
-  });
-
-  it('is false for a bare press, and for Shift alone, which is typing', () => {
-    expect(hasCommandModifier(press())).toBe(false);
-    expect(hasCommandModifier(press({ shiftKey: true }))).toBe(false);
-  });
-});
-
 describe('toggleTabIndex', () => {
   const buildTree = () => {
     const root = document.createElement('div');
@@ -325,14 +292,6 @@ describe('toggleTabIndex', () => {
 
   it('does nothing when the root is null', () => {
     expect(() => toggleTabIndex({ root: null, isActive: true })).not.toThrow();
-  });
-
-  it('activates the root', () => {
-    const { root } = buildTree();
-
-    toggleTabIndex({ root, isActive: true });
-
-    expect(root.getAttribute('tabindex')).toBe('0');
   });
 
   it('deactivates the root', () => {

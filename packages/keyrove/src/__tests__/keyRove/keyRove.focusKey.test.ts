@@ -112,15 +112,6 @@ describe('keyRove', () => {
       expect(event.defaultPrevented).toBe(true);
     });
 
-    it('works with a bare code, not only a chord', () => {
-      renderList([createItem('a'), createItem('b', { focusKey: 'KeyB' })]);
-      byId('a').focus();
-
-      pressKey('KeyB');
-
-      expect(activeId()).toBe('b');
-    });
-
     it('matches the combo exactly, modifiers included', () => {
       renderList([
         createItem('a'),

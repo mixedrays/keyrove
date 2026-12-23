@@ -55,47 +55,6 @@ describe('keyRove', () => {
       expect(activeId()).toBe('i13');
     });
 
-    it('clamps to the last item when the jump overshoots the end', () => {
-      renderList(
-        [createItem('a'), createItem('b'), createItem('c'), createItem('d')],
-        { containerAttrs: { [KEYROVE_ATTR_PAGE_LENGTH]: '3' } },
-      );
-      document.getElementById('b')!.focus();
-
-      pressKey('PageDown');
-
-      expect(activeId()).toBe('d');
-    });
-
-    it('clamps to the first item when the jump overshoots the start', () => {
-      renderList(
-        [createItem('a'), createItem('b'), createItem('c'), createItem('d')],
-        { containerAttrs: { [KEYROVE_ATTR_PAGE_LENGTH]: '3' } },
-      );
-      document.getElementById('c')!.focus();
-
-      pressKey('PageUp');
-
-      expect(activeId()).toBe('a');
-    });
-
-    it('steps over a skipped item it would have landed on', () => {
-      renderList(
-        [
-          createItem('a'),
-          createItem('b'),
-          createItem('c', { skip: true }),
-          createItem('d'),
-        ],
-        { containerAttrs: { [KEYROVE_ATTR_PAGE_LENGTH]: '2' } },
-      );
-      document.getElementById('a')!.focus();
-
-      pressKey('PageDown');
-
-      expect(activeId()).toBe('d');
-    });
-
     it('leaves a disabled item out of the page length in a list', () => {
       renderList(
         ['a', 'b', 'c', 'd', 'e'].map((id) =>

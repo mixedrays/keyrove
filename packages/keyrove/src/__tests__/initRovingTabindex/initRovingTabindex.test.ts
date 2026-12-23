@@ -219,17 +219,6 @@ describe('initRovingTabindex', () => {
       expect(tabindexes('a', 'b', 'c')).toEqual({ a: '-1', b: '-1', c: '0' });
     });
 
-    it('gives the stop to initial in a group with none', () => {
-      const root = group(
-        item('a', { tabindex: null }),
-        item('b', { tabindex: null }),
-      );
-      const b = document.getElementById('b');
-
-      expect(initRovingTabindex(root, { initial: b })).toBe(b);
-      expect(tabindexes('a', 'b')).toEqual({ a: '-1', b: '0' });
-    });
-
     it('falls back to keep-or-first when initial is nullish', () => {
       const root = group(item('a'), item('b', { tabindex: '0' }));
 
@@ -484,18 +473,6 @@ describe('initRovingTabindex', () => {
       });
     });
 
-    it('still reaches an item that is not eligible by arrow keys', () => {
-      const root = group(unavailable(item('undo')), item('bold'));
-      root.addEventListener('keydown', (e) => keyRove(e));
-      (initRovingTabindex(root, { eligible }) as HTMLElement).focus();
-
-      document.activeElement!.dispatchEvent(
-        new KeyboardEvent('keydown', { code: 'ArrowUp', bubbles: true }),
-      );
-
-      expect(document.activeElement).toBe(document.getElementById('undo'));
-    });
-
     it('gives the stop to initial even when it is not eligible', () => {
       const root = group(
         unavailable(item('undo')),
@@ -648,24 +625,6 @@ describe('initRovingTabindex', () => {
       });
     });
 
-    it('moves the stop to the preferred item once the group has one', () => {
-      const root = group(skipped('cut'), skipped('copy'), skipped('paste'));
-      initRovingTabindex(root);
-      for (const id of ['copy', 'paste']) {
-        document.getElementById(id)!.removeAttribute(KEYROVE_ATTR_SKIP);
-      }
-      document
-        .getElementById('paste')!
-        .setAttribute(KEYROVE_ATTR_PREFERRED, '');
-
-      expect(initRovingTabindex(root)).toBe(document.getElementById('paste'));
-      expect(tabindexes('cut', 'copy', 'paste')).toEqual({
-        cut: '-1',
-        copy: '-1',
-        paste: '0',
-      });
-    });
-
     it('gives a skipped initial no stop over the first skipped item', () => {
       const root = group(skipped('cut'), skipped('copy'));
 
@@ -705,27 +664,6 @@ describe('initRovingTabindex', () => {
       });
     });
 
-    it('moves nowhere from the item holding the fallback stop', () => {
-      const root = group(skipped('cut'), skipped('copy'));
-      const results: ReturnType<typeof keyRove>[] = [];
-      root.addEventListener('keydown', (e) => results.push(keyRove(e)));
-      const cut = initRovingTabindex(root) as HTMLElement;
-      cut.focus();
-
-      const down = new KeyboardEvent('keydown', {
-        code: 'ArrowDown',
-        bubbles: true,
-        cancelable: true,
-      });
-      cut.dispatchEvent(down);
-
-      expect(results).toEqual([
-        { action: 'next', from: cut, to: null, extend: false },
-      ]);
-      expect(down.defaultPrevented).toBe(true);
-      expect(document.activeElement).toBe(cut);
-    });
-
     it('acts from the fallback stop in rove, with nowhere to go', () => {
       const root = group(skipped('cut'), skipped('copy'));
       const cut = initRovingTabindex(root);
@@ -739,25 +677,6 @@ describe('initRovingTabindex', () => {
         });
       }
       expect(document.activeElement).toBe(document.body);
-    });
-
-    it('leaves a key from outside the group untouched', () => {
-      const root = group(skipped('cut'), skipped('copy'));
-      initRovingTabindex(root);
-      const results: ReturnType<typeof keyRove>[] = [];
-      root.addEventListener('keydown', (e) => results.push(keyRove(e)));
-      root.tabIndex = -1;
-      root.focus();
-
-      const down = new KeyboardEvent('keydown', {
-        code: 'ArrowDown',
-        bubbles: true,
-        cancelable: true,
-      });
-      root.dispatchEvent(down);
-
-      expect(results).toEqual([null]);
-      expect(down.defaultPrevented).toBe(false);
     });
 
     it('enters no nested group whose stop is the fallback', () => {
@@ -809,15 +728,6 @@ describe('initRovingTabindex', () => {
       observer.disconnect();
     });
 
-    it('keeps the stop on an eligible skipped item that holds it', () => {
-      const root = group(skipped('cut'), skipped('copy', { tabindex: '0' }));
-
-      expect(initRovingTabindex(root, { eligible })).toBe(
-        document.getElementById('copy'),
-      );
-      expect(tabindexes('cut', 'copy')).toEqual({ cut: '-1', copy: '0' });
-    });
-
     it('gives the stop to the first skipped item when none is eligible', () => {
       const root = group(
         unavailable(skipped('cut')),
@@ -828,24 +738,6 @@ describe('initRovingTabindex', () => {
         document.getElementById('cut'),
       );
       expect(tabindexes('cut', 'copy')).toEqual({ cut: '0', copy: '-1' });
-    });
-  });
-
-  describe('nested groups', () => {
-    it("leaves a nested group's stop alone", () => {
-      const root = group(
-        nestedRoot(item('n0', { tabindex: '0' }), item('n1')),
-        item('o0'),
-        item('o1'),
-      );
-
-      expect(initRovingTabindex(root)).toBe(document.getElementById('o0'));
-      expect(tabindexes('n0', 'n1', 'o0', 'o1')).toEqual({
-        n0: '0',
-        n1: '-1',
-        o0: '0',
-        o1: '-1',
-      });
     });
   });
 

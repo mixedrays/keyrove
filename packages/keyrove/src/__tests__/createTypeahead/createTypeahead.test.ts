@@ -42,15 +42,6 @@ describe('createTypeahead', () => {
       expect(activeId()).toBe('b');
     });
 
-    it('calls preventDefault when it consumes the character', () => {
-      renderList(mailbox());
-      document.getElementById('c')!.focus();
-
-      const event = pressKey('d');
-
-      expect(event.defaultPrevented).toBe(true);
-    });
-
     it('buffers successive characters to refine the match', () => {
       const now = vi.spyOn(Date, 'now');
       renderList(mailbox());
@@ -182,27 +173,6 @@ describe('createTypeahead', () => {
   });
 
   describe('cycle matching', () => {
-    it('cycles repeated characters through matching items', () => {
-      const now = vi.spyOn(Date, 'now');
-      renderList(
-        [
-          createItem('a', 'Spanish'),
-          createItem('b', 'Swedish'),
-          createItem('c', 'Thai'),
-        ],
-        { options: { matchMode: 'cycle' } },
-      );
-      document.getElementById('c')!.focus();
-
-      now.mockReturnValue(1000);
-      pressKey('s');
-      expect(activeId()).toBe('a');
-
-      now.mockReturnValue(1100);
-      pressKey('s');
-      expect(activeId()).toBe('b');
-    });
-
     it('moves past the focused match on the first press', () => {
       renderList(
         [

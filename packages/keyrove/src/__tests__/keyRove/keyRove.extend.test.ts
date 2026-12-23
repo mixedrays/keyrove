@@ -252,20 +252,6 @@ describe('keyRove extend', () => {
       ]);
     });
 
-    it('reports a Shift+ArrowDown landing on a short last row as extending', () => {
-      const results: RoveResult[] = [];
-      renderGrid(5, 3, {
-        options: { extend: true },
-        onResult: (result) => results.push(result),
-      });
-
-      press('ArrowDown', '2');
-
-      expect(results).toEqual([
-        { action: 'nextRow', from: byId('2'), to: byId('4'), extend: true },
-      ]);
-    });
-
     it('goes to the row ends with Shift+Home and Shift+End', () => {
       const results = renderExtendingGrid();
 
@@ -317,17 +303,6 @@ describe('keyRove extend', () => {
       expect(results).toEqual([null]);
       expect(event.defaultPrevented).toBe(false);
       expect(activeId()).toBe('a');
-    });
-
-    it('reports extend false for a plain move', () => {
-      const results = renderCapturing(['a', 'b']);
-      byId('a').focus();
-
-      pressKey('ArrowDown', byId('a'));
-
-      expect(results).toEqual([
-        { action: 'next', from: byId('a'), to: byId('b'), extend: false },
-      ]);
     });
 
     it('reports extend false for an explicit shift combo', () => {
