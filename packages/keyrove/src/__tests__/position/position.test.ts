@@ -534,6 +534,7 @@ describe('walkStride', () => {
       elements[0],
       { all: elements, items: elements, isNavigable },
       { layout: LIST, pageLength: 10 },
+      walkTargets,
     );
 
     expect(idOf(to)).toBe('e1');

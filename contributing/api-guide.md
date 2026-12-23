@@ -44,7 +44,8 @@ type Result =
   | { action: MoveAction; from: Element | null; to: Element | null }; // Claimed: preventDefault() was called.
 ```
 
-- **`to: null` is a claimed no-op:** nowhere to go, or the target is already focused. `from: null` means the move entered the group from outside.
+- **`to: null` is a claimed no-op:** nowhere to go, or the target is already focused.
+- **`from` is where the move started:** the focused item, else, for an arrow, an item's focus key or `rove`, the item holding the roving stop, else `null`. A move that lands on that stop has `from === to`. A focus key to a non-item reports `null`.
 - **`keyRove`'s result adds `extend`,** always present: `true` when Shift was held on a stride action's key in an `extend` group, so a widget extends its selection without reading the event. `rove` reports `false`, and a typeahead result has no `extend`.
 - **Non-null means claimed,** so handlers chain with `||`: `keyRove(e) || typeahead(e)`. A new handler follows the same contract, as `createTypeahead`'s does.
 - **A press an earlier handler claimed is left alone.** Every handler returns `null` when `defaultPrevented` is set.
@@ -144,6 +145,7 @@ Choices that come up often, with the reason for each.
 - **The item sequence is DOM order,** not visual order, so it is the same whatever the CSS does.
 - **Page jumps clamp.** A jump past the end lands on the first or last item.
 - **keyrove moves a stop but never creates one.** The markup, or `initRovingTabindex` called after every render, gives a roving group its first stop.
+- **An arrow resumes on the stop, and `rove` steps from it.** A stop without focus isn't visible, so an arrow that stepped past it would seem to skip an item. A button takes focus on every click, so a `rove` that resumed would never advance.
 - **A target that refuses focus is passed over,** with its stop put back, and the walk goes on.
 - **Keep the public API small.** Anything only the library uses, or that's a second way to do something, stays unexported. It can be exposed later; it can't be taken back. A type is public only when `index.ts` names it.
 - **Removals wait for a major version,** behind `@deprecated`: `toggleTabIndex` and the `Options` type.

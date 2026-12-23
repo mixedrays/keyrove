@@ -66,6 +66,15 @@ The items one root governs, together with the settings read off that root or
 passed as options. A group is a list, or a grid when it has columns. See [how it
 works](/docs/introduction#how-it-works).
 
+## Group entry
+
+A move into a group while none of its items has focus. An arrow lands on the
+item holding the roving tab stop, and
+[`rove`](/docs/api#rove-element-action-options) starts from it. Without one,
+<kbd class="kbd">↓</kbd> enters a vertical list at the first navigable item and
+<kbd class="kbd">↑</kbd> at the last. See [consumed and untouched
+keys](/docs/api#consumed-and-untouched-keys).
+
 ## Item
 
 An element keyrove can move focus to: one marked `data-keyrove-item`, or one the

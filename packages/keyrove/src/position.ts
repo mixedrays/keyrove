@@ -132,12 +132,46 @@ export function* walkTargets({
   }
 }
 
-/** `walkTargets`, resumed with a stricter test when a target refuses focus. */
+/**
+ * An arrow with no item focused. It lands on the stop at `fromIndex` before
+ * stepping on, since a stop without focus isn't visible.
+ */
+export function* walkEntry(
+  move: ResolveTargetArgs,
+): Generator<Element, null | undefined> {
+  const { elements, fromIndex, isNavigable } = move;
+
+  if (fromIndex >= 0) {
+    if (isNavigable(elements[fromIndex])) yield elements[fromIndex];
+    yield* walkTargets(move);
+  }
+
+  return yield* walkTargets({ ...move, fromIndex: -1 });
+}
+
+/**
+ * A move from code with no item focused. It steps from the stop, since the
+ * button asking takes focus back each time, and settles for it at an edge.
+ */
+export function* walkFromStop(
+  move: ResolveTargetArgs,
+): Generator<Element, undefined> {
+  const { elements, fromIndex, isNavigable } = move;
+
+  yield* walkTargets(move);
+
+  if (fromIndex >= 0 && isNavigable(elements[fromIndex])) {
+    yield elements[fromIndex];
+  }
+}
+
+/** Resumed with a stricter test when a target refuses focus. */
 export const walkStride = (
   intent: StrideAction,
   from: Element | null,
   group: Pick<Group, 'all' | 'items' | 'isNavigable'>,
   { layout, pageLength }: Pick<GroupConfig, 'layout' | 'pageLength'>,
+  walk: typeof walkTargets,
 ) => {
   // On screen a disabled cell still takes up its column.
   const elements = layout.kind === 'grid' ? group.all : group.items;
@@ -145,7 +179,7 @@ export const walkStride = (
 
   return walkOn(
     (isNavigable) =>
-      walkTargets({
+      walk({
         intent,
         elements,
         fromIndex,

@@ -493,6 +493,71 @@ describe('rove', () => {
     });
 
     it.each([
+      ['next', 'c'],
+      ['prev', 'a'],
+    ] as const)(
+      'focuses the stop when %s has nowhere to go from it',
+      (action, stop) => {
+        const root = group(
+          ['a', 'b', 'c'].map((id) =>
+            item(id, { tabindex: id === stop ? '0' : '-1' }),
+          ),
+        );
+        outsideButton();
+        const onMove = vi.fn();
+
+        const move = rove(root, action, { onMove });
+
+        expect(named(move)).toEqual({ action, from: stop, to: stop });
+        expect(activeId()).toBe(stop);
+        expect(onMove.mock.calls).toEqual([[move]]);
+      },
+    );
+
+    it('focuses the stop when a row move runs off the grid from it', () => {
+      const root = group(
+        ['a', 'b', 'c', 'd'].map((id) =>
+          item(id, { tabindex: id === 'c' ? '0' : '-1' }),
+        ),
+        { [KEYROVE_ATTR_COLS]: '2' },
+      );
+      outsideButton();
+
+      expect(named(rove(root, 'nextRow'))).toEqual({
+        action: 'nextRow',
+        from: 'c',
+        to: 'c',
+      });
+      expect(activeId()).toBe('c');
+      expect(tabindexes(root)).toEqual({ a: '-1', b: '-1', c: '0', d: '-1' });
+    });
+
+    it('focuses the stop when every item past it refuses focus', () => {
+      const root = group([item('a', { tabindex: '0' }), item('b')]);
+      vi.spyOn(byId('b'), 'focus').mockImplementation(() => {});
+      outsideButton();
+
+      expect(named(rove(root, 'next'))).toEqual({
+        action: 'next',
+        from: 'a',
+        to: 'a',
+      });
+      expect(tabindexes(root)).toEqual({ a: '0', b: '-1' });
+    });
+
+    it('leaves focus where it is with nothing past a skipped stop', () => {
+      const root = group([item('a'), item('b', { tabindex: '0', skip: true })]);
+      outsideButton();
+
+      expect(named(rove(root, 'next'))).toEqual({
+        action: 'next',
+        from: 'b',
+        to: null,
+      });
+      expect(activeId()).toBe('outside');
+    });
+
+    it.each([
       ['home', 'a'],
       ['next', 'a'],
       ['pageDown', 'a'],

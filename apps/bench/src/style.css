@@ -18,7 +18,7 @@
   }
 
   .bench-crumb {
-    @apply rounded-md border border-zinc-200 px-1.5 py-0.5 font-mono text-xs text-zinc-600 dark:border-zinc-800 dark:text-zinc-400;
+    @apply rounded-md border border-rule px-1.5 py-0.5 font-mono text-xs text-body;
   }
 
   .bench-intro {
@@ -26,19 +26,19 @@
   }
 
   .bench-eyebrow {
-    @apply font-mono text-xs font-medium tracking-widest text-indigo-600 uppercase dark:text-indigo-400;
+    @apply text-sm text-accent;
   }
 
   .bench-title {
-    @apply mt-3 text-4xl leading-[1.1] font-bold tracking-tight text-balance text-zinc-900 sm:text-5xl dark:text-zinc-100;
+    @apply type-display mt-3 text-4xl leading-[1.1] text-ink sm:text-5xl;
   }
 
   .bench-lead {
-    @apply mt-5 max-w-3xl text-lg leading-7 text-zinc-600 dark:text-zinc-400;
+    @apply mt-5 max-w-3xl text-lg leading-7 text-body;
   }
 
   .button {
-    @apply inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3.5 text-sm font-medium whitespace-nowrap text-zinc-900 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800;
+    @apply inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-rule bg-raised px-3.5 text-sm font-medium whitespace-nowrap text-ink hover:bg-sunk disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .button[hidden] {
@@ -46,11 +46,11 @@
   }
 
   .button-primary {
-    @apply border-transparent bg-indigo-600 px-4 text-white hover:bg-indigo-700 dark:border-transparent dark:bg-indigo-500 dark:text-zinc-950 dark:hover:bg-indigo-400;
+    @apply border-transparent bg-accent px-4 text-on-accent hover:bg-accent/90;
   }
 
   .button-quiet {
-    @apply border-transparent bg-transparent text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:border-transparent dark:bg-transparent dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100;
+    @apply border-transparent bg-transparent text-body hover:bg-wash hover:text-ink;
   }
 
   .button .kbd {
@@ -65,15 +65,15 @@
   }
 
   .run-panel {
-    @apply mt-10 grid gap-8 rounded-2xl border border-zinc-200 bg-zinc-50 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_17rem] dark:border-zinc-800 dark:bg-zinc-900/60;
+    @apply mt-10 grid gap-8 rounded-2xl border border-rule bg-sunk p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_17rem];
   }
 
   .run-heading {
-    @apply text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100;
+    @apply text-lg font-semibold tracking-tight text-ink;
   }
 
   .run-copy {
-    @apply mt-1 max-w-xl text-sm leading-6 text-zinc-600 dark:text-zinc-400;
+    @apply mt-1 max-w-xl text-sm leading-6 text-body;
   }
 
   .run-actions {
@@ -81,7 +81,7 @@
   }
 
   .run-settings {
-    @apply mt-5 grid gap-4 rounded-xl border border-zinc-200 bg-white p-4 sm:grid-cols-3 dark:border-zinc-800 dark:bg-zinc-950;
+    @apply mt-5 grid gap-4 rounded-xl border border-rule bg-raised p-4 sm:grid-cols-3;
   }
 
   .run-settings[hidden] {
@@ -93,11 +93,11 @@
   }
 
   .field-label {
-    @apply font-medium text-zinc-900 dark:text-zinc-100;
+    @apply font-medium text-ink;
   }
 
   .field input {
-    @apply h-9 w-full rounded-lg border border-zinc-200 bg-white px-3 text-zinc-900 tabular-nums disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100;
+    @apply h-9 w-full rounded-lg border border-rule bg-raised px-3 text-ink tabular-nums disabled:opacity-60;
   }
 
   .field input:user-invalid {
@@ -105,11 +105,11 @@
   }
 
   .field-hint {
-    @apply text-xs text-zinc-500 dark:text-zinc-400;
+    @apply text-xs text-muted;
   }
 
   .settings-note {
-    @apply text-xs leading-5 text-zinc-600 sm:col-span-3 dark:text-zinc-400;
+    @apply text-xs leading-5 text-body sm:col-span-3;
   }
 
   .settings-note .link {
@@ -125,31 +125,31 @@
   }
 
   .run-progress-meta {
-    @apply flex justify-between text-sm font-medium text-zinc-900 tabular-nums dark:text-zinc-100;
+    @apply flex justify-between text-sm font-medium text-ink tabular-nums;
   }
 
   .run-progress progress {
-    @apply mt-2 block h-2 w-full appearance-none overflow-hidden rounded-full border-0 bg-indigo-100 dark:bg-indigo-950;
+    @apply mt-2 block h-2 w-full appearance-none overflow-hidden rounded-full border-0 bg-accent/15;
   }
 
   .run-progress progress::-webkit-progress-bar {
-    @apply bg-indigo-100 dark:bg-indigo-950;
+    @apply bg-accent/15;
   }
 
   .run-progress progress::-webkit-progress-value {
-    @apply rounded-full bg-indigo-600 dark:bg-indigo-400;
+    @apply rounded-full bg-accent;
   }
 
   .run-progress progress::-moz-progress-bar {
-    @apply rounded-full bg-indigo-600 dark:bg-indigo-400;
+    @apply rounded-full bg-accent;
   }
 
   .run-progress-case {
-    @apply mt-2 truncate font-mono text-xs text-zinc-500 dark:text-zinc-400;
+    @apply mt-2 truncate font-mono text-xs text-muted;
   }
 
   .run-status {
-    @apply mt-4 text-sm text-zinc-600 empty:hidden dark:text-zinc-400;
+    @apply mt-4 text-sm text-body empty:hidden;
   }
 
   .run-status[data-tone='error'] {
@@ -157,11 +157,11 @@
   }
 
   .run-checks {
-    @apply min-w-0 border-t border-zinc-200 pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8 dark:border-zinc-800;
+    @apply min-w-0 border-t border-rule pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8;
   }
 
   .run-checks-heading {
-    @apply text-sm font-semibold text-zinc-900 dark:text-zinc-100;
+    @apply text-sm font-semibold text-ink;
   }
 
   .run-checks-list {
@@ -169,11 +169,11 @@
   }
 
   .run-check dt {
-    @apply text-xs text-zinc-500 dark:text-zinc-400;
+    @apply text-xs text-muted;
   }
 
   .run-check dd {
-    @apply mt-0.5 flex items-center gap-1.5 font-medium text-zinc-900 dark:text-zinc-100;
+    @apply mt-0.5 flex items-center gap-1.5 font-medium text-ink;
   }
 
   .run-check[data-warn] dd {
@@ -181,7 +181,7 @@
   }
 
   .run-check-why {
-    @apply mt-0.5 text-xs text-zinc-500 dark:text-zinc-400;
+    @apply mt-0.5 text-xs text-muted;
   }
 
   .results {
@@ -189,15 +189,15 @@
   }
 
   .results-head {
-    @apply flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-zinc-200 pb-4 dark:border-zinc-800;
+    @apply flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-rule pb-4;
   }
 
   .results-heading {
-    @apply text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100;
+    @apply text-2xl font-semibold tracking-tight text-ink;
   }
 
   .results-source {
-    @apply mt-1 text-sm text-zinc-500 dark:text-zinc-400;
+    @apply mt-1 text-sm text-muted;
   }
 
   .results-toolbar {
@@ -206,19 +206,19 @@
 
   /* Native radios underneath, so arrows and announcements come free. */
   .segmented {
-    @apply inline-flex gap-1 rounded-xl border border-zinc-200 bg-zinc-50 p-1 dark:border-zinc-800 dark:bg-zinc-900;
+    @apply inline-flex gap-1 rounded-xl border border-rule bg-sunk p-1;
   }
 
   .segment {
-    @apply cursor-pointer rounded-lg px-3 py-0.5 text-sm font-medium whitespace-nowrap text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100;
+    @apply cursor-pointer rounded-lg px-3 py-0.5 text-sm font-medium whitespace-nowrap text-body hover:text-ink;
   }
 
   .segment:has(:checked) {
-    @apply bg-white text-zinc-900 shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-800 dark:text-zinc-100 dark:ring-zinc-700;
+    @apply bg-raised text-ink shadow-sm ring-1 ring-rule;
   }
 
   .segment:has(:focus-visible) {
-    @apply outline-2 outline-offset-2 outline-indigo-600 dark:outline-indigo-400;
+    @apply outline-2 outline-offset-2 outline-accent;
   }
 
   .report-picker {
@@ -226,11 +226,11 @@
   }
 
   .report-picker-legend {
-    @apply text-base font-semibold text-zinc-900 dark:text-zinc-100;
+    @apply text-base font-semibold text-ink;
   }
 
   .report-picker-hint {
-    @apply mt-1 max-w-3xl text-sm leading-6 text-zinc-600 dark:text-zinc-400;
+    @apply mt-1 max-w-3xl text-sm leading-6 text-body;
   }
 
   .report-list {
@@ -238,15 +238,15 @@
   }
 
   .report-choice {
-    @apply flex h-full cursor-pointer items-start gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-3 transition-colors hover:border-indigo-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-indigo-700;
+    @apply flex h-full cursor-pointer items-start gap-3 rounded-xl border border-rule bg-raised px-4 py-3 transition-colors hover:border-accent/50;
   }
 
   .report-choice:has(:checked) {
-    @apply border-indigo-300 bg-indigo-50/60 dark:border-indigo-700 dark:bg-indigo-500/10;
+    @apply border-accent/50 bg-tint;
   }
 
   .report-choice input {
-    @apply mt-0.5 size-4 shrink-0 accent-indigo-600 dark:accent-indigo-400;
+    @apply mt-0.5 size-4 shrink-0 accent-accent;
   }
 
   .report-text {
@@ -254,11 +254,11 @@
   }
 
   .report-name {
-    @apply truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100;
+    @apply truncate text-sm font-semibold text-ink;
   }
 
   .report-meta {
-    @apply text-xs leading-5 text-zinc-500 dark:text-zinc-400;
+    @apply text-xs leading-5 text-muted;
   }
 
   .baseline-field {
@@ -270,15 +270,15 @@
   }
 
   .baseline-label {
-    @apply font-medium text-zinc-900 dark:text-zinc-100;
+    @apply font-medium text-ink;
   }
 
   .baseline-select {
-    @apply h-9 rounded-lg border border-zinc-200 bg-white px-3 pr-8 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100;
+    @apply h-9 rounded-lg border border-rule bg-raised px-3 pr-8 text-ink;
   }
 
   .empty-view {
-    @apply mt-8 text-sm text-zinc-500 dark:text-zinc-400;
+    @apply mt-8 text-sm text-muted;
   }
 
   /* Amber is kept for run warnings alone; each carries an icon too. */
@@ -287,7 +287,7 @@
   }
 
   .headline-caption {
-    @apply mt-8 text-sm text-zinc-500 dark:text-zinc-400;
+    @apply mt-8 text-sm text-muted;
   }
 
   /* Proportional figures: the value stands alone, not in a column. */
@@ -296,27 +296,27 @@
   }
 
   .stat {
-    @apply flex min-w-0 flex-col rounded-xl border border-zinc-200 bg-white p-4 sm:p-5 dark:border-zinc-800 dark:bg-zinc-900;
+    @apply flex min-w-0 flex-col rounded-xl border border-rule bg-raised p-4 sm:p-5;
   }
 
   .stat-label {
-    @apply text-sm font-semibold text-zinc-900 dark:text-zinc-100;
+    @apply text-sm font-semibold text-ink;
   }
 
   .stat-note {
-    @apply mt-0.5 text-xs text-zinc-500 dark:text-zinc-400;
+    @apply mt-0.5 text-xs text-muted;
   }
 
   .stat-value {
-    @apply mt-4 text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-100;
+    @apply mt-4 text-2xl font-semibold tracking-tight text-ink sm:text-3xl;
   }
 
   .stat-unit {
-    @apply ml-1 text-base font-medium text-zinc-500 dark:text-zinc-400;
+    @apply ml-1 text-base font-medium text-muted;
   }
 
   .stat-foot {
-    @apply mt-auto border-t border-zinc-100 pt-3 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400;
+    @apply mt-auto border-t border-rule pt-3 text-xs text-muted;
   }
 
   .stat-value + .stat-foot {
@@ -324,11 +324,11 @@
   }
 
   .units-note {
-    @apply mt-10 max-w-3xl text-sm leading-6 text-zinc-600 dark:text-zinc-400;
+    @apply mt-10 max-w-3xl text-sm leading-6 text-body;
   }
 
   .legend {
-    @apply mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-zinc-600 dark:text-zinc-400;
+    @apply mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-body;
   }
 
   .legend-item {
@@ -336,18 +336,18 @@
   }
 
   .legend-scale {
-    @apply text-zinc-500 sm:ml-auto dark:text-zinc-400;
+    @apply text-muted sm:ml-auto;
   }
 
-  /* One series, so one hue: the spread is a darker step of the accent. */
+  /* One series, so one hue: the spread is drawn in ink over the accent. */
   .legend-bar,
   .bar-fill {
-    @apply rounded-r bg-indigo-500 dark:bg-indigo-400;
+    @apply rounded-r bg-accent/60;
   }
 
   .legend-range,
   .bar-range {
-    @apply bg-indigo-900 dark:bg-indigo-100;
+    @apply bg-ink;
   }
 
   .legend-bar {
@@ -363,11 +363,11 @@
   }
 
   .result-heading {
-    @apply text-base font-semibold text-zinc-900 dark:text-zinc-100;
+    @apply text-base font-semibold text-ink;
   }
 
   .result-note {
-    @apply mt-1 max-w-3xl text-sm leading-6 text-zinc-600 dark:text-zinc-400;
+    @apply mt-1 max-w-3xl text-sm leading-6 text-body;
   }
 
   /* The site's prose tables only style inside `.markdown`. */
@@ -377,11 +377,11 @@
 
   /* A little denser than the prose tables: these are read across. */
   .data-table th {
-    @apply border-b border-zinc-200 bg-zinc-50 px-3 py-2.5 text-left font-semibold whitespace-nowrap text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100;
+    @apply border-b border-rule bg-sunk px-3 py-2.5 text-left font-semibold whitespace-nowrap text-ink;
   }
 
   .data-table td {
-    @apply border-b border-zinc-200 px-3 py-2 align-middle text-zinc-600 dark:border-zinc-800 dark:text-zinc-400;
+    @apply border-b border-rule px-3 py-2 align-middle text-body;
   }
 
   .data-table tbody tr:last-child td {
@@ -389,12 +389,12 @@
   }
 
   .data-table tbody tr:hover td {
-    @apply bg-zinc-50/70 dark:bg-zinc-900/50;
+    @apply bg-sunk/70;
   }
 
   /* Fainter rules within a page, so the rule between pages groups them. */
   .data-table tr.group-continues td {
-    @apply border-b-zinc-100 dark:border-b-zinc-800/50;
+    @apply border-b-rule/50;
   }
 
   .data-table .num {
@@ -402,11 +402,11 @@
   }
 
   .data-table .strong {
-    @apply font-medium text-zinc-900 dark:text-zinc-100;
+    @apply font-medium text-ink;
   }
 
   .fixture-cell {
-    @apply font-medium whitespace-nowrap text-zinc-900 dark:text-zinc-100;
+    @apply font-medium whitespace-nowrap text-ink;
   }
 
   .case-cell {
@@ -418,7 +418,7 @@
   }
 
   .scale {
-    @apply flex justify-between text-xs font-normal text-zinc-500 tabular-nums dark:text-zinc-400;
+    @apply flex justify-between text-xs font-normal text-muted tabular-nums;
   }
 
   .bar {
@@ -449,11 +449,11 @@
   }
 
   .pill {
-    @apply inline-flex items-center gap-1 rounded-md bg-zinc-100 px-1.5 py-0.5 font-mono text-xs whitespace-nowrap text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300;
+    @apply inline-flex items-center gap-1 rounded-md bg-wash px-1.5 py-0.5 font-mono text-xs whitespace-nowrap text-body;
   }
 
   .summary-note {
-    @apply mt-3 max-w-3xl text-xs leading-5 text-zinc-500 dark:text-zinc-400;
+    @apply mt-3 max-w-3xl text-xs leading-5 text-muted;
   }
 
   .summary-wrap {
@@ -461,7 +461,7 @@
   }
 
   .data-table .th-sub {
-    @apply block text-xs font-normal text-zinc-500 dark:text-zinc-400;
+    @apply block text-xs font-normal text-muted;
   }
 
   /* Fixed tracks, so medians line up whatever the change beside them. */
@@ -470,7 +470,7 @@
   }
 
   .cmp-value {
-    @apply col-start-2 text-zinc-900 dark:text-zinc-100;
+    @apply col-start-2 text-ink;
   }
 
   .cmp-warn {
@@ -479,7 +479,7 @@
 
   /* Grey unless beyond noise. An arrow and a spoken word go with the colour. */
   .cmp-change {
-    @apply inline-flex items-center justify-end gap-0.5 text-xs text-zinc-500 tabular-nums dark:text-zinc-400;
+    @apply inline-flex items-center justify-end gap-0.5 text-xs text-muted tabular-nums;
   }
 
   .cmp .cmp-change {
@@ -495,7 +495,7 @@
   }
 
   .cmp-na {
-    @apply text-zinc-400 dark:text-zinc-500;
+    @apply text-muted;
   }
 
   /* The table scrolls rather than break a date, commit or browser name. */
@@ -509,11 +509,11 @@
   }
 
   .env-table th[scope='row'] {
-    @apply bg-transparent font-medium whitespace-nowrap text-zinc-500 dark:bg-transparent dark:text-zinc-400;
+    @apply bg-transparent font-medium whitespace-nowrap text-muted;
   }
 
   .disclosure {
-    @apply mt-10 border-t border-zinc-200 pt-6 dark:border-zinc-800;
+    @apply mt-10 border-t border-rule pt-6;
   }
 
   .disclosure + .disclosure {
@@ -521,7 +521,7 @@
   }
 
   .disclosure summary {
-    @apply -mx-1 inline-flex cursor-pointer items-center gap-2 rounded px-1 text-base font-semibold text-zinc-900 dark:text-zinc-100;
+    @apply -mx-1 inline-flex cursor-pointer items-center gap-2 rounded px-1 text-base font-semibold text-ink;
     list-style: none;
   }
 
@@ -531,7 +531,7 @@
 
   /* A chevron drawn in CSS, turned as the section opens. */
   .disclosure summary::before {
-    @apply size-2 -rotate-45 border-r-2 border-b-2 border-zinc-400 transition-transform motion-reduce:transition-none dark:border-zinc-500;
+    @apply size-2 -rotate-45 border-r-2 border-b-2 border-muted transition-transform motion-reduce:transition-none;
     content: '';
   }
 
@@ -540,7 +540,7 @@
   }
 
   .disclosure-copy {
-    @apply mt-2 max-w-3xl text-sm leading-6 text-zinc-600 dark:text-zinc-400;
+    @apply mt-2 max-w-3xl text-sm leading-6 text-body;
   }
 
   .env-list {
@@ -548,23 +548,23 @@
   }
 
   .env-list dt {
-    @apply text-xs text-zinc-500 dark:text-zinc-400;
+    @apply text-xs text-muted;
   }
 
   .env-list dd {
-    @apply mt-0.5 font-medium break-words text-zinc-900 dark:text-zinc-100;
+    @apply mt-0.5 font-medium break-words text-ink;
   }
 
   .method {
-    @apply mt-16 rounded-2xl border border-zinc-200 p-6 sm:p-8 dark:border-zinc-800;
+    @apply mt-16 rounded-2xl border border-rule p-6 sm:p-8;
   }
 
   .method-heading {
-    @apply text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100;
+    @apply text-lg font-semibold tracking-tight text-ink;
   }
 
   .method-list {
-    @apply mt-4 max-w-3xl list-disc space-y-2 pl-5 text-sm leading-6 text-zinc-600 marker:text-zinc-400 dark:text-zinc-400;
+    @apply mt-4 max-w-3xl list-disc space-y-2 pl-5 text-sm leading-6 text-body marker:text-muted;
   }
 
   .method-more {
@@ -574,7 +574,7 @@
   /* Fixed, so focus inside never scrolls the page, and in view, so it renders
      as the headless page does. `sm` height: a 12rem fixture in a 1rem margin. */
   .stage {
-    @apply fixed right-4 bottom-4 left-4 z-40 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl sm:left-auto sm:w-96 dark:border-zinc-700 dark:bg-zinc-900;
+    @apply fixed right-4 bottom-4 left-4 z-40 overflow-hidden rounded-xl border border-rule bg-raised shadow-2xl sm:left-auto sm:w-96;
   }
 
   .stage[hidden] {
@@ -582,35 +582,35 @@
   }
 
   .stage-head {
-    @apply flex items-center gap-2 border-b border-zinc-200 px-3 py-2 text-xs dark:border-zinc-700;
+    @apply flex items-center gap-2 border-b border-rule px-3 py-2 text-xs;
   }
 
   .stage-dot {
-    @apply size-2 shrink-0 rounded-full bg-indigo-500 motion-safe:animate-pulse dark:bg-indigo-400;
+    @apply size-2 shrink-0 rounded-full bg-accent motion-safe:animate-pulse;
   }
 
   .stage-title {
-    @apply font-medium text-zinc-900 dark:text-zinc-100;
+    @apply font-medium text-ink;
   }
 
   .stage-fixture {
-    @apply ml-auto min-w-0 truncate font-mono text-zinc-500 dark:text-zinc-400;
+    @apply ml-auto min-w-0 truncate font-mono text-muted;
   }
 
   .stage-count {
-    @apply font-mono text-zinc-500 tabular-nums dark:text-zinc-400;
+    @apply font-mono text-muted tabular-nums;
   }
 
   .stage-stop {
-    @apply -my-1 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100;
+    @apply -my-1 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-wash hover:text-ink;
   }
 
   .stage-progress {
-    @apply h-0.5 bg-indigo-100 dark:bg-indigo-950;
+    @apply h-0.5 bg-accent/15;
   }
 
   .stage-progress span {
-    @apply block h-full bg-indigo-600 dark:bg-indigo-400;
+    @apply block h-full bg-accent;
   }
 
   /* Shorter on a phone, where the stage would otherwise cover the panel. */

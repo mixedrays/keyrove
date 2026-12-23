@@ -112,7 +112,7 @@ An action through a group's item sequence: next or previous item, next or previo
 _Avoid_: Arrow action, step
 
 **Group entry**:
-A move into a group while none of its items holds focus. By keypress, only next and previous item or row actions and focus keys can make one. A forward action enters at the first navigable item, a backward one at the last, whether or not the list loops.
+A move into a group while none of its items holds focus. By keypress, only next and previous item or row actions and focus keys can make one. A keypress's item or row action lands on the roving tab stop, while a programmatic action starts from it. In a group without a stop, a forward action enters at the first navigable item, a backward one at the last, whether or not the list loops.
 In keyrove, group entry is distinct from enter, the boundary action into a nested root.
 _Avoid_: Enter, focus-in
 
@@ -136,7 +136,7 @@ In keyrove, extending changes only which combos match and what the result report
 _Avoid_: Range move, shift move, selection move
 
 **Programmatic action**:
-A stride action requested by name from code rather than by a keypress, independent of key bindings. It acts from the focused item, otherwise from the roving tab stop, otherwise as a group entry.
+A stride action requested by name from code rather than by a keypress, independent of key bindings. It acts from the focused item, otherwise from the roving tab stop, which it focuses when the action has nowhere to go from there, otherwise as a group entry.
 In keyrove, app code that focuses an element directly makes programmatic focus, not a programmatic action.
 _Avoid_: Programmatic move, synthetic keypress
 

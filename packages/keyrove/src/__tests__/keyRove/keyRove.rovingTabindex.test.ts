@@ -9,6 +9,7 @@ import {
   pressKey,
   renderList,
   resetTestState,
+  stops,
 } from './testUtils';
 
 afterEach(resetTestState);
@@ -58,53 +59,18 @@ describe('keyRove', () => {
       expect(second.getAttribute('tabindex')).toBe('-1');
     });
 
-    describe('with the stop on an item that focus is not on', () => {
-      const renderRoving = () =>
-        renderList(
-          [
-            createItem('a', { roving: true, tabindex: '-1' }),
-            createItem('b', { roving: true, tabindex: '-1' }),
-            createItem('c', { roving: true, tabindex: '0' }),
-            createItem('d', {
-              roving: true,
-              tabindex: '-1',
-              focusKey: 'alt+KeyD',
-            }),
-          ],
-          { containerAttrs: { tabindex: '-1' } },
-        );
-      const stops = (root: Element) =>
-        Array.from(root.querySelectorAll('[tabindex="0"]')).map(({ id }) => id);
+    it('takes the stop along from an item focused without followFocus', () => {
+      const root = renderList([
+        createItem('a', { roving: true, tabindex: '-1' }),
+        createItem('b', { roving: true, tabindex: '-1' }),
+        createItem('c', { roving: true, tabindex: '0' }),
+      ]);
+      document.getElementById('a')!.focus();
 
-      it('takes the stop along when an arrow enters the group', () => {
-        const root = renderRoving();
-        root.focus();
+      pressKey('ArrowDown');
 
-        pressKey('ArrowDown');
-
-        expect(activeId()).toBe('a');
-        expect(stops(root)).toEqual(['a']);
-      });
-
-      it('takes the stop along when a focus key enters the group', () => {
-        const root = renderRoving();
-        root.focus();
-
-        pressKey('KeyD', root, { altKey: true });
-
-        expect(activeId()).toBe('d');
-        expect(stops(root)).toEqual(['d']);
-      });
-
-      it('takes the stop along from an item focused without followFocus', () => {
-        const root = renderRoving();
-        document.getElementById('a')!.focus();
-
-        pressKey('ArrowDown');
-
-        expect(activeId()).toBe('b');
-        expect(stops(root)).toEqual(['b']);
-      });
+      expect(activeId()).toBe('b');
+      expect(stops(root)).toEqual(['b']);
     });
 
     it('leaves the stop on its item when a move lands on one that carries none', () => {

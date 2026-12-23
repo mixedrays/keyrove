@@ -4,7 +4,7 @@ import { readConfig, readFocusKeys } from './config.js';
 import { landingEdge, leavesField } from './field.js';
 import { holdsFocus, NOT_EXTENDING, readGroups } from './group.js';
 import { listenerElement } from './nesting.js';
-import { walkStride } from './position.js';
+import { walkEntry, walkStride, walkTargets } from './position.js';
 import { redirectTab } from './tabRedirect.js';
 import { editableField, hasCommandModifier } from './utils.js';
 import type {
@@ -97,7 +97,7 @@ export const keyRove = (
     // A non-item target has no sibling to report as `from` or take the stop
     // from. Focus already inside it makes the move a consumed no-op.
     const from = group.items.includes(target)
-      ? group.focused
+      ? (group.focused ?? group.stop)
       : holdsFocus(target)
         ? target
         : null;
@@ -136,14 +136,21 @@ export const keyRove = (
 
   if (!focused && !ENTERING.has(intent)) return null;
 
-  const { to: target, retarget } = walkStride(intent, focused, pressed, config);
+  const from = focused ?? pressed.stop;
+  const { to: target, retarget } = walkStride(
+    intent,
+    from,
+    pressed,
+    config,
+    focused ? walkTargets : walkEntry,
+  );
 
   // From an item the press is ours, even at an edge: the group owns its bound
   // keys up to its boundary. An entry is ours only once an item takes focus.
   const move = pressed.move({
     e: focused ? e : undefined,
     action: intent,
-    from: focused,
+    from,
     to: target,
     retarget,
     caret: config.fieldEdges
