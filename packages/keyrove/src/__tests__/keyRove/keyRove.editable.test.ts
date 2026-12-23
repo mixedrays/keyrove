@@ -1,12 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { keyRove } from '../../keyRove';
-import {
-  activeId,
-  createItem,
-  pressKey,
-  renderList,
-  resetTestState,
-} from './testUtils';
+import { activeId, resetTestState } from '../testUtils';
+import { createItem, pressKey, renderList } from './testUtils';
 import type { RoveResult } from './testUtils';
 
 afterEach(resetTestState);

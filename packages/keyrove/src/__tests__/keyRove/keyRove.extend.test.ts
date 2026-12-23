@@ -6,22 +6,14 @@ import {
 } from '../../attributes';
 import { createTypeahead } from '../../createTypeahead';
 import { keyRove } from '../../keyRove';
-import {
-  activeId,
-  createItem,
-  pressKey,
-  renderGrid,
-  renderList,
-  resetTestState,
-} from './testUtils';
+import { activeId, byId, resetTestState } from '../testUtils';
+import { createItem, pressKey, renderGrid, renderList } from './testUtils';
 import type { RenderOptions, RoveResult } from './testUtils';
 
 afterEach(resetTestState);
 
 const SHIFT = { shiftKey: true };
 const CTRL_SHIFT = { ctrlKey: true, shiftKey: true };
-
-const byId = (id: string) => document.getElementById(id)!;
 
 const items = (...ids: string[]) => ids.map((id) => createItem(id));
 

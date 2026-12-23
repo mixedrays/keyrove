@@ -14,14 +14,8 @@ import {
   KEYROVE_ATTR_PREV_ROW_KEY,
 } from '../../attributes';
 import type { StrideAction } from '../../types';
-import {
-  activeId,
-  createItem,
-  pressKey,
-  renderGrid,
-  renderList,
-  resetTestState,
-} from './testUtils';
+import { activeId, resetTestState } from '../testUtils';
+import { createItem, pressKey, renderGrid, renderList } from './testUtils';
 import type { RoveResult } from './testUtils';
 
 afterEach(resetTestState);

@@ -10,6 +10,7 @@ import {
   KEYROVE_ATTR_SKIP,
 } from '../../index';
 import type { InitRovingTabindexOptions } from '../../index';
+import { nestedRoot, tabindexes } from '../testUtils';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -43,23 +44,6 @@ const group = (...children: Element[]) => {
 
   return root;
 };
-
-const nestedRoot = (...children: Element[]) => {
-  const root = document.createElement('div');
-  root.setAttribute(KEYROVE_ATTR_ROOT, '');
-  root.append(...children);
-
-  return root;
-};
-
-/** Every element's `tabindex`, by id, for the ids given. */
-const tabindexes = (...ids: string[]) =>
-  Object.fromEntries(
-    ids.map((id) => [
-      id,
-      document.getElementById(id)!.getAttribute('tabindex'),
-    ]),
-  );
 
 describe('initRovingTabindex', () => {
   describe('placing the stop', () => {

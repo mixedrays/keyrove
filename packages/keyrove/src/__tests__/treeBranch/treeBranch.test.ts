@@ -1,13 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { treeBranch } from '../../index';
 import type { TreeBranchOptions, TreeBranchResult } from '../../index';
+import { byId, named } from '../testUtils';
 
 afterEach(() => {
   document.body.innerHTML = '';
   vi.restoreAllMocks();
 });
-
-const byId = (id: string) => document.getElementById(id)!;
 
 const config = {
   items: '[role="treeitem"]',
@@ -93,13 +92,6 @@ const pressKey = (
 
   return event;
 };
-
-const named = (result: TreeBranchResult | null | undefined) =>
-  result && {
-    action: result.action,
-    from: result.from?.id ?? null,
-    to: result.to?.id ?? null,
-  };
 
 describe('treeBranch on a nested tree', () => {
   it('asks to open a closed folder on → and keeps focus on it', () => {

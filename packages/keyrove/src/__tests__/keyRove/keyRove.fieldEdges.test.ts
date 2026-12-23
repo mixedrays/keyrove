@@ -6,20 +6,13 @@ import {
   KEYROVE_ATTR_NEXT_KEY,
   KEYROVE_ATTR_ORIENTATION,
 } from '../../attributes';
-import {
-  createItem,
-  pressKey,
-  renderGrid,
-  renderList,
-  resetTestState,
-} from './testUtils';
+import { byId, resetTestState } from '../testUtils';
+import { createItem, pressKey, renderGrid, renderList } from './testUtils';
 import type { RenderOptions, RoveResult } from './testUtils';
 
 afterEach(resetTestState);
 
 const HORIZONTAL = { [KEYROVE_ATTR_ORIENTATION]: 'horizontal' };
-
-const byId = (id: string) => document.getElementById(id)!;
 
 type FieldSpec = {
   tag?: 'input' | 'textarea';

@@ -5,13 +5,8 @@ import {
   KEYROVE_ATTR_ROVING_TABINDEX,
 } from '../../attributes';
 import { keyRove } from '../../keyRove';
-import {
-  activeId,
-  createItem,
-  pressKey,
-  renderList,
-  resetTestState,
-} from './testUtils';
+import { activeId, resetTestState } from '../testUtils';
+import { createItem, pressKey, renderList } from './testUtils';
 import type { RenderOptions, RoveResult } from './testUtils';
 
 afterEach(resetTestState);

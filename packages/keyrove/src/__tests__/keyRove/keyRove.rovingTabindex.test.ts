@@ -2,14 +2,8 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { followFocus } from '../../followFocus';
 import { keyRove } from '../../keyRove';
 import type { Options } from '../../types';
-import {
-  activeId,
-  createItem,
-  pressKey,
-  renderList,
-  resetTestState,
-  stops,
-} from './testUtils';
+import { activeId, resetTestState } from '../testUtils';
+import { createItem, pressKey, renderList, stops } from './testUtils';
 
 afterEach(resetTestState);
 

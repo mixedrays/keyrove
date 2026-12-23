@@ -1,14 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { KEYROVE_ATTR_LOOP } from '../../attributes';
-import {
-  activeId,
-  createItem,
-  named,
-  pressKey,
-  renderGrid,
-  renderList,
-  resetTestState,
-} from './testUtils';
+import { activeId, named, resetTestState } from '../testUtils';
+import { createItem, pressKey, renderGrid, renderList } from './testUtils';
 import type { RenderOptions, RoveResult } from './testUtils';
 
 afterEach(resetTestState);

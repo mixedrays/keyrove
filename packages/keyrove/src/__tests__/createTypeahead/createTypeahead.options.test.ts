@@ -2,7 +2,8 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { createTypeahead } from '../../createTypeahead';
 import { KEYROVE_ATTR_TYPEAHEAD } from '../../attributes';
 import { keyRove } from '../../keyRove';
-import { activeId, pressKey, resetTestState } from './testUtils';
+import { activeId, resetTestState } from '../testUtils';
+import { pressKey } from './testUtils';
 import type { TypeaheadOptions } from '../../index';
 
 afterEach(resetTestState);

@@ -1,13 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { KEYROVE_ATTR_PAGE_LENGTH } from '../../attributes';
-import {
-  activeId,
-  createItem,
-  pressKey,
-  renderGrid,
-  renderList,
-  resetTestState,
-} from './testUtils';
+import { activeId, resetTestState } from '../testUtils';
+import { createItem, pressKey, renderGrid, renderList } from './testUtils';
 
 afterEach(resetTestState);
 

@@ -6,7 +6,8 @@ import {
   KEYROVE_ATTR_TAB_PREV,
 } from '../../attributes';
 import { keyRove } from '../../keyRove';
-import { activeId, named, pressKey, resetTestState } from './testUtils';
+import { activeId, named, resetTestState } from '../testUtils';
+import { pressKey } from './testUtils';
 import type { RoveResult } from './testUtils';
 
 afterEach(resetTestState);

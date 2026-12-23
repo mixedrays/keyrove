@@ -6,14 +6,8 @@ import {
   KEYROVE_ATTR_NEXT_KEY,
   KEYROVE_ATTR_ROOT,
 } from '../../attributes';
-import {
-  activeId,
-  createItem,
-  mailbox,
-  pressKey,
-  renderList,
-  resetTestState,
-} from './testUtils';
+import { activeId, resetTestState } from '../testUtils';
+import { createItem, mailbox, pressKey, renderList } from './testUtils';
 
 afterEach(resetTestState);
 

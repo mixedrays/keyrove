@@ -8,13 +8,8 @@ import {
   KEYROVE_ATTR_SKIP,
 } from '../../attributes';
 import { keyRove } from '../../keyRove';
-import {
-  activeId,
-  createItem,
-  pressKey,
-  renderList,
-  resetTestState,
-} from './testUtils';
+import { activeId, byId, resetTestState } from '../testUtils';
+import { createItem, pressKey, renderList } from './testUtils';
 import type { RoveResult } from './testUtils';
 
 const CHORD = { ctrlKey: true, shiftKey: true };
@@ -93,8 +88,6 @@ const renderPanelRoots = (options?: Parameters<typeof keyRove>[1]) => {
 
   return results;
 };
-
-const byId = (id: string) => document.getElementById(id)!;
 
 describe('keyRove', () => {
   describe('focus keys', () => {

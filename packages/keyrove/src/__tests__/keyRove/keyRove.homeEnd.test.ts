@@ -4,14 +4,8 @@ import {
   KEYROVE_ATTR_HOME_KEY,
   KEYROVE_ATTR_HOME_ROW_KEY,
 } from '../../attributes';
-import {
-  activeId,
-  createItem,
-  pressKey,
-  renderGrid,
-  renderList,
-  resetTestState,
-} from './testUtils';
+import { activeId, resetTestState } from '../testUtils';
+import { createItem, pressKey, renderGrid, renderList } from './testUtils';
 
 afterEach(resetTestState);
 

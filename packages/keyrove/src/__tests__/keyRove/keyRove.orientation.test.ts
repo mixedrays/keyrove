@@ -3,14 +3,8 @@ import {
   KEYROVE_ATTR_NEXT_KEY,
   KEYROVE_ATTR_ORIENTATION,
 } from '../../attributes';
-import {
-  activeId,
-  createItem,
-  pressKey,
-  renderGrid,
-  renderList,
-  resetTestState,
-} from './testUtils';
+import { activeId, resetTestState } from '../testUtils';
+import { createItem, pressKey, renderGrid, renderList } from './testUtils';
 import type { RenderOptions } from './testUtils';
 
 afterEach(resetTestState);

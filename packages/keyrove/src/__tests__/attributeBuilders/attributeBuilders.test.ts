@@ -11,7 +11,8 @@ import type {
   ItemAttributeOptions,
   RootAttributeOptions,
 } from '../../index';
-import { pressKey, resetTestState } from '../keyRove/testUtils';
+import { pressKey } from '../keyRove/testUtils';
+import { resetTestState } from '../testUtils';
 
 afterEach(resetTestState);
 
