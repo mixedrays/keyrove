@@ -1,7 +1,13 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { KEYROVE_ATTR_PAGE_LENGTH } from '../../attributes';
-import { activeId, resetTestState } from '../testUtils';
-import { createItem, pressKey, renderGrid, renderList } from './testUtils';
+import { activeId, byId, resetTestState } from '../testUtils';
+import {
+  createItem,
+  pressKey,
+  renderGrid,
+  renderList,
+  stops,
+} from './testUtils';
 
 afterEach(resetTestState);
 
@@ -86,6 +92,24 @@ describe('keyRove', () => {
 
       pressKey('PageUp');
       expect(activeId()).toBe('0');
+    });
+
+    it('turns back from the end when every item past its landing refuses focus', () => {
+      const root = renderList(
+        ['a', 'b', 'c', 'd', 'e', 'f'].map((id) =>
+          createItem(id, { roving: true, tabindex: id === 'a' ? '0' : '-1' }),
+        ),
+        { containerAttrs: { [KEYROVE_ATTR_PAGE_LENGTH]: '2' } },
+      );
+      for (const id of ['c', 'd', 'e', 'f']) {
+        vi.spyOn(byId(id), 'focus').mockImplementation(() => {});
+      }
+      byId('a').focus();
+
+      pressKey('PageDown');
+
+      expect(activeId()).toBe('b');
+      expect(stops(root)).toEqual(['b']);
     });
 
     it('leaves the key unhandled when no item has focus', () => {
