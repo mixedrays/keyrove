@@ -200,6 +200,29 @@ describe('rove', () => {
       }
     });
 
+    it('makes every grid move past a disabled cell as past a skipped one', () => {
+      const ids = Array.from({ length: 15 }, (_, i) => `c${i + 1}`);
+      const { byKey, byRove } = twin(
+        ids.map((id) => item(id, { skip: id === 'c4' })),
+        { [KEYROVE_ATTR_COLS]: '7', [KEYROVE_ATTR_PAGE_LENGTH]: '1' },
+      );
+      const everyMove = () =>
+        ids
+          .filter((id) => id !== 'c4')
+          .flatMap((start) =>
+            GRID_KEYS.flatMap(([action, key]) => [
+              byKey(start, key),
+              byRove(start, action),
+            ]),
+          );
+      const pastSkipped = everyMove();
+
+      byId('c4').removeAttribute(KEYROVE_ATTR_SKIP);
+      byId('c4').setAttribute('disabled', '');
+
+      expect(everyMove()).toEqual(pastSkipped);
+    });
+
     it('lands a next-row move on a short last row exactly as the key does', () => {
       const ids = Array.from({ length: 11 }, (_, i) => `c${i}`);
       const { byKey, byRove } = twin(
@@ -521,6 +544,26 @@ describe('rove', () => {
 
       expect(named(rove(root, 'next'))).toEqual({
         action: 'next',
+        from: null,
+        to: 'a',
+      });
+    });
+
+    it('enters a grid rather than starting from a stop on a disabled cell', () => {
+      const root = group(
+        [
+          item('a'),
+          item('b'),
+          item('c', { tabindex: '0', disabled: true }),
+          item('d'),
+        ],
+        { [KEYROVE_ATTR_COLS]: '2' },
+      );
+      outsideButton();
+
+      expect(rove(root, 'homeRow')).toBeNull();
+      expect(named(rove(root, 'nextRow'))).toEqual({
+        action: 'nextRow',
         from: null,
         to: 'a',
       });

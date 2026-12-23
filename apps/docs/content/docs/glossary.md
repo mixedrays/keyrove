@@ -70,7 +70,8 @@ works](/docs/introduction#how-it-works).
 
 An element keyrove can move focus to: one marked `data-keyrove-item`, or one the
 `items` option selects. Elements carrying `disabled` or matching `:disabled` are
-never navigable. See [how it works](/docs/introduction#how-it-works).
+never navigable, though in a grid they keep their cell. See [how it
+works](/docs/introduction#how-it-works).
 
 ## Listener
 

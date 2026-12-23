@@ -113,7 +113,7 @@ export const keyRove = (
     });
   }
 
-  const { items: elements, focused } = pressed;
+  const { focused } = pressed;
 
   // Claims its key only where there is somewhere to go: Escape and Enter are
   // otherwise the page's.
@@ -136,12 +136,7 @@ export const keyRove = (
 
   if (!focused && !ENTERING.has(intent)) return null;
 
-  const fromIndex = focused ? elements.indexOf(focused) : -1;
-  const { to: target, retarget } = walkStride(
-    { intent, elements, fromIndex },
-    config,
-    pressed.isNavigable,
-  );
+  const { to: target, retarget } = walkStride(intent, focused, pressed, config);
 
   // From an item the press is ours, even at an edge: the group owns its bound
   // keys up to its boundary. An entry is ours only once an item takes focus.

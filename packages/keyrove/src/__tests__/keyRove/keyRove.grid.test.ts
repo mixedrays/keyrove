@@ -3,9 +3,11 @@ import {
   KEYROVE_ATTR_COLS,
   KEYROVE_ATTR_NEXT_KEY,
   KEYROVE_ATTR_NEXT_ROW_KEY,
+  KEYROVE_ATTR_PAGE_LENGTH,
   KEYROVE_ATTR_PREV_KEY,
   KEYROVE_ATTR_PREV_ROW_KEY,
 } from '../../attributes';
+import { keyRove } from '../../keyRove';
 import {
   activeId,
   createItem,
@@ -14,7 +16,7 @@ import {
   renderList,
   resetTestState,
 } from './testUtils';
-import type { RenderOptions } from './testUtils';
+import type { RenderOptions, RoveResult } from './testUtils';
 
 afterEach(resetTestState);
 
@@ -265,6 +267,75 @@ describe('keyRove', () => {
         expect(activeId()).toBe('b');
       },
     );
+  });
+
+  describe('disabled cells', () => {
+    const cell = (n: number, attributes = '') =>
+      `<button id="c${n}" data-keyrove-item ${attributes}>${n}</button>`;
+
+    /** Rows of seven, c15 alone on the last one, with `fourth` as c4. */
+    const renderWithFourth = (fourth: string) => {
+      const root = document.createElement('div');
+      root.setAttribute(KEYROVE_ATTR_COLS, '7');
+      root.setAttribute(KEYROVE_ATTR_PAGE_LENGTH, '1');
+      root.innerHTML = Array.from({ length: 15 }, (_, i) =>
+        i === 3 ? fourth : cell(i + 1),
+      ).join('');
+      root.addEventListener('keydown', (e) => keyRove(e));
+      document.body.appendChild(root);
+    };
+
+    describe.each([
+      ['disabled itself', cell(4, 'disabled')],
+      [
+        'disabled by a fieldset',
+        `<fieldset disabled style="display: contents">${cell(4)}</fieldset>`,
+      ],
+    ])('with a cell %s', (_, fourth) => {
+      it.each([
+        ['ArrowDown', 'c1', 'c8'],
+        ['ArrowUp', 'c9', 'c2'],
+        ['End', 'c1', 'c7'],
+        ['Home', 'c8', 'c8'],
+        ['End', 'c8', 'c14'],
+        ['PageDown', 'c1', 'c8'],
+        ['PageUp', 'c9', 'c2'],
+        ['ArrowDown', 'c9', 'c15'],
+        ['ArrowRight', 'c3', 'c5'],
+        ['ArrowUp', 'c11', 'c11'],
+      ])('takes %s from %s to %s', (key, from, to) => {
+        renderWithFourth(fourth);
+        document.getElementById(from)!.focus();
+
+        pressKey(key);
+
+        expect(activeId()).toBe(to);
+      });
+    });
+
+    it('enters at the first cell from a disabled one, reporting no origin', () => {
+      const results: RoveResult[] = [];
+      renderList(
+        ['a', 'b', 'c', 'd'].map((id) =>
+          createItem(id, { disabled: id === 'c' }),
+        ),
+        {
+          containerAttrs: { [KEYROVE_ATTR_COLS]: '2' },
+          onResult: (result) => results.push(result),
+        },
+      );
+      document.getElementById('c')!.focus();
+
+      const home = pressKey('Home');
+      expect(home.defaultPrevented).toBe(false);
+
+      pressKey('ArrowDown');
+      expect(activeId()).toBe('a');
+      expect(results).toEqual([
+        null,
+        expect.objectContaining({ action: 'nextRow', from: null }),
+      ]);
+    });
   });
 
   describe('columns counted from CSS (cols="auto")', () => {

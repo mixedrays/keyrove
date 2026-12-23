@@ -52,7 +52,8 @@ pnpm add @mixedrays/keyrove
 - **Roving tabindex:** give a group one tab stop, move it with focus, and
   restore focus after the focused item is removed.
 - **Skipped items:** pass over headings or unavailable cells while preserving
-  their positions. Disabled elements are removed from the item sequence.
+  their positions. Disabled elements are passed over too, and keep their cell in
+  a grid.
 - **Nested roots:** each root uses its own movement bindings under one
   delegated listener.
 - **Editable fields:** movement bindings leave text fields, selects and editable
@@ -167,7 +168,7 @@ Next and prev move one item in DOM order. With `data-keyrove-cols` above 1,
 items form a grid: next/prev move one cell on the reading-direction arrows,
 and next-row/prev-row move one row on Down/Up. If next-row runs out of cells
 in its column above a short last row, it tries that row's items from last to
-first, passing over skipped items and those that refuse focus.
+first, passing over skipped and disabled items and those that refuse focus.
 
 Home, End, PageUp and PageDown can also be rebound. They act only when focus
 is already inside an item. In grids, Home/End move to row ends and

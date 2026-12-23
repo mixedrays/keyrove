@@ -61,10 +61,10 @@ keyRove(e, { items: '[role="menuitem"]' });
 keyRove(e, { items: (root) => [...root.querySelectorAll('.row')].reverse() });
 ```
 
-Either way the elements are the group's sequence in the order given, and
-`disabled` ones are left out, the same rule the attribute reading follows.
+Either way the elements are the group's sequence in the order given, and no move
+lands on a `disabled` one, the same rule the attribute reading follows.
 A `skip` test passes items over while keeping them in the sequence, which is
-what a grid needs: a skipped cell holds its column.
+what a grid needs: a skipped cell holds its column, and so does a disabled one.
 
 ```ts
 keyRove(e, { items: '.cell', skip: '.cell-empty', cols: 4 });

@@ -530,9 +530,10 @@ describe('walkStride', () => {
   it('lands on the destination, then resumes past it with a stricter test', () => {
     const elements = buildElements(4, [2]);
     const { to, retarget } = walkStride(
-      { intent: 'next', elements, fromIndex: 0 },
+      'next',
+      elements[0],
+      { all: elements, items: elements, isNavigable },
       { layout: LIST, pageLength: 10 },
-      isNavigable,
     );
 
     expect(idOf(to)).toBe('e1');

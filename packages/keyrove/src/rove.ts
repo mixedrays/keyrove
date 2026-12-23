@@ -47,14 +47,8 @@ export const rove = (
 
   if (config.layout.kind === 'list' && action.endsWith('Row')) return null;
 
-  const { items: elements, focused } = group;
-  const from = focused ?? group.stop;
-  const fromIndex = from ? elements.indexOf(from) : -1;
-  const { to: target, retarget } = walkStride(
-    { intent: action, elements, fromIndex },
-    config,
-    group.isNavigable,
-  );
+  const from = group.focused ?? group.stop;
+  const { to: target, retarget } = walkStride(action, from, group, config);
 
   if (!target && !from) return null;
 

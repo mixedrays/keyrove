@@ -28,10 +28,10 @@ import type {
   Layout,
 } from './types.js';
 
-// `items` is read only by `auto` columns, so pass it as a lazy getter.
+// `all` is read only by `auto` columns, so pass it as a lazy getter.
 type ConfigGroup = {
   readonly root: Element;
-  readonly items: readonly Element[];
+  readonly all: readonly Element[];
 };
 
 // `Node.DOCUMENT_FRAGMENT_NODE`, spelled out so reading it needs no global
@@ -103,7 +103,7 @@ const countFirstLine = (items: readonly Element[]): number => {
 const countColumns = (group: ConfigGroup): number => {
   const tracks = countTracks(group.root);
 
-  return tracks > 1 ? tracks : countFirstLine(group.items);
+  return tracks > 1 ? tracks : countFirstLine(group.all);
 };
 
 const readColumns = (
