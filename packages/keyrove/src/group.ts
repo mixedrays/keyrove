@@ -44,8 +44,16 @@ const attributePreferred: IsPreferred = (item) =>
   hasEnabledAttribute(item, KEYROVE_ATTR_PREFERRED);
 
 // A shadow root handed to `rove` is asked too, and has no `matches`.
-const rootTest = ({ root }: RovingTabindexOptions): IsRoot =>
-  root ? (element) => !!element.matches?.(root) : attributeRoot;
+export const elementTest = (
+  given: string | ((element: Element) => boolean) | undefined,
+  fallback: (element: Element) => boolean,
+): ((element: Element) => boolean) => {
+  if (!given) return fallback;
+
+  return typeof given === 'string'
+    ? (element) => !!element.matches?.(given)
+    : given;
+};
 
 const itemsReader = ({ items }: RovingTabindexOptions): ReadItems => {
   if (!items) return attributeItems;
@@ -55,20 +63,6 @@ const itemsReader = ({ items }: RovingTabindexOptions): ReadItems => {
   }
 
   return items;
-};
-
-const skipTest = ({ skip }: RovingTabindexOptions): IsSkipped => {
-  if (!skip) return attributeSkip;
-
-  return typeof skip === 'string' ? (element) => element.matches(skip) : skip;
-};
-
-const preferredTest = ({ preferred }: RovingTabindexOptions): IsPreferred => {
-  if (!preferred) return attributePreferred;
-
-  return typeof preferred === 'string'
-    ? (item) => item.matches(preferred)
-    : preferred;
 };
 
 const rovingTest = ({ rovingTabindex }: RovingTabindexOptions): IsRoving =>
@@ -360,9 +354,9 @@ export const readGroups = (options: RovingTabindexOptions): GroupReader =>
   options.rovingTabindex === undefined
     ? attributeReader
     : createReader(
-        rootTest(options),
+        elementTest(options.root, attributeRoot),
         itemsReader(options),
-        skipTest(options),
+        elementTest(options.skip, attributeSkip),
         rovingTest(options),
-        preferredTest(options),
+        elementTest(options.preferred, attributePreferred),
       );
