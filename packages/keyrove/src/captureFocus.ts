@@ -1,7 +1,12 @@
 // The item is gone by the time the app knows focus is lost, so its place in
 // the item sequence is read before the change.
 
-import { activeElementOf, holdsFocus, readGroups } from './group.js';
+import {
+  activeElementOf,
+  holdsFocus,
+  isDisabled,
+  readGroups,
+} from './group.js';
 import type { Group, GroupReader, RovingTabindexOptions } from './types.js';
 
 const outward = (sequence: Element[], index: number) => [
@@ -69,7 +74,7 @@ const placeStop = (group: Group, item: Element) => {
 // Stop before focus: `tabindex="0"` is what makes a bare item focusable.
 const focusIn = ({ group, item }: Owner, target: Element) => {
   const previous =
-    group.roving.find((each) => each !== item && group.holdsStop(each)) ?? null;
+    group.roving.find((each) => each !== item && group.holdsStop(each)) ?? item;
 
   placeStop(group, item);
   (target as HTMLElement).focus();
@@ -99,7 +104,12 @@ const neighbour = (
 
   if (!first) return null;
 
-  if (hadFocus && isFocusLost(activeIn(group.root), [group.root, scope])) {
+  const active = activeIn(group.root);
+  // The browser blurs an item disabled under focus only at its next render.
+  const isLosingFocus =
+    isDisabled(captured.item) && captured.item.contains(active);
+
+  if (hadFocus && (isLosingFocus || isFocusLost(active, [group.root, scope]))) {
     for (const to of candidates) {
       placeStop(group, to);
       (to as HTMLElement).focus();
@@ -135,13 +145,13 @@ const neighbour = (
  * a root. Focus still in it stays; focus anywhere else is left alone, and
  * nothing is written.
  *
- * When the item is not found, or refuses focus, its old group is read again.
- * The first navigable item after it that is still in the group takes its
- * place, else the nearest one before it. When none of the earlier items is
- * left, as after a render that replaced every element, the navigable item at
- * its old position takes it, else the last one. That item gets the stop, and
- * gets focus too when the captured item held focus and focus is now on
- * nothing, `<body>`, or the root itself. Focus anywhere else is left there.
+ * When the item is not found, is disabled or refuses focus, its old group is
+ * read again. The first navigable item after it that is still in the group
+ * takes its place, else the nearest one before it. When none of the earlier
+ * items is left, as after a render that replaced every element, the navigable
+ * item at its old position takes it, else the last one. That item gets the
+ * stop, and gets focus too when the captured item held focus and focus is now
+ * on nothing, `<body>`, or the root itself. Focus anywhere else is left there.
  * @param root - The group's root, or an element around the group: an element,
  * or the shadow root a listener is attached to. Nullish is a no-op.
  * @param options - The group settings that decide what its items are; see
@@ -195,7 +205,10 @@ export const captureFocus = (
       : item.isConnected
         ? item
         : sameId(item, rootNode);
-    const found = target?.isConnected && ownerOf(groups, target, scope);
+    const found =
+      target?.isConnected &&
+      !isDisabled(target) &&
+      ownerOf(groups, target, scope);
 
     if (found) {
       const active = activeIn(scope);

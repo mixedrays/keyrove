@@ -1116,7 +1116,8 @@ render, as after any render.
 
 ### The neighbour rule
 
-When no element is found, or the element refuses focus, such as a hidden one,
+When no element is found, or the element can't take focus, being disabled or
+hidden,
 the restore reads the recorded group again and picks where to go:
 
 1. The first navigable item after the recorded one that was in the group

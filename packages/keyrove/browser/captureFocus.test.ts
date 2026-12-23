@@ -89,6 +89,37 @@ describe('captureFocus in a real browser', () => {
     expect(tabindexes(byId('b'), byId('d'))).toEqual(['0', '-1']);
   });
 
+  it('moves focus to the neighbour when the change disables the focused item', async () => {
+    const list = await setup();
+
+    const restore = captureFocus(list, config);
+    (byId('c') as HTMLButtonElement).disabled = true;
+
+    expect(restore()).toBe(byId('d'));
+    expect(activeId()).toBe('d');
+  });
+
+  it("stays in a nested group when the change disables the group's focused item", () => {
+    const nested = { rovingTabindex: true };
+    mount(`
+      <div id="outer">
+        <div id="card" data-keyrove-item tabindex="0">
+          <div id="actions" data-keyrove-root>
+            <button id="save" data-keyrove-item tabindex="0">Save</button>
+            <button id="undo" data-keyrove-item tabindex="-1">Undo</button>
+          </div>
+        </div>
+      </div>
+    `);
+    byId('save').focus();
+
+    const restore = captureFocus(byId('outer'), nested);
+    (byId('save') as HTMLButtonElement).disabled = true;
+
+    expect(restore()).toBe(byId('undo'));
+    expect(activeId()).toBe('undo');
+  });
+
   it('leaves focus that moved to a dialog, and Tab returns to the neighbour', async () => {
     const list = await setup();
 
@@ -237,6 +268,22 @@ describe('captureFocus after a move, in a real browser', () => {
       '0',
       '-1',
       '-1',
+    ]);
+  });
+
+  it('leaves the moved item its stop when it is the only one in a hidden list', () => {
+    const { from, to } = lists();
+    to.replaceChildren();
+    to.hidden = true;
+
+    const restore = captureFocus(from, config);
+    to.append(byId('b'));
+
+    expect(restore()).toBe(byId('c'));
+    expect(tabindexes(byId('b'), byId('a'), byId('c'))).toEqual([
+      '0',
+      '-1',
+      '0',
     ]);
   });
 
