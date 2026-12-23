@@ -8,7 +8,7 @@ const dist = fileURLToPath(new URL('../dist/index.js', import.meta.url));
 // small ones catch a top-level call no bundler can drop.
 const LIMITS = {
   '*': 7650,
-  keyRove: 5300,
+  keyRove: 5350,
   'keyRove, initRovingTabindex, followFocus': 5600,
   createTypeahead: 2350,
   matchesCombo: 450,

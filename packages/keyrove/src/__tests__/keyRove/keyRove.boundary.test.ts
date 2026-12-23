@@ -258,6 +258,24 @@ describe('keyRove', () => {
       expect(activeId()).toBe('panel');
     });
 
+    it('goes on from a root that is an item to the item around it', () => {
+      render(`
+        <div id="row" data-keyrove-item tabindex="0">
+          <div id="cell" data-keyrove-item data-keyrove-root data-keyrove-exit-key="Escape" tabindex="0">
+            <button id="edit" data-keyrove-item>edit</button>
+          </div>
+        </div>
+        <div id="next" data-keyrove-item tabindex="0">next</div>
+      `);
+      focus('edit');
+
+      press('Escape');
+      expect(activeId()).toBe('cell');
+
+      press('Escape');
+      expect(activeId()).toBe('row');
+    });
+
     it('is unbound by default', () => {
       const { results } = render(
         REACTIONS.replace('data-keyrove-exit-key="Escape"', ''),

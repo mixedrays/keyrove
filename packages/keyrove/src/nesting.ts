@@ -83,26 +83,26 @@ const inner = (item: Element, current: Element | null) =>
   !current || current.contains(item) ? item : current;
 
 /**
- * The innermost item around `target`, one `isOwn` accepts before a nested
- * root's. By containment: an `items` function can return any order.
+ * The innermost item around `target`, one that `comesFirst` before any other.
+ * By containment: an `items` function can return any order.
  */
 export const itemAround = (
   items: Element[],
   target: Element,
-  isOwn: (item: Element) => boolean = () => true,
+  comesFirst: (item: Element) => boolean = () => true,
   alsoHolds?: (item: Element) => boolean,
 ): Element | null => {
-  let own: Element | null = null;
-  let nested: Element | null = null;
+  let first: Element | null = null;
+  let other: Element | null = null;
 
   for (const item of items) {
     if (!item.contains(target) && !alsoHolds?.(item)) continue;
 
-    if (isOwn(item)) own = inner(item, own);
-    else nested = inner(item, nested);
+    if (comesFirst(item)) first = inner(item, first);
+    else other = inner(item, other);
 
-    if (own === target) break;
+    if (first === target) break;
   }
 
-  return own ?? nested;
+  return first ?? other;
 };
