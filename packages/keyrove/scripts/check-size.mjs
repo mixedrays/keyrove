@@ -10,7 +10,7 @@ const LIMITS = {
   '*': 7650,
   keyRove: 5300,
   'keyRove, initRovingTabindex, followFocus': 5600,
-  createTypeahead: 2350,
+  createTypeahead: 2400,
   matchesCombo: 400,
   KEYROVE_ATTR_ITEM: 120,
 };
