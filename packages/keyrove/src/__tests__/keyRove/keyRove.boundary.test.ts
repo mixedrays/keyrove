@@ -96,6 +96,25 @@ describe('keyRove', () => {
       expect(activeId()).toBe('m0');
     });
 
+    it('lands on the innermost navigable outer item containing the root', () => {
+      render(`
+        <div id="o0" data-keyrove-item tabindex="0">
+          <div id="o1" data-keyrove-item tabindex="0">
+            <div id="o2" data-keyrove-item data-keyrove-skip tabindex="0">
+              <div data-keyrove-root data-keyrove-exit-key="Escape">
+                <button id="i0" data-keyrove-item>i0</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `);
+      focus('i0');
+
+      press('Escape');
+
+      expect(activeId()).toBe('o1');
+    });
+
     it('reports no move when the outer item around the root refuses focus', () => {
       const { results, moves } = render(`
         <div id="o0" data-keyrove-item>

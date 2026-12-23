@@ -5,7 +5,13 @@ import {
   KEYROVE_ATTR_ROVING_TABINDEX,
   KEYROVE_ATTR_SKIP,
 } from './attributes.js';
-import { innerRoot, outerRoot, ownerRoot, rootAt } from './nesting.js';
+import {
+  innerRoot,
+  itemAround,
+  outerRoot,
+  ownerRoot,
+  rootAt,
+} from './nesting.js';
 import { hasCaret, hasEnabledAttribute } from './utils.js';
 import type {
   ActionResult,
@@ -217,6 +223,10 @@ class ResolvedGroup implements Group {
     return (this.read ??= this.readings.readItems(this.root));
   }
 
+  private isOwn(item: Element) {
+    return ownerRoot(item, this.root, this.readings.isRoot) === this.root;
+  }
+
   get items() {
     return (this.sequence ??= this.all.filter((item) => !isDisabled(item)));
   }
@@ -231,11 +241,12 @@ class ResolvedGroup implements Group {
       // that tree's own active element.
       this.focus =
         active && root.contains(active)
-          ? (this.items.find(
-              (item) =>
-                item.contains(active) ||
-                (item.getRootNode() !== tree && holdsFocus(item)),
-            ) ?? null)
+          ? itemAround(
+              this.items,
+              active,
+              (item) => this.isOwn(item),
+              (item) => item.getRootNode() !== tree && holdsFocus(item),
+            )
           : null;
     }
 
@@ -244,12 +255,7 @@ class ResolvedGroup implements Group {
 
   get own() {
     // Not `items`, which keep a nested root's items; a nested stop is its own.
-    const { root } = this;
-    const { isRoot } = this.readings;
-
-    return (this.owned ??= this.all.filter(
-      (item) => ownerRoot(item, root, isRoot) === root,
-    ));
+    return (this.owned ??= this.all.filter((item) => this.isOwn(item)));
   }
 
   get roving() {
@@ -258,15 +264,10 @@ class ResolvedGroup implements Group {
 
   get stop() {
     if (this.holder === undefined) {
-      const { root } = this;
-
       // Not `own`, which looks for the root around every item.
       this.holder =
-        this.items.find(
-          (item) =>
-            this.holdsStop(item) &&
-            ownerRoot(item, root, this.readings.isRoot) === root,
-        ) ?? null;
+        this.items.find((item) => this.holdsStop(item) && this.isOwn(item)) ??
+        null;
     }
 
     return this.holder;

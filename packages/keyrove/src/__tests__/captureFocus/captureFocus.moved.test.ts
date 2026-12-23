@@ -289,6 +289,75 @@ describe('captureFocus after a move', () => {
     });
   });
 
+  describe('items nested in an item', () => {
+    const treeConfig = { items: '[role="treeitem"]', rovingTabindex: true };
+
+    const tree = () => {
+      document.body.innerHTML = `
+        <ul id="tree">
+          <li id="src" role="treeitem" tabindex="-1">
+            <ul role="group">
+              <li id="a" role="treeitem" tabindex="0"></li>
+              <li id="b" role="treeitem" tabindex="-1"></li>
+            </ul>
+          </li>
+          <li id="z" role="treeitem" tabindex="-1"></li>
+        </ul>
+      `;
+      byId('a').focus();
+
+      return byId('tree');
+    };
+
+    const stops = () =>
+      Array.from(document.querySelectorAll('[tabindex="0"]'), ({ id }) => id);
+
+    it('gives a moved nested item its focus and stop back, not the item around it', () => {
+      const root = tree();
+
+      const restore = captureFocus(root, treeConfig);
+      byId('b').after(byId('a'));
+
+      expect(restore()).toBe(byId('a'));
+      expect(activeId()).toBe('a');
+      expect(stops()).toEqual(['a']);
+    });
+
+    it('goes from a removed nested item to its next sibling, not the item around it', () => {
+      const root = tree();
+
+      const restore = captureFocus(root, treeConfig);
+      byId('a').remove();
+
+      expect(restore()).toBe(byId('b'));
+      expect(activeId()).toBe('b');
+      expect(stops()).toEqual(['b']);
+    });
+
+    it('goes from a nested item disabled under focus to its next sibling', () => {
+      const root = tree();
+
+      const restore = captureFocus(root, treeConfig);
+      byId('a').setAttribute('disabled', '');
+
+      expect(restore()).toBe(byId('b'));
+      expect(activeId()).toBe('b');
+      expect(stops()).toEqual(['b']);
+    });
+
+    it('leaves focus and the stop alone when focus moved on to an item nested in the captured one', () => {
+      const root = tree();
+      byId('src').focus();
+
+      const restore = captureFocus(root, treeConfig);
+      byId('a').focus();
+
+      expect(restore()).toBeNull();
+      expect(activeId()).toBe('a');
+      expect(stops()).toEqual(['a']);
+    });
+  });
+
   it('refocuses an item replaced inside a shadow root', () => {
     const host = document.createElement('div');
     document.body.append(host);

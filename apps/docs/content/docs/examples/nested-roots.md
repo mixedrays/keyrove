@@ -94,9 +94,9 @@ Provide a way to leave the inner group:
    </li>
    ```
 
-   Exit focuses the outer item containing the root, or the nearest eligible
-   item after it, then before it. Here, the reaction row has no containing
-   item, so <kbd class="kbd">Escape</kbd> focuses _Reply_. Each root finds its destination from the
+   Exit focuses the innermost outer item containing the root, or the nearest
+   eligible item after it, then before it. Here, the reaction row has no
+   containing item, so <kbd class="kbd">Escape</kbd> focuses _Reply_. Each root finds its destination from the
    DOM, so several reaction rows can use the same binding. If there is no
    destination, <kbd class="kbd">Escape</kbd> remains unhandled.
 

@@ -7,6 +7,7 @@ import {
   isDisabled,
   readGroups,
 } from './group.js';
+import { itemAround } from './nesting.js';
 import type { Group, GroupReader, RovingTabindexOptions } from './types.js';
 
 const outward = (sequence: Element[], index: number) => [
@@ -56,7 +57,7 @@ const ownerOf = (
     group;
     group = groups.around(group.root, scope)
   ) {
-    const item = group.items.find((each) => each.contains(target));
+    const item = itemAround(group.items, target);
 
     if (item) return { group, item };
   }
@@ -95,19 +96,20 @@ const neighbour = (
 
   if (!captured) return null;
 
+  const { item } = captured;
   const group = groups.of(captured.root);
+  const { focused } = group;
+  const active = activeIn(group.root);
+  // The browser blurs an item disabled under focus only at its next render, and
+  // until then an item around it counts as focused.
+  const isLosingFocus = isDisabled(item) && item.contains(active);
 
-  if (group.focused) return null;
+  if (focused && !(isLosingFocus && focused.contains(item))) return null;
 
   const candidates = destinations(captured, group);
   const [first] = candidates;
 
   if (!first) return null;
-
-  const active = activeIn(group.root);
-  // The browser blurs an item disabled under focus only at its next render.
-  const isLosingFocus =
-    isDisabled(captured.item) && captured.item.contains(active);
 
   if (hadFocus && (isLosingFocus || isFocusLost(active, [group.root, scope]))) {
     for (const to of candidates) {
@@ -213,7 +215,7 @@ export const captureFocus = (
     if (found) {
       const active = activeIn(scope);
 
-      if (!hadFocus || found.item.contains(active)) {
+      if (!hadFocus || found.group.focused === found.item) {
         placeStop(found.group, found.item);
 
         return found.item;
@@ -221,7 +223,7 @@ export const captureFocus = (
 
       const movedOn =
         !isFocusLost(active, [scope, found.group.root, innermost.root]) &&
-        !item.contains(active);
+        (found.item === item || !item.contains(active));
 
       if (movedOn) return null;
       if (focusIn(found, target)) return found.item;

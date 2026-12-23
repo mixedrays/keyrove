@@ -435,7 +435,7 @@ export type Group = {
   readonly root: Element;
   /** In DOM order, disabled excluded. Nested and skipped items keep their place. */
   readonly items: Element[];
-  /** The outermost item matching `:focus-within`. */
+  /** The innermost own item around focus, else a nested root's. */
   readonly focused: Element | null;
   /** All items less a nested root's, disabled included. */
   readonly own: Element[];

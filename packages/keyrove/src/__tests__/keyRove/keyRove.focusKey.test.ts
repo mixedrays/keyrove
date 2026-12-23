@@ -207,6 +207,21 @@ describe('keyRove', () => {
         { action: 'focus', from: byId('right'), to: null, extend: false },
       ]);
     });
+
+    it('moves out to the item from one nested in it', () => {
+      const results: RoveResult[] = [];
+      const src = createItem('src', { focusKey: 'KeyS' });
+      src.append(createItem('nested'));
+      renderList([src], { onResult: (result) => results.push(result) });
+      byId('nested').focus();
+
+      pressKey('KeyS');
+
+      expect(activeId()).toBe('src');
+      expect(results).toEqual([
+        { action: 'focus', from: byId('nested'), to: src, extend: false },
+      ]);
+    });
   });
 
   describe('focus key precedence', () => {

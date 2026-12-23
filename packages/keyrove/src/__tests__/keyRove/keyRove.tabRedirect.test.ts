@@ -279,6 +279,21 @@ describe('keyRove — Tab redirects', () => {
       expect(activeId()).toBe('search');
     });
 
+    it('reads it for an item nested in an item too', () => {
+      render(`
+        <button id="search">Search</button>
+        <ul id="filters" ${KEYROVE_ATTR_TAB_PREV}="#search">
+          <li ${KEYROVE_ATTR_ITEM} ${KEYROVE_ATTR_ROVING_TABINDEX} tabindex="-1">
+            <button id="nested" ${KEYROVE_ATTR_ITEM} ${KEYROVE_ATTR_ROVING_TABINDEX} tabindex="0"></button>
+          </li>
+        </ul>`);
+      focus('nested');
+
+      pressKey('Tab', document.activeElement!, { shiftKey: true });
+
+      expect(activeId()).toBe('search');
+    });
+
     it("lets the item's own attribute take precedence over the root's", () => {
       render(ROVING);
       focus('b');
