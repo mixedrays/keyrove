@@ -160,11 +160,14 @@
   }
 
   .hero-demo .demo-keypad {
-    @apply flex gap-2.5 px-6 pt-1 pb-6;
+    @apply flex gap-2 px-6 pt-1 pb-6;
   }
 
-  .hero-demo .demo-keypad button {
-    @apply min-w-14;
+  /* Touch readers keep the fingertip size. */
+  @media (any-pointer: fine) {
+    .hero-demo .demo-keypad button {
+      @apply h-9 px-2.5 text-[0.8125rem];
+    }
   }
 
   .hero-demo .demo-keypad button:is([value='ArrowLeft'], [value='ArrowRight']) {
