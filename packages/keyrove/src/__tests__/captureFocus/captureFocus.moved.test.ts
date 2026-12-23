@@ -383,6 +383,19 @@ describe('captureFocus after a move', () => {
       expect(activeId()).toBe('b');
       expect(stops()).toEqual(['a']);
     });
+
+    it('leaves focus that moved to a nested item when the captured one is disabled', () => {
+      const root = tree();
+      byId('src').focus();
+
+      const restore = captureFocus(root, treeConfig);
+      byId('src').setAttribute('disabled', '');
+      byId('b').focus();
+
+      expect(restore()).toBeNull();
+      expect(activeId()).toBe('b');
+      expect(stops()).toEqual(['a']);
+    });
   });
 
   it('refocuses an item replaced inside a shadow root', () => {
