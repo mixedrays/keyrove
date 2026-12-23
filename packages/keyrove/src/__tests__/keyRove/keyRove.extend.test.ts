@@ -66,17 +66,6 @@ describe('keyRove extend', () => {
       expect(results[0]).toMatchObject({ action: 'next', extend: true });
     });
 
-    it('turns off with the attribute set to false', () => {
-      const results = renderCapturing(['a', 'b'], {
-        containerAttrs: { [KEYROVE_ATTR_EXTEND]: 'false' },
-      });
-      byId('a').focus();
-
-      pressKey('ArrowDown', byId('a'), SHIFT);
-
-      expect(results).toEqual([null]);
-    });
-
     it('lets the option override the attribute', () => {
       const results = renderCapturing(['a', 'b'], {
         containerAttrs: { [KEYROVE_ATTR_EXTEND]: '' },

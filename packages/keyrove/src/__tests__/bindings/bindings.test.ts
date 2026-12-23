@@ -58,90 +58,68 @@ const intents = (bindings: ReturnType<typeof build>) =>
 
 describe('buildBindings', () => {
   describe('default tables (the documented keys tables)', () => {
-    it('binds a vertical list', () => {
-      expect(build()).toEqual([
-        { combo: 'ArrowUp', intent: 'prev' },
-        { combo: 'ArrowDown', intent: 'next' },
-        { combo: 'Home', intent: 'home' },
-        { combo: 'End', intent: 'end' },
-        { combo: 'PageUp', intent: 'pageUp' },
-        { combo: 'PageDown', intent: 'pageDown' },
-      ]);
-    });
+    const LIST_ENDS = [
+      { combo: 'Home', intent: 'home' },
+      { combo: 'End', intent: 'end' },
+    ];
+    const GRID_ROWS = [
+      { combo: 'ArrowUp', intent: 'prevRow' },
+      { combo: 'ArrowDown', intent: 'nextRow' },
+      { combo: 'Home', intent: 'homeRow' },
+      { combo: 'End', intent: 'endRow' },
+      { combo: 'ctrl+Home', intent: 'home' },
+      { combo: 'ctrl+End', intent: 'end' },
+    ];
+    const HORIZONTAL: Layout = { ...LIST, orientation: 'horizontal' };
 
-    it('binds a horizontal list, LTR', () => {
-      expect(build({ layout: { ...LIST, orientation: 'horizontal' } })).toEqual(
-        [
-          { combo: 'ArrowLeft', intent: 'prev' },
-          { combo: 'ArrowRight', intent: 'next' },
-          { combo: 'Home', intent: 'home' },
-          { combo: 'End', intent: 'end' },
-          { combo: 'PageUp', intent: 'pageUp' },
-          { combo: 'PageDown', intent: 'pageDown' },
-        ],
-      );
-    });
-
-    it('binds a horizontal list, RTL — the inline arrows flip', () => {
-      expect(
-        build({ layout: { ...LIST, orientation: 'horizontal' }, rtl: true }),
-      ).toEqual([
-        { combo: 'ArrowRight', intent: 'prev' },
-        { combo: 'ArrowLeft', intent: 'next' },
-        { combo: 'Home', intent: 'home' },
-        { combo: 'End', intent: 'end' },
-        { combo: 'PageUp', intent: 'pageUp' },
-        { combo: 'PageDown', intent: 'pageDown' },
-      ]);
-    });
-
-    it('binds a list in both orientations, LTR — the block arrow first', () => {
-      expect(build({ layout: BOTH })).toEqual([
-        { combo: 'ArrowUp, ArrowLeft', intent: 'prev' },
-        { combo: 'ArrowDown, ArrowRight', intent: 'next' },
-        { combo: 'Home', intent: 'home' },
-        { combo: 'End', intent: 'end' },
-        { combo: 'PageUp', intent: 'pageUp' },
-        { combo: 'PageDown', intent: 'pageDown' },
-      ]);
-    });
-
-    it('binds a list in both orientations, RTL — only the inline arrows flip', () => {
-      expect(build({ layout: BOTH, rtl: true })).toEqual([
-        { combo: 'ArrowUp, ArrowRight', intent: 'prev' },
-        { combo: 'ArrowDown, ArrowLeft', intent: 'next' },
-        { combo: 'Home', intent: 'home' },
-        { combo: 'End', intent: 'end' },
-        { combo: 'PageUp', intent: 'pageUp' },
-        { combo: 'PageDown', intent: 'pageDown' },
-      ]);
-    });
-
-    it('binds a grid, LTR', () => {
-      expect(build({ layout: GRID })).toEqual([
-        { combo: 'ArrowLeft', intent: 'prev' },
-        { combo: 'ArrowRight', intent: 'next' },
-        { combo: 'ArrowUp', intent: 'prevRow' },
-        { combo: 'ArrowDown', intent: 'nextRow' },
-        { combo: 'Home', intent: 'homeRow' },
-        { combo: 'End', intent: 'endRow' },
-        { combo: 'ctrl+Home', intent: 'home' },
-        { combo: 'ctrl+End', intent: 'end' },
-        { combo: 'PageUp', intent: 'pageUp' },
-        { combo: 'PageDown', intent: 'pageDown' },
-      ]);
-    });
-
-    it('binds a grid, RTL — the cell arrows flip, the row arrows do not', () => {
-      expect(build({ layout: GRID, rtl: true })).toEqual([
-        { combo: 'ArrowRight', intent: 'prev' },
-        { combo: 'ArrowLeft', intent: 'next' },
-        { combo: 'ArrowUp', intent: 'prevRow' },
-        { combo: 'ArrowDown', intent: 'nextRow' },
-        { combo: 'Home', intent: 'homeRow' },
-        { combo: 'End', intent: 'endRow' },
-        { combo: 'ctrl+Home', intent: 'home' },
-        { combo: 'ctrl+End', intent: 'end' },
+    it.each([
+      ['a vertical list', LIST, false, 'ArrowUp', 'ArrowDown', LIST_ENDS],
+      [
+        'a horizontal list, LTR',
+        HORIZONTAL,
+        false,
+        'ArrowLeft',
+        'ArrowRight',
+        LIST_ENDS,
+      ],
+      [
+        'a horizontal list, RTL — the inline arrows flip',
+        HORIZONTAL,
+        true,
+        'ArrowRight',
+        'ArrowLeft',
+        LIST_ENDS,
+      ],
+      [
+        'a list in both orientations, LTR — the block arrow first',
+        BOTH,
+        false,
+        'ArrowUp, ArrowLeft',
+        'ArrowDown, ArrowRight',
+        LIST_ENDS,
+      ],
+      [
+        'a list in both orientations, RTL — only the inline arrows flip',
+        BOTH,
+        true,
+        'ArrowUp, ArrowRight',
+        'ArrowDown, ArrowLeft',
+        LIST_ENDS,
+      ],
+      ['a grid, LTR', GRID, false, 'ArrowLeft', 'ArrowRight', GRID_ROWS],
+      [
+        'a grid, RTL — the cell arrows flip, the row arrows do not',
+        GRID,
+        true,
+        'ArrowRight',
+        'ArrowLeft',
+        GRID_ROWS,
+      ],
+    ])('binds %s', (_, layout, rtl, prev, next, rows) => {
+      expect(build({ layout, rtl })).toEqual([
+        { combo: prev, intent: 'prev' },
+        { combo: next, intent: 'next' },
+        ...rows,
         { combo: 'PageUp', intent: 'pageUp' },
         { combo: 'PageDown', intent: 'pageDown' },
       ]);

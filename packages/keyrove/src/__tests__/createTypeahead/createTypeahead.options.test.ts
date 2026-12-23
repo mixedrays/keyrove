@@ -122,22 +122,18 @@ describe('createTypeahead', () => {
       expect(activeId()).toBe('p1');
     });
 
-    it('folds what the label option returns', () => {
-      renderPeople(['Anna', 'Nobody'], {
-        label: (item) => (item.id === 'p1' ? 'Ōsaka' : ''),
-      });
-      document.getElementById('p0')!.focus();
-
-      pressKey('o');
-
-      expect(activeId()).toBe('p1');
-    });
-
-    it('folds the typeahead attribute', () => {
-      const container = renderPeople(['Anna', 'Nobody']);
+    it.each<[string, Omit<TypeaheadOptions, 'items'>, string]>([
+      [
+        'what the label option returns',
+        { label: (item) => (item.id === 'p1' ? 'Çelik' : '') },
+        '',
+      ],
+      ['the typeahead attribute', {}, 'Çelik'],
+    ])('folds %s', (_, options, attribute) => {
+      const container = renderPeople(['Anna', 'Nobody'], options);
       container
         .querySelector('#p1')!
-        .setAttribute(KEYROVE_ATTR_TYPEAHEAD, 'Çelik');
+        .setAttribute(KEYROVE_ATTR_TYPEAHEAD, attribute);
       document.getElementById('p0')!.focus();
 
       pressKey('c');

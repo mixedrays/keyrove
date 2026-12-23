@@ -9,6 +9,7 @@ import {
   KEYROVE_ATTR_ROVING_TABINDEX,
   KEYROVE_ATTR_SKIP,
 } from '../../index';
+import type { InitRovingTabindexOptions } from '../../index';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -377,35 +378,19 @@ describe('initRovingTabindex', () => {
   });
 
   describe('eligible items', () => {
-    it('gives a fresh stop to the first eligible item', () => {
+    it.each<[string, InitRovingTabindexOptions['eligible']]>([
+      ['a selector', eligible],
+      ['a predicate', (el) => el.getAttribute('aria-disabled') !== 'true'],
+    ])('gives a fresh stop to the first eligible item, by %s', (_, test) => {
       const root = group(
         unavailable(item('undo')),
         item('bold'),
         item('italic'),
       );
 
-      expect(initRovingTabindex(root, { eligible })).toBe(
+      expect(initRovingTabindex(root, { eligible: test })).toBe(
         document.getElementById('bold'),
       );
-      expect(tabindexes('undo', 'bold', 'italic')).toEqual({
-        undo: '-1',
-        bold: '0',
-        italic: '-1',
-      });
-    });
-
-    it('reads eligible items from a predicate as from a selector', () => {
-      const root = group(
-        unavailable(item('undo')),
-        item('bold'),
-        item('italic'),
-      );
-
-      expect(
-        initRovingTabindex(root, {
-          eligible: (el) => el.getAttribute('aria-disabled') !== 'true',
-        }),
-      ).toBe(document.getElementById('bold'));
       expect(tabindexes('undo', 'bold', 'italic')).toEqual({
         undo: '-1',
         bold: '0',

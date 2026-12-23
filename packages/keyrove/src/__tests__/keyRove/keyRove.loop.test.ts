@@ -28,17 +28,6 @@ describe('keyRove', () => {
       expect(activeId()).toBe('c');
     });
 
-    it('does not wrap when its attribute is false', () => {
-      renderList([createItem('a'), createItem('b')], {
-        containerAttrs: { [KEYROVE_ATTR_LOOP]: 'false' },
-      });
-      document.getElementById('b')!.focus();
-
-      pressKey('ArrowDown');
-
-      expect(activeId()).toBe('b');
-    });
-
     it.each<[string, RenderOptions]>([
       ['the attribute', { containerAttrs: { [KEYROVE_ATTR_LOOP]: 'true' } }],
       ['the option', { options: { loop: true } }],

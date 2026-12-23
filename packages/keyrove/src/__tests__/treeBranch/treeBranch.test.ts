@@ -368,25 +368,15 @@ describe('treeBranch with skipped and disabled rows', () => {
     <li role="none">${row('README')}</li>
   </ul>`;
 
-  it('passes over a skipped first child', () => {
+  it.each([
+    ['skipped', 'data-draft'],
+    ['disabled', 'disabled'],
+  ])('passes over a %s first child', (_, attribute) => {
     render({
       html: FOLDER(`
-        <li role="none">${row('draft', 'data-draft')}</li>
+        <li role="none">${row('draft', attribute)}</li>
         <li role="none">${row('main.ts')}</li>`),
       options: { skip: '[data-draft]' },
-      focus: 'src',
-    });
-
-    pressKey('ArrowRight');
-
-    expect(document.activeElement?.id).toBe('main.ts');
-  });
-
-  it('passes over a disabled first child', () => {
-    render({
-      html: FOLDER(`
-        <li role="none">${row('locked', 'disabled')}</li>
-        <li role="none">${row('main.ts')}</li>`),
       focus: 'src',
     });
 

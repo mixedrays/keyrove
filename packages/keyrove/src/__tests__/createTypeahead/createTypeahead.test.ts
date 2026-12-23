@@ -771,21 +771,12 @@ describe('createTypeahead', () => {
   });
 
   describe('item filtering', () => {
-    it('passes over items carrying the skip attribute', () => {
+    it.each([
+      ['skipped', { skip: true }],
+      ['disabled', { disabled: true }],
+    ])('passes over a %s match', (_, spec) => {
       renderList([
-        createItem('a', 'Drafts', { skip: true }),
-        createItem('b', 'Dashboard'),
-      ]);
-      document.getElementById('b')!.focus();
-
-      pressKey('d');
-
-      expect(activeId()).toBe('b');
-    });
-
-    it('excludes disabled items', () => {
-      renderList([
-        createItem('a', 'Drafts', { disabled: true }),
+        createItem('a', 'Drafts', spec),
         createItem('b', 'Dashboard'),
         createItem('c', 'Sent'),
       ]);

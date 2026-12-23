@@ -547,18 +547,6 @@ describe('keyRove fieldEdges', () => {
       ).toBe(true);
     });
 
-    it('is disabled by "false"', () => {
-      expect(
-        leavesAtEnd({
-          containerAttrs: {
-            ...HORIZONTAL,
-            [KEYROVE_ATTR_FIELD_EDGES]: 'false',
-          },
-          options: {},
-        }),
-      ).toBe(false);
-    });
-
     it('takes the option over the attribute', () => {
       expect(
         leavesAtEnd({

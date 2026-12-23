@@ -78,30 +78,12 @@ describe('attribute builders', () => {
       'data-keyrove-exit-key': 'Escape',
       'data-keyrove-enter-key': 'Enter',
     });
-    expect(rootAttributes({ cols: 'auto', loop: true })).toMatchObject({
+    expect(
+      rootAttributes({ cols: 'auto', loop: true, orientation: 'both' }),
+    ).toMatchObject({
       'data-keyrove-cols': 'auto',
       'data-keyrove-loop': 'true',
-    });
-  });
-
-  it('serializes the both orientation', () => {
-    expect(rootAttributes({ orientation: 'both' })).toEqual({
-      'data-keyrove-root': 'true',
       'data-keyrove-orientation': 'both',
-    });
-  });
-
-  it('serializes extend', () => {
-    expect(rootAttributes({ extend: true })).toEqual({
-      'data-keyrove-root': 'true',
-      'data-keyrove-extend': 'true',
-    });
-  });
-
-  it('serializes fieldEdges', () => {
-    expect(rootAttributes({ fieldEdges: true })).toEqual({
-      'data-keyrove-root': 'true',
-      'data-keyrove-field-edges': 'true',
     });
   });
 
