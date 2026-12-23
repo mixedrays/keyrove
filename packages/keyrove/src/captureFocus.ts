@@ -144,8 +144,8 @@ const neighbour = (
  * from there, as `followFocus` finds it, so an item moved into another group
  * or nested root is restored there. It takes that group's stop, and focus too
  * when the captured item held focus and focus is now on nothing, `<body>` or
- * a root. Focus still in it stays; focus anywhere else is left alone, and
- * nothing is written.
+ * a root. Focus still on it or a control inside it stays; focus anywhere else,
+ * such as on an item nested in it, is left alone, and nothing is written.
  *
  * When the item is not found, is disabled or refuses focus, its old group is
  * read again. The first navigable item after it that is still in the group

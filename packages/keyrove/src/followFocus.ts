@@ -98,7 +98,7 @@ const leave = (
  * which one is preferred; see {@link RovingTabindexOptions}. The attributes
  * answer where they are left out.
  * @returns On focusin, the item now holding the stop, or `null` when focus is
- * in no item that carries one, or in a skipped one. On focusout, the
+ * in no item, or in one that carries no stop or is skipped. On focusout, the
  * preferred item that took the stop in the innermost group focus left, or
  * `null` when none did.
  */

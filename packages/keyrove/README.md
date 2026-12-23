@@ -191,7 +191,8 @@ default back to the browser, so a toolbar, which has no page moves, leaves
 Bind enter and exit keys to move between nested groups. Neither has a default:
 
 - `data-keyrove-exit-key` on the inner root, or `keys.exit`, focuses an eligible
-  outer item: the containing item, then the nearest after the root, then before.
+  outer item: the innermost containing the root, then the nearest after it, then
+  before.
 - `data-keyrove-enter-key` on the outer root, or `keys.enter`, focuses the first
   nested root's navigable roving tab stop, or its first navigable item.
 
