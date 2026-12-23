@@ -90,6 +90,31 @@ describe("cols: 'auto' on a wrapping layout", () => {
     expect(activeId()).toBe('i3');
   });
 
+  it('leaves the rows scrolled under a sticky header out of its line', async () => {
+    const cells = (row: number, tag: string, style = '') =>
+      [0, 1, 2]
+        .map(
+          (column) =>
+            `<${tag} id="r${row}c${column}" data-keyrove-item tabindex="-1" style="height: 30px; padding: 0; ${style}">${row}</${tag}>`,
+        )
+        .join('');
+    mount(`
+      <div id="scroller" style="height: 90px; overflow: auto">
+        <table id="root" data-keyrove-cols="auto" style="border-spacing: 0">
+          <thead><tr>${cells(0, 'th', 'position: sticky; top: 0')}</tr></thead>
+          <tbody>${[1, 2, 3, 4, 5, 6].map((row) => `<tr>${cells(row, 'td')}</tr>`).join('')}</tbody>
+        </table>
+      </div>
+    `);
+    listen(byId('root'));
+    byId('r3c1').focus();
+    byId('scroller').scrollTop = 45;
+
+    await press('{ArrowDown}');
+
+    expect(activeId()).toBe('r4c1');
+  });
+
   it('folds inline-block items in a block root the same way', async () => {
     mount(`
       <div id="root" data-keyrove-cols="auto" style="width: 300px">

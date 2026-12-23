@@ -73,6 +73,10 @@ const countTracks = (root: Element): number => {
   return tracks.every((track) => TRACK.test(track)) ? tracks.length : 1;
 };
 
+// A row scrolled under a sticky one overlaps it, but starts back at its left.
+const sharesLine = (first: DOMRect, box: DOMRect | undefined): boolean =>
+  !!box && box.top < first.bottom && box.left !== first.left;
+
 // Stops at the first item starting below the first item's bottom, so items of
 // different heights centred on one line count as that line. An item with no
 // box (`display: none`, jsdom) ends the count.
@@ -87,7 +91,7 @@ const countFirstLine = (items: readonly Element[]): number => {
 
   while (
     columns < items.length &&
-    (firstBox(items[columns])?.top ?? Infinity) < first.bottom
+    sharesLine(first, firstBox(items[columns]))
   ) {
     columns++;
   }
