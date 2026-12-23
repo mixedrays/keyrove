@@ -54,6 +54,7 @@
   "scripts": {
     "dev": "vite build --watch",
     "build": "vite build",
+    "size": "node scripts/check-size.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:browser": "vitest run --config vitest.browser.config.ts",

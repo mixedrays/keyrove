@@ -32,7 +32,7 @@ pnpm lint           # Formatting, with Prettier.
 
 ## CI
 
-[ci.yml](../.github/workflows/ci.yml) runs on every pull request into `main`, on Node 24: `pnpm install --frozen-lockfile`, then `pnpm lint`, `pnpm typecheck`, `pnpm test`, the Chromium install (`--with-deps --only-shell`), `pnpm test:browser` and `pnpm build`. A newer push to the same branch cancels the run in progress.
+[ci.yml](../.github/workflows/ci.yml) runs on every pull request into `main`, on Node 24: `pnpm install --frozen-lockfile`, then `pnpm lint`, `pnpm typecheck`, `pnpm test`, the Chromium install (`--with-deps --only-shell`), `pnpm test:browser`, `pnpm build` and the [size check](#bundle-size). A newer push to the same branch cancels the run in progress.
 
 Pull requests into `develop` run no CI, so run the same commands yourself before merging. Before cutting a release, release-it type-checks and tests the library again; see [releasing.md](releasing.md).
 
@@ -109,6 +109,10 @@ The benchmark itself, `pnpm bench` and `pnpm bench:headless`, measures rather th
 ## Types and formatting
 
 `pnpm typecheck` runs `tsc --noEmit` in every workspace. The library's config includes `browser/` and its Vite configs as well as `src/`, so every test is type-checked. `pnpm lint` runs `prettier --check` on the whole repo, and `pnpm format` rewrites what it flags.
+
+## Bundle size
+
+`pnpm --filter @mixedrays/keyrove size` bundles and minifies a few imports from the built `dist`, as an app would, and fails when one is over its limit in `packages/keyrove/scripts/check-size.mjs`. Run `pnpm build` first. When a change is worth its bytes, raise the limit in the same commit. When only the small imports grow, a top-level call is keeping code nobody imported; see [pitfalls.md](pitfalls.md).
 
 ## Reading a failure
 
