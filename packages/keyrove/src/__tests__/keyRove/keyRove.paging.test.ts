@@ -96,6 +96,20 @@ describe('keyRove', () => {
       expect(activeId()).toBe('d');
     });
 
+    it('leaves a disabled item out of the page length in a list', () => {
+      renderList(
+        ['a', 'b', 'c', 'd', 'e'].map((id) =>
+          createItem(id, { disabled: id === 'b' }),
+        ),
+        { containerAttrs: { [KEYROVE_ATTR_PAGE_LENGTH]: '2' } },
+      );
+      document.getElementById('a')!.focus();
+
+      pressKey('PageDown');
+
+      expect(activeId()).toBe('d');
+    });
+
     it('moves by whole rows in grid mode, keeping the column', () => {
       // 3 columns, page length 2 → stride of 6 items (2 rows)
       renderGrid(9, 3, {

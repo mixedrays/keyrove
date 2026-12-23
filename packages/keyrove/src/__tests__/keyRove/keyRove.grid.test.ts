@@ -313,6 +313,19 @@ describe('keyRove', () => {
       });
     });
 
+    it('consumes ArrowDown without moving onto a disabled cell at the end of the last row', () => {
+      const items = Array.from({ length: 6 }, (_, i) =>
+        createItem(`${i}`, { disabled: i === 5 }),
+      );
+      renderList(items, { containerAttrs: { [KEYROVE_ATTR_COLS]: '3' } });
+      document.getElementById('2')!.focus();
+
+      const event = pressKey('ArrowDown');
+
+      expect(event.defaultPrevented).toBe(true);
+      expect(activeId()).toBe('2');
+    });
+
     it('enters at the first cell from a disabled one, reporting no origin', () => {
       const results: RoveResult[] = [];
       renderList(
