@@ -101,7 +101,7 @@ export const createTypeahead = ({
     const { items, focused } = group;
 
     const start =
-      matchMode === 'cycle' && buffer.length === 1 && focused
+      matchMode === 'cycle' && buffer === character && focused
         ? items.indexOf(focused) + 1
         : 0;
     const rotation = [...items.slice(start), ...items.slice(0, start)];
