@@ -96,6 +96,23 @@ describe('keyRove', () => {
       expect(activeId()).toBe('m0');
     });
 
+    it('reports no move when the outer item around the root refuses focus', () => {
+      const { results, moves } = render(`
+        <div id="o0" data-keyrove-item>
+          <div data-keyrove-root data-keyrove-exit-key="Escape">
+            <button id="i0" data-keyrove-item>i0</button>
+          </div>
+        </div>
+      `);
+      focus('i0');
+
+      press('Escape');
+
+      expect(activeId()).toBe('i0');
+      expect(results).toEqual([{ action: 'exit', from: 'i0', to: null }]);
+      expect(moves).toEqual([]);
+    });
+
     it('falls back to the nearest outer item before the root', () => {
       render(`
         <div id="o0" data-keyrove-item tabindex="0">o0</div>

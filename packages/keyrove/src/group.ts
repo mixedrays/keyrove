@@ -150,11 +150,12 @@ const land = <Action extends string, Fields extends object>(
     // Stop before focus: `tabindex="0"` is what makes a bare item focusable.
     const stop = groupOf(to)?.stopFor(to, from);
     const putBack = stop && stop !== to ? carryStop(stop, to) : undefined;
+    const before = activeElementOf(to);
 
     (to as HTMLElement).focus();
 
-    // `focus()` fails silently.
-    if (holdsFocus(to)) {
+    // `focus()` fails silently, and `to` may already have been around focus.
+    if (holdsFocus(to) && (before === to || activeElementOf(to) !== before)) {
       if (caret && hasCaret(to)) {
         const offset = caret === 'end' ? to.value.length : 0;
         to.setSelectionRange(offset, offset);

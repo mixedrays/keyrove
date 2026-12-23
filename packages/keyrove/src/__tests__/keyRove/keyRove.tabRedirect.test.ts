@@ -55,6 +55,21 @@ describe('keyRove — Tab redirects', () => {
     expect(activeId()).toBe('last');
   });
 
+  it('reports no move when the target around the focused element refuses focus', () => {
+    const onMove = vi.fn();
+    const results = render(
+      `<div id="filters"><button id="only" ${KEYROVE_ATTR_TAB_NEXT}="#filters">Open</button></div>`,
+      { onMove },
+    );
+    focus('only');
+
+    pressKey('Tab');
+
+    expect(activeId()).toBe('only');
+    expect(results[0]).toMatchObject({ action: 'tabNext', to: null });
+    expect(onMove).not.toHaveBeenCalled();
+  });
+
   it('leaves Tab to the browser from an element without a redirect', () => {
     const results = render(LOOP);
     focus('middle');
