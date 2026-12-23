@@ -551,7 +551,7 @@ describe('readGroups', () => {
       expect(document.activeElement).toBe(byId('a'));
     });
 
-    it('carries no stop from an item that does not carry one, or into the group from outside', () => {
+    it('carries no stop between items that carry none, and the one there is into the group from outside', () => {
       render(list);
       byId('a').focus();
 
@@ -567,7 +567,7 @@ describe('readGroups', () => {
         .move({ action: 'end', from: null, to: byId('c') });
 
       expect(document.activeElement).toBe(byId('c'));
-      expect(tabindexes('a', 'b', 'c')).toEqual({ a: '0', b: '-1', c: null });
+      expect(tabindexes('a', 'b', 'c')).toEqual({ a: '-1', b: '-1', c: '0' });
     });
 
     it("carries a nested group's own stop into it, and leaves the outer one", () => {
@@ -641,7 +641,7 @@ describe('readGroups', () => {
       byId('c').focus();
       groups
         .of(byId('root'))
-        .cross({ action: 'exit', from: byId('c'), to: byId('d') });
+        .move({ action: 'exit', from: byId('c'), to: byId('d') });
 
       expect(document.activeElement).toBe(byId('d'));
       expect(tabindexes('a', 'c', 'd')).toEqual({ a: '-1', c: '0', d: '0' });
@@ -651,7 +651,7 @@ describe('readGroups', () => {
       byId('inner').focus();
       groups
         .of(byId('inner'))
-        .cross({ action: 'enter', from: null, to: byId('b') });
+        .move({ action: 'enter', from: null, to: byId('b') });
 
       expect(document.activeElement).toBe(byId('b'));
       expect(tabindexes('b', 'c', 'd')).toEqual({ b: '0', c: '-1', d: '0' });

@@ -1,6 +1,6 @@
 import { KEYROVE_ATTR_TAB_NEXT, KEYROVE_ATTR_TAB_PREV } from './attributes.js';
 import { NOT_EXTENDING } from './group.js';
-import { originOf, readAttribute } from './utils.js';
+import { isSelector, originOf, readAttribute } from './utils.js';
 import type {
   GroupReader,
   KeyRoveEvent,
@@ -21,10 +21,6 @@ const tabAction = (e: KeyRoveEvent): TabAction | null => {
 
   return e.shiftKey ? 'tabPrev' : 'tabNext';
 };
-
-// Blank is unset, as for key attributes: `querySelectorAll('')` throws.
-const isSelector = (value: string | null | undefined): value is string =>
-  !!value && /\S/.test(value);
 
 const matches = (target: Element | string, scope: Element): Element[] =>
   typeof target === 'string'

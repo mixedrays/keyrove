@@ -1,7 +1,7 @@
 import { findBinding } from './bindings.js';
 import { crossBoundary } from './boundary.js';
 import { readConfig, readFocusKeys } from './config.js';
-import { leavesField } from './field.js';
+import { landingEdge, leavesField } from './field.js';
 import { holdsFocus, NOT_EXTENDING, readGroups } from './group.js';
 import { listenerElement } from './nesting.js';
 import { walkStride } from './position.js';
@@ -122,7 +122,7 @@ export const keyRove = (
 
     if (!crossing) return null;
 
-    return crossing.group.cross({
+    return crossing.group.move({
       e,
       action: binding.intent,
       from: focused,
@@ -143,7 +143,6 @@ export const keyRove = (
     pressed.isNavigable,
   );
 
-  const caret = FORWARD.has(intent) ? 'end' : 'start';
   // From an item the press is ours, even at an edge: the group owns its bound
   // keys up to its boundary. An entry is ours only once an item takes focus.
   const move = pressed.move({
@@ -152,7 +151,9 @@ export const keyRove = (
     from: focused,
     to: target,
     retarget,
-    caret: config.fieldEdges ? caret : undefined,
+    caret: config.fieldEdges
+      ? (field) => landingEdge(e, field, FORWARD.has(intent))
+      : undefined,
     fields: { extend: config.extend && !!e.shiftKey },
     onMove,
   });

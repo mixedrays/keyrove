@@ -16,6 +16,7 @@ import {
   count,
   hasEnabledAttribute,
   isComboSet,
+  isSelector,
   parseAttributeInt,
   readAttribute,
 } from './utils.js';
@@ -73,6 +74,10 @@ const countTracks = (root: Element): number => {
   return tracks.every((track) => TRACK.test(track)) ? tracks.length : 1;
 };
 
+// A row scrolled under a sticky one overlaps it, but starts back at its left.
+const sharesLine = (first: DOMRect, box: DOMRect | undefined): boolean =>
+  !!box && box.top < first.bottom && box.left !== first.left;
+
 // Stops at the first item starting below the first item's bottom, so items of
 // different heights centred on one line count as that line. An item with no
 // box (`display: none`, jsdom) ends the count.
@@ -87,7 +92,7 @@ const countFirstLine = (items: readonly Element[]): number => {
 
   while (
     columns < items.length &&
-    (firstBox(items[columns])?.top ?? Infinity) < first.bottom
+    sharesLine(first, firstBox(items[columns]))
   ) {
     columns++;
   }
@@ -186,13 +191,14 @@ export const readFocusKeys = (
 ): FocusKey[] => {
   if (!code) return [];
 
+  const find = (selector: string) =>
+    isSelector(selector) ? scope.querySelector(selector) : null;
   const declared: { combo: string; target: Element | null }[] = focusKeys
     ? Object.entries(focusKeys)
         .filter(([combo]) => combo.includes(code))
         .map(([combo, target]) => ({
           combo,
-          target:
-            typeof target === 'string' ? scope.querySelector(target) : target,
+          target: typeof target === 'string' ? find(target) : target,
         }))
     : Array.from(scanFocusKeys(scope, code))
         .map((target) => ({

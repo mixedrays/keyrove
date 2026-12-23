@@ -77,9 +77,7 @@ stop whenever the group has a roving item that isn't disabled.
 ## Focus that keyrove did not move
 
 Attach `followFocus` to `focusin` to update the stop after a click, a call to
-`element.focus()`, or <kbd class="kbd">Tab</kbd> entering a control inside an item. It also handles
-entry from outside the group, where keyrove has no previous item to take the
-stop from:
+`element.focus()`, or <kbd class="kbd">Tab</kbd> entering a control inside an item:
 
 ```ts
 import { followFocus, keyRove } from '@mixedrays/keyrove';

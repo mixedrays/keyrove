@@ -454,6 +454,21 @@ describe('rove', () => {
       expect(named(rove(root, 'next'))?.to).toBe('d');
     });
 
+    it('focuses the stop when the move lands on it', () => {
+      const root = group([item('a', { tabindex: '0' }), item('b')]);
+      outsideButton();
+      const onMove = vi.fn();
+
+      const move = rove(root, 'home', { onMove });
+
+      expect(named(move)).toEqual({ action: 'home', from: 'a', to: 'a' });
+      expect(activeId()).toBe('a');
+      expect(tabindexes(root)).toEqual({ a: '0', b: '-1' });
+      expect(onMove).toHaveBeenCalledWith(move);
+
+      expect(named(rove(root, 'home'))?.to).toBeNull();
+    });
+
     it.each([
       ['home', 'a'],
       ['next', 'a'],

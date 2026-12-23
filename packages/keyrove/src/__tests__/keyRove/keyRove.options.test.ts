@@ -237,10 +237,13 @@ describe('keyRove', () => {
       expect(activeId()).toBe('a');
     });
 
-    it('leaves a key whose selector matches nothing to the table below it', () => {
+    it.each([
+      ['matches nothing', '#missing'],
+      ['is blank', ' '],
+    ])('leaves a key whose selector %s to the table below it', (_, target) => {
       renderMenu(menuItems('a', 'b'), {
         items: '[role="menuitem"]',
-        focusKeys: { ArrowDown: '#missing' },
+        focusKeys: { ArrowDown: target },
       });
       document.getElementById('a')!.focus();
 

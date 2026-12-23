@@ -452,14 +452,12 @@ export type Group = {
   /** Writes only changed attributes; a nested group's stop is left alone. */
   placeStop(stop: Element | null): void;
   /**
-   * Within one group the stop comes from `from`; into a nested group, from
-   * that group's own stop. With no `from` nothing is carried.
+   * The item a move onto `to` takes the stop from: the one holding it, else
+   * `from` where it is roving too. `null` where `to` carries no stop.
    */
+  stopFor(to: Element, from: Element | null): Element | null;
+  /** Takes the stop of the group `to` is in; any other group keeps its own. */
   move<Action extends string, Fields extends object = object>(
-    move: MoveArgs<Action, Fields>,
-  ): ActionResult<Action> & Fields;
-  /** Across a boundary: carries this group's own stop; the left group keeps its. */
-  cross<Action extends string, Fields extends object = object>(
     move: MoveArgs<Action, Fields>,
   ): ActionResult<Action> & Fields;
 };
@@ -498,7 +496,7 @@ export type MoveArgs<Action extends string, Fields extends object = object> = {
     isNavigable: (item: Element) => boolean,
   ) => Element | null | undefined;
   /** Where to collapse the caret of a text field `to`, once it holds focus. */
-  caret?: 'start' | 'end';
+  caret?: (field: Element) => 'start' | 'end';
   /** Added to the result, such as `keyRove`'s `extend`. */
   fields?: Fields;
   onMove?: (

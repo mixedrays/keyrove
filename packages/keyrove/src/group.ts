@@ -135,9 +135,8 @@ const land = <Action extends string, Fields extends object>(
     fields,
     onMove,
   }: MoveArgs<Action, Fields>,
-  isRoving: IsRoving,
   isNavigable: (item: Element) => boolean,
-  stopSource: (to: Element) => Element | null,
+  groupOf: (to: Element) => Group | null,
 ): ActionResult<Action> & Fields => {
   // Left out only where `Fields` is its default, so nothing is missing.
   const extra = fields as Fields;
@@ -147,20 +146,18 @@ const land = <Action extends string, Fields extends object>(
   let refused: Set<Element> | undefined;
 
   // A `retarget` handing back a refused item would loop forever.
-  while (to && to !== from && !refused?.has(to)) {
+  while (to && !(to === from && holdsFocus(to)) && !refused?.has(to)) {
     // Stop before focus: `tabindex="0"` is what makes a bare item focusable.
-    const stopFrom = stopSource(to);
-    const putBack =
-      stopFrom && stopFrom !== to && isRoving(stopFrom)
-        ? carryStop(stopFrom, to)
-        : undefined;
+    const stop = groupOf(to)?.stopFor(to, from);
+    const putBack = stop && stop !== to ? carryStop(stop, to) : undefined;
+    const before = activeElementOf(to);
 
     (to as HTMLElement).focus();
 
-    // `focus()` fails silently.
-    if (holdsFocus(to)) {
+    // `focus()` fails silently, and `to` may already have been around focus.
+    if (holdsFocus(to) && (before === to || activeElementOf(to) !== before)) {
       if (caret && hasCaret(to)) {
-        const offset = caret === 'end' ? to.value.length : 0;
+        const offset = caret(to) === 'end' ? to.value.length : 0;
         to.setSelectionRange(offset, offset);
       }
 
@@ -261,9 +258,15 @@ class ResolvedGroup implements Group {
 
   get stop() {
     if (this.holder === undefined) {
+      const { root } = this;
+
+      // Not `own`, which looks for the root around every item.
       this.holder =
-        this.own.find((item) => !isDisabled(item) && this.holdsStop(item)) ??
-        null;
+        this.items.find(
+          (item) =>
+            this.holdsStop(item) &&
+            ownerRoot(item, root, this.readings.isRoot) === root,
+        ) ?? null;
     }
 
     return this.holder;
@@ -286,36 +289,24 @@ class ResolvedGroup implements Group {
     placeStop(this.roving, stop);
   }
 
+  stopFor(to: Element, from: Element | null) {
+    if (!this.readings.isRoving(to) || !this.items.includes(to)) return null;
+
+    if (this.stop) return this.stop;
+
+    return from && this.roving.includes(from) ? from : null;
+  }
+
   move<Action extends string, Fields extends object = object>(
     move: MoveArgs<Action, Fields>,
   ): ActionResult<Action> & Fields {
-    const { isRoving, isNavigable } = this.readings;
+    const { root, readings } = this;
 
-    return land(move, isRoving, isNavigable, (to) =>
-      this.stopSource(move.from, to),
-    );
-  }
+    return land(move, readings.isNavigable, (to) => {
+      const owner = ownerRoot(to, root, readings.isRoot);
 
-  cross<Action extends string, Fields extends object = object>(
-    move: MoveArgs<Action, Fields>,
-  ): ActionResult<Action> & Fields {
-    const { isRoving, isNavigable } = this.readings;
-
-    return land(move, isRoving, isNavigable, () => this.stop);
-  }
-
-  // Within one group the stop comes from `from`; into another, from that
-  // group's own stop.
-  private stopSource(from: Element | null, to: Element): Element | null {
-    if (!from) return null;
-
-    const { root } = this;
-    const { isRoot } = this.readings;
-    const owner = ownerRoot(to, root, isRoot);
-
-    if (ownerRoot(from, root, isRoot) === owner) return from;
-
-    return owner === root ? this.stop : this.readings.of(owner).stop;
+      return owner === root ? this : readings.of(owner);
+    });
   }
 }
 
@@ -333,7 +324,7 @@ const createReader = (
     isPreferred,
     isNavigable: (item) => !isDisabled(item) && !isSkipped(item),
     holdsStop: (item) =>
-      isRoving(item) && item.getAttribute('tabindex') === '0',
+      item.getAttribute('tabindex') === '0' && isRoving(item),
     of: (root) => new ResolvedGroup(root, readings),
   };
 
@@ -347,16 +338,12 @@ const createReader = (
     around: (element, reach) => ofFound(outerRoot(element, reach, isRoot)),
     inside: (item) => ofFound(innerRoot(item, isRoot)),
     land: (move, listener) =>
-      land(move, isRoving, readings.isNavigable, (to) => {
-        const group = at(to.parentElement, listener);
-
-        return group?.roving.includes(to) ? group.stop : null;
-      }),
+      land(move, readings.isNavigable, (to) => at(to.parentElement, listener)),
   };
 };
 
 // Shared by every call that names none of the five readings.
-const attributeReader = createReader(
+const attributeReader = /* @__PURE__ */ createReader(
   attributeRoot,
   attributeItems,
   attributeSkip,

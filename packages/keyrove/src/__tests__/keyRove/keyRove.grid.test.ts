@@ -454,8 +454,9 @@ describe('keyRove', () => {
         .spyOn(Element.prototype, 'getClientRects')
         .mockImplementation(function (this: Element) {
           const top = Math.floor(Number(this.id) / 3) * 20;
+          const left = (Number(this.id) % 3) * 20;
           return [
-            { top, bottom: top + 20, height: 20 },
+            { top, left, bottom: top + 20, height: 20 },
           ] as unknown as DOMRectList;
         });
       renderAuto();

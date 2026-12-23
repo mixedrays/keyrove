@@ -145,6 +145,20 @@ describe('createTypeahead', () => {
       expect(activeId()).toBe('p1');
     });
 
+    it('cycles on a character that folds to two', () => {
+      renderPeople(['İpek', 'İlker', 'İnci'], {
+        matchMode: 'cycle',
+        foldDiacritics: false,
+      });
+      document.getElementById('p0')!.focus();
+
+      pressKey('İ');
+      expect(activeId()).toBe('p1');
+
+      pressKey('İ');
+      expect(activeId()).toBe('p2');
+    });
+
     it('cycles on an accented letter and its bare form alike', () => {
       const now = vi.spyOn(Date, 'now');
       renderPeople(['Anna', 'Émilie', 'Eva', 'Elodie'], { matchMode: 'cycle' });
