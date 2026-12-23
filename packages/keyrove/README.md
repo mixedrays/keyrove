@@ -1,7 +1,10 @@
 # @mixedrays/keyrove
 
 [![npm](https://img.shields.io/npm/v/@mixedrays/keyrove?color=4f46e5)](https://www.npmjs.com/package/@mixedrays/keyrove)
+[![npm downloads](https://img.shields.io/npm/dm/@mixedrays/keyrove?color=4f46e5)](https://www.npmjs.com/package/@mixedrays/keyrove)
 [![minzipped size](https://img.shields.io/bundlejs/size/%40mixedrays%2Fkeyrove?color=4f46e5&label=minzipped%20size)](https://bundlejs.com/?q=%40mixedrays%2Fkeyrove)
+[![dependencies](https://img.shields.io/badge/dependencies-0-4f46e5)](https://www.npmjs.com/package/@mixedrays/keyrove?activeTab=dependencies)
+[![types](https://img.shields.io/npm/types/@mixedrays/keyrove?color=4f46e5)](https://www.npmjs.com/package/@mixedrays/keyrove)
 [![license](https://img.shields.io/npm/l/@mixedrays/keyrove?color=4f46e5)](https://github.com/mixedrays/keyrove/blob/main/LICENSE)
 
 Keyboard navigation for lists, grids and trees. Configure it with data
