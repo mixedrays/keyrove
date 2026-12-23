@@ -127,13 +127,31 @@ export function* walkTargets({
   }
 }
 
-/** `walkTargets`, resumed with a stricter test when a target refuses focus. */
+/**
+ * An arrow with no item focused. It lands on the stop at `fromIndex` before
+ * stepping on, since a stop without focus isn't visible.
+ */
+export function* walkEntry(
+  move: ResolveTargetArgs,
+): Generator<Element, null | undefined> {
+  const { elements, fromIndex, isNavigable } = move;
+
+  if (fromIndex >= 0) {
+    if (isNavigable(elements[fromIndex])) yield elements[fromIndex];
+    yield* walkTargets(move);
+  }
+
+  return yield* walkTargets({ ...move, fromIndex: -1 });
+}
+
+/** Resumed with a stricter test when a target refuses focus. */
 export const walkStride = (
   move: Pick<ResolveTargetArgs, 'intent' | 'elements' | 'fromIndex'>,
   { layout, pageLength }: Pick<GroupConfig, 'layout' | 'pageLength'>,
   isNavigable: (item: Element) => boolean,
+  walk: typeof walkTargets,
 ) =>
   walkOn(
-    (test) => walkTargets({ ...move, layout, pageLength, isNavigable: test }),
+    (test) => walk({ ...move, layout, pageLength, isNavigable: test }),
     isNavigable,
   );

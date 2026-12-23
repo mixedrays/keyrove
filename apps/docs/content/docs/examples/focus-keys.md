@@ -94,9 +94,11 @@ consumed no-op: the key is claimed, and focus stays where it is. The
 
 A panel with a list inside is best made that list's root: put
 `data-keyrove-root` on the panel itself. The jump leaves focus on the panel,
-and an arrow pressed there then enters the panel's own list. Without the root,
-the arrow belongs to the group around the panels and lands on the first item
-under the listener, whichever panel that is in.
+and an arrow pressed there then enters the panel's own list. If the list has a
+[roving tab stop](/docs/examples/roving-tabindex), the arrow lands on it, where
+the user left off. Without the root, the arrow belongs to the group around the
+panels and lands on the first item under the listener, whichever panel that is
+in.
 
 ```html
 <section

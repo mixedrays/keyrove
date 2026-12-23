@@ -3,7 +3,7 @@
 
 import { readConfig } from './config.js';
 import { NOT_EXTENDING, readGroups } from './group.js';
-import { walkStride } from './position.js';
+import { walkStride, walkTargets } from './position.js';
 import type { KeyRoveOptions, MoveResult, StrideAction } from './types.js';
 
 /**
@@ -54,6 +54,7 @@ export const rove = (
     { intent: action, elements, fromIndex },
     config,
     group.isNavigable,
+    walkTargets,
   );
 
   if (!target && !from) return null;

@@ -75,27 +75,30 @@ describe('a roving group in the Tab order', () => {
     expect(activeId()).toBe('b');
   });
 
-  it('keeps one stop when arrows enter it past the stop, with no followFocus', async () => {
+  it('is resumed at its stop by an arrow from its root, with no followFocus', async () => {
     mount(ROVING_LIST);
     const list = byId('list');
     list.tabIndex = -1;
     list.addEventListener('keydown', (e) => keyRove(e));
-    initRovingTabindex(list, { initial: byId('c') });
+    initRovingTabindex(list, { initial: byId('b') });
     list.focus();
 
-    await press('{ArrowDown}{ArrowDown}');
+    await press('{ArrowDown}');
     expect(activeId()).toBe('b');
+
+    await press('{ArrowDown}');
+    expect(activeId()).toBe('c');
     expect(tabindexes(byId('a'), byId('b'), byId('c'))).toEqual([
       '-1',
-      '0',
       '-1',
+      '0',
     ]);
 
     await tab();
     expect(activeId()).toBe('after');
 
     await shiftTab();
-    expect(activeId()).toBe('b');
+    expect(activeId()).toBe('c');
   });
 
   it('is one stop however many items it has', async () => {
@@ -616,6 +619,34 @@ describe('a move past a target that refuses focus', () => {
     expect(activeId()).toBe('b');
     expect(results.map(named)).toEqual([
       { action: 'next', from: null, to: 'b' },
+    ]);
+  });
+
+  it('enters past a hidden stop, putting back each tabindex it passes', async () => {
+    mount(`
+      <div id="list" tabindex="-1">
+        ${item('a')}${item('b', 'hidden')}
+        <button id="c" data-keyrove-item data-keyrove-roving-tabindex hidden>c</button>
+        ${item('d')}
+      </div>
+    `);
+    byId('b').tabIndex = 0;
+    const results: (MoveResult | null)[] = [];
+    // No followFocus, which would write a tabindex on c.
+    byId('list').addEventListener('keydown', (e) => results.push(keyRove(e)));
+    byId('list').focus();
+
+    await press('{ArrowDown}');
+
+    expect(activeId()).toBe('d');
+    expect(results.map(named)).toEqual([
+      { action: 'next', from: 'b', to: 'd' },
+    ]);
+    expect(tabindexes(...['a', 'b', 'c', 'd'].map(byId))).toEqual([
+      '-1',
+      '-1',
+      null,
+      '0',
     ]);
   });
 

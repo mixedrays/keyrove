@@ -47,7 +47,9 @@ on screen.
 - Grids never wrap; [`data-keyrove-loop`](/docs/examples/looping-lists) is
   ignored.
 - A grid is entered from outside by any of its four arrows. Next and next
-  row land on the first navigable cell, prev and prev row on the last.
+  row land on the first navigable cell, prev and prev row on the last. With
+  [roving tabindex](/docs/examples/roving-tabindex), all four land on the cell
+  holding the tab stop.
 - Rebind any move and the replaced default goes back to its browser behavior;
   see [custom keys](/docs/examples/custom-keys#grids).
 

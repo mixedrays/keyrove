@@ -9,6 +9,7 @@ import {
   pressKey,
   renderList,
   resetTestState,
+  stops,
 } from './testUtils';
 
 afterEach(resetTestState);
@@ -73,18 +74,6 @@ describe('keyRove', () => {
           ],
           { containerAttrs: { tabindex: '-1' } },
         );
-      const stops = (root: Element) =>
-        Array.from(root.querySelectorAll('[tabindex="0"]')).map(({ id }) => id);
-
-      it('takes the stop along when an arrow enters the group', () => {
-        const root = renderRoving();
-        root.focus();
-
-        pressKey('ArrowDown');
-
-        expect(activeId()).toBe('a');
-        expect(stops(root)).toEqual(['a']);
-      });
 
       it('takes the stop along when a focus key enters the group', () => {
         const root = renderRoving();

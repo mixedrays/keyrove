@@ -110,6 +110,10 @@ export const pressKey = (
   return event;
 };
 
+/** The ids of the items holding `tabindex="0"`. */
+export const stops = (root: Element) =>
+  Array.from(root.querySelectorAll('[tabindex="0"]'), ({ id }) => id);
+
 export const activeId = () => document.activeElement?.id;
 
 export const resetTestState = () => {

@@ -54,6 +54,10 @@ This matches the optional arrow-key entry behavior in the
 [APG menu button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/)
 pattern.
 
+In a [roving group](/docs/examples/roving-tabindex), both keys land on the item
+holding the tab stop instead. To open a roving menu at its last item, call
+[`rove(menu, 'end')`](/docs/api#rove-element-action-options).
+
 <kbd class="kbd">Home</kbd>, <kbd class="kbd">End</kbd>, and the page keys still require focus inside an item.
 
 ## Only next and prev wrap
