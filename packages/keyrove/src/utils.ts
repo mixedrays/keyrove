@@ -8,20 +8,18 @@ const isMacLike = () =>
       ?.platform || navigator.platform,
   );
 
-const MODIFIERS = ['ctrl', 'alt', 'shift', 'meta'] as const;
-
-type Modifier = (typeof MODIFIERS)[number];
-
-// Not `in`, so inherited names like "constructor" can't pass as modifiers.
-const isModifier = (name: string): name is Modifier =>
-  (MODIFIERS as readonly string[]).includes(name);
+const EVENT_KEYS = ['ctrlKey', 'altKey', 'shiftKey', 'metaKey'] as const;
 
 // A `Map` so a lookup can never land on an inherited property name.
-const MODIFIER_ALIASES = new Map<string, Modifier>([
-  ['control', 'ctrl'],
-  ['option', 'alt'],
-  ['cmd', 'meta'],
-  ['command', 'meta'],
+const MODIFIER_KEYS = new Map<string, (typeof EVENT_KEYS)[number]>([
+  ['ctrl', 'ctrlKey'],
+  ['control', 'ctrlKey'],
+  ['alt', 'altKey'],
+  ['option', 'altKey'],
+  ['shift', 'shiftKey'],
+  ['meta', 'metaKey'],
+  ['cmd', 'metaKey'],
+  ['command', 'metaKey'],
 ]);
 
 // An entry with no code matches nothing, not even an event with an empty
@@ -29,29 +27,20 @@ const MODIFIER_ALIASES = new Map<string, Modifier>([
 const matchesEntry = (e: KeyRoveEvent, entry: string): boolean => {
   const parts = entry.split('+');
   const code = parts.pop()?.trim();
-  const declared = { ctrl: false, alt: false, shift: false, meta: false };
 
   if (!code || code !== e.code) return false;
 
-  for (const part of parts) {
+  const declared = parts.map((part) => {
     const name = part.trim().toLowerCase();
-    const modifier =
-      name === 'mod'
-        ? isMacLike()
-          ? 'meta'
-          : 'ctrl'
-        : (MODIFIER_ALIASES.get(name) ?? name);
 
-    if (!isModifier(modifier)) return false;
-
-    declared[modifier] = true;
-  }
+    return MODIFIER_KEYS.get(
+      name === 'mod' ? (isMacLike() ? 'meta' : 'ctrl') : name,
+    );
+  });
 
   return (
-    !!e.ctrlKey === declared.ctrl &&
-    !!e.altKey === declared.alt &&
-    !!e.shiftKey === declared.shift &&
-    !!e.metaKey === declared.meta
+    !declared.includes(undefined) &&
+    EVENT_KEYS.every((key) => !!e[key] === declared.includes(key))
   );
 };
 

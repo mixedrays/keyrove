@@ -2,16 +2,8 @@
 // It repairs rather than resets: a valid stop stays put unless a preferred
 // item claims it while focus is outside the group.
 
-import { holdsFocus, isDisabled, readGroups } from './group.js';
-import type { InitRovingTabindexOptions, IsEligible } from './types.js';
-
-const eligibleTest = ({ eligible }: InitRovingTabindexOptions): IsEligible => {
-  if (!eligible) return () => true;
-
-  return typeof eligible === 'string'
-    ? (item) => item.matches(eligible)
-    : eligible;
-};
+import { elementTest, holdsFocus, isDisabled, readGroups } from './group.js';
+import type { InitRovingTabindexOptions } from './types.js';
 
 /**
  * Gives a roving group exactly one tab stop, keeping the one it has where it
@@ -55,7 +47,7 @@ export const initRovingTabindex = (
   if (!root) return null;
 
   const group = readGroups(options).of(root);
-  const isEligible = eligibleTest(options);
+  const isEligible = elementTest(options.eligible, () => true);
   const keepsStop = (item: Element) =>
     group.holdsStop(item) && (isEligible(item) || holdsFocus(item));
   const navigable = group.roving.filter(group.isNavigable);
