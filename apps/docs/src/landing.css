@@ -1,0 +1,366 @@
+@layer components {
+  .landing-stage {
+    --floor: #ececf1;
+    --light: rgb(99 102 241 / 0.14);
+
+    background:
+      radial-gradient(44rem 26rem at 72% 24rem, var(--light), transparent),
+      linear-gradient(var(--page), var(--floor) 40rem, var(--page) 66rem)
+        no-repeat;
+
+    @variant dark {
+      --floor: #111114;
+      --light: rgb(129 140 248 / 0.16);
+    }
+  }
+
+  .landing {
+    @apply mx-auto max-w-6xl px-6 pb-24;
+  }
+
+  /* Side by side from `lg`, so the focused demo is in the first screen.
+     Top-aligned: centring would move the headline as code tabs switch. */
+  .hero {
+    @apply grid gap-12 pt-12 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_30rem] lg:items-start lg:pt-24;
+  }
+
+  .landing .hero-copy h1 {
+    @apply text-[clamp(2.5rem,1.4rem+4.6vw,4rem)] leading-[1.06] lg:text-[clamp(2.625rem,4.1vw,3.375rem)];
+  }
+
+  .landing .hero-copy h1 + p {
+    @apply mt-6 text-lg leading-relaxed text-pretty;
+  }
+
+  /* The two links and the install command are one markdown paragraph; the row
+     is the paragraph itself. */
+  .landing .hero-actions p {
+    @apply mt-8 flex flex-wrap items-center gap-3;
+  }
+
+  .landing .hero-actions a {
+    @apply inline-flex h-11 items-center rounded-[0.625rem] border border-rule-strong px-5 text-[0.9375rem] font-medium text-ink no-underline transition-colors hover:border-ink;
+  }
+
+  /* First link is the primary call to action — the markdown cannot carry a
+     class, and the order in the source is the order of importance. */
+  .landing .hero-actions a:first-child {
+    @apply border-accent bg-accent px-6 text-on-accent hover:border-ink hover:bg-ink hover:text-page;
+  }
+
+  .hero-install {
+    @apply inline-flex h-11 max-w-full items-center gap-2 pr-1 pl-3 font-mono text-[0.8125rem] text-body;
+  }
+
+  .hero-install code {
+    @apply min-w-0 overflow-x-auto whitespace-nowrap;
+    scrollbar-width: none;
+  }
+
+  /* The prompt is drawn, not written, so a selection of the command leaves it
+     behind. The empty alt text keeps it from being read aloud. */
+  .hero-install code::before {
+    @apply mr-2 text-trim;
+    content: '$';
+    content: '$' / '';
+  }
+
+  .hero-install button {
+    @apply inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-wash hover:text-ink;
+  }
+
+  .hero-facts {
+    @apply mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm;
+  }
+
+  .hero-facts li {
+    @apply inline-flex items-center gap-1.5;
+  }
+
+  /* Each fact links to its source; it reads as a fact, not as a link. */
+  .markdown .hero-facts a {
+    @apply text-inherit no-underline hover:text-ink;
+  }
+
+  .hero-facts svg {
+    @apply text-accent;
+  }
+
+  /* Capped while stacked: at tablet width a full-width list reads as a
+     table. */
+  .hero-demo {
+    @apply max-w-xl min-w-0;
+  }
+
+  .hero-demo .demo-panel {
+    @apply relative;
+    box-shadow:
+      0 2px 4px rgb(9 9 11 / 0.12),
+      0 18px 28px -14px rgb(9 9 11 / 0.35),
+      0 56px 72px -40px rgb(9 9 11 / 0.55);
+  }
+
+  .hero-demo .demo-panel::before {
+    @apply pointer-events-none absolute inset-x-0 top-0 h-px;
+    content: '';
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--trim) 30%,
+        var(--ink) 50%,
+        var(--trim) 70%,
+        transparent
+      )
+      50% 0 / 60% 100% no-repeat;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: hero-light 1800ms cubic-bezier(0.22, 1, 0.36, 1) 300ms
+        backwards;
+    }
+  }
+
+  .hero-demo .demo-panel-header {
+    @apply px-6 pt-5;
+  }
+
+  .hero-folders {
+    @apply grid gap-1 px-3 pb-4;
+  }
+
+  .hero-folders li {
+    @apply flex cursor-pointer items-center gap-3 rounded-lg px-3 py-1.5 text-[0.9375rem] text-body outline-transparent outline-offset-2 transition-colors duration-120 hover:bg-wash;
+  }
+
+  /* `:focus` rather than `:focus-visible`, as on every demo: keyrove moves
+     focus in script, and the demo is about showing where it went. The fill
+     and the ring round it are one colour, with the panel showing between. */
+  .hero-folders li:focus {
+    @apply bg-accent text-on-accent outline-2 outline-accent;
+  }
+
+  .hero-folder-icon {
+    @apply size-4 opacity-70;
+  }
+
+  .hero-folders li:focus .hero-folder-icon {
+    @apply opacity-100;
+  }
+
+  /* A folder's count, drawn rather than written, so it stays out of the
+     item's accessible name and out of the name the header reports a move
+     to. The alternative text is empty for the same reason. */
+  .hero-folders li[data-count]::after {
+    @apply ml-auto text-xs text-muted tabular-nums;
+    content: attr(data-count);
+    content: attr(data-count) / '';
+  }
+
+  .hero-folders li[data-count]:focus::after {
+    @apply text-on-accent;
+  }
+
+  .hero-demo .demo-keypad {
+    @apply flex gap-2.5 px-6 pt-1 pb-6;
+  }
+
+  .hero-demo .demo-keypad button {
+    @apply min-w-14;
+  }
+
+  .hero-demo .demo-keypad button:is([value='ArrowLeft'], [value='ArrowRight']) {
+    @apply hidden;
+  }
+
+  .landing-section {
+    @apply mt-28 grid items-start gap-10 lg:mt-40 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16;
+  }
+
+  /* Side by side, the demo usually outruns its copy; the copy stays in view
+     beside it rather than leaving a blank column. */
+  .landing-section-copy {
+    @apply max-w-xl lg:sticky lg:top-28;
+  }
+
+  .landing-section-demo {
+    @apply w-full max-w-2xl min-w-0 lg:max-w-none;
+  }
+
+  .landing-wide {
+    @apply mt-28 lg:mt-40;
+  }
+
+  .landing-wide > p {
+    @apply max-w-xl;
+  }
+
+  .landing :is(.landing-section-copy, .landing-wide, .closing) > h2 {
+    @apply type-display mt-0 mb-6 text-[clamp(1.875rem,1.4rem+1.6vw,2.625rem)] leading-[1.12];
+  }
+
+  /* A step's "read more" links: the closing paragraph when it opens on a
+     link. Drawn as the demo panels' own links are, so the page has one style
+     for leaving to the docs. */
+  .landing
+    :is(.landing-section-copy, .landing-wide, .pattern-panel)
+    > p:last-child:has(> a:first-child)
+    a {
+    @apply font-medium;
+
+    &::after {
+      content: ' →';
+      content: ' →' / '';
+    }
+  }
+
+  .pattern-tabs-bar {
+    @apply flex gap-7 overflow-x-auto;
+    box-shadow: inset 0 -1px var(--rule);
+    scrollbar-width: none;
+  }
+
+  .pattern-tab {
+    @apply shrink-0 cursor-pointer border-b border-transparent pb-3 text-[0.9375rem] font-medium text-muted transition-colors hover:text-ink focus-visible:-outline-offset-2;
+  }
+
+  .pattern-tab[aria-selected='true'] {
+    @apply border-accent text-ink;
+  }
+
+  .pattern-panel {
+    @apply pt-6;
+  }
+
+  .landing .pattern-panel > p {
+    @apply text-sm leading-7 text-muted;
+  }
+
+  .split {
+    @apply mt-12 grid gap-12 sm:grid-cols-2 sm:gap-10 lg:gap-16;
+  }
+
+  .split-col {
+    @apply border-t border-rule-strong pt-6;
+  }
+
+  .split-col[data-split='keyrove'] {
+    @apply border-accent;
+  }
+
+  .landing .split-col h3 {
+    @apply mt-0 text-xl font-medium;
+    font-stretch: 108%;
+  }
+
+  .landing .split-col ul {
+    @apply mt-5 list-none space-y-0 divide-y divide-rule pl-0;
+  }
+
+  .landing .split-col li {
+    @apply py-3 leading-6;
+  }
+
+  .split + p {
+    @apply mt-10;
+  }
+
+  .price-sheet {
+    @apply rounded-[1.25rem] border border-rule bg-raised px-6 pt-3 pb-6 sm:px-9 sm:pt-5 sm:pb-8;
+    box-shadow: 0 40px 56px -44px rgb(9 9 11 / 0.35);
+  }
+
+  /* The total's tight line height overflows a scroller by a few pixels. */
+  .price-sheet .table-wrap {
+    @apply mt-0 overflow-visible border-0;
+  }
+
+  .landing .price-sheet table {
+    @apply min-w-0 text-[0.9375rem];
+  }
+
+  .landing .price-sheet :is(th, td):last-child {
+    @apply text-right whitespace-nowrap;
+  }
+
+  .landing .price-sheet td {
+    @apply py-3.5;
+  }
+
+  .landing .price-sheet td:last-child {
+    @apply text-muted;
+  }
+
+  .landing .price-sheet tr:nth-last-child(2) td {
+    @apply border-b-0 pb-6;
+  }
+
+  .landing .price-sheet tr:last-child td {
+    @apply border-t-3 border-double border-rule-strong pt-6 pb-0 align-baseline text-ink;
+  }
+
+  .landing .price-sheet tr:last-child td:last-child {
+    @apply type-display text-[clamp(2.75rem,2rem+2.4vw,4rem)] leading-none tabular-nums;
+  }
+
+  .closing {
+    @apply mt-28 rounded-[1.5rem] border border-rule px-6 py-16 text-center text-body sm:px-10 lg:mt-40 lg:py-20;
+    background: linear-gradient(168deg, var(--raised), var(--page) 45%);
+  }
+
+  .closing > p {
+    @apply mx-auto max-w-xl;
+  }
+
+  .landing .closing .hero-actions p {
+    @apply justify-center;
+  }
+
+  /* Out of the flow, or the hidden mark pushes the title off centre. */
+  .closing .heading-anchor-mark {
+    @apply absolute;
+  }
+
+  .next-steps {
+    @apply mt-16 grid gap-x-8 gap-y-10 text-left sm:grid-cols-2 lg:grid-cols-4;
+  }
+
+  /* The title link's `::after` covers the block, so the link's name is the
+     title and the whole block takes the click and the ring. */
+  .next-step {
+    @apply relative border-t border-rule-strong pt-5 transition-colors hover:border-accent;
+  }
+
+  .next-step:has(a:focus-visible) {
+    @apply rounded-sm outline-2 outline-offset-8 outline-accent;
+  }
+
+  .next-step-icon {
+    @apply size-5 text-trim;
+  }
+
+  .landing .next-step h3 {
+    @apply mt-4 text-base;
+  }
+
+  .landing .next-step h3 a {
+    @apply text-ink no-underline outline-none;
+  }
+
+  .landing .next-step:hover h3 a {
+    @apply text-accent;
+  }
+
+  .next-step h3 a::after {
+    @apply absolute inset-0;
+    content: '';
+  }
+
+  .landing .next-step p {
+    @apply mt-1.5 text-sm leading-6 text-muted;
+  }
+}
+
+@keyframes hero-light {
+  from {
+    background-position-x: -150%;
+  }
+}

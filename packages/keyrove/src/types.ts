@@ -89,9 +89,10 @@ export type MoveAction =
   StrideAction | BoundaryAction | 'focus' | 'tabNext' | 'tabPrev';
 
 /**
- * `from` is null when the group was entered from outside; `to` is null for a
- * consumed no-op: nowhere to go, no target takes focus, or the target is
- * already focused.
+ * `from` is the focused item, else, for an arrow, an item's focus key or
+ * `rove`, the item holding the roving stop, else null. A jump to a non-item
+ * has a null `from`. `to` is null for a consumed no-op: nowhere to go, no
+ * target takes focus, or the target is already focused.
  */
 export type ActionResult<Action extends string> = {
   action: Action;
@@ -413,7 +414,7 @@ export type FindBindingArgs = Omit<BuildBindingsArgs, 'layout'> & {
 export type ResolveTargetArgs = {
   intent: StrideAction;
   elements: Element[];
-  /** Index of the focused item, or -1 when the group is entered from outside. */
+  /** Index of the focused item, else of the stop, or -1 with neither. */
   fromIndex: number;
   layout: Layout;
   pageLength: number;

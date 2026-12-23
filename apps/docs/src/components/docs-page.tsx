@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { pages } from 'virtual:docs/site';
+import { nav, pages } from 'virtual:docs/site';
 
 import { Markdown } from '@/components/markdown.tsx';
 import { PageActions } from '@/components/page-actions.tsx';
@@ -10,14 +10,20 @@ import { usePage } from '@/content.ts';
 function DocsPageContent({ route }: { route: string }) {
   const { tree, headings } = usePage(route);
   const page = pages[route];
+  const group = nav.find((entry) => entry.pages.includes(route));
 
   return (
     <>
       <main id="content" tabIndex={-1} className="docs-main outline-none">
         <article className="markdown">
-          <h1>{page.title}</h1>
-          <PageActions page={page} />
-          {page.description ? <p className="lead">{page.description}</p> : null}
+          <header className="page-heading">
+            {group && <p className="page-group">{group.label}</p>}
+            <h1>{page.title}</h1>
+            {page.description ? (
+              <p className="lead">{page.description}</p>
+            ) : null}
+            <PageActions page={page} />
+          </header>
           <Markdown tree={tree} />
         </article>
         <Pager route={route} />

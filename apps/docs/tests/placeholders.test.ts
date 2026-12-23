@@ -52,8 +52,8 @@ const NOT_PLACEHOLDERS: Record<string, string> = {
   'data-lang': "a highlighted block's language, from build/markdown.ts",
   'data-state': "the readout's state, for demo-panel.css",
   'data-hero-list': "the hero's list, for src/hero.ts",
-  'data-count': "the hero's folder counts, for style.css",
-  'data-split': "the landing page's split columns, for style.css",
+  'data-count': "the hero's folder counts, for landing.css",
+  'data-split': "the landing page's split columns, for landing.css",
 };
 
 const MARKERS = new Set<string>(

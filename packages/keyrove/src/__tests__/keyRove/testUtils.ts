@@ -110,6 +110,16 @@ export const pressKey = (
   return event;
 };
 
+export const named = (result: RoveResult) =>
+  result && {
+    action: result.action,
+    from: result.from?.id ?? null,
+    to: result.to?.id ?? null,
+  };
+
+export const stops = (root: Element) =>
+  Array.from(root.querySelectorAll('[tabindex="0"]'), ({ id }) => id);
+
 export const activeId = () => document.activeElement?.id;
 
 export const resetTestState = () => {

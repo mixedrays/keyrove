@@ -17,6 +17,9 @@ tabindex gives the group one tab stop; the navigation keys move between items.
   disabled items.
 - On a move from a roving item, keyrove sets the previous item to `-1` and the
   destination to `0`.
+- An arrow pressed while focus is on the group's root lands on the item holding
+  the stop, where <kbd class="kbd">Tab</kbd> would. The next arrow moves on
+  from it.
 - Each nested root keeps its own stop. A move onto a nested root's item moves
   that root's stop to it and leaves the outer group's stop in place.
 

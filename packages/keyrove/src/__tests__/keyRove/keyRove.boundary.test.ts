@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { keyRove } from '../../keyRove';
-import type { Move, MoveResult, Options } from '../../types';
-import { activeId, pressKey, resetTestState } from './testUtils';
+import type { Move, Options } from '../../types';
+import { activeId, named, pressKey, resetTestState } from './testUtils';
 
 afterEach(resetTestState);
 
@@ -29,13 +29,6 @@ const render = (html: string, options: Options = {}) => {
 
   return { listener, results, moves };
 };
-
-const named = (result: MoveResult | null) =>
-  result && {
-    action: result.action,
-    from: result.from?.id ?? null,
-    to: result.to?.id ?? null,
-  };
 
 const byId = (id: string) => document.getElementById(id)!;
 
