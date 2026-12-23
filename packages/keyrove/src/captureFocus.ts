@@ -201,7 +201,7 @@ export const captureFocus = (
 
     if (!innermost) return null;
 
-    const { item } = innermost;
+    const { item, own } = innermost;
     const target = find
       ? find(item)
       : item.isConnected
@@ -221,11 +221,11 @@ export const captureFocus = (
         return found.item;
       }
 
-      const movedOn =
-        !isFocusLost(active, [scope, found.group.root, innermost.root]) &&
-        (found.item === item || !item.contains(active));
+      const isOnOldItem =
+        found.item !== item && itemAround(own, active) === item;
+      const roots = [scope, found.group.root, innermost.root];
 
-      if (movedOn) return null;
+      if (!isOnOldItem && !isFocusLost(active, roots)) return null;
       if (focusIn(found, target)) return found.item;
     }
 

@@ -88,7 +88,7 @@ const inner = (item: Element, current: Element | null) =>
  */
 export const itemAround = (
   items: Element[],
-  target: Element,
+  target: Element | null,
   comesFirst: (item: Element) => boolean = () => true,
   alsoHolds?: (item: Element) => boolean,
 ): Element | null => {

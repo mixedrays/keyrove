@@ -356,6 +356,33 @@ describe('captureFocus after a move', () => {
       expect(activeId()).toBe('a');
       expect(stops()).toEqual(['a']);
     });
+
+    it('leaves focus on a nested item rendered and focused after the capture', () => {
+      const root = tree();
+      byId('src').focus();
+
+      const restore = captureFocus(root, treeConfig);
+      byId('b').insertAdjacentHTML(
+        'afterend',
+        '<li id="c" role="treeitem" tabindex="-1"></li>',
+      );
+      byId('c').focus();
+
+      expect(restore()).toBeNull();
+      expect(activeId()).toBe('c');
+    });
+
+    it('leaves focus that moved to one nested item when find returns another', () => {
+      const root = tree();
+      byId('src').focus();
+
+      const restore = captureFocus(root, treeConfig);
+      byId('b').focus();
+
+      expect(restore(() => byId('a'))).toBeNull();
+      expect(activeId()).toBe('b');
+      expect(stops()).toEqual(['a']);
+    });
   });
 
   it('refocuses an item replaced inside a shadow root', () => {
