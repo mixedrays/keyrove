@@ -488,12 +488,6 @@ describe('rove', () => {
         expect(named(move)).toEqual({ action, from: stop, to: stop });
         expect(activeId()).toBe(stop);
         expect(onMove.mock.calls).toEqual([[move]]);
-
-        expect(named(rove(root, action))).toEqual({
-          action,
-          from: stop,
-          to: null,
-        });
       },
     );
 

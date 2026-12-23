@@ -1,9 +1,10 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { KEYROVE_ATTR_COLS, KEYROVE_ATTR_ROOT } from '../../attributes';
-import type { Move, MoveResult } from '../../types';
+import type { Move } from '../../types';
 import {
   activeId,
   createItem,
+  named,
   pressKey,
   renderList,
   resetTestState,
@@ -11,13 +12,6 @@ import {
 } from './testUtils';
 
 afterEach(resetTestState);
-
-const named = (result: MoveResult | null) =>
-  result && {
-    action: result.action,
-    from: result.from?.id ?? null,
-    to: result.to?.id ?? null,
-  };
 
 const GRID = { count: 9, containerAttrs: { [KEYROVE_ATTR_COLS]: '3' } };
 
