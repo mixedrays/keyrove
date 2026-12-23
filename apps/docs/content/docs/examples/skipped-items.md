@@ -52,9 +52,11 @@ since it matches `:disabled`:
 In a grid, a disabled cell keeps its slot, so the blocked dates of a calendar
 leave the other dates in their columns. A disabled cell hidden with
 `display: none` keeps one too, though it takes no place on screen, so leave it
-out of the group's items. In a list, a disabled item leaves the sequence and
-doesn't count toward a [page jump](/docs/examples/basic#page-length), while a
-skipped one does.
+out of the group's items. A disabled item inside another cell, such as one in a
+[nested root](/docs/examples/nested-roots#the-outer-group-still-sees-the-inner-items),
+also takes a slot of its own, as an enabled one does. In a list, a disabled item
+leaves the sequence and doesn't count toward a
+[page jump](/docs/examples/basic#page-length), while a skipped one does.
 
 Native `disabled` behavior applies only to supported form controls. For a `<li>`
 or `<div>`, use `aria-disabled="true"` with `data-keyrove-skip` instead. keyrove

@@ -213,7 +213,7 @@ element.
 - The root's attributes configure the group. They are read on every keypress,
   so changing one takes effect at once; see
   [responsive grid](/docs/examples/responsive-grid).
-- Items are all enabled `data-keyrove-item` elements under the root, in DOM
+- Items are all elements under the root with `data-keyrove-item` enabled, in DOM
   order. This includes items in nested roots. Use sibling roots to keep
   attribute-selected sequences separate.
   With [roving tabindex](/docs/examples/roving-tabindex), each root keeps its
@@ -221,8 +221,9 @@ element.
   leaves the outer group's in place.
 - No move lands on a disabled item: one carrying `disabled` or matching
   `:disabled`, as a control inside a `<fieldset disabled>` does. A list leaves
-  it out of the sequence. A grid keeps its cell, so the cells after it stay in
-  the columns on screen.
+  it out of the sequence. In a grid it keeps its place, so the cells after it
+  stay in their columns, unless it has no cell of its own on screen; see
+  [disabled elements](/docs/examples/skipped-items#disabled-elements).
 - One delegated listener can serve several roots. Inside a
   [nested root](/docs/examples/nested-roots), only that root's movement
   bindings apply; unbound keys do not fall through to the outer group.
