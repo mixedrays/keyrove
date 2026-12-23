@@ -293,7 +293,10 @@ class ResolvedGroup implements Group {
   stopFor(to: Element, from: Element | null) {
     if (!this.readings.isRoving(to) || !this.items.includes(to)) return null;
 
-    if (this.stop) return this.stop;
+    // `stop` passes over a disabled item, but one still gives its stop up.
+    const holder = this.stop ?? this.roving.find(this.holdsStop);
+
+    if (holder) return holder;
 
     return from && this.roving.includes(from) ? from : null;
   }
