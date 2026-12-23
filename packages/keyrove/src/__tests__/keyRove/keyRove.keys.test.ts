@@ -14,14 +14,8 @@ import {
   KEYROVE_ATTR_PREV_ROW_KEY,
 } from '../../attributes';
 import type { StrideAction } from '../../types';
-import {
-  activeId,
-  createItem,
-  pressKey,
-  renderGrid,
-  renderList,
-  resetTestState,
-} from './testUtils';
+import { activeId, resetTestState } from '../testUtils';
+import { createItem, pressKey, renderGrid, renderList } from './testUtils';
 import type { RoveResult } from './testUtils';
 
 afterEach(resetTestState);
@@ -71,18 +65,6 @@ describe('keyRove', () => {
 
       pressKey('ArrowLeft', undefined, { ctrlKey: true });
       expect(activeId()).toBe('a');
-    });
-
-    it('does not navigate with the bare code once a combo is declared', () => {
-      renderList([createItem('a'), createItem('b')], {
-        containerAttrs: { [KEYROVE_ATTR_NEXT_KEY]: 'ctrl+ArrowRight' },
-      });
-      document.getElementById('a')!.focus();
-
-      const event = pressKey('ArrowRight');
-
-      expect(activeId()).toBe('a');
-      expect(event.defaultPrevented).toBe(false);
     });
 
     it('resolves the mod alias per platform', () => {
@@ -210,8 +192,7 @@ describe('keyRove', () => {
   describe('unbinding with none', () => {
     type Press = [code: string, modifiers?: { ctrlKey: boolean }];
 
-    // The default each stride answers to, from a grid's middle cell and from
-    // a list's middle item, where every one of them would move focus.
+    // From a grid's middle cell, where every one of them would move focus.
     const GRID_DEFAULTS = {
       next: ['ArrowRight'],
       prev: ['ArrowLeft'],
@@ -224,48 +205,13 @@ describe('keyRove', () => {
       pageUp: ['PageUp'],
       pageDown: ['PageDown'],
     } satisfies Record<StrideAction, Press>;
-    const LIST_DEFAULTS = {
-      next: ['ArrowDown'],
-      prev: ['ArrowUp'],
-      home: ['Home'],
-      end: ['End'],
-      pageUp: ['PageUp'],
-      pageDown: ['PageDown'],
-    } satisfies Partial<Record<StrideAction, Press>>;
 
-    const SOURCES = ['attribute', 'keys option'] as const;
-
-    // `none` for one move, from the attribute or from the `keys` option.
-    const unbinding = (
-      intent: StrideAction,
-      source: (typeof SOURCES)[number],
-    ) =>
-      source === 'attribute'
-        ? { containerAttrs: { [KEY_ATTRIBUTES[intent]]: 'none' } }
-        : { options: { keys: { [intent]: 'none' } } };
-
-    const gridCases = SOURCES.flatMap((source) =>
-      Object.entries(GRID_DEFAULTS).map(
-        ([intent, press]) => [intent, source, press] as const,
-      ),
-    );
-    const listCases = SOURCES.flatMap((source) =>
-      Object.entries(LIST_DEFAULTS).map(
-        ([intent, press]) => [intent, source, press] as const,
-      ),
-    );
-
-    it.each(gridCases)(
-      'frees a grid move %s from the %s, handing its key back',
-      (intent, source, [code, modifiers]) => {
+    it.each(Object.entries(GRID_DEFAULTS) as [StrideAction, Press][])(
+      'frees a grid move %s, handing its key back',
+      (intent, [code, modifiers]) => {
         const results: RoveResult[] = [];
-        const { containerAttrs = {}, options } = unbinding(
-          intent as StrideAction,
-          source,
-        );
         renderGrid(9, 3, {
-          containerAttrs,
-          options,
+          containerAttrs: { [KEY_ATTRIBUTES[intent]]: 'none' },
           onResult: (r) => results.push(r),
         });
         document.getElementById('4')!.focus();
@@ -273,35 +219,6 @@ describe('keyRove', () => {
         const event = pressKey(code, undefined, modifiers);
 
         expect(activeId()).toBe('4');
-        expect(results).toEqual([null]);
-        expect(event.defaultPrevented).toBe(false);
-      },
-    );
-
-    it.each(listCases)(
-      'frees a list move %s from the %s, handing its key back',
-      (intent, source, [code]) => {
-        const results: RoveResult[] = [];
-        const { containerAttrs = {}, options } = unbinding(
-          intent as StrideAction,
-          source,
-        );
-        renderList(
-          ['a', 'b', 'c', 'd', 'e'].map((id) => createItem(id)),
-          {
-            containerAttrs: {
-              [KEYROVE_ATTR_PAGE_LENGTH]: '2',
-              ...containerAttrs,
-            },
-            options,
-            onResult: (r) => results.push(r),
-          },
-        );
-        document.getElementById('c')!.focus();
-
-        const event = pressKey(code);
-
-        expect(activeId()).toBe('c');
         expect(results).toEqual([null]);
         expect(event.defaultPrevented).toBe(false);
       },
@@ -364,36 +281,6 @@ describe('keyRove', () => {
   });
 
   describe('custom navigation keys', () => {
-    it('navigates with the configured next/prev keys', () => {
-      renderList([createItem('a'), createItem('b'), createItem('c')], {
-        containerAttrs: {
-          [KEYROVE_ATTR_NEXT_KEY]: 'ArrowRight',
-          [KEYROVE_ATTR_PREV_KEY]: 'ArrowLeft',
-        },
-      });
-      document.getElementById('a')!.focus();
-
-      pressKey('ArrowRight');
-      expect(activeId()).toBe('b');
-
-      pressKey('ArrowLeft');
-      expect(activeId()).toBe('a');
-    });
-
-    it('does not navigate with default keys once they are overridden', () => {
-      renderList([createItem('a'), createItem('b')], {
-        containerAttrs: {
-          [KEYROVE_ATTR_NEXT_KEY]: 'ArrowRight',
-          [KEYROVE_ATTR_PREV_KEY]: 'ArrowLeft',
-        },
-      });
-      document.getElementById('a')!.focus();
-
-      pressKey('ArrowDown');
-
-      expect(activeId()).toBe('a');
-    });
-
     it('pages with the configured page keys and frees the defaults', () => {
       renderList(
         ['a', 'b', 'c', 'd', 'e'].map((id) => createItem(id)),

@@ -1,3 +1,4 @@
+import { byId } from '../testUtils';
 export const config = { items: 'button', rovingTabindex: true };
 
 export const button = (id: string, tabindex = '-1') => {
@@ -15,8 +16,6 @@ export const render = (ids: string[], stop: string) => {
 
   return root;
 };
-
-export const byId = (id: string) => document.getElementById(id)!;
 
 export const list = (ids: string[], focused: string) => {
   const root = render(ids, focused);

@@ -9,6 +9,26 @@ afterEach(unmount);
 
 const config = { items: 'button', rovingTabindex: true };
 
+const TABS = { ...config, preferred: '[aria-selected="true"]' };
+
+const Tabs = () => {
+  const follow = (e: FocusEvent) => followFocus(e, TABS);
+
+  return (
+    <div role="tablist" onFocus={follow} onBlur={follow}>
+      <button id="a" role="tab" tabIndex={-1}>
+        A
+      </button>
+      <button id="b" role="tab" aria-selected tabIndex={0}>
+        B
+      </button>
+      <button id="c" role="tab" tabIndex={-1}>
+        C
+      </button>
+    </div>
+  );
+};
+
 type FocusProp = 'onFocus' | 'onFocusCapture';
 
 const Rows = ({ focusProp }: { focusProp: FocusProp }) => {
@@ -60,3 +80,13 @@ for (const focusProp of ['onFocus', 'onFocusCapture'] satisfies FocusProp[]) {
     expect(tabindexes()).toEqual(['-1', '0', '-1']);
   });
 }
+
+it('returns the stop to the preferred item with onBlur', async () => {
+  render(<Tabs />);
+  await userEvent.click(byId('c'));
+  expect(tabindexes()).toEqual(['-1', '-1', '0']);
+
+  await userEvent.click(byId('before'));
+
+  expect(tabindexes()).toEqual(['-1', '0', '-1']);
+});

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readGroups } from '../../group';
+import { byId, tabindexes } from '../testUtils';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -10,14 +11,6 @@ afterEach(() => {
 const render = (html: string) => {
   document.body.innerHTML = html;
 };
-
-const byId = (id: string) => document.getElementById(id)!;
-
-/** Every element's `tabindex`, by id, for the ids given. */
-const tabindexes = (...names: string[]) =>
-  Object.fromEntries(
-    names.map((id) => [id, byId(id).getAttribute('tabindex')]),
-  );
 
 const ids = (elements: readonly (Element | null | undefined)[]) =>
   elements.map((element) => element?.id ?? null);

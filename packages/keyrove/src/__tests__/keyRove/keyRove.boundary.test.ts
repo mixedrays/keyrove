@@ -1,7 +1,14 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { keyRove } from '../../keyRove';
 import type { Move, Options } from '../../types';
-import { activeId, named, pressKey, resetTestState } from './testUtils';
+import {
+  activeId,
+  byId,
+  named,
+  resetTestState,
+  tabindexes,
+} from '../testUtils';
+import { pressKey } from './testUtils';
 
 afterEach(resetTestState);
 
@@ -30,12 +37,7 @@ const render = (html: string, options: Options = {}) => {
   return { listener, results, moves };
 };
 
-const byId = (id: string) => document.getElementById(id)!;
-
 const focus = (id: string) => byId(id).focus();
-
-const tabindexes = (...ids: string[]) =>
-  Object.fromEntries(ids.map((id) => [id, byId(id).getAttribute('tabindex')]));
 
 /** Presses a key on the focused element and says whether it was claimed. */
 const press = (code: string) => pressKey(code).defaultPrevented;
@@ -233,6 +235,24 @@ describe('keyRove', () => {
       expect(press('Escape')).toBe(false);
       expect(results).toEqual([null]);
       expect(activeId()).toBe('copy');
+    });
+
+    it('never leaves the listener for a root around it', () => {
+      const { listener, results } = render(`
+        <div data-keyrove-root data-keyrove-exit-key="Escape">
+          <button id="i0" data-keyrove-item>i0</button>
+        </div>
+      `);
+      const around = document.createElement('div');
+      around.setAttribute('data-keyrove-root', '');
+      around.innerHTML = '<button id="o0" data-keyrove-item>o0</button>';
+      document.body.append(around);
+      around.append(listener);
+      focus('i0');
+
+      expect(press('Escape')).toBe(false);
+      expect(results).toEqual([null]);
+      expect(activeId()).toBe('i0');
     });
 
     it('leaves the key alone on a root that is an item of the group around it, focused itself', () => {

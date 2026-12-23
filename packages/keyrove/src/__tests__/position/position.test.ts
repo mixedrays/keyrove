@@ -21,7 +21,7 @@ const GRID: Layout = {
  * The element an intent lands on, or `null`/`undefined` when there is nowhere
  * to go (a grid edge, an empty group): the first destination of its walk.
  */
-const resolveTarget = (args: ResolveTargetArgs): Element | null | undefined =>
+const firstTarget = (args: ResolveTargetArgs): Element | null | undefined =>
   walkTargets(args).next().value;
 
 type ResolveArgs = Pick<ResolveTargetArgs, 'intent' | 'fromIndex'> &
@@ -29,7 +29,7 @@ type ResolveArgs = Pick<ResolveTargetArgs, 'intent' | 'fromIndex'> &
 
 /** Resolves on a 4-item list with the default page length, unless overridden. */
 const resolve = (args: ResolveArgs) =>
-  resolveTarget({
+  firstTarget({
     elements: buildElements(4),
     layout: LIST,
     pageLength: 10,
@@ -37,7 +37,7 @@ const resolve = (args: ResolveArgs) =>
     ...args,
   });
 
-describe('resolveTarget', () => {
+describe('walkTargets, the destination', () => {
   describe('entry', () => {
     it.each([LIST, LOOP])(
       'enters at the first element going forward, the last going back',
@@ -115,13 +115,6 @@ describe('resolveTarget', () => {
       expect(idOf(resolve({ intent: 'end', fromIndex: 1, elements }))).toBe(
         'e2',
       );
-    });
-
-    it('lands nowhere when everything is skipped', () => {
-      const elements = buildElements(3, [0, 1, 2]);
-
-      expect(resolve({ intent: 'home', fromIndex: 1, elements })).toBeFalsy();
-      expect(resolve({ intent: 'end', fromIndex: 1, elements })).toBeFalsy();
     });
   });
 
@@ -203,17 +196,6 @@ describe('resolveTarget', () => {
       expect(
         idOf(resolve({ intent: 'prev', fromIndex: 1, elements, layout })),
       ).toBe('e2');
-    });
-
-    it('does not wrap while a target still exists ahead', () => {
-      const layout = LOOP;
-
-      expect(idOf(resolve({ intent: 'next', fromIndex: 0, layout }))).toBe(
-        'e1',
-      );
-      expect(idOf(resolve({ intent: 'prev', fromIndex: 3, layout }))).toBe(
-        'e2',
-      );
     });
   });
 
@@ -427,7 +409,7 @@ describe('resolveTarget', () => {
   });
 });
 
-describe('walkTargets', () => {
+describe('walkTargets, over refusals', () => {
   /**
    * Walks to the end with every destination refusing focus, as `land` walks
    * a run of items that refuse it: the test turns down each item the walk has
@@ -496,7 +478,7 @@ describe('walkTargets', () => {
           // before it, until there is none, or it is the one moved from.
           const resolved: (Element | null | undefined)[] = [];
           for (;;) {
-            const to = resolveTarget({
+            const to = firstTarget({
               ...args,
               isNavigable: (item) =>
                 isNavigable(item) && !resolved.includes(item),

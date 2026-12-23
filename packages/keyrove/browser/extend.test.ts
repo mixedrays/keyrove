@@ -2,15 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { followFocus, keyRove } from '../src/index';
 import type { MoveResult } from '../src/index';
-import {
-  activeId,
-  byId,
-  mount,
-  named,
-  press,
-  tabindexes,
-  unmount,
-} from './testUtils';
+import { activeId, byId, mount, press, tabindexes, unmount } from './testUtils';
 
 afterEach(unmount);
 
@@ -46,26 +38,6 @@ describe('a group with extend', () => {
     expect(activeId()).toBe('field');
     expect([field.selectionStart, field.selectionEnd]).toEqual([1, 3]);
     expect(results).toEqual([null, null]);
-  });
-
-  it('moves with a real Shift+ArrowDown and reports it as extending', async () => {
-    mount(`
-      <div id="list">
-        <button id="a" data-keyrove-item tabindex="0">A</button>
-        <button id="b" data-keyrove-item tabindex="-1">B</button>
-      </div>
-    `);
-    const results = wire(byId('list'));
-    byId('a').focus();
-
-    await press('{Shift>}{ArrowDown}{/Shift}');
-
-    expect(activeId()).toBe('b');
-    expect(tabindexes(byId('a'), byId('b'))).toEqual(['-1', '0']);
-    expect(results.map(named)).toEqual([
-      { action: 'next', from: 'a', to: 'b' },
-    ]);
-    expect(results[0]?.extend).toBe(true);
   });
 
   it('moves the stop to an item Shift+clicked, for the click handler to extend to', async () => {

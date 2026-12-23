@@ -1,13 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { treeBranch } from '../../index';
 import type { TreeBranchOptions, TreeBranchResult } from '../../index';
+import { byId, named } from '../testUtils';
 
 afterEach(() => {
   document.body.innerHTML = '';
   vi.restoreAllMocks();
 });
-
-const byId = (id: string) => document.getElementById(id)!;
 
 const config = {
   items: '[role="treeitem"]',
@@ -93,13 +92,6 @@ const pressKey = (
 
   return event;
 };
-
-const named = (result: TreeBranchResult | null | undefined) =>
-  result && {
-    action: result.action,
-    from: result.from?.id ?? null,
-    to: result.to?.id ?? null,
-  };
 
 describe('treeBranch on a nested tree', () => {
   it('asks to open a closed folder on → and keeps focus on it', () => {
@@ -368,25 +360,15 @@ describe('treeBranch with skipped and disabled rows', () => {
     <li role="none">${row('README')}</li>
   </ul>`;
 
-  it('passes over a skipped first child', () => {
+  it.each([
+    ['skipped', 'data-draft'],
+    ['disabled', 'disabled'],
+  ])('passes over a %s first child', (_, attribute) => {
     render({
       html: FOLDER(`
-        <li role="none">${row('draft', 'data-draft')}</li>
+        <li role="none">${row('draft', attribute)}</li>
         <li role="none">${row('main.ts')}</li>`),
       options: { skip: '[data-draft]' },
-      focus: 'src',
-    });
-
-    pressKey('ArrowRight');
-
-    expect(document.activeElement?.id).toBe('main.ts');
-  });
-
-  it('passes over a disabled first child', () => {
-    render({
-      html: FOLDER(`
-        <li role="none">${row('locked', 'disabled')}</li>
-        <li role="none">${row('main.ts')}</li>`),
       focus: 'src',
     });
 
@@ -426,6 +408,24 @@ describe('treeBranch with skipped and disabled rows', () => {
     expect(document.activeElement?.id).toBe('src');
   });
 
+  it('counts depth by role="group" alone, not by other wrappers', () => {
+    const { results } = render({
+      html: `<ul role="tree">
+        <li role="none">
+          ${row('src', 'aria-expanded="true"')}
+          <ul role="group"></ul>
+        </li>
+        <li role="none"><div>${row('README')}</div></li>
+      </ul>`,
+      focus: 'src',
+    });
+
+    pressKey('ArrowRight');
+
+    expect(results[0]).toBeNull();
+    expect(document.activeElement?.id).toBe('src');
+  });
+
   it.each([
     ['skipped', 'data-draft'],
     ['disabled', 'disabled'],
@@ -450,6 +450,65 @@ describe('treeBranch with skipped and disabled rows', () => {
     pressKey('ArrowLeft');
 
     expect(document.activeElement?.id).toBe('src');
+  });
+});
+
+describe('treeBranch with rows that refuse focus', () => {
+  // Inert or hidden in a browser: focusable by its attributes, yet it refuses.
+  const refuse = (id: string) =>
+    vi.spyOn(byId(id), 'focus').mockImplementation(() => {});
+
+  const stops = () =>
+    Array.from(document.querySelectorAll('[tabindex="0"]'), ({ id }) => id);
+
+  it('passes over a child that refuses focus, putting its stop back', () => {
+    const { results } = render({ focus: 'src' });
+    refuse('lib');
+
+    pressKey('ArrowRight');
+
+    expect(document.activeElement?.id).toBe('main.ts');
+    expect(named(results[0])).toEqual({
+      action: 'child',
+      from: 'src',
+      to: 'main.ts',
+    });
+    expect(stops()).toEqual(['main.ts']);
+  });
+
+  it('passes over a parent that refuses focus, putting its stop back', () => {
+    const { results } = render({
+      html: NESTED.replace('hidden', ''),
+      focus: 'a.ts',
+    });
+    refuse('lib');
+
+    pressKey('ArrowLeft');
+
+    expect(document.activeElement?.id).toBe('src');
+    expect(named(results[0])).toEqual({
+      action: 'parent',
+      from: 'a.ts',
+      to: 'src',
+    });
+    expect(stops()).toEqual(['src']);
+  });
+
+  it('claims the key and stays when every child refuses focus', () => {
+    const { results } = render({ focus: 'src' });
+    refuse('lib');
+    refuse('main.ts');
+
+    const event = pressKey('ArrowRight');
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(document.activeElement?.id).toBe('src');
+    expect(named(results[0])).toEqual({
+      action: 'child',
+      from: 'src',
+      to: null,
+    });
+    expect(stops()).toEqual(['src']);
   });
 });
 

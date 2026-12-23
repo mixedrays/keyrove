@@ -7,11 +7,11 @@ import {
   KEYROVE_ATTR_ITEM,
   KEYROVE_ATTR_NEXT_KEY,
   KEYROVE_ATTR_PAGE_LENGTH,
-  KEYROVE_ATTR_ROOT,
   KEYROVE_ATTR_ROVING_TABINDEX,
   KEYROVE_ATTR_SKIP,
 } from '../../index';
 import type { Move, MoveResult, Options, StrideAction } from '../../index';
+import { activeId, byId, named, nestedRoot } from '../testUtils';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -51,14 +51,6 @@ const group = (children: Element[], attrs: Record<string, string> = {}) => {
   return root;
 };
 
-const nestedRoot = (...children: Element[]) => {
-  const root = document.createElement('div');
-  root.setAttribute(KEYROVE_ATTR_ROOT, '');
-  root.append(...children);
-
-  return root;
-};
-
 /** A button outside every group, standing for the one that asks for a move. */
 const outsideButton = () => {
   const button = document.createElement('button');
@@ -69,10 +61,6 @@ const outsideButton = () => {
   return button;
 };
 
-const byId = (id: string) => document.getElementById(id)!;
-
-const activeId = () => document.activeElement?.id;
-
 /** Every item's `tabindex`, by id. */
 const tabindexes = (root: Element) =>
   Object.fromEntries(
@@ -81,14 +69,6 @@ const tabindexes = (root: Element) =>
       el.getAttribute('tabindex'),
     ]),
   );
-
-/** A result with its elements named by id, so it reads in a failure. */
-const named = (result: MoveResult | null) =>
-  result && {
-    action: result.action,
-    from: result.from?.id ?? null,
-    to: result.to?.id ?? null,
-  };
 
 type Key = [code: string, modifiers?: KeyboardEventInit];
 
@@ -185,7 +165,7 @@ describe('rove', () => {
     });
 
     it('makes every grid move exactly as the key does, from every cell', () => {
-      const ids = Array.from({ length: 9 }, (_, i) => `c${i}`);
+      const ids = Array.from({ length: 11 }, (_, i) => `c${i}`);
       const { byKey, byRove } = twin(
         ids.map((id) => item(id, { skip: id === 'c4' })),
         { [KEYROVE_ATTR_COLS]: '3', [KEYROVE_ATTR_PAGE_LENGTH]: '1' },
@@ -223,23 +203,6 @@ describe('rove', () => {
       expect(everyMove()).toEqual(pastSkipped);
     });
 
-    it('lands a next-row move on a short last row exactly as the key does', () => {
-      const ids = Array.from({ length: 11 }, (_, i) => `c${i}`);
-      const { byKey, byRove } = twin(
-        ids.map((id) => item(id)),
-        { [KEYROVE_ATTR_COLS]: '3' },
-      );
-
-      const moved = byRove('c8', 'nextRow');
-
-      expect(moved.result).toEqual({
-        action: 'nextRow',
-        from: 'c8',
-        to: 'c10',
-      });
-      expect(moved).toEqual(byKey('c8', ['ArrowDown']));
-    });
-
     it('walks every move past items that refuse focus exactly as the key does', () => {
       const ids = ['a', 'b', 'c', 'd', 'e', 'f'];
       const children = ids.map((id) => item(id));
@@ -274,11 +237,19 @@ describe('rove', () => {
       ]);
 
       byId('c').focus();
-      expect(rove(root, 'next')?.to ?? null).toBeNull();
+      expect(named(rove(root, 'next'))).toEqual({
+        action: 'next',
+        from: 'c',
+        to: null,
+      });
       expect(activeId()).toBe('c');
 
       byId('a').focus();
-      expect(rove(root, 'prev')?.to ?? null).toBeNull();
+      expect(named(rove(root, 'prev'))).toEqual({
+        action: 'prev',
+        from: 'a',
+        to: null,
+      });
       expect(activeId()).toBe('a');
     });
 

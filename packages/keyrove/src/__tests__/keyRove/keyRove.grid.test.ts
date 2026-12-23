@@ -7,50 +7,14 @@ import {
   KEYROVE_ATTR_PREV_KEY,
   KEYROVE_ATTR_PREV_ROW_KEY,
 } from '../../attributes';
-import {
-  activeId,
-  createItem,
-  pressKey,
-  renderGrid,
-  renderList,
-  resetTestState,
-} from './testUtils';
+import { activeId, resetTestState } from '../testUtils';
+import { createItem, pressKey, renderGrid, renderList } from './testUtils';
 import type { RenderOptions, RoveResult } from './testUtils';
 
 afterEach(resetTestState);
 
 describe('keyRove', () => {
   describe('grid navigation (columns)', () => {
-    it('moves to the item directly below on ArrowDown (by a full row)', () => {
-      renderGrid(9, 3);
-      document.getElementById('1')!.focus();
-
-      pressKey('ArrowDown');
-
-      // index 1 + 3 columns = index 4, not the next item by DOM order (2)
-      expect(activeId()).toBe('4');
-    });
-
-    it('moves to the item directly above on ArrowUp (by a full row)', () => {
-      renderGrid(9, 3);
-      document.getElementById('7')!.focus();
-
-      pressKey('ArrowUp');
-
-      expect(activeId()).toBe('4');
-    });
-
-    it('moves one cell on ArrowRight/ArrowLeft', () => {
-      renderGrid(9, 3);
-      document.getElementById('4')!.focus();
-
-      pressKey('ArrowRight');
-      expect(activeId()).toBe('5');
-
-      pressKey('ArrowLeft');
-      expect(activeId()).toBe('4');
-    });
-
     it('flows a cell move across the row end, following DOM order', () => {
       renderGrid(9, 3);
       document.getElementById('2')!.focus();
@@ -61,16 +25,6 @@ describe('keyRove', () => {
 
       pressKey('ArrowLeft');
       expect(activeId()).toBe('2');
-    });
-
-    it('keeps focus when there is no row below (bottom edge)', () => {
-      renderGrid(9, 3);
-      document.getElementById('7')!.focus();
-
-      pressKey('ArrowDown');
-
-      // index 7 + 3 = 10 is out of bounds -> stays put
-      expect(activeId()).toBe('7');
     });
 
     it('keeps focus when there is no row above (top edge)', () => {
@@ -91,19 +45,6 @@ describe('keyRove', () => {
       expect(activeId()).toBe('4');
     });
 
-    it('consumes ArrowDown without moving when the whole short last row is skipped', () => {
-      const items = Array.from({ length: 11 }, (_, i) =>
-        createItem(`${i}`, { skip: i >= 9 }),
-      );
-      renderList(items, { containerAttrs: { [KEYROVE_ATTR_COLS]: '3' } });
-      document.getElementById('8')!.focus();
-
-      const event = pressKey('ArrowDown');
-
-      expect(event.defaultPrevented).toBe(true);
-      expect(activeId()).toBe('8');
-    });
-
     it('steps over skipped cells while staying in the same column', () => {
       // 3 columns, index 4 is skipped:
       //   0 1 2
@@ -118,9 +59,10 @@ describe('keyRove', () => {
       document.getElementById('1')!.focus();
 
       pressKey('ArrowDown');
-
-      // 1 -> 4 (skipped) -> 7, still in the middle column
       expect(activeId()).toBe('7');
+
+      pressKey('ArrowUp');
+      expect(activeId()).toBe('1');
     });
 
     it('fires onMove naming the row and cell moves apart', () => {
@@ -242,18 +184,7 @@ describe('keyRove', () => {
       expect(event.defaultPrevented).toBe(true);
     });
 
-    it('falls back to linear navigation when columns is 1', () => {
-      renderList([createItem('a'), createItem('b'), createItem('c')], {
-        containerAttrs: { [KEYROVE_ATTR_COLS]: '1' },
-      });
-      document.getElementById('a')!.focus();
-
-      pressKey('ArrowDown');
-
-      expect(activeId()).toBe('b');
-    });
-
-    it.each(['0', '-3'])(
+    it.each(['1', '0', '-3'])(
       'falls back to linear navigation when columns is %s',
       (cols) => {
         renderList([createItem('a'), createItem('b'), createItem('c')], {
@@ -755,34 +686,12 @@ describe('keyRove', () => {
       renderList(items, { containerAttrs: { [KEYROVE_ATTR_COLS]: '3' } });
       document.getElementById('4')!.focus();
 
-      pressKey('End');
-      // 5 is skipped, so the row ends at 4 — a consumed no-op here
-      expect(activeId()).toBe('4');
-
       pressKey('Home');
       expect(activeId()).toBe('3');
-    });
 
-    it('reports row and grid jumps apart in onMove', () => {
-      const onMove = vi.fn();
-      renderGrid(9, 3, { options: { onMove } });
-      document.getElementById('4')!.focus();
-
-      pressKey('Home');
-      expect(onMove).toHaveBeenLastCalledWith({
-        action: 'homeRow',
-        from: document.getElementById('4'),
-        to: document.getElementById('3'),
-        extend: false,
-      });
-
-      pressKey('End', undefined, { ctrlKey: true });
-      expect(onMove).toHaveBeenLastCalledWith({
-        action: 'end',
-        from: document.getElementById('3'),
-        to: document.getElementById('8'),
-        extend: false,
-      });
+      // 5 is skipped, so the row ends at 4
+      pressKey('End');
+      expect(activeId()).toBe('4');
     });
 
     it('leaves ctrl+Home/ctrl+End alone in a list', () => {

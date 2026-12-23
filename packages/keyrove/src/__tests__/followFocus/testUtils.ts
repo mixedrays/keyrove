@@ -1,8 +1,4 @@
-import {
-  KEYROVE_ATTR_ITEM,
-  KEYROVE_ATTR_ROOT,
-  KEYROVE_ATTR_ROVING_TABINDEX,
-} from '../../index';
+import { KEYROVE_ATTR_ITEM, KEYROVE_ATTR_ROVING_TABINDEX } from '../../index';
 
 type Spec = { tabindex?: string; roving?: boolean };
 
@@ -19,16 +15,3 @@ export const item = (
 
   return el;
 };
-
-export const nestedRoot = (...children: Element[]) => {
-  const root = document.createElement('div');
-  root.setAttribute(KEYROVE_ATTR_ROOT, '');
-  root.append(...children);
-
-  return root;
-};
-
-export const byId = (id: string) => document.getElementById(id)!;
-
-export const tabindexes = (...ids: string[]) =>
-  Object.fromEntries(ids.map((id) => [id, byId(id).getAttribute('tabindex')]));

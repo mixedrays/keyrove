@@ -2,12 +2,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createTypeahead } from '../../createTypeahead';
 import { keyRove } from '../../keyRove';
 import { rove } from '../../rove';
-import { activeId, named, pressKey, resetTestState, stops } from './testUtils';
+import { activeId, byId, named, resetTestState } from '../testUtils';
+import { pressKey, stops } from './testUtils';
 import type { RoveResult } from './testUtils';
 
 afterEach(resetTestState);
-
-const byId = (id: string) => document.getElementById(id)!;
 
 const item = (id: string, attributes = 'tabindex="-1"') =>
   `<button id="${id}" data-keyrove-item data-keyrove-roving-tabindex ${attributes}>${id}</button>`;

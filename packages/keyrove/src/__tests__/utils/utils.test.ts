@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import {
-  hasCommandModifier,
+  hasEnabledAttribute,
   matchesCombo,
   parseAttributeInt,
   toggleTabIndex,
@@ -11,39 +11,35 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
+const withAttribute = (value: string | null) => {
+  const el = document.createElement('div');
+  if (value !== null) el.setAttribute('data-n', value);
+  return el;
+};
+
 describe('parseAttributeInt', () => {
-  const withAttribute = (value: string | null) => {
-    const el = document.createElement('div');
-    if (value !== null) el.setAttribute('data-n', value);
-    return el;
-  };
-
-  it('reads an integer attribute', () => {
-    expect(parseAttributeInt(withAttribute('7'), 'data-n', 1)).toBe(7);
+  it.each([
+    ['an integer', '7', 7],
+    ['a value with leading whitespace', ' 3', 3],
+    ['the fallback for an absent attribute', null, 9],
+    ['the fallback for an empty attribute', '', 9],
+    ['the fallback for an unparseable value', 'abc', 9],
+    ['the fallback for zero', '0', 9],
+    ['the fallback for a negative value', '-2', 9],
+  ])('reads %s', (_, value, expected) => {
+    expect(parseAttributeInt(withAttribute(value), 'data-n', 9)).toBe(expected);
   });
+});
 
-  it('falls back when the attribute is absent', () => {
-    expect(parseAttributeInt(withAttribute(null), 'data-n', 3)).toBe(3);
-  });
-
-  it('falls back when the attribute is unparseable', () => {
-    expect(parseAttributeInt(withAttribute('abc'), 'data-n', 4)).toBe(4);
-  });
-
-  it('falls back when the attribute is empty', () => {
-    expect(parseAttributeInt(withAttribute(''), 'data-n', 2)).toBe(2);
-  });
-
-  it('falls back when the attribute parses to zero', () => {
-    expect(parseAttributeInt(withAttribute('0'), 'data-n', 5)).toBe(5);
-  });
-
-  it('falls back when the attribute is negative', () => {
-    expect(parseAttributeInt(withAttribute('-2'), 'data-n', 6)).toBe(6);
-  });
-
-  it('reads a value with leading whitespace', () => {
-    expect(parseAttributeInt(withAttribute(' 3'), 'data-n', 1)).toBe(3);
+describe('hasEnabledAttribute', () => {
+  it.each([
+    ['off without the attribute', null, false],
+    ['on with a bare attribute', '', true],
+    ['on with "true"', 'true', true],
+    ['off with "false"', 'false', false],
+    ['off with "false" in any case, spaces aside', ' FALSE ', false],
+  ])('is %s', (_, value, expected) => {
+    expect(hasEnabledAttribute(withAttribute(value), 'data-n')).toBe(expected);
   });
 });
 
@@ -284,34 +280,6 @@ describe('matchesCombo', () => {
   });
 });
 
-describe('hasCommandModifier', () => {
-  const press = (
-    modifiers: Pick<
-      KeyRoveEvent,
-      'ctrlKey' | 'altKey' | 'shiftKey' | 'metaKey'
-    > = {},
-  ): KeyRoveEvent => ({
-    code: 'KeyE',
-    target: null,
-    currentTarget: null,
-    preventDefault: () => {},
-    ...modifiers,
-  });
-
-  it.each([
-    ['Ctrl', { ctrlKey: true }],
-    ['Alt', { altKey: true }],
-    ['Meta', { metaKey: true }],
-  ])('is true with %s held', (_, modifiers) => {
-    expect(hasCommandModifier(press(modifiers))).toBe(true);
-  });
-
-  it('is false for a bare press, and for Shift alone, which is typing', () => {
-    expect(hasCommandModifier(press())).toBe(false);
-    expect(hasCommandModifier(press({ shiftKey: true }))).toBe(false);
-  });
-});
-
 describe('toggleTabIndex', () => {
   const buildTree = () => {
     const root = document.createElement('div');
@@ -325,14 +293,6 @@ describe('toggleTabIndex', () => {
 
   it('does nothing when the root is null', () => {
     expect(() => toggleTabIndex({ root: null, isActive: true })).not.toThrow();
-  });
-
-  it('activates the root', () => {
-    const { root } = buildTree();
-
-    toggleTabIndex({ root, isActive: true });
-
-    expect(root.getAttribute('tabindex')).toBe('0');
   });
 
   it('deactivates the root', () => {

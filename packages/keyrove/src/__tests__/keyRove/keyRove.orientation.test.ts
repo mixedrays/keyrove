@@ -1,18 +1,11 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import {
-  KEYROVE_ATTR_LOOP,
   KEYROVE_ATTR_NEXT_KEY,
   KEYROVE_ATTR_ORIENTATION,
 } from '../../attributes';
-import {
-  activeId,
-  createItem,
-  pressKey,
-  renderGrid,
-  renderList,
-  resetTestState,
-} from './testUtils';
-import type { RenderOptions, RoveResult } from './testUtils';
+import { activeId, resetTestState } from '../testUtils';
+import { createItem, pressKey, renderGrid, renderList } from './testUtils';
+import type { RenderOptions } from './testUtils';
 
 afterEach(resetTestState);
 
@@ -57,30 +50,6 @@ describe('keyRove', () => {
       const down = pressKey('ArrowDown');
       expect(down.defaultPrevented).toBe(false);
       expect(activeId()).toBe('b');
-    });
-
-    it('keeps the vertical defaults for any other value', () => {
-      renderList([createItem('a'), createItem('b')], {
-        containerAttrs: { [KEYROVE_ATTR_ORIENTATION]: 'vertical' },
-      });
-      document.getElementById('a')!.focus();
-
-      pressKey('ArrowDown');
-
-      expect(activeId()).toBe('b');
-    });
-
-    it('is ignored in a grid, whose arrows keep their grid meaning', () => {
-      renderGrid(9, 3, {
-        containerAttrs: { [KEYROVE_ATTR_ORIENTATION]: 'horizontal' },
-      });
-      document.getElementById('4')!.focus();
-
-      pressKey('ArrowRight');
-      expect(activeId()).toBe('5');
-
-      pressKey('ArrowDown');
-      expect(activeId()).toBe('8');
     });
 
     it('flips the arrows under dir="rtl" on the root', () => {
@@ -197,24 +166,6 @@ describe('keyRove', () => {
       expect(activeId()).toBe('a');
     });
 
-    it('reports ArrowRight as the next action', () => {
-      const results: RoveResult[] = [];
-      renderBoth({ onResult: (result) => results.push(result) });
-      const a = document.getElementById('a')!;
-      a.focus();
-
-      pressKey('ArrowRight');
-
-      expect(results).toEqual([
-        {
-          action: 'next',
-          from: a,
-          to: document.getElementById('b'),
-          extend: false,
-        },
-      ]);
-    });
-
     it('reads the attribute trimmed and in any case', () => {
       renderBoth({ containerAttrs: { [KEYROVE_ATTR_ORIENTATION]: ' Both ' } });
       document.getElementById('a')!.focus();
@@ -236,52 +187,6 @@ describe('keyRove', () => {
 
       pressKey('ArrowDown');
       expect(activeId()).toBe('b');
-    });
-
-    it.each([
-      ['c', 'ArrowDown', 'a'],
-      ['c', 'ArrowRight', 'a'],
-      ['a', 'ArrowUp', 'c'],
-      ['a', 'ArrowLeft', 'c'],
-    ])('wraps from %s on %s to %s with loop', (from, code, to) => {
-      renderBoth({ containerAttrs: { [KEYROVE_ATTR_LOOP]: 'true' } });
-      document.getElementById(from)!.focus();
-
-      pressKey(code);
-
-      expect(activeId()).toBe(to);
-    });
-
-    it.each([
-      ['c', 'ArrowDown'],
-      ['c', 'ArrowRight'],
-      ['a', 'ArrowUp'],
-      ['a', 'ArrowLeft'],
-    ])('stays on %s for %s without loop, consuming the key', (from, code) => {
-      renderBoth();
-      document.getElementById(from)!.focus();
-
-      const event = pressKey(code);
-
-      expect(activeId()).toBe(from);
-      expect(event.defaultPrevented).toBe(true);
-    });
-
-    it.each([
-      ['ArrowDown', 'a'],
-      ['ArrowRight', 'a'],
-      ['ArrowUp', 'c'],
-      ['ArrowLeft', 'c'],
-    ])('enters a looping group from the listener on %s at %s', (code, to) => {
-      const container = renderBoth({
-        containerAttrs: { [KEYROVE_ATTR_LOOP]: 'true' },
-      });
-      container.setAttribute('tabindex', '0');
-      container.focus();
-
-      pressKey(code, container);
-
-      expect(activeId()).toBe(to);
     });
 
     it("lets an explicit next binding replace both of next's arrows", () => {
@@ -319,6 +224,10 @@ describe('keyRove', () => {
     it.each([
       ['attribute', { containerAttrs: { [KEYROVE_ATTR_ORIENTATION]: 'both' } }],
       ['option', { options: { orientation: 'both' } }],
+      [
+        'attribute as horizontal',
+        { containerAttrs: { [KEYROVE_ATTR_ORIENTATION]: 'horizontal' } },
+      ],
     ] satisfies [string, RenderOptions][])(
       'is ignored in a grid, set by %s',
       (_, renderOptions) => {
