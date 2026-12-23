@@ -82,6 +82,10 @@ export const matchesCombo = (e: KeyRoveEvent, combo: KeyCombo): boolean =>
 export const isComboSet = (value: string | null | undefined): value is string =>
   !!value && /[^\s,]/.test(value);
 
+/** Blank is unset, as for key attributes: `querySelector('')` throws. */
+export const isSelector = (value: string | null | undefined): value is string =>
+  !!value && /\S/.test(value);
+
 /**
  * Shift is typing, so it doesn't count. Nor does AltGr, which Windows reports
  * as Ctrl+Alt yet types "@" or "€" on a German layout.

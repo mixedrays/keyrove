@@ -16,6 +16,7 @@ import {
   count,
   hasEnabledAttribute,
   isComboSet,
+  isSelector,
   parseAttributeInt,
   readAttribute,
 } from './utils.js';
@@ -190,13 +191,14 @@ export const readFocusKeys = (
 ): FocusKey[] => {
   if (!code) return [];
 
+  const find = (selector: string) =>
+    isSelector(selector) ? scope.querySelector(selector) : null;
   const declared: { combo: string; target: Element | null }[] = focusKeys
     ? Object.entries(focusKeys)
         .filter(([combo]) => combo.includes(code))
         .map(([combo, target]) => ({
           combo,
-          target:
-            typeof target === 'string' ? scope.querySelector(target) : target,
+          target: typeof target === 'string' ? find(target) : target,
         }))
     : Array.from(scanFocusKeys(scope, code))
         .map((target) => ({
