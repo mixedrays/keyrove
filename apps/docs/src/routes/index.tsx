@@ -15,7 +15,7 @@ function Landing() {
   return (
     <>
       <SiteHeader layout="landing" />
-      <main id="content" tabIndex={-1} className="outline-none">
+      <main id="content" tabIndex={-1} className="landing-stage outline-none">
         {/* Classes on the article, not main, so child-combinator rules match. */}
         <article className="landing markdown">
           <Suspense>

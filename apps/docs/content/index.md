@@ -23,10 +23,11 @@ move focus the way keyboard users expect, in any framework.
 </div>
 
 <ul class="hero-facts">
-<li><span data-icon="check" class="size-4"></span><a href="https://bundlejs.com/?q=%40mixedrays%2Fkeyrove">~7 kB gzipped</a></li>
+<li><span data-icon="check" class="size-4"></span><a href="https://bundlejs.com/?q=%40mixedrays%2Fkeyrove">~7.5 kB gzipped</a></li>
 <li><span data-icon="check" class="size-4"></span><a href="/docs/installation">zero deps</a></li>
 <li><span data-icon="check" class="size-4"></span><a href="/docs/installation">any framework</a></li>
 <li><span data-icon="check" class="size-4"></span><a href="/docs/introduction#nothing-to-keep-in-sync">stateless</a></li>
+<li><span data-icon="check" class="size-4"></span><a href="/docs/license">free, MIT</a></li>
 </ul>
 
 </div>
@@ -63,13 +64,11 @@ menu.addEventListener('keydown', (e) => keyRove(e));
 ```
 
 </div>
-<p class="demo-hint"><kbd class="kbd">↑</kbd> <kbd class="kbd">↓</kbd> move, <kbd class="kbd">Home</kbd> and <kbd class="kbd">End</kbd> jump.</p>
 </div>
 </div>
 
 <section class="landing-section" aria-labelledby="use-it-in-your-framework">
 <div class="landing-section-copy">
-<p class="landing-step">01 / Your stack</p>
 
 ## Use it in your framework
 
@@ -145,7 +144,6 @@ import { keyRove } from '@mixedrays/keyrove';
 
 <section class="landing-section" aria-labelledby="add-only-the-behavior-you-need">
 <div class="landing-section-copy">
-<p class="landing-step">02 / Your settings</p>
 
 ## Add only the behavior you need
 
@@ -201,7 +199,6 @@ Move with the arrows, then press <kbd class="kbd">Tab</kbd> to leave the group.
 
 <section class="landing-section" aria-labelledby="configure-it-where-it-fits">
 <div class="landing-section-copy">
-<p class="landing-step">03 / Your markup</p>
 
 ## Configure it where it fits
 
@@ -253,7 +250,6 @@ reading the items and other settings from their attributes.
 
 <section class="landing-section" aria-labelledby="move-through-a-grid">
 <div class="landing-section-copy">
-<p class="landing-step">04 / Your layout</p>
 
 ## Move through a grid
 
@@ -297,7 +293,6 @@ Drag the preview’s lower-right corner to resize it, then try the arrows.
 
 <section class="landing-section" aria-labelledby="combine-behaviors">
 <div class="landing-section-copy">
-<p class="landing-step">05 / Your application</p>
 
 ## Combine behaviors
 
@@ -405,7 +400,6 @@ Use <kbd class="kbd">→</kbd> to open a folder or enter it, and <kbd class="kbd
 </section>
 
 <section class="landing-wide" aria-labelledby="what-it-leaves-to-you">
-<p class="landing-step">06 / Your part</p>
 
 ## What it leaves to you
 
@@ -440,18 +434,13 @@ and the page handles selection and ARIA states.
 
 </section>
 
-<section class="landing-wide" aria-labelledby="why-not-write-the-handler-yourself">
-<p class="landing-step">07 / Your choice</p>
+<section class="landing-section" aria-labelledby="why-not-write-the-handler-yourself">
+<div class="landing-section-copy">
 
 ## Why not write the handler yourself?
 
 A `switch` on `e.key` covers the first list. keyrove covers what comes after
-it:
-
-- Skipped and disabled items, and lists that loop
-- Grids whose column count changes with the layout
-- Right-to-left text, nested groups and roving tabindex
-- Typeahead with case and accent handling, and focus shortcuts
+it, and it's free: one MIT-licensed package with every feature in it.
 
 Unlike a component library, it ships no components and no navigation instance.
 `keyRove` reads the markup you already render on each keypress, so there is
@@ -459,6 +448,23 @@ nothing to create, update or destroy, and your design system and framework stay
 as they are.
 
 [Introduction](/docs/introduction)
+
+</div>
+<div class="landing-section-demo">
+<div class="price-sheet">
+
+| What you get                                                                                                   | Price    |
+| -------------------------------------------------------------------------------------------------------------- | -------- |
+| [Lists that loop](/docs/examples/looping-lists), and [skipped or disabled items](/docs/examples/skipped-items) | Included |
+| [Grids](/docs/examples/grid) whose [column count changes with the layout](/docs/examples/responsive-grid)      | Included |
+| [Trees](/docs/examples/tree-view), [nested groups](/docs/examples/nested-roots) and right-to-left text         | Included |
+| [Roving tabindex](/docs/examples/roving-tabindex) and [focus shortcuts](/docs/examples/focus-keys)             | Included |
+| [Typeahead](/docs/examples/typeahead) with case and accent handling                                            | Included |
+| Total                                                                                                          | $0       |
+
+</div>
+</div>
+</section>
 
 <div class="closing">
 

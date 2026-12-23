@@ -1,4 +1,5 @@
-// On-screen keys for readers with no keyboard; each sends a real keydown.
+// On-screen keys, for readers with no keyboard and for the landing page's hero;
+// each sends a real keydown.
 // Imports nothing from keyrove, so the build can stamp the markup.
 
 const KEYS = [
@@ -36,6 +37,19 @@ export const wireKeypad = (
   const keepFocus = (e: Event) => e.preventDefault();
   pad.addEventListener('pointerdown', keepFocus, { signal });
   pad.addEventListener('mousedown', keepFocus, { signal });
+
+  // A click has `:active`, and sends no keyup to undo this.
+  const press = (key?: string) => {
+    for (const cap of pad.querySelectorAll('button')) {
+      cap.toggleAttribute('data-pressed', cap.value === key);
+    }
+  };
+  surface.addEventListener('keydown', (e) => e.isTrusted && press(e.key), {
+    signal,
+  });
+  // On the window: focus can leave the demo while a key is still down.
+  addEventListener('keyup', () => press(), { signal });
+  addEventListener('blur', () => press(), { signal });
 
   pad.addEventListener(
     'click',

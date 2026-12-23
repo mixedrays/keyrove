@@ -1,43 +1,7 @@
 @layer components {
-  /* `light-dark()` follows the inherited color-scheme, so a page wanting
-     panels against its theme flips that one property. */
   .demo-panel {
-    @apply overflow-hidden rounded-[1.125rem] border border-(--demo-edge) bg-(--demo-bg) text-(--demo-text);
-
-    --demo-bg: light-dark(var(--color-white), var(--color-zinc-900));
-    --demo-edge: light-dark(var(--color-zinc-200), var(--color-zinc-900));
-    --demo-text: light-dark(var(--color-zinc-700), var(--color-zinc-300));
-    /* 400 on the dark ground: 500 there is under AA at the panel's small
-       mono sizes. */
-    --demo-muted: light-dark(var(--color-zinc-500), var(--color-zinc-400));
-    --demo-hover: light-dark(var(--color-zinc-100), var(--color-zinc-800));
-    --demo-accent: light-dark(var(--color-indigo-600), var(--color-indigo-400));
-    --demo-on-accent: light-dark(var(--color-white), var(--color-zinc-950));
-    --demo-readout: light-dark(
-      var(--color-indigo-600),
-      var(--color-indigo-300)
-    );
-    --demo-warn: light-dark(var(--color-amber-600), var(--color-amber-400));
-    --demo-rule: light-dark(var(--color-zinc-200), var(--color-zinc-800));
-    --demo-strip: light-dark(
-      var(--color-zinc-50),
-      --alpha(var(--color-zinc-950) / 40%)
-    );
-    --demo-code: light-dark(var(--color-zinc-800), var(--color-zinc-200));
-    --demo-tab-hover: light-dark(var(--color-zinc-900), var(--color-zinc-200));
-    --demo-chip: light-dark(var(--color-zinc-200), var(--color-zinc-800));
-    --demo-chip-text: light-dark(var(--color-zinc-900), var(--color-zinc-100));
-    --demo-chip-edge: light-dark(var(--color-zinc-200), var(--color-zinc-700));
-  }
-
-  /* The landing page sets its panels against the page on purpose: dark on a
-     light page, light on a dark one. */
-  .landing .demo-panel {
-    color-scheme: dark;
-
-    @variant dark {
-      color-scheme: light;
-    }
+    @apply overflow-hidden rounded-[1.25rem] border border-rule text-body;
+    background: linear-gradient(168deg, var(--raised), var(--page) 55%);
   }
 
   .markdown > .demo-panel {
@@ -49,31 +13,25 @@
   }
 
   .demo-panel-label {
-    @apply inline-flex items-center gap-2 font-mono text-[0.6875rem] leading-none font-medium tracking-[0.14em] whitespace-nowrap text-(--demo-muted) uppercase;
+    @apply inline-flex items-center gap-2.5 text-[0.8125rem] leading-none font-medium whitespace-nowrap text-muted;
   }
 
   .demo-live-indicator {
-    @apply size-[7px] shrink-0 rounded-full bg-emerald-500;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .demo-live-indicator {
-      animation: demo-pulse 2s ease-out infinite;
-    }
+    @apply size-1.5 shrink-0 rounded-full bg-accent;
   }
 
   /* Accent for a move, amber for a claimed no-op, muted for a key left to the
      browser. "Click to focus" takes the accent: it's the one thing to do. */
   .demo-readout {
-    @apply inline-flex min-h-5 min-w-0 items-center gap-1.5 overflow-hidden font-mono text-xs leading-none whitespace-nowrap text-(--demo-readout) justify-end;
+    @apply inline-flex min-h-5 min-w-0 items-center gap-1.5 overflow-hidden font-mono text-xs leading-none whitespace-nowrap text-accent justify-end;
   }
 
   .demo-readout[data-state='edge'] {
-    @apply text-(--demo-warn);
+    @apply text-warn;
   }
 
   .demo-readout:is([data-state='listening'], [data-state='passed']) {
-    @apply text-(--demo-muted);
+    @apply text-muted;
   }
 
   .demo-readout kbd {
@@ -90,56 +48,21 @@
     }
   }
 
-  /* Takes the panel's palette, Shiki's included: the panel's color-scheme
-     isn't always the page's. */
   .demo-panel .code-tabs {
-    @apply mt-0 rounded-none border-0 border-t border-(--demo-rule) bg-(--demo-strip);
+    @apply mt-0 rounded-none border-0 border-t border-rule bg-sunk;
   }
 
   /* A lone block joins the foot without a strip of one tab. */
   .demo-panel > .code-copyable:not(.code-tabs) {
-    @apply mt-0 border-t border-(--demo-rule) bg-(--demo-strip);
+    @apply mt-0 border-t border-rule bg-sunk;
   }
 
   .demo-panel > .code-copyable > .code-block {
     @apply rounded-none border-0;
   }
 
-  .demo-panel > .code-copyable:not(.code-tabs) > .code-copy {
-    @apply top-2.5;
-  }
-
-  .demo-panel .code-tabs-bar {
-    @apply h-9 border-(--demo-rule) px-2;
-  }
-
-  .demo-panel .code-tab {
-    @apply text-(--demo-muted) hover:text-(--demo-tab-hover);
-  }
-
-  .demo-panel .code-tab[aria-selected='true'] {
-    @apply bg-(--demo-chip) text-(--demo-chip-text);
-  }
-
-  .demo-panel .code-copy {
-    @apply top-1 right-2 border-(--demo-chip-edge) bg-(--demo-chip) text-(--demo-muted) hover:text-(--demo-chip-text);
-  }
-
   .demo-panel .code-block {
-    @apply bg-transparent px-5 py-3.5 text-[0.8rem] text-(--demo-code);
-  }
-
-  .demo-panel .shiki span {
-    color: light-dark(var(--shiki-light), var(--shiki-dark));
-  }
-
-  /* Line tall enough that key caps don't spread the lines apart. */
-  .demo-hint {
-    @apply mx-1 mt-3 text-[0.8125rem] leading-7 text-zinc-500 dark:text-zinc-400;
-  }
-
-  .demo-hint .kbd {
-    @apply min-w-[1.75em] py-0 text-[0.6875rem];
+    @apply bg-transparent;
   }
 
   .demo-panel--code > .code-tabs {
@@ -165,7 +88,20 @@
   }
 
   .demo-keypad button {
-    @apply h-11 min-w-11 rounded-lg border border-b-2 border-(--demo-chip-edge) bg-(--demo-chip) px-2 font-mono text-sm text-(--demo-chip-text) active:translate-y-px;
+    @apply h-11 min-w-11 cursor-pointer rounded-[0.625rem] border border-rule-strong px-3 text-sm font-medium text-ink transition-[translate,box-shadow] duration-100;
+    background: linear-gradient(
+      color-mix(in oklab, var(--raised), white 8%),
+      var(--raised)
+    );
+    box-shadow:
+      inset 0 1px rgb(255 255 255 / 0.12),
+      0 3px var(--sunk),
+      0 8px 14px -4px rgb(0 0 0 / 0.45);
+  }
+
+  .demo-keypad button:is(:active, [data-pressed]) {
+    @apply translate-y-[3px] border-accent bg-accent bg-none text-on-accent;
+    box-shadow: 0 0 0 var(--sunk);
   }
 
   .demo-panel-preview {
@@ -178,21 +114,21 @@
 
   .demo-panel-preview
     :where([data-keyrove-item], [role='menuitem'], [role='treeitem']) {
-    @apply block min-w-0 cursor-pointer rounded-lg px-3 py-1.5 text-left text-sm text-(--demo-text) outline-transparent outline-offset-2 transition-colors duration-120 hover:bg-(--demo-hover);
+    @apply block min-w-0 cursor-pointer rounded-lg px-3 py-1.5 text-left text-sm text-body outline-transparent outline-offset-2 transition-colors duration-120 hover:bg-wash;
   }
 
   .demo-panel-preview
     :where([data-keyrove-item], [role='menuitem'], [role='treeitem']):focus {
-    @apply bg-(--demo-accent) text-(--demo-on-accent) outline-2 outline-(--demo-accent);
+    @apply bg-accent text-on-accent outline-2 outline-accent;
   }
 
   .demo-panel-preview :where([disabled]) {
-    @apply cursor-not-allowed text-(--demo-muted) hover:bg-transparent;
+    @apply cursor-not-allowed text-muted hover:bg-transparent;
   }
 
   /* A skipped item drawn as a group heading. */
   .demo-panel-preview :where([data-keyrove-skip]) {
-    @apply cursor-default pt-3.5 text-[0.6875rem] font-semibold tracking-widest text-(--demo-muted) uppercase hover:bg-transparent;
+    @apply cursor-default pt-3.5 text-xs font-medium text-muted hover:bg-transparent;
   }
 
   .demo-panel-preview .demo-surface > :where([data-keyrove-skip]:first-child) {
@@ -200,19 +136,19 @@
   }
 
   .demo-panel-preview :where(textarea) {
-    @apply mt-2 block w-full resize-none rounded-md border border-(--demo-chip-edge) bg-(--demo-bg) px-2 py-1 text-sm font-normal tracking-normal text-(--demo-text) normal-case outline-transparent outline-offset-2 placeholder:text-(--demo-muted) focus:outline-2 focus:outline-(--demo-accent);
+    @apply mt-2 block w-full resize-none rounded-md border border-rule-strong bg-page px-2 py-1 text-sm font-normal text-body outline-transparent outline-offset-2 placeholder:text-muted focus:outline-2 focus:outline-accent;
   }
 
   /* A non-item focus-key target takes the ring, not the accent fill, which
      would flood the field inside it. */
   .demo-panel-preview
     :where([data-keyrove-focus-key]:not([data-keyrove-item])) {
-    @apply flex min-h-20 min-w-0 flex-wrap content-start items-center gap-x-2 rounded-lg border border-(--demo-chip-edge) px-3 py-2 text-[0.6875rem] font-semibold tracking-widest text-(--demo-muted) uppercase outline-transparent outline-offset-2 transition-colors duration-120;
+    @apply flex min-h-20 min-w-0 flex-wrap content-start items-center gap-x-2 rounded-lg border border-rule-strong px-3 py-2 text-xs font-medium text-muted outline-transparent outline-offset-2 transition-colors duration-120;
   }
 
   .demo-panel-preview
     :where([data-keyrove-focus-key]:not([data-keyrove-item])):focus {
-    @apply text-(--demo-accent) outline-2 outline-(--demo-accent);
+    @apply text-accent outline-2 outline-accent;
   }
 
   .demo-panel-preview
@@ -230,31 +166,31 @@
   }
 
   .demo-panel-preview :where(input[type='text']) {
-    @apply ml-auto w-44 max-w-full rounded-md border border-(--demo-chip-edge) bg-(--demo-bg) px-2 py-1 text-sm text-(--demo-text) outline-transparent outline-offset-2 focus:outline-2 focus:outline-(--demo-accent);
+    @apply ml-auto w-44 max-w-full rounded-md border border-rule-strong bg-page px-2 py-1 text-sm text-body outline-transparent outline-offset-2 focus:outline-2 focus:outline-accent;
   }
 
   .demo-panel-preview :where(input[type='search']) {
-    @apply w-36 max-w-full rounded-md border border-(--demo-chip-edge) bg-(--demo-bg) px-2 py-1 text-sm text-(--demo-text) outline-transparent outline-offset-2 placeholder:text-(--demo-muted) focus:outline-2 focus:outline-(--demo-accent);
+    @apply w-36 max-w-full rounded-md border border-rule-strong bg-page px-2 py-1 text-sm text-body outline-transparent outline-offset-2 placeholder:text-muted focus:outline-2 focus:outline-accent;
   }
 
   /* A field item takes the ring: the accent fill would hide its caret. */
   .demo-panel-preview :where(input[data-keyrove-item]):focus {
-    @apply bg-(--demo-bg) text-(--demo-text);
+    @apply bg-page text-body;
   }
 
   .demo-panel-preview :where(input[type='range']) {
-    @apply ml-auto w-44 max-w-full accent-(--demo-accent);
+    @apply ml-auto w-44 max-w-full accent-accent;
   }
 
   .demo-panel-preview :where(input[type='checkbox']) {
-    @apply size-4 accent-(--demo-accent);
+    @apply size-4 accent-accent;
   }
 
   /* The accent fill would swallow a control drawn in a focused row. */
   .demo-panel-preview
     :where([data-keyrove-item]:focus)
     :where(input[type='checkbox'], input[type='range']) {
-    @apply accent-(--demo-on-accent);
+    @apply accent-on-accent;
   }
 
   /* The tick is the widget's state, drawn off the ARIA attribute. */
@@ -263,7 +199,7 @@
   }
 
   .demo-panel-preview :where([role='option'][aria-selected='true'])::after {
-    @apply ml-auto font-semibold text-(--demo-accent);
+    @apply ml-auto font-semibold text-accent;
     content: '✓';
     content: '✓' / '';
   }
@@ -309,7 +245,7 @@
   }
 
   .demo-panel[data-demo='responsive'] .demo-panel-preview {
-    @apply mx-2 mb-2 max-w-[calc(100%-1rem)] min-w-56 resize-x overflow-auto rounded-lg border border-dashed border-(--demo-rule) p-2;
+    @apply mx-2 mb-2 max-w-[calc(100%-1rem)] min-w-56 resize-x overflow-auto rounded-lg border border-dashed border-rule p-2;
   }
 
   /* Scoped to the preview: the code tabs under it are keyrove items too. */
@@ -341,7 +277,7 @@
   }
 
   .demo-panel[data-demo='panes'] .demo-surface > ::after {
-    @apply ml-auto rounded border border-(--demo-chip-edge) px-1.5 py-0.5 font-mono text-[0.625rem] font-normal tracking-normal whitespace-nowrap normal-case;
+    @apply ml-auto rounded border border-rule-strong px-1.5 py-0.5 font-mono text-[0.625rem] font-normal whitespace-nowrap;
   }
 
   .demo-panel[data-demo='panes'] .demo-surface > :nth-child(1)::after {
@@ -361,7 +297,7 @@
 
   /* A row of its own, so the boundary keyrove scopes to is visible. */
   .demo-panel-preview [data-keyrove-root]:not([data-keyrove-cols]) {
-    @apply flex gap-1 rounded-lg border border-dashed border-(--demo-rule) p-1;
+    @apply flex gap-1 rounded-lg border border-dashed border-rule p-1;
   }
 
   /* Columns, captioned from their labels; an emptied one keeps its height. */
@@ -372,7 +308,7 @@
   .demo-panel[data-demo='rearrange']
     .demo-panel-preview
     [data-keyrove-root]::before {
-    @apply px-3 pt-1 pb-0.5 text-[0.6875rem] font-semibold tracking-widest text-(--demo-muted) uppercase;
+    @apply px-3 pt-1 pb-0.5 text-xs font-medium text-muted;
     content: attr(aria-label);
     content: attr(aria-label) / '';
   }
@@ -382,7 +318,7 @@
   }
 
   .demo-panel[data-demo='tab-dialog'] .demo-panel-preview button {
-    @apply cursor-pointer rounded-lg border border-(--demo-chip-edge) px-3 py-1.5 text-sm text-(--demo-text) outline-transparent outline-offset-2 transition-colors duration-120 hover:bg-(--demo-hover) focus:outline-2 focus:outline-(--demo-accent);
+    @apply cursor-pointer rounded-lg border border-rule-strong px-3 py-1.5 text-sm text-body outline-transparent outline-offset-2 transition-colors duration-120 hover:bg-wash focus:outline-2 focus:outline-accent;
   }
 
   .demo-panel[data-demo='tab-dialog']
@@ -396,12 +332,12 @@
     .demo-panel-preview
     form
     button:not([type='button']) {
-    @apply border-(--demo-accent) bg-(--demo-accent) text-(--demo-on-accent) hover:bg-(--demo-accent);
+    @apply border-accent bg-accent text-on-accent hover:bg-accent;
   }
 
   /* Preflight's margin reset would pin the modal to the corner. */
   .demo-panel[data-demo='tab-dialog'] .demo-panel-preview dialog {
-    @apply m-auto w-80 max-w-[calc(100vw-2rem)] rounded-[1.125rem] border border-(--demo-edge) bg-(--demo-bg) p-5 text-(--demo-text) shadow-xl;
+    @apply m-auto w-80 max-w-[calc(100vw-2rem)] rounded-[1.25rem] border border-rule bg-page p-5 text-body shadow-xl;
   }
 
   .demo-panel[data-demo='tab-dialog'] .demo-panel-preview dialog::backdrop {
@@ -430,7 +366,7 @@
   }
 
   .demo-panel-preview :is([role='group'], [data-keyrove-item] + ul) {
-    @apply mt-1 ml-4 grid gap-1 border-l border-(--demo-rule) pl-2;
+    @apply mt-1 ml-4 grid gap-1 border-l border-rule pl-2;
   }
 
   .demo-panel-preview [aria-expanded]::before {
@@ -450,17 +386,6 @@
     > li
     > [data-keyrove-item]:not([aria-expanded]) {
     @apply pl-[1.875rem];
-  }
-}
-
-@keyframes demo-pulse {
-  0% {
-    box-shadow: 0 0 0 0 --alpha(var(--color-emerald-500) / 50%);
-  }
-
-  70%,
-  100% {
-    box-shadow: 0 0 0 6px --alpha(var(--color-emerald-500) / 0%);
   }
 }
 

@@ -38,8 +38,7 @@ function CopyPageButton({ href }: { href: string }) {
   );
 }
 
-// Not in the rail, which is hidden below `xl`. Labels are wrapped so the
-// underline stops at the text, not under the glyph.
+// Not in the rail, which is hidden below `xl`.
 export function PageActions({ page }: { page: PageInfo }) {
   const twin = twinPath(page.route);
 

@@ -16,7 +16,7 @@ The result is that a demo shows only what it teaches. Someone copying the HTML t
 - **Real content.** Labels read like a real product, such as countries, languages, time slots or assignees, never placeholder items, and the data sits in the fragment.
 - **Stable layout.** Keep items in place as focus moves. A demo grows the panel instead of scrolling inside it, unless scrolling is what it shows, like a long list with page keys.
 - **No motion unless it's the demo.** Color transitions on hover and focus are fine.
-- **Touch readers get keys.** Where there is no fine pointer, the panel shows on-screen keys ([keypad.ts](../apps/docs/src/keypad.ts)), each sending a real keydown, so a demo must work from arrows, Home and End alone.
+- **Touch readers get keys.** Where there is no fine pointer, the panel shows on-screen keys ([keypad.ts](../apps/docs/src/keypad.ts)), each sending a real keydown, so a demo must work from arrows, Home and End alone. The landing page's hero shows them to everyone, and they go down with the reader's own keys.
 - **Keep what the demo teaches.** Restyling never removes an attribute or a behavior.
 
 ## The stylesheet
@@ -26,10 +26,10 @@ apps/docs/
   content/_demos/<name>.html     one fragment per demo
   build/demo-definitions.ts      its entry: group options, extras, icons
   src/demo-panel.css             the panel, its readout, code tabs and every demo's look
-  src/style.css                  the site, including the opposite theme the panels take
+  src/style.css                  the site's colors, including the ones live panels take
 ```
 
-- **Use only the panel's tokens.** Colors come from the `--demo-*` custom properties on `.demo-panel`, which use `light-dark()`, so they follow the panel's color scheme. A panel takes the theme opposite the page's, and the landing page sets its panels against the page on purpose.
+- **Use only the panel's tokens.** Colors come from the site's utilities, like `text-muted`, `bg-raised` and `border-rule`. [style.css](../apps/docs/src/style.css) redeclares their tokens on every live panel, so the same names give the panel's colors there. A live panel looks the same in both page themes.
 - **Zero specificity for shared looks.** Rules for items, states and controls wrap their selectors in `:where()`, so a demo's own rule wins without a fight.
 - **Keep selectors flat,** under `.demo-panel-preview`, or `.demo-panel[data-demo='<name>']` for one demo. The code tabs under a preview are keyrove items too, so scope demo rules to the preview.
 
