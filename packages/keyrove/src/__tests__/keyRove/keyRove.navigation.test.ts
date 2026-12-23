@@ -402,6 +402,48 @@ describe('keyRove', () => {
     });
   });
 
+  describe('items nested in an item', () => {
+    const renderTree = () => {
+      const src = createItem('src');
+      src.append(createItem('a'), createItem('b'));
+
+      return renderList([src, createItem('z')]);
+    };
+
+    const walk = (code: string, presses: number) =>
+      Array.from({ length: presses }, () => {
+        pressKey(code);
+
+        return activeId();
+      });
+
+    it('walks through the nested items and on to the one after them', () => {
+      renderTree();
+      document.getElementById('src')!.focus();
+
+      expect(walk('ArrowDown', 4)).toEqual(['a', 'b', 'z', 'z']);
+    });
+
+    it('goes from the first nested item back to the item around it', () => {
+      renderTree();
+      document.getElementById('z')!.focus();
+
+      expect(walk('ArrowUp', 4)).toEqual(['b', 'a', 'src', 'src']);
+    });
+
+    it('walks a table whose rows and cells are both items', () => {
+      const table = document.createElement('table');
+      table.innerHTML = `
+        <tr id="r1" tabindex="-1"><td id="c1" tabindex="-1"></td><td id="c2" tabindex="-1"></td></tr>
+        <tr id="r2" tabindex="-1"><td id="c3" tabindex="-1"></td></tr>
+      `;
+      renderList([table], { options: { items: 'tr, td' } });
+      document.getElementById('c1')!.focus();
+
+      expect(walk('ArrowDown', 3)).toEqual(['c2', 'r2', 'c3']);
+    });
+  });
+
   describe('nested containers', () => {
     it('scopes navigation to the nearest marked container', () => {
       const inner = document.createElement('div');

@@ -56,8 +56,8 @@ In keyrove, `aria-disabled` alone does not make a disabled item.
 _Avoid_: Skipped item, inactive item, unavailable item
 
 **Focused item**:
-The first item in the item sequence, disabled items aside, that contains browser focus, on itself or on a descendant. Where items nest, the outer item is therefore the focused item.
-In keyrove, the focused item differs from the focused element when focus is on a control inside an item.
+The innermost own item that contains browser focus, on itself or on a descendant. Where no own item contains it, the innermost item of a nested root that does.
+In keyrove, the focused item differs from the focused element when focus is on a control inside an item, or in a nested root inside it.
 _Avoid_: Current item, active item, selected item, position
 
 ## Layout
@@ -126,7 +126,7 @@ In keyrove, enter names this action, never the Enter key, which stays unbound fo
 _Avoid_: Drill in, expand, open
 
 **Exit**:
-The boundary action from a nested root to a navigable own item of the group around it: the item containing the nested root, otherwise the nearest one after it, otherwise the nearest one before it. Exit never leaves the listener.
+The boundary action from a nested root to a navigable own item of the group around it: the innermost one containing the nested root, otherwise the nearest one after it, otherwise the nearest one before it. Exit never leaves the listener.
 In keyrove, exit names this action, never the Escape key or a loss of focus.
 _Avoid_: Back out, collapse, escape
 

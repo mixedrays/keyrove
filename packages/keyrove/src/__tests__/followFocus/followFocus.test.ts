@@ -55,6 +55,17 @@ describe('followFocus', () => {
     expect(tabindexes('a', 'b')).toEqual({ a: '-1', b: '0' });
   });
 
+  it('moves the stop to an item nested in an item, not the one around it', () => {
+    const src = item('src', { tabindex: '0' });
+    src.append(item('a'), item('b'));
+    const { results } = listen([src]);
+
+    byId('b').focus();
+
+    expect(results).toEqual([byId('b')]);
+    expect(tabindexes('src', 'a', 'b')).toEqual({ src: '-1', a: '-1', b: '0' });
+  });
+
   it("moves only the nested group's stop for focus inside it", () => {
     listen([
       item('o0', { tabindex: '0' }),

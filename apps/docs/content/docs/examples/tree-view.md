@@ -50,9 +50,9 @@ nav.addEventListener('click', (e) => {
 });
 ```
 
-Mark each row's button with `data-keyrove-item`. Avoid marking a `<li>` that
-contains child items: when items nest, keyrove treats the first item in DOM
-order that contains focus as the current item.
+Mark each row's button with `data-keyrove-item`. An item can also contain other
+items, such as a `<li>` around its folder's rows: the innermost item that
+contains focus is the current one.
 
 Hidden rows remain in the DOM. `setOpen` updates `data-keyrove-skip` after
 each toggle so navigation passes over rows inside hidden lists. A hidden row
@@ -145,11 +145,11 @@ in the [options table](/docs/api#options).
   `hidden`. The roles and states are
   [left to you](/docs/introduction#what-it-leaves-to-you); keyrove reads them
   here only because the config names the rows by their role.
-- **Rows, not list items, are the treeitems.** For the reason the sidebar's
-  buttons are its items, each row is a treeitem of its own, with its folder's
-  group beside it rather than inside it. `aria-owns` ties the two together for
-  assistive technology. That is the shape of the APG's
+- **Rows, not list items, are the treeitems.** Each row is a treeitem of its
+  own, with its folder's group beside it rather than inside it. `aria-owns` ties
+  the two together for assistive technology. That is the shape of the APG's
   [navigation treeview](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/examples/treeview-navigation/).
+  Treeitems that contain their folder's group are navigated the same way.
 - **Navigation.** `items` names the rows, and `skip` passes over any row inside
   a `hidden` group. A closed folder's rows are still in the DOM, so they are
   still items; `skip` keeps <kbd class="kbd">↓</kbd>,

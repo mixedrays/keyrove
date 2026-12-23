@@ -199,7 +199,7 @@ describe('readGroups', () => {
       ).toEqual(['a', 'c']);
     });
 
-    it('counts focus anywhere inside an item, the outermost where items nest', () => {
+    it('counts focus anywhere inside an item, the innermost where items nest', () => {
       render(`
         <div id="root">
           <div id="a" data-keyrove-item>
@@ -209,7 +209,63 @@ describe('readGroups', () => {
       `);
       byId('field').focus();
 
+      expect(readGroups({}).of(byId('root')).focused).toBe(byId('b'));
+
+      byId('a').tabIndex = -1;
+      byId('a').focus();
       expect(readGroups({}).of(byId('root')).focused).toBe(byId('a'));
+    });
+
+    it('finds the innermost item whatever order an items function returns', () => {
+      render(`
+        <div id="root">
+          <div id="a">
+            <div id="b"><button id="c"></button></div>
+          </div>
+        </div>
+      `);
+      byId('c').focus();
+      const focusedOf = (...order: string[]) =>
+        readGroups({ items: () => order.map(byId) }).of(byId('root')).focused;
+
+      expect(focusedOf('c', 'b', 'a')).toBe(byId('c'));
+      expect(focusedOf('b', 'a')).toBe(byId('b'));
+      expect(focusedOf('b', 'c', 'a')).toBe(byId('c'));
+    });
+
+    it('counts focus in a nested root as focus on the innermost own item around it', () => {
+      render(`
+        <div id="root" data-keyrove-root>
+          <div id="a" data-keyrove-item>
+            <div id="b" data-keyrove-item>
+              <div id="inner" data-keyrove-root>
+                <button id="c" data-keyrove-item></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `);
+      byId('c').focus();
+      const groups = readGroups({});
+
+      expect(groups.of(byId('root')).focused).toBe(byId('b'));
+      expect(groups.of(byId('inner')).focused).toBe(byId('c'));
+    });
+
+    it("counts a nested root's innermost item as focused where no own item is around it", () => {
+      render(`
+        <div id="root" data-keyrove-root>
+          <button id="a" data-keyrove-item></button>
+          <div data-keyrove-root>
+            <div id="b" data-keyrove-item>
+              <button id="c" data-keyrove-item></button>
+            </div>
+          </div>
+        </div>
+      `);
+      byId('c').focus();
+
+      expect(readGroups({}).of(byId('root')).focused).toBe(byId('c'));
     });
 
     it('has no focused item with focus outside every item, or on a disabled one', () => {

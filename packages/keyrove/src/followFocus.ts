@@ -75,7 +75,7 @@ const leave = (
  *
  * On `focusin`, the stop moves to the item focus landed in. The item is found
  * the way a keypress finds its position: the nearest root above the target,
- * and the item of its group holding focus, the outermost where items nest.
+ * and the item of its group holding focus, the innermost where items nest.
  * Where that root has none — focus on a panel that is itself a root and an
  * item of the group around it, or on a control of a nested root inside an
  * outer item — the group around it is asked next, as far as the listener's
@@ -98,7 +98,7 @@ const leave = (
  * which one is preferred; see {@link RovingTabindexOptions}. The attributes
  * answer where they are left out.
  * @returns On focusin, the item now holding the stop, or `null` when focus is
- * in no item that carries one, or in a skipped one. On focusout, the
+ * in no item, or in one that carries no stop or is skipped. On focusout, the
  * preferred item that took the stop in the innermost group focus left, or
  * `null` when none did.
  */

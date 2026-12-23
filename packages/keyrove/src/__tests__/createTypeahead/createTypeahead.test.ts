@@ -483,6 +483,21 @@ describe('createTypeahead', () => {
       ]);
     });
 
+    it('cycles on from an item nested in an item', () => {
+      const src = createItem('src', '', { typeahead: 'Src' });
+      src.append(createItem('a', 'Sa'), createItem('b', 'Sb'));
+      renderList([src, createItem('z', 'Sz')], {
+        options: { matchMode: 'cycle' },
+      });
+      document.getElementById('a')!.focus();
+
+      pressKey('s');
+      expect(activeId()).toBe('b');
+
+      pressKey('s');
+      expect(activeId()).toBe('z');
+    });
+
     it('moves once when two ancestors run typeahead on the same press', () => {
       const inner = document.createElement('div');
       inner.append(

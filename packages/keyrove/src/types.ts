@@ -438,7 +438,7 @@ export type Group = {
   readonly all: Element[];
   /** `all` less the disabled ones. */
   readonly items: Element[];
-  /** The outermost item matching `:focus-within`. */
+  /** The innermost own item around focus, else a nested root's. */
   readonly focused: Element | null;
   /** `all` less a nested root's. */
   readonly own: Element[];

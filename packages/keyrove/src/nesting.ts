@@ -78,3 +78,31 @@ export const outerRoot = (
 /** Outermost first. */
 export const innerRoot = (item: Element, isRoot: IsRoot): Element | null =>
   Array.from(item.querySelectorAll('*')).find(isRoot) ?? null;
+
+const inner = (item: Element, current: Element | null) =>
+  !current || current.contains(item) ? item : current;
+
+/**
+ * The innermost item around `target`, one that `comesFirst` before any other.
+ * By containment: an `items` function can return any order.
+ */
+export const itemAround = (
+  items: Element[],
+  target: Element | null,
+  comesFirst: (item: Element) => boolean = () => true,
+  alsoHolds?: (item: Element) => boolean,
+): Element | null => {
+  let first: Element | null = null;
+  let other: Element | null = null;
+
+  for (const item of items) {
+    if (!item.contains(target) && !alsoHolds?.(item)) continue;
+
+    if (comesFirst(item)) first = inner(item, first);
+    else other = inner(item, other);
+
+    if (first === target) break;
+  }
+
+  return first ?? other;
+};

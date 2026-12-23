@@ -161,6 +161,31 @@ describe('treeBranch on a nested tree', () => {
     expect(document.activeElement?.id).toBe('src');
   });
 
+  it('moves from a treeitem nested in its parent to it on ←, closing nothing', () => {
+    const { onToggle, results } = render({
+      html: `
+        <ul role="tree">
+          <li role="treeitem" id="src" tabindex="-1" aria-expanded="true">
+            <ul role="group">
+              <li role="treeitem" id="main.ts" tabindex="-1"></li>
+            </ul>
+          </li>
+        </ul>
+      `,
+      focus: 'main.ts',
+    });
+
+    pressKey('ArrowLeft');
+
+    expect(named(results[0])).toEqual({
+      action: 'parent',
+      from: 'main.ts',
+      to: 'src',
+    });
+    expect(document.activeElement?.id).toBe('src');
+    expect(onToggle).not.toHaveBeenCalled();
+  });
+
   it('moves to the nearest parent, not an earlier row of the same depth', () => {
     render({ focus: 'lib' });
 

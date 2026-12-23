@@ -111,12 +111,16 @@ focus a group inside the current item. Neither action has a default key.
 </ul>
 ```
 
-- **Exit** focuses the containing item in the outer group. If none is eligible,
-  it chooses the nearest eligible item after the root, then the nearest before
-  it. It never exits beyond the listener's element.
-- **Enter** uses the first nested root inside the focused item. It chooses
-  that group's first navigable roving item with `tabindex="0"`, or its first
-  navigable item. It does not try later roots if the first has no destination.
+- **Exit** focuses the containing item in the outer group, the innermost where
+  items nest. If none is eligible, it chooses the nearest eligible item after
+  the root, then the nearest before it. It never exits beyond the listener's
+  element.
+- From inside a root that is itself an eligible item, exit focuses the root.
+  From the root itself, it goes only to an item around it.
+- **Enter** uses the first nested root inside the focused item, the innermost
+  where items nest. It chooses that group's first navigable roving item with
+  `tabindex="0"`, or its first navigable item. It does not try later roots if
+  the first has no destination.
 - Both exclude skipped and disabled items and items belonging to deeper roots.
 - Each group keeps its own roving tab stop. A move updates an existing stop in
   the destination group, leaving the source group's stop in place. This lets
@@ -233,6 +237,10 @@ element.
 - An item counts as focused when focus is anywhere inside it
   (`:focus-within`), so an item wrapping a link or a button is still the
   position after <kbd class="kbd">Tab</kbd> lands on that inner control.
+  Where items nest, the innermost one is the position, so a move from a
+  `treeitem` inside another, or from a cell inside a row, starts there. Focus in
+  a nested root counts, for the outer group, as focus on the item around that
+  root.
 
 ### Consumed and untouched keys
 
@@ -455,7 +463,8 @@ editable targets. The reported action is `'focus'`.
   Make a panel its inner list's root so an arrow after the shortcut enters
   that list.
 - Pressed while focus is already inside its element, the key is a consumed
-  no-op, with `to: null`.
+  no-op, with `to: null`. From an item nested in another, the outer item's key
+  moves focus out to it.
 - The element has to be able to take focus. A panel usually needs
   `tabindex="-1"`, which also keeps it out of the
   <kbd class="kbd">Tab</kbd> order. On an element that cannot take focus, the
@@ -1013,8 +1022,9 @@ list.addEventListener('focusout', (e) => followFocus(e, config));
 On `focusin`, it returns the item now holding the stop, or `null`.
 
 - The item is found the way a keypress finds its position: the nearest
-  [root](#roots) above the target, and the item of its group holding focus.
-  Focus on a control inside an item counts as focus on the item.
+  [root](#roots) above the target, and the item of its group holding focus,
+  the innermost where items nest. Focus on a control inside an item counts as
+  focus on the item.
 - Where that root's own items hold no focus, the group around it is asked,
   as far as the listener's element. That covers a panel that is a root and
   also an item of the group around it, and a control of a nested root that
@@ -1025,7 +1035,8 @@ On `focusin`, it returns the item now holding the stop, or `null`.
 - Only attributes that change are written. After one of keyRove's own moves,
   which has already carried the stop, the `focusin` it causes writes nothing.
 
-It returns `null` when focus is in no item that carries one.
+It returns `null` when focus is in no item, or in one that carries no stop or
+is skipped. An outer item doesn't take the stop for an item nested in it.
 
 On `focusout`, each group that focus leaves gives its stop to its preferred
 item. It returns the preferred item of the innermost group that focus left, or
@@ -1108,16 +1119,16 @@ the nearest root above the element counts.
 
 When the element is found:
 
-- Focus still in the item, as after a move with `moveBefore()` or one that
-  moved the other elements, stays where it is. The item takes its group's
-  stop, so a list it moved into is left with one.
+- Focus still on the item or a control inside it, as after a move with
+  `moveBefore()` or one that moved the other elements, stays where it is. The
+  item takes its group's stop, so a list it moved into is left with one.
 - Focus lost to `<body>` or nothing, on `root` or either group's root, or
   left on the old element when `find` returned a new one, is taken back. The
   item takes the stop and the element found takes focus. When `find` wasn't
   passed and focus was on a control inside the item, the item takes focus,
   not the control.
-- Focus anywhere else, such as on a dialog, stays there, and nothing is
-  written.
+- Focus anywhere else, such as on a dialog or an item nested in this one,
+  stays there, and nothing is written.
 - With no item focused at capture, the item takes the stop and focus is left
   alone.
 
