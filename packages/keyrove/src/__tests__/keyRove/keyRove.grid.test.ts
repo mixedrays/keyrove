@@ -7,7 +7,6 @@ import {
   KEYROVE_ATTR_PREV_KEY,
   KEYROVE_ATTR_PREV_ROW_KEY,
 } from '../../attributes';
-import { keyRove } from '../../keyRove';
 import {
   activeId,
   createItem,
@@ -275,14 +274,15 @@ describe('keyRove', () => {
 
     /** Rows of seven, c15 alone on the last one, with `fourth` as c4. */
     const renderWithFourth = (fourth: string) => {
-      const root = document.createElement('div');
-      root.setAttribute(KEYROVE_ATTR_COLS, '7');
-      root.setAttribute(KEYROVE_ATTR_PAGE_LENGTH, '1');
+      const root = renderList([], {
+        containerAttrs: {
+          [KEYROVE_ATTR_COLS]: '7',
+          [KEYROVE_ATTR_PAGE_LENGTH]: '1',
+        },
+      });
       root.innerHTML = Array.from({ length: 15 }, (_, i) =>
         i === 3 ? fourth : cell(i + 1),
       ).join('');
-      root.addEventListener('keydown', (e) => keyRove(e));
-      document.body.appendChild(root);
     };
 
     describe.each([
