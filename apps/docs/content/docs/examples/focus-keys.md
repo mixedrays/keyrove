@@ -80,10 +80,10 @@ decides what else reaches it:
 
 - **An item**, like a tool in the palette, stays in its group's order, so the
   arrows reach it too, and the key is a shortcut to a place they already go.
-  The jump is a move in that group: `from` is the item focus left, or `null`
-  from outside the group, and a
-  [roving tab stop](/docs/examples/roving-tabindex) moves to a roving item
-  either way.
+  The jump is a move in that group: `from` is the item focus left, and a
+  [roving tab stop](/docs/examples/roving-tabindex) moves to a roving item.
+  From outside the group, `from` is the item that held the stop, or `null` if
+  none did.
 - **Any other element**, like the panels, is reached by its key alone. No arrow
   lands on it. A jump to it reports `from: null` and moves no group tab stop.
   If focus is already inside it, `from` is that element and `to` is `null`.
@@ -94,9 +94,11 @@ consumed no-op: the key is claimed, and focus stays where it is. The
 
 A panel with a list inside is best made that list's root: put
 `data-keyrove-root` on the panel itself. The jump leaves focus on the panel,
-and an arrow pressed there then enters the panel's own list. Without the root,
-the arrow belongs to the group around the panels and lands on the first item
-under the listener, whichever panel that is in.
+and an arrow pressed there then enters the panel's own list. If the list has a
+[roving tab stop](/docs/examples/roving-tabindex), the arrow lands on it, where
+the user left off. Without the root, the arrow enters the group around the
+panels, at its tab stop or else at its first or last item, whichever panel that
+is in.
 
 ```html
 <section

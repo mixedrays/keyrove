@@ -255,8 +255,9 @@ destination, such as a panel, reports
 `from: null` when reached and does not move a group's tab stop.
 
 Each panel above is its inner list's root, so an arrow after the jump enters
-that panel's items. Its `tabindex="-1"` allows focus without adding a Tab stop.
-A target that cannot receive focus produces a consumed no-op.
+that panel's items, at the roving tab stop if there is one. Its `tabindex="-1"`
+allows focus without adding a Tab stop. A target that cannot receive focus
+produces a consumed no-op.
 
 Focus keys take precedence over movement bindings. Attribute shortcuts resolve
 ties in DOM order and exclude skipped and disabled targets. On `document`,
@@ -590,9 +591,11 @@ unhandled.
 `'pageDown'`; the grid actions `'nextRow'`, `'prevRow'`, `'homeRow'`, `'endRow'`;
 `'exit'` and `'enter'` between nested groups; `'focus'` for a shortcut; or
 `'tabNext'` and `'tabPrev'` for a Tab redirect, whose `from` is the element
-focus left. Otherwise `from` is the previous item, or `null` when no item was focused or the destination
-is a non-item. `to` is the destination. `extend` is `true` when Shift was held
-on a move in a group with `extend` set.
+focus left. For the rest, `from` is the previous item. When an arrow or a focus key
+enters a roving group from outside, it is the item holding the tab stop.
+Otherwise it is `null` when no item was focused or the destination is a
+non-item. `to` is the destination. `extend` is `true` when Shift was held on a
+move in a group with `extend` set.
 
 `keyRove` returns `null` when it left the key untouched, and
 `{ action, from, to, extend }` when it consumed it — with `to: null` for a
@@ -627,8 +630,9 @@ nextButton.addEventListener('click', () => rove(results, 'next'));
 ```
 
 The move starts from the focused item. If focus is elsewhere, such as on the
-button, a roving group starts from its tab stop. Otherwise, `next` enters at
-the first item and `prev` at the last, as their keys do.
+button, a roving group starts from its tab stop, and focuses it when there is
+nowhere to go from there. Otherwise, `next` enters at the first item and `prev`
+at the last, as their keys do.
 
 ## License
 

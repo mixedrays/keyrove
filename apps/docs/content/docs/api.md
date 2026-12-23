@@ -241,10 +241,13 @@ on where focus is:
   At the end of a list or the edge of a grid there is nowhere to go, and the
   key is still consumed: a group owns its bound keys up to its own boundary.
 - **Nothing in the group focused.** Only the moves that can enter a group are
-  consumed: the four directional moves and a [focus key](#focus-keys). Next
-  and next row land on the first navigable item that takes focus, prev and
-  prev row on the last, and a focus key lands on its element. A directional
-  move that finds no item to take focus is unhandled. <kbd class="kbd">Home</kbd>, <kbd class="kbd">End</kbd>, the row ends and the page moves act only
+  consumed: the four directional moves and a [focus key](#focus-keys). In a
+  roving group, a directional move lands on the item holding the tab stop, and
+  the next one steps from it. Without a stop, next and next row land on the
+  first navigable item that takes focus, prev and prev row on the last. If the
+  stop is skipped or can't take focus, the move tries the items past it, then
+  enters as if there were no stop. A directional move that finds no item to
+  take focus is unhandled. A focus key lands on its element. <kbd class="kbd">Home</kbd>, <kbd class="kbd">End</kbd>, the row ends and the page moves act only
   once focus is inside an item; pressed here, they keep their browser default.
 - **A group with no items.** Movement keys keep their browser defaults.
   Focus shortcuts can still reach elements that are not items.
@@ -255,7 +258,7 @@ Give targets native focusability or a `tabindex`. If a move's target cannot
 take focus, such as a hidden or inert element, the move passes over it and
 tries the next one it would reach, the same way it passes over a skipped item.
 The roving stop is put back on every item passed over, and `onMove` fires once,
-for the item that took focus. When nothing beyond can take focus, the key is
+for the item that took focus. When no target can take focus, the key is
 consumed without moving if focus is in an item, and unhandled if it is outside
 the group. A [focus key](#focus-keys) and
 [exit and enter](#exit-and-enter) name a single destination, so they are
@@ -440,8 +443,9 @@ editable targets. The reported action is `'focus'`.
   arrows reach it too; any other element is reached by its key alone.
 - On an item, the move happens in the item's own group: the nearest root above
   it, else the listener's element. An item that is itself a root belongs to
-  the group above it. `from` is the item of that group holding focus, or `null`
-  when focus was outside it.
+  the group above it. `from` is the item of that group holding focus. When focus
+  was outside it, `from` is the item holding the roving tab stop, or `null`
+  without one.
 - On a non-item destination, `from` is `null` when jumping to it, and no
   roving stop moves. If focus is already inside it, `from` is that element.
   Make a panel its inner list's root so an arrow after the shortcut enters
@@ -578,8 +582,10 @@ keyRove(e, {
 `'nextRow'`, `'prevRow'`, `'homeRow'` or `'endRow'` in a grid; `'exit'` or
 `'enter'` between nested groups; `'focus'` for a shortcut; or `'tabNext'` or
 `'tabPrev'` for a [Tab redirect](#tab-redirects). `from` is the item
-focus left, or `null` when no item was focused or the destination is a non-item.
-For a Tab redirect, `from` is the element focus left.
+focus left. When an arrow or a focus key enters a roving group from outside, it
+is the item holding the tab stop, so a move that lands on the stop has the same
+item in `from` and `to`. Otherwise it is `null` when no item was focused or the
+destination is a non-item. For a Tab redirect, `from` is the element focus left.
 `to` is the element that received focus. `extend` is `true` when
 <kbd class="kbd">Shift</kbd> was held on a move in a group with
 [extend](#extending-with-shift) set, and `false` otherwise.
@@ -650,8 +656,9 @@ The move starts from, in this order:
    stop and `onMove`.
 2. In a roving group, the item holding the tab stop. A button takes focus when
    pressed, so this lets repeated presses continue from the user's position.
-   A move that lands on that item, such as `home` from the first one, focuses
-   it.
+   A move with nowhere to go from that item, such as `next` from the last one,
+   focuses it, and so does a move that lands on it, such as `home` from the
+   first.
 3. Otherwise, the move enters the group. `home`, `next`, `nextRow` and
    `pageDown` go to the first navigable item; `end`, `prev`, `prevRow` and
    `pageUp` go to the last, so `next`, `prev`, `nextRow` and `prevRow` enter
@@ -661,11 +668,12 @@ It accepts the same [options](#options) as `keyRove`, including `onMove`, and
 ignores `keys`, `focusKeys`, `tabNext`, `tabPrev` and `fieldEdges`.
 
 It returns `{ action, from, to }`, as a keypress does (see
-[Return value](#return-value)). `from` is `null` when the move entered the
-group. A target that cannot take focus is passed over for the next one, as
-for a keypress. `to` is `null` when there was nowhere to go or no target could
-take focus. It returns `null` when there is no move to make: no group, no item
-to enter, or a row action in a list.
+[Return value](#return-value)). `from` is the item the move started from, or
+`null` when the move entered the group. A target that cannot take focus is
+passed over for the next one, as for a keypress. `to` is `null` when there was
+nowhere to go from a focused item, or no target could take focus. It returns
+`null` when there is no move to make: no group, no item to enter, or a row
+action in a list.
 
 ## createTypeahead(options?)
 
