@@ -146,7 +146,7 @@ const land = <Action extends string, Fields extends object>(
   let refused: Set<Element> | undefined;
 
   // A `retarget` handing back a refused item would loop forever.
-  while (to && to !== from && !refused?.has(to)) {
+  while (to && !(to === from && holdsFocus(to)) && !refused?.has(to)) {
     // Stop before focus: `tabindex="0"` is what makes a bare item focusable.
     const stop = groupOf(to)?.stopFor(to, from);
     const putBack = stop && stop !== to ? carryStop(stop, to) : undefined;

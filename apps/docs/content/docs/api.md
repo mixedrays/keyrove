@@ -650,6 +650,8 @@ The move starts from, in this order:
    stop and `onMove`.
 2. In a roving group, the item holding the tab stop. A button takes focus when
    pressed, so this lets repeated presses continue from the user's position.
+   A move that lands on that item, such as `home` from the first one, focuses
+   it.
 3. Otherwise, the move enters the group. `home`, `next`, `nextRow` and
    `pageDown` go to the first navigable item; `end`, `prev`, `prevRow` and
    `pageUp` go to the last, so `next`, `prev`, `nextRow` and `prevRow` enter
