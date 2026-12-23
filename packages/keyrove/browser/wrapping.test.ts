@@ -186,6 +186,19 @@ describe("cols: 'auto' on a wrapping layout", () => {
     expect(activeId()).toBe('i0');
   });
 
+  it('ends the first line at a disabled item with no box', async () => {
+    mount(FLEX_WRAP);
+    byId('i1').style.display = 'none';
+    byId('i1').setAttribute('disabled', '');
+    const results = listen(byId('root'));
+    byId('i0').focus();
+
+    await press('{ArrowRight}');
+
+    expect(results.map(named)).toEqual([null]);
+    expect(activeId()).toBe('i0');
+  });
+
   it('folds a move made from code the same way', () => {
     mount(FLEX_WRAP);
     byId('i1').focus();

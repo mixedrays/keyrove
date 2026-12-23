@@ -113,7 +113,7 @@ export const keyRove = (
     });
   }
 
-  const { items: elements, focused } = pressed;
+  const { focused } = pressed;
 
   // Claims its key only where there is somewhere to go: Escape and Enter are
   // otherwise the page's.
@@ -138,9 +138,10 @@ export const keyRove = (
 
   const from = focused ?? pressed.stop;
   const { to: target, retarget } = walkStride(
-    { intent, elements, fromIndex: from ? elements.indexOf(from) : -1 },
+    intent,
+    from,
+    pressed,
     config,
-    pressed.isNavigable,
     focused ? walkTargets : walkEntry,
   );
 

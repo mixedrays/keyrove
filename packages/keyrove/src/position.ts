@@ -1,7 +1,12 @@
 // Pure stride arithmetic. Reading direction never reaches this layer; the
 // binding table resolves it.
 
-import type { GroupConfig, ResolveTargetArgs, StrideAction } from './types.js';
+import type {
+  Group,
+  GroupConfig,
+  ResolveTargetArgs,
+  StrideAction,
+} from './types.js';
 
 // A row end has no row to go by, so it never enters.
 const ENTRY: Record<StrideAction, 'first' | 'last' | null> = {
@@ -162,12 +167,26 @@ export function* walkFromStop(
 
 /** Resumed with a stricter test when a target refuses focus. */
 export const walkStride = (
-  move: Pick<ResolveTargetArgs, 'intent' | 'elements' | 'fromIndex'>,
+  intent: StrideAction,
+  from: Element | null,
+  group: Pick<Group, 'all' | 'items' | 'isNavigable'>,
   { layout, pageLength }: Pick<GroupConfig, 'layout' | 'pageLength'>,
-  isNavigable: (item: Element) => boolean,
   walk: typeof walkTargets,
-) =>
-  walkOn(
-    (test) => walk({ ...move, layout, pageLength, isNavigable: test }),
-    isNavigable,
+) => {
+  // On screen a disabled cell still takes up its column.
+  const elements = layout.kind === 'grid' ? group.all : group.items;
+  const fromIndex = from ? elements.indexOf(from) : -1;
+
+  return walkOn(
+    (isNavigable) =>
+      walk({
+        intent,
+        elements,
+        fromIndex,
+        layout,
+        pageLength,
+        isNavigable,
+      }),
+    group.isNavigable,
   );
+};

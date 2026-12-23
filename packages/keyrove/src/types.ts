@@ -434,11 +434,13 @@ export type ToggleTabIndexArgs = {
 export type Group = {
   /** A root, the listener's element, or a shadow root (no attributes). */
   readonly root: Element;
-  /** In DOM order, disabled excluded. Nested and skipped items keep their place. */
+  /** In DOM order. Nested, skipped and disabled items keep their place. */
+  readonly all: Element[];
+  /** `all` less the disabled ones. */
   readonly items: Element[];
   /** The innermost own item around focus, else a nested root's. */
   readonly focused: Element | null;
-  /** All items less a nested root's, disabled included. */
+  /** `all` less a nested root's. */
   readonly own: Element[];
   /** The own items one stop is shared across. */
   readonly roving: Element[];

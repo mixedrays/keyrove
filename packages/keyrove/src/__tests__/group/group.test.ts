@@ -147,7 +147,7 @@ describe('readGroups', () => {
   });
 
   describe('items and focus', () => {
-    it("keeps skipped items and a nested root's items in the sequence, and leaves disabled ones out", () => {
+    it("keeps skipped items and a nested root's items, and leaves disabled ones out", () => {
       render(`
         <div id="root">
           <button id="a" data-keyrove-item></button>

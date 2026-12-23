@@ -217,14 +217,17 @@ element.
 - The root's attributes configure the group. They are read on every keypress,
   so changing one takes effect at once; see
   [responsive grid](/docs/examples/responsive-grid).
-- Items are all enabled `data-keyrove-item` elements under the root, in DOM
-  order, except disabled ones: those carrying `disabled` or matching
-  `:disabled`, as a control inside a `<fieldset disabled>` does. This
-  includes items in nested roots. Use sibling roots to keep
+- Items are all elements under the root with `data-keyrove-item` enabled, in DOM
+  order. This includes items in nested roots. Use sibling roots to keep
   attribute-selected sequences separate.
   With [roving tabindex](/docs/examples/roving-tabindex), each root keeps its
   own tab stop: a move onto a nested root's item moves that root's stop and
   leaves the outer group's in place.
+- No move lands on a disabled item: one carrying `disabled` or matching
+  `:disabled`, as a control inside a `<fieldset disabled>` does. A list leaves
+  it out of the sequence. In a grid it keeps its place, so the cells after it
+  stay in their columns, unless it has no cell of its own on screen; see
+  [disabled elements](/docs/examples/skipped-items#disabled-elements).
 - One delegated listener can serve several roots. Inside a
   [nested root](/docs/examples/nested-roots), only that root's movement
   bindings apply; unbound keys do not fall through to the outer group.
@@ -289,14 +292,15 @@ Only next/prev in lists loop; grids keep their boundaries. See
 [looping lists](/docs/examples/looping-lists).
 
 If a next-row move reaches a missing column in a short last row, it tries that
-row's items from last to first, passing over skipped items and those that
-refuse focus. If none can take focus, the key is consumed without moving.
+row's items from last to first, passing over skipped and disabled items and
+those that refuse focus. If none can take focus, the key is consumed without
+moving.
 
 A page jump that would overshoot lands on the last (or first) navigable item
 rather than doing nothing; in a grid that is the grid's last (or first)
 navigable cell, whatever column the jump started in. The row ends are
 stricter: `Home` and `End` in a grid look only at the focused row, so a row of
-nothing but skipped cells is a consumed no-op.
+nothing but skipped or disabled cells is a consumed no-op.
 
 A skipped item is never a move's destination, including when every item is
 skipped. Then no move has anywhere to land. From outside the group, the
@@ -1208,16 +1212,16 @@ explains scope and replacement exceptions.
 
 On an item:
 
-| Attribute                      | Meaning                                                                                                                                                                                                                            |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `data-keyrove-item`            | Marks an element as navigable. It is the position whenever focus is anywhere inside it.                                                                                                                                            |
-| `data-keyrove-skip`            | Passed over when moving; keeps its place in the sequence. A disabled element, carrying `disabled` or inside a `<fieldset disabled>`, is excluded too, but leaves the sequence entirely, so in a grid it shifts the cells after it. |
-| `data-keyrove-roving-tabindex` | Moves the `tabindex="0"` tab stop along with focus.                                                                                                                                                                                |
-| `data-keyrove-preferred`       | The item the roving stop returns to when focus leaves the group, such as the selected option. See [`followFocus`](#followfocus-event-options).                                                                                     |
-| `data-keyrove-focus-key`       | [Combo](#combos) that focuses this element from anywhere under the listener, e.g. `ctrl+shift+KeyE`. Works without `data-keyrove-item`, too.                                                                                       |
-| `data-keyrove-typeahead`       | Label for [type-to-focus](#createtypeahead-options), when the item's own text is not it.                                                                                                                                           |
-| `data-keyrove-tab-next`        | Selector for where <kbd class="kbd">Tab</kbd> goes from this element. Works on any element, and on a roving group's root for its items. See [Tab redirects](#tab-redirects).                                                       |
-| `data-keyrove-tab-prev`        | Selector for where <kbd class="kbd">Shift</kbd>+<kbd class="kbd">Tab</kbd> goes from this element.                                                                                                                                 |
+| Attribute                      | Meaning                                                                                                                                                                                        |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data-keyrove-item`            | Marks an element as navigable. It is the position whenever focus is anywhere inside it.                                                                                                        |
+| `data-keyrove-skip`            | Passed over when moving; keeps its place in the sequence. A disabled element, carrying `disabled` or inside a `<fieldset disabled>`, is passed over without it, and keeps its place in a grid. |
+| `data-keyrove-roving-tabindex` | Moves the `tabindex="0"` tab stop along with focus.                                                                                                                                            |
+| `data-keyrove-preferred`       | The item the roving stop returns to when focus leaves the group, such as the selected option. See [`followFocus`](#followfocus-event-options).                                                 |
+| `data-keyrove-focus-key`       | [Combo](#combos) that focuses this element from anywhere under the listener, e.g. `ctrl+shift+KeyE`. Works without `data-keyrove-item`, too.                                                   |
+| `data-keyrove-typeahead`       | Label for [type-to-focus](#createtypeahead-options), when the item's own text is not it.                                                                                                       |
+| `data-keyrove-tab-next`        | Selector for where <kbd class="kbd">Tab</kbd> goes from this element. Works on any element, and on a roving group's root for its items. See [Tab redirects](#tab-redirects).                   |
+| `data-keyrove-tab-prev`        | Selector for where <kbd class="kbd">Shift</kbd>+<kbd class="kbd">Tab</kbd> goes from this element.                                                                                             |
 
 On the root, read on every keypress:
 

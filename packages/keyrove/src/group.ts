@@ -219,7 +219,7 @@ class ResolvedGroup implements Group {
     this.holdsStop = readings.holdsStop;
   }
 
-  private get all() {
+  get all() {
     return (this.read ??= this.readings.readItems(this.root));
   }
 

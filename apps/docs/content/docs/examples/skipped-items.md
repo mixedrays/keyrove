@@ -1,7 +1,7 @@
 ---
 # Live page: https://keyrove.pages.dev/docs/examples/skipped-items
 title: Skipped items
-description: Skip headings and unavailable items during keyboard navigation while preserving grid positions, or exclude disabled elements entirely.
+description: Skip headings and unavailable items during keyboard navigation, and keep a grid's cells in their columns around skipped and disabled ones.
 keywords: [skipped items, disabled elements, headings]
 titleTag: Skipping disabled items and headings — keyrove
 group: Examples
@@ -15,7 +15,8 @@ its position in the sequence. Try the arrows here: focus skips the headings.
 
 The headings keep `data-keyrove-item` and add `data-keyrove-skip`. Removing
 `data-keyrove-item` also excludes a heading from a list, but in a grid it
-shifts the positions of later cells. A skipped cell keeps its slot.
+shifts the positions of later cells. A skipped cell keeps its slot, and so does
+a [disabled one](#disabled-elements).
 
 Skipping does not remove an item's native <kbd class="kbd">Tab</kbd> stop; set its tabindex as
 needed. An explicit `focusKeys` mapping can still reach a skipped target;
@@ -38,7 +39,7 @@ has nothing to skip.
 
 ## Disabled elements
 
-Anything carrying the `disabled` attribute is excluded automatically, with no
+Anything carrying the `disabled` attribute is passed over automatically, with no
 `data-keyrove-skip` needed. So is a control a `<fieldset disabled>` disables,
 since it matches `:disabled`:
 
@@ -48,10 +49,17 @@ since it matches `:disabled`:
 <button data-keyrove-item tabindex="0">Duplicate</button>
 ```
 
-Excluded items leave the sequence, so in a grid a disabled cell shifts every
-later cell. To keep its slot, use `aria-disabled="true"` with
-`data-keyrove-skip` instead. Use the same pair for a `<li>` or `<div>`, since
-native `disabled` behavior applies only to supported form controls. keyrove
+In a grid, a disabled cell keeps its slot, so the blocked dates of a calendar
+leave the other dates in their columns. A disabled cell hidden with
+`display: none` keeps one too, though it takes no place on screen, so leave it
+out of the group's items. A disabled item inside another cell, such as one in a
+[nested root](/docs/examples/nested-roots#the-outer-group-still-sees-the-inner-items),
+also takes a slot of its own, as an enabled one does. In a list, a disabled item
+leaves the sequence and doesn't count toward a
+[page jump](/docs/examples/basic#page-length), while a skipped one does.
+
+Native `disabled` behavior applies only to supported form controls. For a `<li>`
+or `<div>`, use `aria-disabled="true"` with `data-keyrove-skip` instead. keyrove
 does not write ARIA states or prevent your activation handlers from running.
 
 To keep an `aria-disabled` control reachable by arrow keys, as the APG toolbar

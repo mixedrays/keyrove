@@ -42,8 +42,10 @@ on screen.
 - A cell move follows DOM order, like a caret in text, so the cell pair reaches
   every cell in the grid.
 - If a next-row move runs out of cells in its column above a short last row, it
-  tries that row's items from last to first, passing over skipped items and
-  those that refuse focus.
+  tries that row's items from last to first, passing over skipped and disabled
+  items and those that refuse focus.
+- A [skipped or disabled](/docs/examples/skipped-items) cell is passed over and
+  keeps its place, so the cells after it stay in their columns.
 - Grids never wrap; [`data-keyrove-loop`](/docs/examples/looping-lists) is
   ignored.
 - A grid is entered from outside by any of its four arrows. Next and next
