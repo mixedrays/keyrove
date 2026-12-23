@@ -356,7 +356,7 @@ const createReader = (
 };
 
 // Shared by every call that names none of the five readings.
-const attributeReader = createReader(
+const attributeReader = /* @__PURE__ */ createReader(
   attributeRoot,
   attributeItems,
   attributeSkip,

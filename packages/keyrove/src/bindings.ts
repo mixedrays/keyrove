@@ -1,6 +1,7 @@
 // The only layer where reading direction matters: it picks the default key of
 // an unset inline-axis move. Explicit bindings are never flipped.
 
+import { keyAttributes } from './keyAttributes.js';
 import { isComboSet, matchesCombo } from './utils.js';
 import type {
   Binding,
@@ -76,25 +77,15 @@ const defaultTable = (
   ];
 };
 
-// A grid both ways round binds every arrow; a list adds bare Home/End.
-const EVERY_ROW = (
-  [
-    { kind: 'grid', cols: 2, orientation: 'horizontal', loop: false },
-    { kind: 'list', cols: 1, orientation: 'vertical', loop: false },
-  ] satisfies Layout[]
-).flatMap((layout) =>
-  [false, true].flatMap((flip) => defaultTable(layout, flip)),
-);
-
-const DEFAULT_CODES = new Set<string>(
-  EVERY_ROW.map(([, combo]) => combo.split('+').pop()!),
-);
-const MOVES = [...new Set(EVERY_ROW.map(([intent]) => intent)), ...BOUNDARY];
+const DEFAULT_CODES = /^(Arrow|Home|End|Page)/;
+const MOVES = /* @__PURE__ */ Object.keys(
+  keyAttributes,
+) as (keyof typeof keyAttributes)[];
 
 // May say yes where no table then matches, never the reverse: a "no" lets
 // the caller skip reading the layout.
 const couldMove = (e: KeyRoveEvent, explicit: ExplicitBinding) =>
-  DEFAULT_CODES.has(e.code) ||
+  DEFAULT_CODES.test(e.code) ||
   MOVES.some((intent) => {
     const combo = explicit(intent);
 
