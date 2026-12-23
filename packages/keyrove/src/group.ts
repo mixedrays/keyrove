@@ -197,13 +197,12 @@ class ResolvedGroup implements Group {
   readonly holdsStop: (item: Element) => boolean;
   private readonly readings: Readings;
   // `undefined` until first asked for.
-  private read: Element[] | undefined = undefined;
-  private sequence: Element[] | undefined = undefined;
-  private focus: Element | null | undefined = undefined;
-  private owned: Element[] | undefined = undefined;
-  private shared: Element[] | undefined = undefined;
-  private holder: Element | null | undefined = undefined;
-  private preference: Element | null | undefined = undefined;
+  private read?: Element[];
+  private sequence?: Element[];
+  private focus?: Element | null;
+  private owned?: Element[];
+  private shared?: Element[];
+  private holder?: Element | null;
 
   constructor(root: Element | ShadowRoot, readings: Readings) {
     // A shadow root is read as a root with no attributes.
@@ -257,6 +256,7 @@ class ResolvedGroup implements Group {
   }
 
   get stop() {
+    // Asked again at each refusal, so a scan every time would be quadratic.
     if (this.holder === undefined) {
       // Not `own`, which looks for the root around every item.
       this.holder =
@@ -268,16 +268,12 @@ class ResolvedGroup implements Group {
   }
 
   get preferred() {
-    if (this.preference === undefined) {
-      const { isPreferred } = this.readings;
+    const { isPreferred } = this.readings;
 
-      this.preference =
-        this.roving.find(
-          (item) => this.isNavigable(item) && isPreferred(item),
-        ) ?? null;
-    }
-
-    return this.preference;
+    return (
+      this.roving.find((item) => this.isNavigable(item) && isPreferred(item)) ??
+      null
+    );
   }
 
   placeStop(stop: Element | null) {
