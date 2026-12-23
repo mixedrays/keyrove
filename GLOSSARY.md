@@ -34,7 +34,7 @@ In keyrove, an item is defined by designation, not by its ARIA role.
 _Avoid_: Option, node, entry
 
 **Item sequence**:
-A group's items in navigation order, with disabled items removed and skipped items kept in place. The order is document order unless a function supplies the items in another order.
+A group's items in navigation order. Skipped items keep their place; disabled items keep theirs in a grid and are removed from a list. The order is document order unless a function supplies the items in another order.
 In keyrove, the item sequence ignores visual layout, so CSS reordering does not change it.
 _Avoid_: Tab order, visual order, item list
 
@@ -51,12 +51,12 @@ An item that keeps its place in the item sequence but is not navigable. Skipping
 _Avoid_: Disabled item, hidden item, removed item
 
 **Disabled item**:
-An item carrying the `disabled` attribute, or disabled by an ancestor `<fieldset disabled>` (it matches `:disabled`), which removes it from the item sequence and from focus-key destinations.
+An item carrying the `disabled` attribute, or disabled by an ancestor `<fieldset disabled>` (it matches `:disabled`). It is neither navigable nor a focus key's destination, and it is never the focused item or the holder of the roving tab stop. In a list it is removed from the item sequence; in a grid it keeps its place, so the rows match the layout.
 In keyrove, `aria-disabled` alone does not make a disabled item.
 _Avoid_: Skipped item, inactive item, unavailable item
 
 **Focused item**:
-The first item in the item sequence that contains browser focus, on itself or on a descendant. Where items nest, the outer item is therefore the focused item.
+The first item in the item sequence, disabled items aside, that contains browser focus, on itself or on a descendant. Where items nest, the outer item is therefore the focused item.
 In keyrove, the focused item differs from the focused element when focus is on a control inside an item.
 _Avoid_: Current item, active item, selected item, position
 
@@ -72,7 +72,7 @@ In keyrove, "grid" means a column count above one, which a CSS grid or a wrappin
 _Avoid_: Matrix, table, spatial navigation
 
 **Column count**:
-The number of items per row of a group's item sequence, either fixed or counted on screen, from the root's CSS grid columns or from the items on its first line. A column count of one makes a list.
+The number of items per row of a group's item sequence, either fixed or counted on screen, from the root's CSS grid columns or from the items on its first line, disabled ones included. A column count of one makes a list.
 _Avoid_: Row length, width
 
 **Orientation**:
@@ -86,7 +86,7 @@ In keyrove, reading direction affects only default bindings; an explicit key bin
 _Avoid_: Text direction, RTL mode
 
 **Page length**:
-The distance of a page jump: that many items in a list, or rows in a grid. Skipped items count toward it, though a page jump never lands on one.
+The distance of a page jump: that many items in a list, or rows in a grid. Skipped items, and a grid's disabled ones, count toward it, though a page jump never lands on one.
 In keyrove, page length is a fixed count, not the number of items visible in a scrolled viewport.
 _Avoid_: Page size, visible-page size
 

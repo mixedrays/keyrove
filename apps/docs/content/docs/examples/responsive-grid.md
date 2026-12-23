@@ -116,8 +116,8 @@ follow from it:
   takes no place on screen but keeps one in the sequence. Leave hidden items
   out of a wrapping group's items, with `items` or by removing the item
   attribute.
-- The first line is counted from the first item, skipped items included, as
-  skipped items keep their place in the fold.
+- The first line is counted from the first item, skipped and disabled items
+  included, as both keep their place in the fold.
 
 ## When the first line is not representative
 
