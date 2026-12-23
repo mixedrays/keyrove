@@ -89,10 +89,10 @@ export type MoveAction =
   StrideAction | BoundaryAction | 'focus' | 'tabNext' | 'tabPrev';
 
 /**
- * `from` is the focused item. With none focused, it is the item holding the
- * roving stop for an arrow, a focus key or `rove`, else null. `to` is null for
- * a consumed no-op: nowhere to go, no target takes focus, or the target is
- * already focused.
+ * `from` is the focused item, else, for an arrow, an item's focus key or
+ * `rove`, the item holding the roving stop, else null. A jump to a non-item
+ * has a null `from`. `to` is null for a consumed no-op: nowhere to go, no
+ * target takes focus, or the target is already focused.
  */
 export type ActionResult<Action extends string> = {
   action: Action;

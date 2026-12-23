@@ -68,8 +68,9 @@ works](/docs/introduction#how-it-works).
 
 ## Group entry
 
-A move into a group while none of its items has focus, made by an arrow or a
-focus key. An arrow lands on the item holding the roving tab stop. Without one,
+A move into a group while none of its items has focus. An arrow lands on the
+item holding the roving tab stop, and
+[`rove`](/docs/api#rove-element-action-options) starts from it. Without one,
 <kbd class="kbd">↓</kbd> enters a vertical list at the first navigable item and
 <kbd class="kbd">↑</kbd> at the last. See [consumed and untouched
 keys](/docs/api#consumed-and-untouched-keys).
