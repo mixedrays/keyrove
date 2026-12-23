@@ -75,6 +75,29 @@ describe('a roving group in the Tab order', () => {
     expect(activeId()).toBe('b');
   });
 
+  it('keeps one stop when arrows enter it past the stop, with no followFocus', async () => {
+    mount(ROVING_LIST);
+    const list = byId('list');
+    list.tabIndex = -1;
+    list.addEventListener('keydown', (e) => keyRove(e));
+    initRovingTabindex(list, { initial: byId('c') });
+    list.focus();
+
+    await press('{ArrowDown}{ArrowDown}');
+    expect(activeId()).toBe('b');
+    expect(tabindexes(byId('a'), byId('b'), byId('c'))).toEqual([
+      '-1',
+      '0',
+      '-1',
+    ]);
+
+    await tab();
+    expect(activeId()).toBe('after');
+
+    await shiftTab();
+    expect(activeId()).toBe('b');
+  });
+
   it('is one stop however many items it has', async () => {
     mount(ROVING_LIST);
     wire(byId('list'));

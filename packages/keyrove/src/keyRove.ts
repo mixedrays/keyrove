@@ -122,7 +122,7 @@ export const keyRove = (
 
     if (!crossing) return null;
 
-    return crossing.group.cross({
+    return crossing.group.move({
       e,
       action: binding.intent,
       from: focused,

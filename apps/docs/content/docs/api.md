@@ -452,14 +452,10 @@ editable targets. The reported action is `'focus'`.
   `tabindex="-1"`, which also keeps it out of the
   <kbd class="kbd">Tab</kbd> order. On an element that cannot take focus, the
   key is the same consumed no-op.
-- On an item, the roving tab stop moves within the item's group, as for an
-  arrow move: when the item focus leaves carries
-  `data-keyrove-roving-tabindex`, it drops to `tabindex="-1"` and the target
-  takes `0`. When focus leaves an item of a nested group, that group keeps its
-  stop, and the target takes its own group's stop. From outside the group
-  keyRove leaves the stop where it was, though a
-  [`followFocus`](#followfocus-event-options) listener then moves it to the
-  item focus landed on.
+- An item that carries `data-keyrove-roving-tabindex` takes its group's tab
+  stop, as for an arrow move, from outside the group too: the item holding the
+  stop drops to `tabindex="-1"` and the target takes `0`. When focus leaves an
+  item of a nested group, that group keeps its own stop.
 
 See [focus keys](/docs/examples/focus-keys) for the pattern at work.
 

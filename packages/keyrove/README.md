@@ -249,9 +249,9 @@ during input-method composition or while AltGr is held.
 </div>
 ```
 
-An item with a focus key remains in its group's arrow order. A move from a
-roving item also carries the tab stop; entry from outside the group needs
-`followFocus` to update it. A non-item destination, such as a panel, reports
+An item with a focus key remains in its group's arrow order, and a move to a
+roving item takes the group's tab stop, from outside the group too. A non-item
+destination, such as a panel, reports
 `from: null` when reached and does not move a group's tab stop.
 
 Each panel above is its inner list's root, so an arrow after the jump enters
@@ -306,8 +306,8 @@ first eligible item unless focus is in it:
 initRovingTabindex(toolbar, { eligible: ':not([aria-disabled="true"])' });
 ```
 
-Attach `followFocus` to `focusin` so the stop also follows clicks,
-programmatic focus and entry from outside the group:
+Attach `followFocus` to `focusin` so the stop also follows clicks and
+programmatic focus:
 
 ```ts
 list.addEventListener('keydown', (e) => keyRove(e));
