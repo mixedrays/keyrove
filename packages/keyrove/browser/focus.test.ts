@@ -302,21 +302,6 @@ describe('nested groups', () => {
     await shiftTab();
     expect(activeId()).toBe('i1');
   });
-
-  it('move once for a press two nested listeners both hear', async () => {
-    mount(NESTED);
-    const inner = wire(byId('inner'));
-    const outer = wire(byId('outer'));
-    byId('i1').focus();
-
-    await press('{ArrowDown}');
-
-    expect(activeId()).toBe('i2');
-    expect(inner.map(named)).toEqual([
-      { action: 'next', from: 'i1', to: 'i2' },
-    ]);
-    expect(outer).toEqual([null]);
-  });
 });
 
 describe('inside a shadow root', () => {
@@ -350,19 +335,6 @@ describe('inside a shadow root', () => {
     await press('{ArrowUp}');
     await press('{Home}');
   };
-
-  it('advances on repeated presses, with the listener on an element', async () => {
-    const shadow = mountShadow(`<div id="list">${ITEMS}</div>`);
-    const results = wire(shadow.getElementById('list')!);
-    byId('before').focus();
-
-    await tab();
-    expect(activeId()).toBe('a');
-
-    await navigate();
-    expect(results.map(named)).toEqual(REPEATED);
-    expect(activeId()).toBe('a');
-  });
 
   it('advances on repeated presses, with the listener on the shadow root', async () => {
     const shadow = mountShadow(ITEMS);

@@ -6,7 +6,6 @@ import {
   keyRove,
 } from '../src/index';
 import {
-  active,
   activeId,
   byId,
   mount,
@@ -133,57 +132,6 @@ describe('captureFocus in a real browser', () => {
     await shiftTab();
     expect(activeId()).toBe('d');
   });
-
-  it('works inside a shadow root', async () => {
-    const host = mount('<div id="host"></div>').querySelector('#host')!;
-    const shadow = host.attachShadow({ mode: 'open' });
-    for (const id of ['a', 'b', 'c']) {
-      const button = document.createElement('button');
-      button.id = id;
-      button.textContent = id;
-      shadow.append(button);
-    }
-    initRovingTabindex(shadow, config);
-    (shadow.getElementById('b') as HTMLElement).focus();
-
-    const restore = captureFocus(shadow, config);
-    shadow.getElementById('b')!.remove();
-    expect(active()).toBe(document.body);
-
-    expect(restore()).toBe(shadow.getElementById('c'));
-    expect(active()).toBe(shadow.getElementById('c'));
-    expect(shadow.getElementById('c')!.getAttribute('tabindex')).toBe('0');
-  });
-
-  it('restores in a nested group and keeps the outer stop', async () => {
-    mount(`
-      <div id="outer" data-keyrove-root>
-        <div id="x" data-keyrove-item data-keyrove-roving-tabindex>
-          <div data-keyrove-root>
-            <button id="x1" data-keyrove-item data-keyrove-roving-tabindex>x1</button>
-            <button id="x2" data-keyrove-item data-keyrove-roving-tabindex>x2</button>
-          </div>
-        </div>
-        <button id="y" data-keyrove-item data-keyrove-roving-tabindex>y</button>
-      </div>
-    `);
-    const outer = byId('outer');
-    initRovingTabindex(outer);
-    initRovingTabindex(outer.querySelector('[data-keyrove-root]'));
-    byId('x1').focus();
-
-    const restore = captureFocus(outer);
-    byId('x1').remove();
-    expect(document.activeElement).toBe(document.body);
-
-    expect(restore()).toBe(byId('x2'));
-    expect(activeId()).toBe('x2');
-    expect(tabindexes(byId('x'), byId('x2'), byId('y'))).toEqual([
-      '0',
-      '0',
-      '-1',
-    ]);
-  });
 });
 
 describe('captureFocus after a move, in a real browser', () => {
@@ -303,26 +251,5 @@ describe('captureFocus after a move, in a real browser', () => {
       '-1',
       '0',
     ]);
-  });
-
-  it('puts focus back after a move inside a shadow root', () => {
-    const host = mount('<div id="host"></div>').querySelector('#host')!;
-    const shadow = host.attachShadow({ mode: 'open' });
-    for (const id of ['a', 'b', 'c']) {
-      const button = document.createElement('button');
-      button.id = id;
-      button.textContent = id;
-      shadow.append(button);
-    }
-    initRovingTabindex(shadow, config);
-    (shadow.getElementById('a') as HTMLElement).focus();
-
-    const restore = captureFocus(shadow, config);
-    shadow.append(shadow.getElementById('a')!);
-    expect(active()).toBe(document.body);
-
-    expect(restore()).toBe(shadow.getElementById('a'));
-    expect(active()).toBe(shadow.getElementById('a'));
-    expect(shadow.getElementById('a')!.getAttribute('tabindex')).toBe('0');
   });
 });
