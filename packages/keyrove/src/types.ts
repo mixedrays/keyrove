@@ -496,7 +496,7 @@ export type MoveArgs<Action extends string, Fields extends object = object> = {
     isNavigable: (item: Element) => boolean,
   ) => Element | null | undefined;
   /** Where to collapse the caret of a text field `to`, once it holds focus. */
-  caret?: 'start' | 'end';
+  caret?: (field: Element) => 'start' | 'end';
   /** Added to the result, such as `keyRove`'s `extend`. */
   fields?: Fields;
   onMove?: (

@@ -157,7 +157,7 @@ const land = <Action extends string, Fields extends object>(
     // `focus()` fails silently, and `to` may already have been around focus.
     if (holdsFocus(to) && (before === to || activeElementOf(to) !== before)) {
       if (caret && hasCaret(to)) {
-        const offset = caret === 'end' ? to.value.length : 0;
+        const offset = caret(to) === 'end' ? to.value.length : 0;
         to.setSelectionRange(offset, offset);
       }
 

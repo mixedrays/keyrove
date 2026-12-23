@@ -254,6 +254,37 @@ describe('keyRove fieldEdges', () => {
       ]);
     });
 
+    it.each([
+      ['ltr', 'rtl', 'ArrowLeft', ['f1', 'f2']],
+      ['ltr', 'rtl', 'ArrowRight', ['f1', 'f0']],
+      ['rtl', 'ltr', 'ArrowRight', ['f1', 'f2']],
+    ])(
+      'pass through %s fields in an %s row on repeated %s',
+      (fieldDir, rowDir, code, path) => {
+        const fields = ['f0', 'f1', 'f2'].map((id) => {
+          const field = createField();
+          field.id = id;
+          field.dir = fieldDir;
+
+          return field;
+        });
+        renderList(fields, {
+          containerAttrs: { ...HORIZONTAL, dir: rowDir },
+          options: { fieldEdges: true },
+        });
+        const start = fields[path[1] === 'f2' ? 0 : 2] as HTMLInputElement;
+        caretAt(start, (code === 'ArrowLeft') === (fieldDir === 'ltr') ? 0 : 3);
+
+        const visited = path.map(() => {
+          pressKey(code);
+
+          return document.activeElement?.id;
+        });
+
+        expect(visited).toEqual(path);
+      },
+    );
+
     it('move between rows of a grid of inputs', () => {
       const results: RoveResult[] = [];
       renderGrid(4, 2, {
