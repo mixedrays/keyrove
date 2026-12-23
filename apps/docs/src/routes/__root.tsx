@@ -8,6 +8,7 @@ import {
 import type { ReactNode } from 'react';
 import { notFound } from 'virtual:docs/site';
 
+import sansFont from '../fonts/keyrove-sans.woff2?url';
 import appCss from '../style.css?url';
 import { GENERATED_FILES } from '../../build/addresses.ts';
 import { addresses } from '@/addresses.ts';
@@ -74,6 +75,13 @@ export const Route = createRootRoute({
       // The preload becomes a Cloudflare Pages 103 Early Hint. No
       // `crossorigin`: Pages skips preloads with attributes beyond rel/href/as.
       { rel: 'preload', as: 'style', href: appCss },
+      {
+        rel: 'preload',
+        as: 'font',
+        type: 'font/woff2',
+        href: sansFont,
+        crossOrigin: 'anonymous',
+      },
       { rel: 'stylesheet', href: appCss },
     ],
   }),

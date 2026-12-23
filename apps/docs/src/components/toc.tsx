@@ -13,7 +13,7 @@ const RAIL: KeyboardRail = {
 };
 
 // The sticky header plus breathing room.
-const OFFSET = 96;
+const OFFSET = 112;
 
 // Scroll position, not `IntersectionObserver`: short trailing sections never
 // meet an observer threshold.

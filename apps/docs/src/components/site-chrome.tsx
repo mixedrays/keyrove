@@ -34,10 +34,7 @@ export function SiteHeader({
           <SiteLink href="/" className="wordmark">
             <Wordmark className="h-6" />
           </SiteLink>
-        </div>
-        <div className="flex items-center gap-1 sm:gap-4">
-          <SearchTrigger />
-          <nav className="hidden items-center gap-4 text-sm md:flex md:gap-6">
+          <nav className="ml-8 hidden items-center gap-7 text-sm md:flex">
             <SiteLink href="/docs/introduction" className="header-link">
               Docs
             </SiteLink>
@@ -48,11 +45,14 @@ export function SiteHeader({
               API
             </SiteLink>
           </nav>
+        </div>
+        <div className="flex items-center gap-1 sm:gap-2">
+          <SearchTrigger />
           {/* No drawer on the landing page, so narrow screens keep a Docs link. */}
           {layout === 'landing' ? (
             <SiteLink
               href="/docs/introduction"
-              className="header-link px-1.5 text-sm md:hidden"
+              className="header-link px-2 text-sm md:hidden"
             >
               Docs
             </SiteLink>

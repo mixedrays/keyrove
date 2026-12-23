@@ -7,7 +7,7 @@ const buttonVariants = cva('', {
   variants: {
     variant: {
       bare: '',
-      /** The square, bordered buttons in the header and the search panel. */
+      /** The square icon buttons in the header and the search panel. */
       icon: 'icon-button',
       /** The copy button in a code panel's corner. */
       copy: 'code-copy',
