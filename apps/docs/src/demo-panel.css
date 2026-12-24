@@ -419,6 +419,49 @@
     @apply w-full text-start;
   }
 
+  /* Six weeks' room, so turning the month leaves the panel's height alone. */
+  .demo-panel[data-demo='date-picker'] .demo-surface {
+    @apply min-h-80 w-72 max-w-full content-start;
+  }
+
+  .demo-panel[data-demo='date-picker'] .demo-surface > div {
+    @apply flex items-center justify-between;
+  }
+
+  .demo-panel[data-demo='date-picker'] .demo-panel-preview p {
+    @apply m-0 text-sm font-semibold text-ink;
+  }
+
+  .demo-panel[data-demo='date-picker'] .demo-panel-preview button {
+    @apply size-9 cursor-pointer rounded-lg text-lg leading-none text-body outline-transparent outline-offset-2 transition-colors duration-120 hover:bg-wash focus:outline-2 focus:outline-accent aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:bg-transparent;
+  }
+
+  .demo-panel[data-demo='date-picker'] .demo-panel-preview table {
+    @apply min-w-0 table-fixed border-separate border-spacing-0.5;
+  }
+
+  .demo-panel[data-demo='date-picker'] .demo-panel-preview :is(th, td) {
+    @apply h-9 rounded-lg border-0 p-0 text-center align-middle text-sm;
+  }
+
+  .demo-panel[data-demo='date-picker'] .demo-panel-preview th {
+    @apply text-xs;
+  }
+
+  .demo-panel[data-demo='date-picker'] .demo-panel-preview [data-date] {
+    @apply cursor-pointer text-body outline-transparent outline-offset-2 hover:bg-wash focus:bg-accent focus:text-on-accent focus:outline-2 focus:outline-accent aria-selected:font-semibold aria-selected:ring-1 aria-selected:ring-accent aria-selected:ring-inset aria-selected:not-focus:text-accent;
+  }
+
+  .demo-panel[data-demo='date-picker'] .demo-panel-preview [aria-current] {
+    @apply underline decoration-2 underline-offset-4;
+  }
+
+  .demo-panel[data-demo='date-picker']
+    .demo-panel-preview
+    td[aria-disabled='true'] {
+    @apply cursor-not-allowed text-muted line-through hover:bg-transparent;
+  }
+
   .demo-panel[data-demo='feed'] .demo-surface {
     @apply justify-items-start gap-2;
   }

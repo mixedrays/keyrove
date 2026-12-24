@@ -656,6 +656,188 @@ const wireMenubar = (
 };
 
 /**
+ * The date picker page's snippet made live. A move that found no day turns the
+ * month, so it calls `keyRove` itself. Returns the keydown half to chain.
+ */
+const wireDatePicker = (
+  surface: HTMLElement,
+  readout: Readout,
+  group: GroupOptions,
+  signal: AbortSignal,
+): Handler => {
+  const grid = surface.querySelector('table')!;
+  const heading = surface.querySelector('p')!;
+  const [previous, following] = surface.querySelectorAll('button');
+
+  const DAYS: Record<string, number> = {
+    next: 1,
+    prev: -1,
+    nextRow: 7,
+    prevRow: -7,
+  };
+
+  const monthName = new Intl.DateTimeFormat('en', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+
+  const iso = (year: number, month: number, day: number) =>
+    new Date(Date.UTC(year, month - 1, day)).toISOString().slice(0, 10);
+
+  const addDays = (date: string, days: number) => {
+    const [year, month, day] = date.split('-').map(Number);
+    return iso(year, month, day + days);
+  };
+
+  const addMonths = (date: string, months: number) => {
+    const [year, month, day] = date.split('-').map(Number);
+    const last = new Date(Date.UTC(year, month + months, 0)).getUTCDate();
+    return iso(year, month + months, Math.min(day, last));
+  };
+
+  const now = new Date();
+  const today = iso(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  const min = addMonths(today, -3);
+  const max = addMonths(today, 3);
+  let selected = '';
+
+  const monthOf = (date: string) => date.slice(0, 7);
+  const dayCell = (date: string) =>
+    grid.querySelector<HTMLElement>(`[data-date="${date}"]`);
+  const current = () =>
+    grid.querySelector<HTMLElement>('[tabindex="0"]')!.dataset.date!;
+
+  const render = (date: string) => {
+    const month = monthOf(date);
+    const end = addMonths(`${month}-01`, 1);
+    let day = addDays(`${month}-01`, -new Date(`${month}-01`).getUTCDay());
+
+    heading.textContent = monthName.format(new Date(date));
+    previous.setAttribute('aria-disabled', String(month === monthOf(min)));
+    following.setAttribute('aria-disabled', String(month === monthOf(max)));
+
+    const body = grid.tBodies[0];
+    body.replaceChildren();
+
+    while (day < end) {
+      const row = body.insertRow();
+
+      for (let i = 0; i < 7; i++, day = addDays(day, 1)) {
+        const cell = row.insertCell();
+        if (monthOf(day) !== month) continue;
+
+        cell.dataset.date = day;
+        cell.textContent = String(Number(day.slice(8)));
+        if (day === today) cell.setAttribute('aria-current', 'date');
+        if (day === selected) cell.setAttribute('aria-selected', 'true');
+        if (day < min || day > max) {
+          cell.setAttribute('aria-disabled', 'true');
+        } else {
+          cell.dataset.keyroveRovingTabindex = '';
+          cell.tabIndex = day === date ? 0 : -1;
+        }
+      }
+    }
+  };
+
+  const goTo = (date: string) => {
+    if (!dayCell(date)) render(date);
+    const cell = dayCell(date)!;
+    cell.focus();
+
+    return cell;
+  };
+
+  const inMonths = (months: number) => {
+    const date = addMonths(current(), months);
+    return date < min ? min : date > max ? max : date;
+  };
+
+  const select = (date: string) => {
+    selected = date;
+    grid.querySelector('[aria-selected]')?.removeAttribute('aria-selected');
+    const cell = goTo(date);
+    cell.setAttribute('aria-selected', 'true');
+
+    return cell;
+  };
+
+  const turn = (button: Element, months: number) => {
+    if (button.getAttribute('aria-disabled') === 'true') return;
+
+    const date = inMonths(months);
+    const hadFocus = grid.contains(document.activeElement);
+    render(date);
+    if (hadFocus) goTo(date);
+
+    // No key to name: the click did this, whatever set it off.
+    readout.widget(heading, '', 'showing');
+  };
+
+  grid.addEventListener('focusin', (e) => followFocus(e, group), { signal });
+  surface.addEventListener('mousedown', (e) => e.preventDefault(), { signal });
+
+  grid.addEventListener(
+    'click',
+    (e) => {
+      const cell = (e.target as Element).closest<HTMLElement>(
+        '[data-date]:not([aria-disabled])',
+      );
+      if (!cell) return;
+
+      // No key to name: the pointer did this one.
+      readout.widget(select(cell.dataset.date!), '', 'selected');
+    },
+    { signal },
+  );
+
+  previous.addEventListener('click', () => turn(previous, -1), { signal });
+  following.addEventListener('click', () => turn(following, 1), { signal });
+
+  render(today);
+
+  return (e) => {
+    // The page listens on the grid, so the month buttons keep their keys.
+    if (!grid.contains(e.target as Element)) return null;
+
+    const move = keyRove(e, { ...group, onMove: readout.move });
+
+    if (move) {
+      const days = DAYS[move.action];
+      if (move.to || !days) return move;
+
+      const date = addDays(current(), days);
+      if (date < min || date > max) return move;
+
+      readout.widget(goTo(date), keyLabel(e), heading.textContent);
+
+      return move;
+    }
+
+    const back = matchesCombo(e, 'PageUp');
+
+    if (back || matchesCombo(e, 'PageDown')) {
+      e.preventDefault();
+      const cell = goTo(inMonths(back ? -1 : 1));
+      readout.widget(cell, keyLabel(e), heading.textContent);
+
+      return cell;
+    }
+
+    if (matchesCombo(e, 'Enter, Space')) {
+      e.preventDefault();
+      const cell = e.repeat ? dayCell(current())! : select(current());
+      readout.widget(cell, keyLabel(e), 'selected');
+
+      return cell;
+    }
+
+    return null;
+  };
+};
+
+/**
  * The custom keys page's feed snippet made live. Its focus keys name elements,
  * so it calls `keyRove` itself. Returns the keydown half to chain.
  */
@@ -827,6 +1009,7 @@ const EXTRAS: Record<
   tabs: wireTabs,
   'menu-button': wireMenuButton,
   menubar: wireMenubar,
+  'date-picker': wireDatePicker,
   feed: wireFeed,
   'one-time-code': (surface, readout, _group, signal) =>
     wireOneTimeCode(surface, readout, signal),
@@ -835,6 +1018,7 @@ const EXTRAS: Record<
 
 /** Extras that call `keyRove` themselves. */
 const NAVIGATES = new Set<DemoExtra>([
+  'date-picker',
   'feed',
   'menu-button',
   'menubar',

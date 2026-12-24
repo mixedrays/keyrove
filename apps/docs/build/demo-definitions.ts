@@ -17,6 +17,7 @@ export type DemoExtra =
   | 'tabs'
   | 'menu-button'
   | 'menubar'
+  | 'date-picker'
   | 'feed'
   | 'one-time-code'
   | 'messages';
@@ -82,6 +83,15 @@ export const DEMO_DEFINITIONS: Readonly<Record<string, DemoDefinition>> = {
     },
   },
   'current-item': { extras: ['current-item'] },
+  'date-picker': {
+    group: {
+      items: 'td',
+      cols: 7,
+      skip: ':not([data-date]), [aria-disabled="true"]',
+      keys: { pageUp: 'none', pageDown: 'none' },
+    },
+    extras: ['date-picker'],
+  },
   dialog: { extras: ['dialog'], keypad: false },
   editable: {},
   feed: {
