@@ -52,6 +52,19 @@ describe('rove with from and focus', () => {
     ).toEqual({ action: 'next', from: null, to: 'a' });
   });
 
+  it('reports a no-op when the destination already has focus', () => {
+    mount();
+    byId('b').tabIndex = 0;
+    byId('b').focus();
+    const onMove = vi.fn();
+
+    const move = rove(byId('list'), 'next', { from: byId('a'), onMove });
+
+    expect(named(move)).toEqual({ action: 'next', from: 'a', to: null });
+    expect(onMove).not.toHaveBeenCalled();
+    expect(activeId()).toBe('b');
+  });
+
   it('focuses the item after from', () => {
     mount();
     byId('c').setAttribute('tabindex', '-1');

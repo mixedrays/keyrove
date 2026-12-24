@@ -38,11 +38,13 @@ type ConfigGroup = {
 // `Node`.
 const DOCUMENT_FRAGMENT_NODE = 11;
 
-// A shadow root has no box or style; its children lay out as the host's.
-const boxOf = (root: Element): Element =>
+export const shadowHost = (root: Node): Element | undefined =>
   root.nodeType === DOCUMENT_FRAGMENT_NODE
-    ? (root as unknown as ShadowRoot).host
-    : root;
+    ? (root as ShadowRoot).host
+    : undefined;
+
+// A shadow root has no box or style; its children lay out as the host's.
+const boxOf = (root: Element): Element => shadowHost(root) ?? root;
 
 // `dir` first, as the DOM resolves it and jsdom can read it; `dir="auto"`
 // needs the browser, so it falls through to the computed style.

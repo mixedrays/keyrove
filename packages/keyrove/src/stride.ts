@@ -1,6 +1,7 @@
 // The stride `keyRove` and `rove` share. They differ only in how a move enters
 // a group with no current item.
 
+import { shadowHost } from './config.js';
 import { walkTargets } from './position.js';
 import type {
   Group,
@@ -16,9 +17,16 @@ import type {
 type Press = Pick<MoveArgs<StrideAction>, 'e' | 'caret'> & { extend: boolean };
 
 // What `focus()` refuses, asked without focusing. jsdom has no `checkVisibility`.
-const canTakeFocus = (element: Element) =>
-  !element.closest('[inert]') &&
-  element.checkVisibility?.({ visibilityProperty: true }) !== false;
+const canTakeFocus = (element: Element) => {
+  let ancestor: Element | undefined = element;
+
+  while (ancestor) {
+    if (ancestor.closest('[inert]')) return false;
+    ancestor = shadowHost(ancestor.getRootNode());
+  }
+
+  return element.checkVisibility?.({ visibilityProperty: true }) !== false;
+};
 
 /** `null` where the key is left alone, or there is no move to make. */
 export const makeStride = (
@@ -29,17 +37,15 @@ export const makeStride = (
   enter: typeof walkTargets,
   { e, caret, extend }: Press,
 ): MoveResult | null => {
-  const current =
-    named === undefined
-      ? group.focused
-      : (group.items.find((item) => item === named) ?? null);
-  const from = current ?? (named === undefined ? group.stop : null);
-  // On screen a disabled cell still takes up its column.
   const elements = layout.kind === 'grid' ? group.all : group.items;
+  const start = named === undefined ? (group.focused ?? group.stop) : named;
+  const fromIndex = start ? elements.indexOf(start) : -1;
+  const from = elements[fromIndex] ?? null;
+  const current = named === undefined ? group.focused : from;
   const rest = (current ? walkTargets : enter)({
     intent: action,
     elements,
-    fromIndex: from ? elements.indexOf(from) : -1,
+    fromIndex,
     layout,
     pageLength,
     isNavigable: group.isNavigable,
@@ -57,7 +63,7 @@ export const makeStride = (
   if (focus === false) {
     while (to && !canTakeFocus(to)) to = rest.next().value;
 
-    move = { action, from, to: to && to !== from ? to : null, extend };
+    move = { action, from, to: to && to !== current ? to : null, extend };
     if (move.to) onMove?.(move as Move);
   } else {
     const fields = { extend };

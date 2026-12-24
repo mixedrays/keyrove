@@ -77,11 +77,8 @@ export const activeElementOf = (element: Element): Element | null =>
  * `:focus-within`, asked of the tree: focus moves without mutating the DOM,
  * so a cached selector result can go stale where a walk cannot.
  */
-export const holdsFocus = (element: Element): boolean => {
-  const active = activeElementOf(element);
-
-  return !!active && element.contains(active);
-};
+export const holdsFocus = (element: Element): boolean =>
+  element.contains(activeElementOf(element));
 
 /**
  * `:disabled` covers controls in a `<fieldset disabled>`; the attribute
@@ -142,16 +139,19 @@ const land = <Action extends string, Fields extends object>(
 
   e?.preventDefault();
 
-  for (; to && !(to === from && holdsFocus(to)); to = rest?.next().value) {
+  for (; to; to = rest?.next().value) {
+    const before = activeElementOf(to);
+    if (before === to || (to === from && to.contains(before))) break;
+
     // Stop before focus: `tabindex="0"` is what makes a bare item focusable.
     const stop = groupOf(to)?.stopFor(to, from);
     const putBack = stop && stop !== to ? carryStop(stop, to) : undefined;
-    const before = activeElementOf(to);
 
     (to as HTMLElement).focus();
 
     // `focus()` fails silently, and `to` may already have been around focus.
-    if (holdsFocus(to) && (before === to || activeElementOf(to) !== before)) {
+    const after = activeElementOf(to);
+    if (after !== before && to.contains(after)) {
       if (caret && hasCaret(to)) {
         const offset = caret(to) === 'end' ? to.value.length : 0;
         to.setSelectionRange(offset, offset);
