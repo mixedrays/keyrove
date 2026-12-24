@@ -4,7 +4,7 @@ title: Current and selected items
 description: Track the current item as focus moves and keep the selected one separately, so arrowing can preview a choice before Enter makes it.
 keywords: [current item, selected item, aria-selected, onMove, preview]
 titleTag: Separate the current item from the selected one — keyrove
-group: Examples
+group: Widget examples
 order: 23.2
 ---
 

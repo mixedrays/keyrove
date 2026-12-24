@@ -4,7 +4,7 @@ title: Listbox
 description: Build a single-select listbox with keyboard navigation, typeahead, roving tabindex and explicit selection, while your widget supplies the ARIA roles.
 keywords: [listbox, single select, aria-selected, typeahead, roving tabindex]
 titleTag: Accessible listbox with keyboard navigation — keyrove
-group: Examples
+group: Widget examples
 order: 23
 ---
 
@@ -29,20 +29,20 @@ import {
   matchesCombo,
 } from '@mixedrays/keyrove';
 
-const listbox = document.querySelector('#assignee');
+const listbox = document.querySelector<HTMLElement>('#assignee')!;
 const typeahead = createTypeahead();
 const config = { preferred: '[aria-selected="true"]' };
 
-const select = (option) => {
+const select = (option: Element) => {
   for (const each of listbox.querySelectorAll('[role="option"]')) {
     each.setAttribute('aria-selected', String(each === option));
   }
 };
 
-const pick = (e) => {
+const pick = (e: KeyboardEvent) => {
   if (!matchesCombo(e, 'Space, Enter')) return null;
 
-  const option = e.target.closest('[role="option"]');
+  const option = (e.target as Element).closest('[role="option"]');
   if (!option) return null;
 
   e.preventDefault();
@@ -59,7 +59,7 @@ listbox.addEventListener('focusin', (e) => followFocus(e, config));
 listbox.addEventListener('focusout', (e) => followFocus(e, config));
 
 listbox.addEventListener('click', (e) => {
-  const option = e.target.closest('[role="option"]');
+  const option = (e.target as Element).closest('[role="option"]');
   if (option) select(option);
 });
 ```
@@ -113,7 +113,7 @@ To select each option as keyboard navigation or typeahead focuses it, pass
 `onMove` to both handlers. Replace the keydown chain above with:
 
 ```ts
-const onMove = ({ to }) => select(to);
+const onMove = ({ to }: { to: Element }) => select(to);
 
 const typeahead = createTypeahead({ onMove });
 
@@ -181,9 +181,9 @@ keydown and click listeners above with these, and have `pick` call `toggle`
 instead of `select`:
 
 ```ts
-let anchor = null;
+let anchor: Element | null = null;
 
-const toggle = (option) => {
+const toggle = (option: Element) => {
   anchor = option;
   option.setAttribute(
     'aria-selected',
@@ -191,7 +191,7 @@ const toggle = (option) => {
   );
 };
 
-const selectTo = (option) => {
+const selectTo = (option: Element) => {
   const options = [...listbox.querySelectorAll('[role="option"]')];
   const [first, last] = [
     options.indexOf(anchor ?? option),
@@ -203,7 +203,7 @@ const selectTo = (option) => {
   });
 };
 
-const onMove = ({ to, extend }) => {
+const onMove = ({ to, extend }: { to: Element; extend: boolean }) => {
   if (extend) selectTo(to);
 };
 
@@ -212,7 +212,7 @@ listbox.addEventListener('keydown', (e) => {
 });
 
 listbox.addEventListener('click', (e) => {
-  const option = e.target.closest('[role="option"]');
+  const option = (e.target as Element).closest('[role="option"]');
   if (!option) return;
 
   if (e.shiftKey) selectTo(option);

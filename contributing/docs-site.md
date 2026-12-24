@@ -31,7 +31,7 @@ Frontmatter carries the little that cannot be inferred:
 title: Basic list
 description: One sentence, used as the page lead and in llms.txt.
 keywords: [list, arrow keys] # JSON-LD keywords; optional
-group: Examples # sidebar section; omit to keep a page out of the nav
+group: List and grid examples # sidebar section; omit to keep a page out of the nav
 order: 10 # sorts within the group, and sorts the groups by their lowest
 ---
 ```

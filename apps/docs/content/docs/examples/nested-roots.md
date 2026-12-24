@@ -4,7 +4,7 @@ title: Nested roots
 description: Nest keyboard navigation groups, each with its own keys, columns and page size, and give users a way to enter the inner group and return to the outer one.
 keywords: [nested groups, navigation roots, enter and exit]
 titleTag: Nested keyboard navigation groups — keyrove
-group: Examples
+group: Focus examples
 order: 18
 ---
 
@@ -20,9 +20,8 @@ the menu.
 ```ts
 import { keyRove } from '@mixedrays/keyrove';
 
-document
-  .querySelector('#message-actions')
-  .addEventListener('keydown', (e) => keyRove(e));
+const actions = document.querySelector<HTMLElement>('#message-actions')!;
+actions.addEventListener('keydown', (e) => keyRove(e));
 ```
 
 The outer list has one listener. Events bubble to it, and keyrove finds the

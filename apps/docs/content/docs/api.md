@@ -8,9 +8,6 @@ group: Guide
 order: 4
 ---
 
-To find a function by the job it does, see
-[which function?](/docs/introduction#which-function) in the introduction.
-
 | Export                                                                   | Purpose                                           |
 | ------------------------------------------------------------------------ | ------------------------------------------------- |
 | [`keyRove(event, options?)`](#keyrove-event-options)                     | Handles a keydown and reports the focus move.     |
@@ -26,6 +23,17 @@ To find a function by the job it does, see
 | [`data-keyrove-*`](#attributes)                                          | Configures items and roots in markup.             |
 | [`KEYROVE_ATTR_*`](#constants)                                           | Constants for attribute names.                    |
 | [Types](#types)                                                          | Event, configuration and result types.            |
+
+## Which function?
+
+- **Arrows, <kbd class="kbd">Home</kbd>, <kbd class="kbd">End</kbd> and page keys in a group**: [`keyRove`](#keyrove-event-options) on `keydown`.
+- **A move without a keypress**, from an on-screen button or a gamepad: [`rove`](#rove-element-action-options), which takes an action name such as `'next'` where `keyRove` takes the event.
+- **A current item that moves while focus stays elsewhere**, as in a combobox or a [command palette](/docs/examples/command-palette): `keyRove` or `rove` with [`from` and `focus: false`](#from-and-focus).
+- **Typing a label to focus an item**: [`createTypeahead`](#createtypeahead-options), called when `keyRove` returns `null`.
+- **One tab stop for the group**: [`initRovingTabindex`](#initrovingtabindex-root-options) after rendering and [`followFocus`](#followfocus-event-options) on `focusin`. See [roving setup](/docs/roving-setup) for vanilla JavaScript, React, Vue and Svelte.
+- **Focus after the focused item moves or is removed**: [`captureFocus`](#capturefocus-root-options) before the change, and the function it returns after the render. See [after removing the focused item](/docs/roving-setup#after-removing-the-focused-item), [after moving it](/docs/roving-setup#after-moving-the-focused-item) and [rearrangeable lists](/docs/examples/rearrangeable-lists).
+- **<kbd class="kbd">←</kbd>/<kbd class="kbd">→</kbd> in a tree**: [`treeBranch`](#treebranch-event-options), called when `keyRove` returns `null`, with your code to open and close branches.
+- **Your own keys**, such as <kbd class="kbd">Enter</kbd> or <kbd class="kbd">Space</kbd>: [`matchesCombo`](#matchescombo-event-combo) in your handler.
 
 ## keyRove(event, options?)
 
@@ -577,8 +585,8 @@ per page.
 
 Supply computed values in the call, for example
 `keyRove(e, { cols: columnsNow() })`. See
-[options in JavaScript](/docs/examples/javascript-options) and the shared
-settings accepted by [`createTypeahead`](#createtypeahead-options).
+[when to use options](/docs/attributes-and-options#which-to-reach-for) and the
+shared settings accepted by [`createTypeahead`](#createtypeahead-options).
 
 ### from and focus
 
@@ -736,7 +744,8 @@ one. Otherwise it starts from, in this order:
    where their keys do. `homeRow` and `endRow` do nothing.
 
 It accepts the same [options](#options) as `keyRove`, including `onMove`,
-`from` and `focus`, and ignores `keys`, `focusKeys`, `tabNext`, `tabPrev` and `fieldEdges`.
+`from` and `focus`, and ignores `keys`, `focusKeys`, `tabNext`, `tabPrev`,
+`extend` and `fieldEdges`.
 
 It returns `{ action, from, to }`, as a keypress does (see
 [Return value](#return-value)). `from` is the item the move started from, or
@@ -804,7 +813,7 @@ el.addEventListener('keydown', (e) => keyRove(e, config) || typeahead(e));
 Typeahead ignores `preferred` and the movement options: `keys`, `cols`,
 `loop`, `orientation` and `pageLength`. Item queries, skip predicates and
 attribute fallbacks read the current DOM on each press. The
-[complete roving setup](/docs/installation#complete-roving-setup) shows it
+[complete roving setup](/docs/roving-setup) shows it
 beside navigation, initialization and focus tracking.
 
 Labels come from `label(item)`, then `data-keyrove-typeahead`, then
@@ -863,7 +872,7 @@ holds characters, those characters stay as they are.
 
 In a component that builds its options while rendering, as in React, create
 the handler once without options and pass the current ones on each call. See
-[the React setup](/docs/installation#in-react-vue-and-svelte).
+[the React setup](/docs/roving-setup#in-react-vue-and-svelte).
 
 ### Cycle mode
 
@@ -1055,7 +1064,7 @@ A valid `initial` overrides the preferred item and the existing stop. Pass it
 for first setup or an intentional external selection change. Omit it on
 routine renders to preserve the user's position. Null, skipped, disabled or non-roving items are ignored,
 using the fallback order above. The
-[complete roving setup](/docs/installation#complete-roving-setup) shows where
+[complete roving setup](/docs/roving-setup) shows where
 each call belongs.
 
 Use `eligible` to keep a fresh stop off items that can't be used yet, such as
@@ -1136,7 +1145,7 @@ item. It returns the preferred item of the innermost group that focus left, or
   stop; the window losing focus, which leaves focus on the item, doesn't.
 - A group with no preferred item keeps its stop, and focus never moves.
 
-See the [complete roving setup](/docs/installation#complete-roving-setup) for
+See the [complete roving setup](/docs/roving-setup) for
 all the helpers wired together, and
 [returning to the selected item](/docs/examples/roving-tabindex#returning-to-the-selected-item)
 for a preferred item at work.
@@ -1254,9 +1263,9 @@ The result is the same whether
 [`initRovingTabindex`](#initrovingtabindex-root-options) repaired the stop
 before the restore or not, so the restore can run before or after the
 post-render repair. Call it after your framework updates the DOM; the
-installation guide shows where in React, Vue and Svelte, after
-[removing](/docs/installation#after-removing-the-focused-item) or
-[moving](/docs/installation#after-moving-the-focused-item) the focused item.
+roving setup guide shows where in React, Vue and Svelte, after
+[removing](/docs/roving-setup#after-removing-the-focused-item) or
+[moving](/docs/roving-setup#after-moving-the-focused-item) the focused item.
 
 ## toggleTabIndex({ root, isActive })
 
@@ -1329,8 +1338,8 @@ On the root, read on every keypress:
 
 The boolean attributes — `data-keyrove-item`, `data-keyrove-skip`,
 `data-keyrove-preferred`, `data-keyrove-roving-tabindex`, `data-keyrove-root`,
-and `data-keyrove-loop` — are enabled when bare or set to `"true"`; set one
-to `"false"` to disable it.
+`data-keyrove-loop`, `data-keyrove-extend` and `data-keyrove-field-edges` — are
+enabled when bare or set to `"true"`; set one to `"false"` to disable it.
 
 Every `*-key` attribute takes `none` as well as a combo, which leaves its move
 with no key and its default key to the browser.
@@ -1675,7 +1684,7 @@ has `MoveResult`'s shape with the tree's own actions.
 ```ts
 type TreeBranchOptions = Pick<
   GroupOptions,
-  'items' | 'root' | 'skip' | 'rovingTabindex'
+  'items' | 'root' | 'skip' | 'rovingTabindex' | 'preferred'
 > & {
   onToggle: (item: Element, open: boolean) => void; // opens or closes a folder
   expanded?: (item: Element) => boolean | null; // over aria-expanded

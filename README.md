@@ -30,16 +30,15 @@ pass the container's keydown event to `keyRove`:
 ```ts
 import { keyRove } from '@mixedrays/keyrove';
 
-document.querySelector('#menu').addEventListener('keydown', (e) => keyRove(e));
+const menu = document.querySelector<HTMLElement>('#menu')!;
+menu.addEventListener('keydown', (e) => keyRove(e));
 ```
 
 Use an `items` option when you cannot add attributes to the markup. This
 selects the same list items without `data-keyrove-item`; keep their tabindex:
 
 ```ts
-document
-  .querySelector('#menu')
-  .addEventListener('keydown', (e) => keyRove(e, { items: 'li' }));
+menu.addEventListener('keydown', (e) => keyRove(e, { items: 'li' }));
 ```
 
 Options override attributes one setting at a time, with
@@ -61,6 +60,9 @@ for vanilla JavaScript, React, Vue and Svelte.
   lists, grids, trees, custom keys, roving tabindex, nested roots and more.
 - [API reference](https://keyrove.pages.dev/docs/api) — every attribute,
   option and export.
+- [Testing](https://keyrove.pages.dev/docs/testing) and
+  [troubleshooting](https://keyrove.pages.dev/docs/troubleshooting) — how to
+  test a group, and what to check when a key does nothing.
 
 ## Contributing
 

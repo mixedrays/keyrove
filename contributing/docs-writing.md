@@ -13,7 +13,7 @@ It explains each concept when the reader needs it, then links to the page that c
 Read the page you're changing and choose a reference for the kind of explanation it needs:
 
 - [Basic list](../apps/docs/content/docs/examples/basic.md) for an example page: one sentence of setup, what to press, the demo and its code, then what still holds and where to go next.
-- [Installation](../apps/docs/content/docs/installation.md) for a setup walkthrough: install, the smallest working use in each framework, then a complete setup.
+- [Installation](../apps/docs/content/docs/installation.md) for a setup walkthrough: install, then the smallest working use in each framework.
 - [Listbox](../apps/docs/content/docs/examples/listbox.md) for a widget recipe: what keyrove supplies and what the widget supplies, how the pieces fit, and variations.
 - [Typeahead](../apps/docs/content/docs/examples/typeahead.md) for a helper page: create it, what counts as input, its options, and what it reports.
 - [Attributes and options](../apps/docs/content/docs/attributes-and-options.md) for a comparison: two ways to do one thing, how they combine, and which to reach for.
@@ -62,6 +62,7 @@ Each example should teach one behavior or a useful composition. Start with the s
 
 - Complete examples include their imports, their markup and the `tabindex` that makes items focusable, with the package's public imports and final names. For a partial snippet, say in the lead-in where it belongs, which values it reuses, and what it leaves out, especially roles, selection and activation handlers.
 - Make selectors match the markup shown, and attribute values valid.
+- Make every `ts` block type-check in strict mode: `document.querySelector<HTMLElement>('#menu')!`, since a plain `Element` gives its listeners an `Event` that `keyRove` rejects.
 - Create a stateful helper once, during setup: `createTypeahead()` outside the listener, not on every keypress.
 - Show framework syntax when it matters, without implying that every framework passes synthetic events.
 - Explain the code in the surrounding prose rather than in comments inside examples.
@@ -82,17 +83,17 @@ When changing demos, follow [the example styling guide](examples.md).
 
 Update the pages a change affects, without copying every detail onto every page:
 
-| Change                                                             | Pages to review                                                                                     |
-| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| Export, signature, public type, return value, callback, or default | `docs/api.md`, `packages/keyrove/README.md`, and the JSDoc                                          |
-| Attribute, option, scope, precedence, or replacement rule          | `docs/attributes-and-options.md`, the API reference, and the package README's configuration section |
-| Setup or framework integration                                     | `docs/installation.md` and the README setup examples                                                |
-| Navigation or widget behavior                                      | The page in `docs/examples/` and its live demo                                                      |
-| Broad capability or basic usage                                    | `docs/introduction.md`, the landing page (`index.md`) and the root `README.md`                      |
+| Change                                                             | Pages to review                                                                                |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| Export, signature, public type, return value, callback, or default | `docs/api.md`, `packages/keyrove/README.md`, and the JSDoc                                     |
+| Attribute, option, scope, precedence, or replacement rule          | `docs/attributes-and-options.md`, the API reference, and the package README's attributes table |
+| Setup or framework integration                                     | `docs/installation.md`, `docs/roving-setup.md` and the README setup examples                   |
+| Navigation or widget behavior                                      | The page in `docs/examples/` and its live demo                                                 |
+| Broad capability or basic usage                                    | `docs/introduction.md`, the landing page (`index.md`) and the root `README.md`                 |
 
 Paths are under `apps/docs/content/`.
 
-- **The root README** is a short entry point that links to the docs. **The package README** is published to npm and carries more detail. Keep the full explanation on its guide or reference page, and link to it from the shorter overviews.
+- **The root README** is a short entry point that links to the docs. **The package README** is published to npm and adds the features, the exports and the attributes table. Keep the full explanation on its guide or reference page, and link to it from both.
 - **A new export** gets an entry in the API reference's overview as well as its own section. Search the docs and both READMEs for old names and claims.
 - **The product description** stays the same in the landing page's `description`, both READMEs and `packages/keyrove/package.json`.
 - **Extend an existing page** when the feature belongs there. Add a page when readers need a distinct guide or worked example, with neighboring pages' `group` and `order`, and link to it from an overview such as `docs/examples/index.md`.

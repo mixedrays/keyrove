@@ -101,22 +101,25 @@ for the code behind each choice.
 
 ## What it handles
 
-| Feature              | Behavior                                                                                                                                                                                        | Example                                             |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| Lists                | <kbd class="kbd">↑</kbd>/<kbd class="kbd">↓</kbd> move one item in DOM order                                                                                                                    | [Basic list](/docs/examples/basic)                  |
-| Grids                | <kbd class="kbd">↑</kbd>/<kbd class="kbd">↓</kbd> move a row; <kbd class="kbd">←</kbd>/<kbd class="kbd">→</kbd> move a cell                                                                     | [Grid](/docs/examples/grid)                         |
-| First and last items | <kbd class="kbd">Home</kbd>/<kbd class="kbd">End</kbd> jump to list ends or grid row ends; <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">Home</kbd>/<kbd class="kbd">End</kbd> jump to grid ends | [Grid](/docs/examples/grid)                         |
-| Page jumps           | <kbd class="kbd">PageUp</kbd>/<kbd class="kbd">PageDown</kbd> move 10 items or rows by default                                                                                                  | [Page length](/docs/examples/basic#page-length)     |
-| Horizontal lists     | <kbd class="kbd">←</kbd>/<kbd class="kbd">→</kbd> follow the text direction                                                                                                                     | [Horizontal lists](/docs/examples/horizontal-lists) |
-| Looping              | Next/previous wrap at list ends                                                                                                                                                                 | [Looping lists](/docs/examples/looping-lists)       |
-| Roving tabindex      | One tab stop follows focus within a group                                                                                                                                                       | [Roving tabindex](/docs/examples/roving-tabindex)   |
-| Skipped items        | Pass over items marked with `data-keyrove-skip` or `disabled`                                                                                                                                   | [Skipped items](/docs/examples/skipped-items)       |
-| Nested groups        | Each group has its own keys, with optional enter and exit bindings                                                                                                                              | [Nested roots](/docs/examples/nested-roots)         |
-| Focus shortcuts      | Focus an item or panel from anywhere under the listener                                                                                                                                         | [Focus keys](/docs/examples/focus-keys)             |
-| Typeahead            | Add `createTypeahead()` to focus items by typing their labels                                                                                                                                   | [Typeahead](/docs/examples/typeahead)               |
-| Trees                | Navigate visible rows; `treeBranch` handles <kbd class="kbd">←</kbd>/<kbd class="kbd">→</kbd>, and your code opens and closes branches                                                          | [Tree view](/docs/examples/tree-view)               |
-| Current item         | Move an item you track while focus stays in a field                                                                                                                                             | [Command palette](/docs/examples/command-palette)   |
-| Moves from code      | Call `rove(list, 'next')` from a button, gamepad or remote                                                                                                                                      | [`rove`](/docs/api#rove-element-action-options)     |
+| Feature              | Behavior                                                                                                                                                                                        | Example                                                                        |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Lists                | <kbd class="kbd">↑</kbd>/<kbd class="kbd">↓</kbd> move one item in DOM order                                                                                                                    | [Basic list](/docs/examples/basic)                                             |
+| Grids                | <kbd class="kbd">↑</kbd>/<kbd class="kbd">↓</kbd> move a row; <kbd class="kbd">←</kbd>/<kbd class="kbd">→</kbd> move a cell                                                                     | [Grid](/docs/examples/grid)                                                    |
+| First and last items | <kbd class="kbd">Home</kbd>/<kbd class="kbd">End</kbd> jump to list ends or grid row ends; <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">Home</kbd>/<kbd class="kbd">End</kbd> jump to grid ends | [Grid](/docs/examples/grid)                                                    |
+| Page jumps           | <kbd class="kbd">PageUp</kbd>/<kbd class="kbd">PageDown</kbd> move 10 items or rows by default                                                                                                  | [Page length](/docs/examples/basic#page-length)                                |
+| Horizontal lists     | <kbd class="kbd">←</kbd>/<kbd class="kbd">→</kbd> follow the text direction                                                                                                                     | [Horizontal lists](/docs/examples/horizontal-lists)                            |
+| Looping              | Next/previous wrap at list ends                                                                                                                                                                 | [Looping lists](/docs/examples/looping-lists)                                  |
+| Roving tabindex      | One tab stop follows focus within a group                                                                                                                                                       | [Roving tabindex](/docs/examples/roving-tabindex)                              |
+| Skipped items        | Pass over items marked with `data-keyrove-skip` or `disabled`                                                                                                                                   | [Skipped items](/docs/examples/skipped-items)                                  |
+| Nested groups        | Each group has its own keys, with optional enter and exit bindings                                                                                                                              | [Nested roots](/docs/examples/nested-roots)                                    |
+| Focus shortcuts      | Focus an item or panel from anywhere under the listener                                                                                                                                         | [Focus keys](/docs/examples/focus-keys)                                        |
+| Typeahead            | Add `createTypeahead()` to focus items by typing their labels                                                                                                                                   | [Typeahead](/docs/examples/typeahead)                                          |
+| Trees                | Navigate visible rows; `treeBranch` handles <kbd class="kbd">←</kbd>/<kbd class="kbd">→</kbd>, and your code opens and closes branches                                                          | [Tree view](/docs/examples/tree-view)                                          |
+| Current item         | Move an item you track while focus stays in a field                                                                                                                                             | [Command palette](/docs/examples/command-palette)                              |
+| Range selection      | <kbd class="kbd">Shift</kbd> with a default key makes the same move and reports `extend: true`                                                                                                  | [Range selection](/docs/examples/listbox#range-selection-with-shift)           |
+| Fields in a group    | A bare arrow can leave a text field at the edge of its text                                                                                                                                     | [Leaving a field](/docs/examples/editable-targets#leaving-a-field-at-its-edge) |
+| Tab redirects        | Name where <kbd class="kbd">Tab</kbd> and <kbd class="kbd">Shift</kbd>+<kbd class="kbd">Tab</kbd> go from an element                                                                            | [Tab redirects](/docs/examples/tab-redirects)                                  |
+| Moves from code      | Call `rove(list, 'next')` from a button, gamepad or remote                                                                                                                                      | [`rove`](/docs/api#rove-element-action-options)                                |
 
 Text fields, selects and editable content keep their editing keys. See
 [editable targets](/docs/examples/editable-targets) for the rules and exceptions.
@@ -139,8 +142,8 @@ Options override attributes one setting at a time. For example,
 `keyRove(e, { loop: true })` enables looping while reading items and key bindings
 from the markup.
 
-See [attributes and options](/docs/attributes-and-options) for the full mapping,
-or [options in JavaScript](/docs/examples/javascript-options) for a complete demo.
+See [attributes and options](/docs/attributes-and-options) for the full mapping
+and a complete demo.
 
 ## Which keys move focus
 
@@ -191,14 +194,9 @@ selection and tab stops.
 
 ## Which function?
 
-- **Arrows, <kbd class="kbd">Home</kbd>, <kbd class="kbd">End</kbd> and page keys in a group**: [`keyRove`](/docs/api#keyrove-event-options) on `keydown`.
-- **A move without a keypress**, from an on-screen button or a gamepad: [`rove`](/docs/api#rove-element-action-options), which takes an action name such as `'next'` where `keyRove` takes the event.
-- **A current item that moves while focus stays elsewhere**, as in a combobox or a [command palette](/docs/examples/command-palette): `keyRove` or `rove` with [`from` and `focus: false`](/docs/api#from-and-focus).
-- **Typing a label to focus an item**: [`createTypeahead`](/docs/api#createtypeahead-options), called when `keyRove` returns `null`.
-- **One tab stop for the group**: [`initRovingTabindex`](/docs/api#initrovingtabindex-root-options) after rendering and [`followFocus`](/docs/api#followfocus-event-options) on `focusin`. See the [complete roving setup](/docs/installation#complete-roving-setup), also [in React, Vue and Svelte](/docs/installation#in-react-vue-and-svelte).
-- **Focus after the focused item moves or is removed**: [`captureFocus`](/docs/api#capturefocus-root-options) before the change, and the function it returns after the render. See [after removing the focused item](/docs/installation#after-removing-the-focused-item), [after moving it](/docs/installation#after-moving-the-focused-item) and [rearrangeable lists](/docs/examples/rearrangeable-lists).
-- **<kbd class="kbd">←</kbd>/<kbd class="kbd">→</kbd> in a tree**: [`treeBranch`](/docs/api#treebranch-event-options), called when `keyRove` returns `null`, with your code to open and close branches.
-- **Your own keys**, such as <kbd class="kbd">Enter</kbd> or <kbd class="kbd">Space</kbd>: [`matchesCombo`](/docs/api#matchescombo-event-combo) in your handler.
+`keyRove` handles the keys. The API reference lists
+[a function for each other job](/docs/api#which-function), such as typeahead,
+roving tab stops and trees.
 
 ## Framework support
 

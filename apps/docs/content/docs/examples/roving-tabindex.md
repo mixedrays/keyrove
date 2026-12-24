@@ -4,7 +4,7 @@ title: Roving tabindex
 description: Give a group one tab stop, initialize it after rendering, and keep it with keyboard, pointer and programmatic focus.
 keywords:
   [roving tabindex, tab stop, tabindex, focus management, chat, message list]
-group: Examples
+group: Focus examples
 order: 16
 ---
 
@@ -39,44 +39,17 @@ import { initRovingTabindex } from '@mixedrays/keyrove';
 initRovingTabindex(list);
 ```
 
-An existing navigable roving item with `tabindex="0"` keeps the stop. If there
-are several, the first in DOM order wins. If there are none, the first roving
-item that is neither skipped nor disabled gets `0`. If every roving item is
-skipped or disabled, the first skipped one gets `0`, so <kbd class="kbd">Tab</kbd> still reaches
-the group, and the arrows move nowhere from it until an item becomes
-navigable. All other roving items get `-1`.
+A valid stop stays where it is. Otherwise the first item that is neither skipped
+nor disabled gets `0`, and all other roving items get `-1`. Nested roots keep
+their own stops; initialize each root separately.
 
-Call the helper after a render that may replace items. It preserves a valid
-stop or repairs a missing one. Nested roots keep their own stops; initialize
-each root separately.
+Call it again after a render that may replace items. To start on a particular
+item, or off an unavailable one, see
+[choosing the first stop](/docs/roving-setup#choosing-the-first-stop).
 
-Where the item that should start with the stop is known to your code but not
-marked in the DOM, such as a tab list's active tab, name it in `initial`:
-
-```ts
-initRovingTabindex(tabs, {
-  initial: tabs.querySelector('[aria-selected="true"]'),
-});
-```
-
-A valid `initial` overrides the existing stop. Use it for first setup or an
-intentional selection change, and omit it during routine render updates.
-A null, skipped, disabled or non-roving item is ignored.
-
-In a toolbar whose controls can be unavailable, such as an `aria-disabled`
-_Undo_, pass `eligible`, a selector or a predicate, so the stop starts on a
-control that works. Arrow keys still reach the others:
-
-```ts
-initRovingTabindex(toolbar, { eligible: ':not([aria-disabled="true"])' });
-```
-
-A stop on an item that isn't eligible moves to the first eligible item on the
-next call, unless focus is in it. `initial` and the preferred item win over
-`eligible`.
-
-If no item has `tabindex="0"`, <kbd class="kbd">Tab</kbd> cannot enter through the items. Keep one
-stop whenever the group has a roving item that isn't disabled.
+If no item has `tabindex="0"`, <kbd class="kbd">Tab</kbd> cannot enter through
+the items. When every roving item is skipped, the first skipped one holds the
+stop, so <kbd class="kbd">Tab</kbd> still reaches the group.
 
 ## Focus that keyrove did not move
 
@@ -95,10 +68,9 @@ alone, never moves the stop to a skipped item, and takes the same options object
 where the group is described in JavaScript. The
 [listbox](/docs/examples/listbox) uses it for clicks.
 
-The [complete roving setup](/docs/installation#complete-roving-setup) wires
-initialization, navigation, focus tracking and typeahead to one
-configuration object, in vanilla JavaScript and in
-[React, Vue and Svelte](/docs/installation#in-react-vue-and-svelte).
+[Roving setup](/docs/roving-setup) wires initialization, navigation, focus
+tracking and typeahead together, in vanilla JavaScript and in React, Vue and
+Svelte.
 
 ## Returning to the selected item
 

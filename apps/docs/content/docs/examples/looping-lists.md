@@ -4,7 +4,7 @@ title: Looping lists
 description: Make keyboard navigation wrap from the last item to the first and back again, and decide when a list should loop and when it should stop at its ends.
 keywords: [looping, wrap around, list ends]
 titleTag: Wrapping list navigation at the ends — keyrove
-group: Examples
+group: List and grid examples
 order: 11
 ---
 

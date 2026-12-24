@@ -2,7 +2,14 @@
 # Live page: https://keyrove.pages.dev/docs/attributes-and-options
 title: Attributes and options
 description: Configure keyboard navigation with data-keyrove-* attributes, JavaScript options or both, including how options fall back and where the two differ.
-keywords: [data attributes, javascript options, configuration]
+keywords:
+  [
+    data attributes,
+    javascript options,
+    configuration,
+    component library,
+    item selector,
+  ]
 titleTag: Two ways to configure keyboard navigation — keyrove
 group: Guide
 order: 3
@@ -125,21 +132,36 @@ const config = {
 // The same settings can instead be supplied as options: keyRove(e, config).
 ```
 
-`rootAttributes` covers columns, looping, orientation, page length and move
-bindings, and always marks the root. `itemAttributes` always marks the item;
-its `skip`, `rovingTabindex`, `focusKey`, `typeahead`, `tabNext` and `tabPrev`
-fields describe that item. The builders emit explicit `"false"` values and omit `undefined` fields.
+`rootAttributes` always marks the root, and takes `cols`, `loop`, `orientation`,
+`pageLength`, `extend`, `fieldEdges` and `keys`. `itemAttributes` always marks
+the item; its `skip`, `preferred`, `rovingTabindex`, `focusKey`, `typeahead`,
+`tabNext` and `tabPrev` fields describe that item. The builders emit explicit
+`"false"` values and omit `undefined` fields.
 
-**Use options when you cannot change the HTML.** Select items by existing roles
-or classes in a component library or CMS:
+**Use options when you cannot change the HTML**, as with a component library or
+CMS. This menu has no `data-keyrove-*` attributes; its options select items by
+their existing role:
+
+<div data-demo="menu" data-demo-label="share menu"></div>
 
 ```ts
-const config = { items: '[role="menuitem"]', loop: true };
+import { createTypeahead, keyRove } from '@mixedrays/keyrove';
 
-document
-  .querySelector('#share')
-  .addEventListener('keydown', (e) => keyRove(e, config));
+const config = {
+  items: '[role="menuitem"]',
+  loop: true,
+  rovingTabindex: true,
+};
+
+const typeahead = createTypeahead(config);
+
+const menu = document.querySelector<HTMLElement>('#share')!;
+menu.addEventListener('keydown', (e) => keyRove(e, config) || typeahead(e));
 ```
+
+The markup supplies the roles, an initial tab stop and the `disabled` attribute
+on _Export as PDF_. See [menu button](/docs/examples/menu-button) for a menu that
+opens and closes.
 
 **Use options for computed settings.** Build the options object in the handler
 to supply a current value on each keypress:
@@ -154,18 +176,31 @@ For a CSS grid or a wrapping layout, `data-keyrove-cols="auto"` or
 `{ cols: 'auto' }` reads the column count from the layout; see
 [responsive grid](/docs/examples/responsive-grid).
 
+## Items, by selector or by hand
+
+`items` takes a selector, run inside the group's root on each keypress, or a
+function returning the elements:
+
+```ts
+keyRove(e, { items: '[role="menuitem"]' });
+keyRove(e, { items: (root) => [...root.querySelectorAll('.row')].reverse() });
+```
+
+Either way the elements are the group's sequence in the order given. A `skip`
+test passes items over while keeping them in the sequence, so a skipped grid
+cell holds its column:
+
+```ts
+keyRove(e, { items: '.cell', skip: '.cell-empty', cols: 4 });
+```
+
 ## One object, both handlers
 
 `createTypeahead` shares four group options with `keyRove`: `items`, `root`,
 `skip` and `rovingTabindex`. Pass the same configuration to both handlers so
-they use the same item and skip rules:
-
-```ts
-const config = { items: '[role="menuitem"]', loop: true };
-const typeahead = createTypeahead(config);
-
-el.addEventListener('keydown', (e) => keyRove(e, config) || typeahead(e));
-```
+they use the same item and skip rules. In the menu above, typing
+<kbd class="kbd">P</kbd> reaches _Post to Slack_ through the selector the arrows
+use.
 
 Typeahead uses labels to find items. It has its own `label` option and ignores
 movement settings such as keys, columns and looping. Create the handler once
@@ -181,9 +216,5 @@ group options, and the first two read `preferred` as well. Use them to
 initialize the tab stop, keep it with focus and restore it after a removal.
 
 [`rove`](/docs/api#rove-element-action-options) accepts the same options as
-`keyRove` and ignores `keys`, `focusKeys`, `tabNext`, `tabPrev` and
-`fieldEdges`. Pass the
-same configuration to move from code: `rove(el, 'next', config)`.
-
-[Options in JavaScript](/docs/examples/javascript-options) shows a complete
-menu configured this way.
+`keyRove` and ignores `keys`, `focusKeys`, `tabNext`, `tabPrev`, `extend` and
+`fieldEdges`. Pass the same configuration to move from code: `rove(el, 'next', config)`.

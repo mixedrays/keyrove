@@ -4,7 +4,7 @@ title: Skipped items
 description: Skip headings and unavailable items during keyboard navigation, and keep a grid's cells in their columns around skipped and disabled ones.
 keywords: [skipped items, disabled elements, headings]
 titleTag: Skipping disabled items and headings — keyrove
-group: Examples
+group: Focus examples
 order: 17
 ---
 
@@ -65,12 +65,8 @@ does not write ARIA states or prevent your activation handlers from running.
 To keep an `aria-disabled` control reachable by arrow keys, as the APG toolbar
 and menu patterns recommend, leave out `data-keyrove-skip`. In a
 [roving group](/docs/examples/roving-tabindex), pass
-[`eligible`](/docs/api#initrovingtabindex-root-options) to
-`initRovingTabindex` so the tab stop starts on a control that works:
-
-```ts
-initRovingTabindex(toolbar, { eligible: ':not([aria-disabled="true"])' });
-```
+[`eligible`](/docs/roving-setup#choosing-the-first-stop) to
+`initRovingTabindex`, so the tab stop starts on a control that works.
 
 ## <kbd class="kbd">Home</kbd> and <kbd class="kbd">End</kbd>
 

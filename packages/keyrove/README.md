@@ -11,60 +11,17 @@ Keyboard navigation for lists, grids and trees. Configure it with data
 attributes or JavaScript options, in any framework.
 
 **[Documentation](https://keyrove.pages.dev)** ·
-[Attributes and options](https://keyrove.pages.dev/docs/attributes-and-options) ·
+[Installation](https://keyrove.pages.dev/docs/installation) ·
+[Examples](https://keyrove.pages.dev/docs/examples) ·
 [API reference](https://keyrove.pages.dev/docs/api) ·
-[Examples](https://keyrove.pages.dev/docs/examples)
-
-Configure items, keys and layout with attributes or options. Options override
-attributes one setting at a time, with
-[scope and replacement differences](https://keyrove.pages.dev/docs/attributes-and-options#configuration-differences).
-
-keyrove moves DOM focus. Arrow keys are the defaults; bind other keys as needed.
-Tab keeps its browser behavior unless an element names a
-[redirect](#tab-redirects), and unbound keys keep theirs.
+[Troubleshooting](https://keyrove.pages.dev/docs/troubleshooting) ·
+[Changelog](https://github.com/mixedrays/keyrove/blob/main/packages/keyrove/CHANGELOG.md)
 
 ```sh
 pnpm add @mixedrays/keyrove
 ```
 
-## Features
-
-- **Framework-agnostic:** accepts native and compatible framework events,
-  including React synthetic events. No runtime dependencies.
-- **Attributes or options:** configure markup you control, or select existing
-  elements with `keyRove(e, { items: '[role="menuitem"]' })`.
-- **Current DOM:** `keyRove` reads items and settings on every call, with no
-  navigation instance to update. Roving groups may need their tab stop repaired
-  after rendering; see [Tab still works](#tab-still-works).
-- **Configurable keys:** bind moves to physical key codes and exact modifier
-  combinations, use platform-aware `mod`, list several combos per move, or
-  disable a binding with `none`.
-- **Focus shortcuts:** focus an item or panel directly, across roots under a
-  shared listener. Ctrl/Alt/Meta focus shortcuts also work in editable fields.
-- **Tab redirects:** name where Tab and Shift+Tab go from an element, to keep
-  Tab inside a group or route it elsewhere; see [Tab still works](#tab-still-works).
-- **Lists and grids:** move by item, row, ends or pages. Lists can loop;
-  grids keep their boundaries.
-- **Trees:** navigate visible rows, and handle ← and → with `treeBranch`
-  while your widget opens and closes branches; see [Trees](#trees).
-- **Horizontal and RTL navigation:** default horizontal arrows follow text
-  direction; explicit bindings remain literal.
-- **Roving tabindex:** give a group one tab stop, move it with focus, and
-  restore focus after the focused item is removed.
-- **Skipped items:** pass over headings or unavailable cells while preserving
-  their positions. Disabled elements are passed over too, and keep their cell in
-  a grid.
-- **Nested roots:** each root uses its own movement bindings under one
-  delegated listener.
-- **Editable fields:** movement bindings leave text fields, selects and editable
-  content their native keys. Checkbox and button inputs still navigate.
-- **Typeahead:** find items by label with case and accent handling, prefix
-  matching or repeated-character cycling.
-- **Separate states:** the focused, current and selected items are independent,
-  so selection can follow focus or wait for Enter, and focus can stay in a search
-  field; see [Focused, current and selected items](#focused-current-and-selected-items).
-- **Moves from code:** run any move from a button, gamepad or remote with
-  `rove(list, 'next')`; see [Moves without a keypress](#moves-without-a-keypress).
+keyrove moves DOM focus and renders no UI. It has no runtime dependencies.
 
 ## Usage
 
@@ -82,19 +39,16 @@ the container's keydown event to `keyRove`.
 ```ts
 import { keyRove } from '@mixedrays/keyrove';
 
-document.querySelector('#menu').addEventListener('keydown', (e) => keyRove(e));
+const menu = document.querySelector<HTMLElement>('#menu')!;
+menu.addEventListener('keydown', (e) => keyRove(e));
 ```
 
 To configure the same list without item attributes, pass an `items` selector.
 Keep `tabindex="0"` on the list items:
 
 ```ts
-document
-  .querySelector('#menu')
-  .addEventListener('keydown', (e) => keyRove(e, { items: 'li' }));
+menu.addEventListener('keydown', (e) => keyRove(e, { items: 'li' }));
 ```
-
-See [Attributes and options](#attributes-and-options) for fallback rules.
 
 `keyRove` accepts native keyboard events and compatible framework events,
 including React's synthetic events:
@@ -109,432 +63,85 @@ including React's synthetic events:
 </ul>
 ```
 
-## Keys
+The [installation guide](https://keyrove.pages.dev/docs/installation) shows vanilla JavaScript, React, Vue
+and Svelte.
 
-`ArrowDown` and `ArrowUp` move forward and back by default. Rebind either on the
-root, or in the call — `KeyJ`/`KeyK`, `KeyW`/`KeyS`, `ArrowRight`/`ArrowLeft`
-for a toolbar:
+Items with `tabindex="0"` are each a tab stop. For one stop per group, follow
+[roving setup](https://keyrove.pages.dev/docs/roving-setup).
 
-```html
-<div data-keyrove-next-key="KeyJ" data-keyrove-prev-key="KeyK">…</div>
-```
+## Features
 
-```ts
-keyRove(e, { keys: { next: 'KeyJ', prev: 'KeyK' } });
-```
+- **[Lists](https://keyrove.pages.dev/docs/examples/basic) and [grids](https://keyrove.pages.dev/docs/examples/grid):** move by item,
+  row, ends or pages. Lists can [loop](https://keyrove.pages.dev/docs/examples/looping-lists), and a grid can
+  [count its columns](https://keyrove.pages.dev/docs/examples/responsive-grid) from the layout.
+- **[Trees](https://keyrove.pages.dev/docs/examples/tree-view):** navigate visible rows, and handle ← and →
+  with `treeBranch` while your widget opens and closes branches.
+- **[Custom keys](https://keyrove.pages.dev/docs/examples/custom-keys):** bind moves to physical keys with
+  exact modifiers, list several keys per move, or switch a move off with `none`.
+- **[Horizontal and right-to-left lists](https://keyrove.pages.dev/docs/examples/horizontal-lists):** default
+  arrows follow the text direction.
+- **[Roving tabindex](https://keyrove.pages.dev/docs/examples/roving-tabindex):** one tab stop per group that
+  follows focus, and focus restored after an item moves or is removed.
+- **[Typeahead](https://keyrove.pages.dev/docs/examples/typeahead):** find items by label, ignoring case and
+  accents.
+- **[Skipped items](https://keyrove.pages.dev/docs/examples/skipped-items):** pass over headings and disabled
+  items.
+- **[Nested roots](https://keyrove.pages.dev/docs/examples/nested-roots):** groups with their own keys under
+  one listener, with keys to enter and exit.
+- **[Focus keys](https://keyrove.pages.dev/docs/examples/focus-keys):** shortcuts that focus an item or panel
+  from anywhere under the listener.
+- **[Tab redirects](https://keyrove.pages.dev/docs/examples/tab-redirects):** name where Tab goes from an
+  element, such as back to the start of a dialog.
+- **[Text fields](https://keyrove.pages.dev/docs/examples/editable-targets):** fields keep their editing keys,
+  and arrows can leave them at the edge of the text.
+- **[Range selection](https://keyrove.pages.dev/docs/examples/listbox#range-selection-with-shift):** Shift with
+  a default key makes the same move and reports `extend: true`.
+- **[Current item](https://keyrove.pages.dev/docs/examples/command-palette):** move an item you track while
+  focus stays in a search field.
 
-Move attributes map to fields in `keys`: for example,
-`data-keyrove-next-row-key` maps to `keys.nextRow`. Omitted or empty bindings
-fall back to the corresponding attribute, then the default.
+Roles, ARIA, selection and activation stay with your widget. See
+[focused, current and selected items](https://keyrove.pages.dev/docs/introduction#focused-current-and-selected-items).
 
-A binding replaces the default. To add a key rather than swap one, list several
-combos, comma-separated, and the move answers to any of them:
+## Exports
 
-```html
-<div
-  data-keyrove-next-key="ArrowDown, KeyJ"
-  data-keyrove-prev-key="ArrowUp, KeyK"
->
-  …
-</div>
-```
+| Export                                                                                                     | Purpose                                                           |
+| ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| [`keyRove(event, options?)`](https://keyrove.pages.dev/docs/api#keyrove-event-options)                     | Handles a keydown and reports the focus move.                     |
+| [`rove(element, action, options?)`](https://keyrove.pages.dev/docs/api#rove-element-action-options)        | Moves focus by action name, such as `'next'`, without a keypress. |
+| [`createTypeahead(options?)`](https://keyrove.pages.dev/docs/api#createtypeahead-options)                  | Creates a type-to-focus handler.                                  |
+| [`treeBranch(event, options)`](https://keyrove.pages.dev/docs/api#treebranch-event-options)                | Opens, closes and climbs a tree on ← and →.                       |
+| [`matchesCombo(event, combo)`](https://keyrove.pages.dev/docs/api#matchescombo-event-combo)                | Tests a key combination in your own handlers.                     |
+| [`initRovingTabindex(root, options?)`](https://keyrove.pages.dev/docs/api#initrovingtabindex-root-options) | Initializes or repairs a group's roving tab stop.                 |
+| [`followFocus(event, options?)`](https://keyrove.pages.dev/docs/api#followfocus-event-options)             | Updates the roving tab stop as focus moves.                       |
+| [`captureFocus(root, options?)`](https://keyrove.pages.dev/docs/api#capturefocus-root-options)             | Keeps focus on an item that moves or is removed.                  |
+| [`rootAttributes`, `itemAttributes`](https://keyrove.pages.dev/docs/api#attribute-builders)                | Build the attributes with type checking.                          |
+| [`KEYROVE_ATTR_*`](https://keyrove.pages.dev/docs/api#constants)                                           | Constants for attribute names.                                    |
+| [Types](https://keyrove.pages.dev/docs/api#types)                                                          | Event, configuration and result types.                            |
 
-For the toolbar case there is a shorthand that also respects the text
-direction: `data-keyrove-orientation="horizontal"`, or
-`orientation: 'horizontal'`, maps the default keys to `ArrowRight`/`ArrowLeft`,
-flipped under RTL. `orientation: 'both'` keeps `ArrowDown`/`ArrowUp` and adds
-those arrows, for a radio group or rating that answers to all four. An explicit
-next/prev binding still wins over either.
+`toggleTabIndex` and the `Options` type are deprecated, and will be removed in
+the next major version.
 
-A binding is a combo: zero or more of `mod+` / `ctrl+` / `alt+` / `shift+` /
-`meta+` (any order, any case) followed by a
-[`KeyboardEvent.code`](https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/code).
-`mod` resolves to `meta` on Apple platforms and `ctrl` elsewhere, and the longer
-`control`, `option`, `cmd` and `command` spell the same modifiers. Matching is
-exact — declared modifiers are required, undeclared ones are forbidden — so a
-bare `ArrowDown` binding leaves shortcuts like <kbd>Ctrl</kbd>+<kbd>ArrowDown</kbd>
-with their browser defaults. Keys are matched on `e.code`, the physical key, so
-bindings hold across keyboard layouts. The matcher is exported as
-`matchesCombo(e, combo)` for your own handlers, and takes a list the same way:
-`matchesCombo(e, 'Space, Enter')`.
-
-```html
-<div
-  data-keyrove-next-key="ctrl+ArrowRight"
-  data-keyrove-prev-key="ctrl+ArrowLeft"
->
-  …
-</div>
-```
-
-Next and prev move one item in DOM order. With `data-keyrove-cols` above 1,
-items form a grid: next/prev move one cell on the reading-direction arrows,
-and next-row/prev-row move one row on Down/Up. If next-row runs out of cells
-in its column above a short last row, it tries that row's items from last to
-first, passing over skipped and disabled items and those that refuse focus.
-
-Home, End, PageUp and PageDown can also be rebound. They act only when focus
-is already inside an item. In grids, Home/End move to row ends and
-Ctrl+Home/End move to grid ends. Unbound keys keep their browser behavior.
-
-A move can also be switched off. `none` binds it to no key and hands its
-default back to the browser, so a toolbar, which has no page moves, leaves
-<kbd>PageDown</kbd> to the page:
-
-```html
-<div
-  role="toolbar"
-  data-keyrove-orientation="horizontal"
-  data-keyrove-page-up-key="none"
-  data-keyrove-page-down-key="none"
->
-  …
-</div>
-```
-
-Bind enter and exit keys to move between nested groups. Neither has a default:
-
-- `data-keyrove-exit-key` on the inner root, or `keys.exit`, focuses an eligible
-  outer item: the innermost containing the root, then the nearest after it, then
-  before.
-- `data-keyrove-enter-key` on the outer root, or `keys.enter`, focuses the first
-  nested root's navigable roving tab stop, or its first navigable item.
-
-```html
-<li data-keyrove-root data-keyrove-exit-key="Escape">…</li>
-```
-
-Both exclude skipped and disabled targets. If no destination is found, the key
-remains unhandled. See [nested roots](https://keyrove.pages.dev/docs/examples/nested-roots)
-for setup and [exit and enter](https://keyrove.pages.dev/docs/api#exit-and-enter)
-for focus and tab-stop behavior.
-
-At the ends of a list the bound keys are consumed but focus stays put. Add
-`data-keyrove-loop` on the root and next on the last item wraps to the first,
-and vice versa. Grids keep their edges — they never wrap.
-
-For range selection, add `data-keyrove-extend` on the root, or pass
-`extend: true`. Each default key then also answers with Shift held and makes
-the same move, and a list's Home and End also answer Ctrl+Shift+Home and
-Ctrl+Shift+End. The result and `onMove` report `extend: true` for those moves,
-so the widget extends its selection from its own anchor. Explicit bindings get
-no Shift variant. See
-[extending with Shift](https://keyrove.pages.dev/docs/api#extending-with-shift).
-
-Movement bindings do not run in textareas, selects, editable content, or
-inputs with native editing keys, including text, number, range and radio.
-Checkbox and button inputs still navigate. Add `data-keyrove-field-edges` on
-the root, or pass `fieldEdges: true`, and a bare arrow leaves a text field at
-the edge of its text, so a search input in a toolbar no longer stops ← and →.
-See [editable targets](https://keyrove.pages.dev/docs/examples/editable-targets)
-for the full list, the focus-shortcut exception and leaving at the edges.
-
-## Focus keys
-
-Set `data-keyrove-focus-key` on an element to focus it from anywhere under
-the listener. Ctrl/Alt/Meta shortcuts also work inside editable fields, except
-during input-method composition or while AltGr is held.
-
-```html
-<div id="panels">
-  <section
-    data-keyrove-root
-    data-keyrove-focus-key="ctrl+shift+KeyE"
-    tabindex="-1"
-  >
-    …
-  </section>
-  <section
-    data-keyrove-root
-    data-keyrove-focus-key="ctrl+shift+KeyB"
-    tabindex="-1"
-  >
-    …
-  </section>
-</div>
-```
-
-An item with a focus key remains in its group's arrow order, and a move to a
-roving item takes the group's tab stop, from outside the group too. A non-item
-destination, such as a panel, reports
-`from: null` when reached and does not move a group's tab stop.
-
-Each panel above is its inner list's root, so an arrow after the jump enters
-that panel's items, at the roving tab stop if there is one. Its `tabindex="-1"`
-allows focus without adding a Tab stop. A target that cannot receive focus
-produces a consumed no-op.
-
-Focus keys take precedence over movement bindings. Attribute shortcuts resolve
-ties in DOM order and exclude skipped and disabled targets. On `document`,
-shortcuts work page-wide. The action is `'focus'`.
-
-`focusKeys` maps combos to elements or selectors under the listener. A supplied
-map replaces the entire attribute scan, even when empty. Explicit targets
-bypass skip checks, but disabled targets are still excluded:
+`keyRove` returns `null` for a key it left alone, and `{ action, from, to, extend }`
+for one it consumed, with `to: null` when focus had nowhere to go. Handlers
+therefore chain with `||`:
 
 ```ts
-panels.addEventListener('keydown', (e) =>
-  keyRove(e, {
-    focusKeys: { 'ctrl+shift+KeyE': '#editor', 'ctrl+shift+KeyB': '#browser' },
-  }),
-);
+import { createTypeahead, keyRove } from '@mixedrays/keyrove';
+
+const typeahead = createTypeahead();
+
+menu.addEventListener('keydown', (e) => keyRove(e) || typeahead(e));
 ```
 
-## Tab still works
-
-With the default bindings, Tab and Shift+Tab keep their browser behavior.
-Items with `tabindex="0"` are individual tab stops. For one stop per group,
-mark every item with `data-keyrove-roving-tabindex`, or pass
-`rovingTabindex: true`.
-
-Set one navigable item's tabindex to `0` and the others to `-1`, or call
-`initRovingTabindex` after rendering. Repeat after renders that may replace
-items. It preserves the first existing navigable stop, otherwise gives the
-first navigable roving item the stop. With no navigable roving item, the
-first skipped one takes the stop, so Tab still reaches the group. Nested roots
-keep their own stops.
-
-The helper shares `items`, `root`, `skip`, `rovingTabindex` and `preferred` with
-the other handlers. Pass `initial` to override the stop for first setup or an
-intentional selection change; omit it during routine render updates:
-
-```ts
-initRovingTabindex(listbox, {
-  initial: listbox.querySelector('[aria-selected="true"]'),
-});
-```
-
-Pass `eligible`, a selector or predicate, to keep a fresh stop off items that
-can't be used yet. Arrow keys still reach them, and a stop on one moves to the
-first eligible item unless focus is in it:
-
-```ts
-initRovingTabindex(toolbar, { eligible: ':not([aria-disabled="true"])' });
-```
-
-Attach `followFocus` to `focusin` so the stop also follows clicks and
-programmatic focus:
-
-```ts
-list.addEventListener('keydown', (e) => keyRove(e));
-list.addEventListener('focusin', (e) => followFocus(e));
-```
-
-By default, Tab back into the group lands on the last focused item. For tabs,
-radio groups and listboxes, where Tab should land on the selected item, name a
-preferred item with `preferred` (a selector or predicate) or
-`data-keyrove-preferred`, and attach `followFocus` to `focusout` too. Each
-time focus leaves the group, the stop returns to the first navigable roving
-item that matches. In React, pass `onBlur` to the same call:
-
-```ts
-const config = { preferred: '[aria-selected="true"]' };
-
-list.addEventListener('focusin', (e) => followFocus(e, config));
-list.addEventListener('focusout', (e) => followFocus(e, config));
-```
-
-`initRovingTabindex` gives the preferred item the stop too, after `initial`,
-while focus is outside the group.
-
-When the focused item is removed, the browser moves focus to `<body>` and the
-stop goes with the item. Call `captureFocus` before the change, and the
-function it returns after the DOM update. It focuses the next item, or the one
-before when the last item went, and gives it the stop. Focus that moved
-somewhere else meanwhile, such as to a dialog, stays there:
-
-```ts
-const restore = captureFocus(list, config);
-item.remove();
-restore();
-```
-
-The same restore keeps focus on an item that moves or renders again. It
-finds the item where it is now: the recorded element while it is still in
-the document, else the element with its `id`, or whatever `find` returns. It
-focuses the item and gives it the stop of the group that holds it, even when
-it moved to another list. Focus still on the item stays, and the stop is
-still fixed:
-
-```ts
-const restore = captureFocus(board, config);
-otherList.append(item);
-restore(); // or restore((old) => board.querySelector(`[data-id="${old.getAttribute('data-id')}"]`))
-```
-
-See [roving tabindex](https://keyrove.pages.dev/docs/examples/roving-tabindex)
-for initialization and focus tracking, [after removing the focused item](https://keyrove.pages.dev/docs/installation#after-removing-the-focused-item)
-and [after moving it](https://keyrove.pages.dev/docs/installation#after-moving-the-focused-item)
-for React, Vue and Svelte, [rearrangeable lists](https://keyrove.pages.dev/docs/examples/rearrangeable-lists)
-for items moved within and between lists, and the
-[complete roving setup](https://keyrove.pages.dev/docs/installation#complete-roving-setup)
-for navigation, a tab stop, focus tracking and typeahead in one example.
-
-For a group in a modal dialog or an overlay, see
-[dialogs and overlays](https://keyrove.pages.dev/docs/examples/dialogs).
-
-### Tab redirects
-
-To keep Tab inside a modal dialog, or send it somewhere other than the next
-element, set `data-keyrove-tab-next` on an element to a selector for where Tab
-goes from it, and `data-keyrove-tab-prev` for Shift+Tab:
-
-```html
-<dialog id="rename">
-  <input id="file-name" data-keyrove-tab-prev="#save" />
-  <button>Cancel</button>
-  <button id="save" data-keyrove-tab-next="#file-name">Save</button>
-</dialog>
-```
-
-The selector is resolved in the focused element's document or shadow root,
-and the first match that takes focus gets it. A selector that matches nothing
-leaves Tab to the browser. Redirects work from text fields too. From a roving
-item without its own, the attribute is read from the group's root, and a
-target that is a roving item takes its group's stop. The action is `'tabNext'`
-or `'tabPrev'`. The `tabNext` and `tabPrev` options, functions of the focused
-element, replace the attribute read.
-
-A redirect moves only Tab: clicks and `focus()` calls can still take focus
-out. A loop of redirects needs a way out by keyboard, such as Escape, to meet
-[WCAG 2.1.2 No Keyboard Trap](https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html).
-See [Tab redirects](https://keyrove.pages.dev/docs/examples/tab-redirects).
-
-## Typeahead
-
-`createTypeahead` adds type-to-focus: printable characters accumulate in a
-buffer (reset after 500 ms of silence), and focus jumps to the first item
-whose label starts with what was typed, ignoring case and accents: `e`
-reaches "Émilie". `foldDiacritics: false` keeps accents apart.
-
-```ts
-import { keyRove, createTypeahead } from '@mixedrays/keyrove';
-
-const typeahead = createTypeahead(); // { resetMs?, matchMode?, label?, foldDiacritics?, onMove?, … }
-
-list.addEventListener('keydown', (e) => keyRove(e) || typeahead(e));
-```
-
-Create the typeahead handler once per listener and call it after `keyRove`.
-Navigation bindings then take precedence over typing.
-
-Labels come from `label(item)`, then `data-keyrove-typeahead`, then the item's
-text. Empty values fall through; text content is trimmed and whitespace is
-collapsed. Matching uses the typed character (`e.key`), while navigation
-bindings use the physical code (`e.code`).
-
-Typing inside editable fields and Ctrl/Alt/Meta combinations are ignored;
-a press with AltGr held counts as typing.
-Space joins the buffer only after another character, and is then consumed
-whether it matches or not. Any other unmatched character stays in the buffer
-but leaves its browser behavior unchanged.
-
-The result is `null` for an unhandled key or `{ action: 'typeahead', from, to }`
-for a consumed one. `to: null` means focus did not move, including when the
-match was already focused, no match could receive focus, or a space typed
-mid-buffer matched nothing. A match that cannot receive focus is passed over
-for the next one. `onMove` runs only after a successful move.
-
-Share `items`, `root`, `skip` and `rovingTabindex` with `keyRove` so both
-handlers use the same group rules. An `onMove` in the shared object receives
-either handler's move, so type its argument `AnyMove`:
-
-```ts
-import { keyRove, createTypeahead, type AnyMove } from '@mixedrays/keyrove';
-
-const config = {
-  items: '[role="menuitem"]',
-  loop: true,
-  rovingTabindex: true,
-  onMove: ({ action, to }: AnyMove) => console.log(action, to),
-};
-const typeahead = createTypeahead(config);
-
-menu.addEventListener('keydown', (e) => keyRove(e, config) || typeahead(e));
-```
-
-The handler also takes options on each call, `typeahead(e, options)`. They
-override the ones given to `createTypeahead` one at a time, and the typed prefix
-carries on. An option left out or `undefined` keeps its creation value. In React,
-create the handler once without options and pass the current ones, so `onMove`
-reads the latest props and state:
-
-```tsx
-const [typeahead] = useState(() => createTypeahead());
-
-<div onKeyDown={(e) => keyRove(e, config) || typeahead(e, config)}>
-```
-
-Repeated characters normally extend the prefix: `S`, then `S`, looks for an
-item starting with `ss`. For menus that cycle through same-letter items, pass
-`{ matchMode: 'cycle' }`: a single character moves to the next item after the
-focused one that starts with it, wrapping, so repeated `S` presses step through
-the `S` items at any pace. A different character typed before the buffer
-resets still refines the prefix.
-
-## Trees
-
-`treeBranch` handles a tree's ← and → as the
-[APG tree pattern](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/) defines
-them. keyrove holds no state, so opening and closing go to your `onToggle`:
-
-```ts
-import { keyRove, createTypeahead, treeBranch } from '@mixedrays/keyrove';
-
-const config = {
-  items: '[role="treeitem"]',
-  skip: '[hidden] [role="treeitem"]',
-  rovingTabindex: true,
-};
-const typeahead = createTypeahead(config);
-
-tree.addEventListener(
-  'keydown',
-  (e) =>
-    keyRove(e, config) ||
-    typeahead(e) ||
-    treeBranch(e, { ...config, onToggle: toggle }),
-);
-```
-
-| Key | Row           | Does                    | Returns                                       |
-| --- | ------------- | ----------------------- | --------------------------------------------- |
-| →   | closed folder | `onToggle(row, true)`   | `{ action: 'expand', from: row, to: null }`   |
-| →   | open folder   | focuses its first child | `{ action: 'child', from: row, to }`          |
-| ←   | open folder   | `onToggle(row, false)`  | `{ action: 'collapse', from: row, to: null }` |
-| ←   | child row     | focuses its parent      | `{ action: 'parent', from: row, to }`         |
-
-Any other key, → on a leaf and ← on a top-level row return `null`, as does a
-key an earlier handler consumed. The tree's shape comes from its ARIA: a row
-with `aria-expanded` is a folder, and its depth is its `aria-level`, or the
-`role="group"` elements around it. A first child is the first navigable row
-after the folder that is deeper, and a parent the nearest navigable row before
-it that is shallower, so nested and flat trees both work. The `expanded` and
-`level` options override the markup. ← and → swap in right to left.
-
-Moves to a child or parent carry the roving tab stop and fire `onMove`.
-`treeBranch` takes `items`, `root`, `skip` and `rovingTabindex` like
-`keyRove`, so one configuration serves both. See the
-[tree example](https://keyrove.pages.dev/docs/examples/tree-view).
+Pass `onMove` to run code after each move. See the
+[return value](https://keyrove.pages.dev/docs/api#return-value) for the exact rules.
 
 ## Attributes and options
 
-Options override attributes one setting at a time. Omitted options fall back
-to attributes, then defaults:
-
-```ts
-keyRove(e); // attributes and defaults
-keyRove(e, { loop: true }); // override looping only
-keyRove(e, { items: '[role="menuitem"]', loop: true }); // override these two settings
-```
-
-Use attributes to keep settings beside markup you control. Use options for
-existing markup or computed values, such as `{ cols: columnsNow() }`.
-
-`keys` falls back per action; `focusKeys` replaces the whole shortcut scan.
-Some options also have different scope: `rovingTabindex` applies to a group,
-while its attribute applies per item. See
-[configuration differences](https://keyrove.pages.dev/docs/attributes-and-options#configuration-differences).
+Describe a group with attributes, options or both. Options override attributes
+one setting at a time, and an omitted option falls back to its attribute, then
+the default. Some differ in
+[scope and what they replace](https://keyrove.pages.dev/docs/attributes-and-options#configuration-differences).
 
 | Attribute                      | Option           | On   | Default     | Meaning                                                                                                                           |
 | ------------------------------ | ---------------- | ---- | ----------- | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -566,139 +173,14 @@ while its attribute applies per item. See
 | `data-keyrove-field-edges`     | `fieldEdges`     | root | —           | A bare arrow leaves a text field at the edge of its text, and a move onto one places its caret there.                             |
 | `data-keyrove-typeahead`       | `label`          | item | text        | Label for type-to-focus, when the item's own text is not it. As an option: `(item) => string`.                                    |
 
-`keyRove` takes every option but `label`. `rove` takes the same options and
-ignores `keys`, `focusKeys`, `tabNext`, `tabPrev`, `extend` and `fieldEdges`. `createTypeahead` takes `items`,
-`root`, `skip`, `rovingTabindex` and `label` — the settings that bear on
-finding an item. `initRovingTabindex`, `followFocus` and `captureFocus` take
-the same four without `label`; `initRovingTabindex` and `followFocus` also
-read `preferred`.
+The boolean attributes are enabled when bare or set to `"true"`; set one to
+`"false"` to disable it. A move's key is a [combo](https://keyrove.pages.dev/docs/api#combos), a
+comma-separated list of them, or `none`. The axis arrows are ↓ and ↑ in a
+vertical list, → and ← in a horizontal list or a grid (swapped in right to
+left), and all four in a `both` list.
 
-The boolean attributes — `data-keyrove-item`, `data-keyrove-skip`,
-`data-keyrove-preferred`, `data-keyrove-roving-tabindex`, `data-keyrove-root`,
-and `data-keyrove-loop` — are enabled when bare or set to `"true"`; set one to
-`"false"` to disable it.
-
-A skipped item is never a move's destination. When every item is skipped or
-none takes focus, arrows from outside the group stay unhandled, and keys pressed from a focused
-item are consumed without moving. In a roving group, `initRovingTabindex`
-still gives the first skipped item the stop, so Tab reaches the group. See
-[edge behavior](https://keyrove.pages.dev/docs/api#edges-and-looping).
-
-The next/prev defaults follow the group's axis: `ArrowDown`/`ArrowUp` in a
-vertical list, the reading-direction arrows in a horizontal list or a grid, and
-both pairs in a `both` list.
-Every `*-key` attribute and `keys` field also takes `none`, which switches its
-move off and frees the default key.
-
-Every attribute name is also exported as a constant (`KEYROVE_ATTR_ITEM`,
-`KEYROVE_ATTR_COLS`, `KEYROVE_ATTR_NEXT_ROW_KEY`, `KEYROVE_ATTR_LOOP`, …).
-
-## onMove and return value
-
-```ts
-const result = keyRove(e, {
-  onMove: ({ action, from, to }) => {},
-});
-```
-
-`onMove` runs only after focus moves successfully, or, with
-[`focus: false`](#moves-without-focus), when there is an item to move to. Consumed keys at an edge,
-or moves where no target can take focus, do not trigger it. A move passes over
-a target that cannot take focus, such as a hidden or inert item, and lands on
-the next one that can. If none can, an arrow from outside the group stays
-unhandled.
-
-`action` names the move: `'next'`, `'prev'`, `'home'`, `'end'`, `'pageUp'`,
-`'pageDown'`; the grid actions `'nextRow'`, `'prevRow'`, `'homeRow'`, `'endRow'`;
-`'exit'` and `'enter'` between nested groups; `'focus'` for a shortcut; or
-`'tabNext'` and `'tabPrev'` for a Tab redirect, whose `from` is the element
-focus left. For the rest, `from` is the previous item. When an arrow or a focus key
-enters a roving group from outside, it is the item holding the tab stop.
-Otherwise it is `null` when no item was focused or the destination is a
-non-item. `to` is the destination. `extend` is `true` when Shift was held on a
-move in a group with `extend` set.
-
-`keyRove` returns `null` when it left the key untouched, and
-`{ action, from, to, extend }` when it consumed it — with `to: null` for a
-consumed no-op at an edge, or from an item where no target takes focus. A
-non-null result means the key is claimed, so handlers chain with `||`:
-
-```ts
-element.addEventListener('keydown', (e) => keyRove(e) || myOwnHandler(e));
-```
-
-An event an earlier handler already consumed with `preventDefault()` returns
-`null` without moving focus, so nested listeners that both call keyrove move
-focus once per press. keyrove never stops propagation. Check
-`e.defaultPrevented` in your own handler if it should skip consumed keys too.
-
-For a whole roving group, `initRovingTabindex(root, options?)` keeps exactly one
-stop, `followFocus(event, options?)` moves it with focus keyRove did not move
-and returns it to a preferred item when focus leaves, and
-`captureFocus(root, options?)` restores focus and the stop after the focused
-item moves, renders again or is removed. For one element's tab stop you manage
-yourself, set `element.tabIndex`. `toggleTabIndex({ root, isActive })` is
-deprecated and will be removed in the next major version.
-
-## Moves without a keypress
-
-`rove(element, action, options?)` moves focus by action name. Use it for
-on-screen buttons, gamepads and remotes. Key bindings do not affect it, and it
-returns the same result as `keyRove`:
-
-```ts
-nextButton.addEventListener('click', () => rove(results, 'next'));
-```
-
-The move starts from the focused item. If focus is elsewhere, such as on the
-button, a roving group starts from its tab stop, and focuses it when there is
-nowhere to go from there. Otherwise, `next` enters at the first item and `prev`
-at the last, as their keys do.
-
-## Focused, current and selected items
-
-These are three separate states, and they can be on three different items:
-
-| State    | What it means                                  | Who keeps it                                                                   |
-| -------- | ---------------------------------------------- | ------------------------------------------------------------------------------ |
-| Focused  | It has browser focus, so it receives the keys. | The browser. keyrove moves it.                                                 |
-| Current  | The next move starts from it.                  | The focused item is the current one, unless you keep your own and pass `from`. |
-| Selected | The user chose it.                             | You, in `aria-selected` or your own state. keyrove never changes it.           |
-
-A menu needs focus only. Tabs select in `onMove`, as focus moves. A listbox
-selects on Enter. A command palette keeps focus in its field and moves only the
-current item, as below. See
-[which states you need](https://keyrove.pages.dev/docs/examples/current-item#which-states-you-need).
-
-## Moves without focus
-
-In a combobox or a command palette, focus stays in the field while a current
-item moves through the list. Keep that item yourself, pass it as `from`, and set
-`focus: false`. `keyRove` and `rove` then report where the move goes and leave
-focus and `tabindex` alone:
-
-```ts
-let current: Element | null = null;
-
-palette.addEventListener('keydown', (e) =>
-  keyRove(e, {
-    from: current,
-    focus: false,
-    fieldEdges: true, // lets ↑ and ↓ leave the field
-    onMove: ({ to }) => {
-      current = to;
-      input.setAttribute('aria-activedescendant', to.id);
-      to.scrollIntoView({ block: 'nearest' });
-    },
-  }),
-);
-```
-
-Skipped, disabled, inert and hidden items are passed over. With `from: null`,
-the arrows enter the group. Both options apply to moves through the items only:
-focus keys, `exit`, `enter`, Tab redirects, typeahead and `treeBranch` still
-move focus. See the
-[command palette example](https://keyrove.pages.dev/docs/examples/command-palette).
+`onMove`, `from` and `focus` are options only. Not every function reads every
+option; its section in the [API reference](https://keyrove.pages.dev/docs/api) says which.
 
 ## License
 

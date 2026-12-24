@@ -4,7 +4,7 @@ title: Tabs
 description: Build a tab list where the arrow keys wrap and select, Tab returns to the selected tab, and your widget supplies the ARIA roles and panels.
 keywords: [tabs, tab list, tabpanel, aria-selected, roving tabindex]
 titleTag: Accessible tabs with keyboard navigation — keyrove
-group: Examples
+group: Widget examples
 order: 23.5
 ---
 
@@ -75,7 +75,7 @@ initRovingTabindex(tabs, config);
   keyrove writes none of it. These panels hold only text, so each has
   `tabindex="0"` to be reachable; leave it out of a panel that starts with a
   link or a field.
-- **Navigation.** The [options](/docs/examples/javascript-options) find the
+- **Navigation.** The [options](/docs/attributes-and-options#which-to-reach-for) find the
   tabs by role, so the markup needs no `data-keyrove-*` attributes. The arrows
   [follow the text direction](/docs/examples/horizontal-lists#right-to-left),
   and <kbd class="kbd">↑</kbd> and <kbd class="kbd">↓</kbd> still scroll the

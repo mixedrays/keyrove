@@ -4,7 +4,7 @@ title: Dialogs and overlays
 description: Put a keyboard-navigable group in a modal dialog with showModal(), or in an overlay with inert, and return focus when it closes.
 keywords: [modal dialog, showModal, inert, overlay, focus trap, return focus]
 titleTag: Keyboard navigation in modal dialogs and overlays — keyrove
-group: Examples
+group: Focus examples
 order: 19.7
 ---
 

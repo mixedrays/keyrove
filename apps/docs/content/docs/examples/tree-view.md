@@ -4,8 +4,8 @@ title: Tree view
 description: Build a tree view with keyboard navigation. The arrow keys move through visible rows, your code opens and closes branches, and typeahead finds items by name.
 keywords: [tree view, aria tree, expand and collapse, typeahead]
 titleTag: Accessible tree view with keyboard navigation — keyrove
-group: Examples
-order: 15.5
+group: Widget examples
+order: 23.8
 ---
 
 Use keyrove to navigate a tree's visible rows. Your widget handles opening
@@ -20,32 +20,34 @@ also toggle them.
 ```ts
 import { keyRove, matchesCombo } from '@mixedrays/keyrove';
 
-const nav = document.querySelector('#docs-nav');
+const nav = document.querySelector<HTMLElement>('#docs-nav')!;
 
-const setOpen = (folder, open) => {
+const setOpen = (folder: Element, open: boolean) => {
   folder.setAttribute('aria-expanded', String(open));
-  folder.nextElementSibling.hidden = !open;
+  (folder.nextElementSibling as HTMLElement).hidden = !open;
 
   for (const item of nav.querySelectorAll('[data-keyrove-item]')) {
     item.toggleAttribute('data-keyrove-skip', !!item.closest('[hidden]'));
   }
 };
 
-const fold = (e) => {
+const fold = (e: KeyboardEvent) => {
   const open = matchesCombo(e, 'ArrowRight');
   if (!open && !matchesCombo(e, 'ArrowLeft')) return null;
-  if (e.target.getAttribute('aria-expanded') !== String(!open)) return null;
+
+  const folder = e.target as Element;
+  if (folder.getAttribute('aria-expanded') !== String(!open)) return null;
 
   e.preventDefault();
-  setOpen(e.target, open);
+  setOpen(folder, open);
 
-  return e.target;
+  return folder;
 };
 
 nav.addEventListener('keydown', (e) => keyRove(e) || fold(e));
 
 nav.addEventListener('click', (e) => {
-  const folder = e.target.closest('[aria-expanded]');
+  const folder = (e.target as Element).closest('[aria-expanded]');
   if (folder) setOpen(folder, folder.getAttribute('aria-expanded') === 'false');
 });
 ```
@@ -80,7 +82,7 @@ below shows.
 
 The file explorer adds `role="tree"`, roving tabindex, typeahead and branch
 navigation from the [APG tree pattern](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/).
-It uses [options](/docs/examples/javascript-options) to select rows and skip
+It uses [options](/docs/attributes-and-options#which-to-reach-for) to select rows and skip
 hidden descendants directly from the DOM.
 
 - <kbd class="kbd">↑</kbd>/<kbd class="kbd">↓</kbd> move between visible rows; <kbd class="kbd">Home</kbd>/<kbd class="kbd">End</kbd> move to the first/last.
@@ -98,7 +100,7 @@ import {
   treeBranch,
 } from '@mixedrays/keyrove';
 
-const tree = document.querySelector('#files');
+const tree = document.querySelector<HTMLElement>('#files')!;
 
 const config = {
   items: '[role="treeitem"]',
@@ -108,9 +110,9 @@ const config = {
 
 const typeahead = createTypeahead(config);
 
-const toggle = (item, open) => {
+const toggle = (item: Element, open: boolean) => {
   item.setAttribute('aria-expanded', String(open));
-  document.getElementById(item.getAttribute('aria-owns')).hidden = !open;
+  document.getElementById(item.getAttribute('aria-owns')!)!.hidden = !open;
 };
 
 tree.addEventListener('keydown', (e) => {
@@ -122,7 +124,7 @@ tree.addEventListener('keydown', (e) => {
 tree.addEventListener('focusin', (e) => followFocus(e, config));
 
 tree.addEventListener('click', (e) => {
-  const folder = e.target.closest('[aria-expanded]');
+  const folder = (e.target as Element).closest('[aria-expanded]');
   if (folder) toggle(folder, folder.getAttribute('aria-expanded') === 'false');
 });
 ```
@@ -188,7 +190,7 @@ in the [options table](/docs/api#options).
 A component that renders from data can flatten the tree into the rows on
 screen instead of nesting groups. This version behaves like the file explorer
 above, with the same keys, typeahead and clicks. It builds on the
-[React roving setup](/docs/installation#in-react-vue-and-svelte):
+[React roving setup](/docs/roving-setup#in-react-vue-and-svelte):
 
 ```tsx title="React"
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -285,7 +287,7 @@ export const Tree = ({ nodes }: { nodes: TreeNode[] }) => {
   stop after the rows change and `onFocus` passes focus to `followFocus`, so
   a click only needs to move focus. `treeBranch` carries the stop itself. Keep `tabIndex={-1}`
   constant on every row; see
-  [let keyrove own the tab stop](/docs/installation#let-keyrove-own-the-tab-stop).
+  [let keyrove own the tab stop](/docs/roving-setup#let-keyrove-own-the-tab-stop).
 - **Opening and closing.** `treeBranch` covers the same four cases as in the
   file explorer. With no `role="group"` to count, it reads each row's depth
   from `aria-level`, so a closed folder's rows need not be rendered for it to

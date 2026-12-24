@@ -59,7 +59,7 @@ move focus the way keyboard users expect, in any framework.
 import { keyRove } from '@mixedrays/keyrove';
 
 // whole setup
-const menu = document.querySelector('#menu');
+const menu = document.querySelector<HTMLElement>('#menu')!;
 menu.addEventListener('keydown', (e) => keyRove(e));
 ```
 
@@ -89,7 +89,7 @@ Start with ordinary attributes. When you want type-checked settings,
 ```ts title="Vanilla" copy
 import { keyRove } from '@mixedrays/keyrove';
 
-const menu = document.querySelector('#menu');
+const menu = document.querySelector<HTMLElement>('#menu')!;
 menu.addEventListener('keydown', (e) => keyRove(e));
 ```
 
@@ -327,15 +327,14 @@ const config = {
   rovingTabindex: true,
 };
 const typeahead = createTypeahead(config);
-const onKeydown = (e) => keyRove(e, config) || typeahead(e);
 
-const menu = document.querySelector('#share');
-menu.addEventListener('keydown', onKeydown);
+const menu = document.querySelector<HTMLElement>('#share')!;
+menu.addEventListener('keydown', (e) => keyRove(e, config) || typeahead(e));
 ```
 
 Type <kbd class="kbd">E</kbd> to focus Email a copy. Arrows skip the disabled item and wrap at the ends.
 
-[JavaScript options](/docs/examples/javascript-options) · [Typeahead](/docs/examples/typeahead)
+[JavaScript options](/docs/attributes-and-options#which-to-reach-for) · [Typeahead](/docs/examples/typeahead)
 
 </div>
 <div class="pattern-panel" role="tabpanel">
@@ -354,7 +353,7 @@ Press <kbd class="kbd">P</kbd> for Pen, then <kbd class="kbd">↓</kbd> to conti
 ```ts
 import { keyRove } from '@mixedrays/keyrove';
 
-const actions = document.querySelector('#message-actions');
+const actions = document.querySelector<HTMLElement>('#message-actions')!;
 // One listener also serves the nested reaction row.
 actions.addEventListener('keydown', (e) => keyRove(e));
 ```
@@ -371,7 +370,7 @@ Use <kbd class="kbd">↑</kbd>/<kbd class="kbd">↓</kbd> in the menu. Focus a r
 ```ts selected
 import { createTypeahead, keyRove, treeBranch } from '@mixedrays/keyrove';
 
-const tree = document.querySelector('#files');
+const tree = document.querySelector<HTMLElement>('#files')!;
 const config = {
   items: '[role="treeitem"]',
   skip: '[hidden] [role="treeitem"]',
