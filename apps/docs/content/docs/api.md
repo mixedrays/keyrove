@@ -1188,7 +1188,9 @@ place in the item sequence:
   finds it: the nearest [root](#roots) above the focused element, and the item
   of its group holding focus. Focus on a control inside an item counts as
   focus on the item. Where focus is in a nested root's item, the item around it
-  in each outer group is recorded too.
+  in each outer group is recorded too. An outer group with no such item, as when
+  its `items` option leaves the nested root's items out, records the nested
+  root's place in document order instead.
 - With focus in no item of the group, such as on a toolbar button outside it,
   the item holding the group's stop is recorded instead.
 
@@ -1248,8 +1250,10 @@ another group, stays where it is, and only the stop moves. An item that
 refuses focus is passed over for the next.
 
 Where a nested root's item is removed, the nested group restores its own stop
-and the outer group's stop stays. Where the outer item goes with the nested
-root inside it, the outer group restores instead.
+and the outer group's stop stays. Where the whole nested root goes, with or
+without an outer item around it, the outer group restores instead: the nearest
+one still in the document with a navigable item. A nested root that stays but
+has no navigable item left restores nothing.
 
 ### When it returns null
 

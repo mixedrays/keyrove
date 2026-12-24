@@ -1,7 +1,8 @@
 import type { IsRoot } from './types.js';
 
-// `Node.DOCUMENT_NODE`, spelled out so reading it needs no global `Node`.
+// `Node`'s own constants, spelled out so reading them needs no global `Node`.
 const DOCUMENT_NODE = 9;
+export const FOLLOWING = 4;
 
 /**
  * `<html>` stands in for the document or window. A shadow root is returned

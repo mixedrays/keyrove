@@ -420,6 +420,239 @@ describe('captureFocus', () => {
     });
   });
 
+  describe('a nested root whose items the outer group leaves out', () => {
+    const directItems = { items: ':scope > button', rovingTabindex: true };
+
+    const renderNested = (position: number) => {
+      const outer = render(['a', 'b'], 'a');
+      outer.setAttribute('data-keyrove-root', '');
+      const nested = nestedRoot(button('n1', '0'), button('n2'));
+      outer.insertBefore(nested, outer.children[position] ?? null);
+      byId('n1').focus();
+
+      return { outer, nested };
+    };
+
+    it.each([
+      ['first', 0, 'a'],
+      ['between two items', 1, 'b'],
+      ['last', 2, 'b'],
+    ])(
+      'restores next to where the removed root was, when it was %s',
+      (_, position, expected) => {
+        const { outer, nested } = renderNested(position);
+
+        const restore = captureFocus(outer, directItems);
+        nested.remove();
+
+        expect(restore()).toBe(byId(expected));
+        expect(activeId()).toBe(expected);
+        expect(tabindexes(outer)).toEqual({
+          a: '-1',
+          b: '-1',
+          [expected]: '0',
+        });
+      },
+    );
+
+    it('focuses the neighbour in a group that does not rove', () => {
+      const { outer, nested } = renderNested(1);
+
+      const restore = captureFocus(outer, { items: ':scope > button' });
+      nested.remove();
+
+      expect(restore()).toBe(byId('b'));
+      expect(activeId()).toBe('b');
+      expect(tabindexes(outer)).toEqual({ a: '0', b: '-1' });
+    });
+
+    it('only moves the stop when focus moved elsewhere before the restore', () => {
+      const { outer, nested } = renderNested(1);
+      const toolbar = outside('toolbar');
+
+      const restore = captureFocus(outer, directItems);
+      nested.remove();
+      toolbar.focus();
+
+      expect(restore()).toBe(byId('b'));
+      expect(activeId()).toBe('toolbar');
+      expect(tabindexes(outer)).toEqual({ a: '-1', b: '0' });
+    });
+
+    it('restores in the nested group and keeps the outer stop when only its item goes', () => {
+      const { outer, nested } = renderNested(1);
+
+      const restore = captureFocus(outer, directItems);
+      byId('n1').remove();
+
+      expect(restore()).toBe(byId('n2'));
+      expect(activeId()).toBe('n2');
+      expect(tabindexes(nested)).toEqual({ n2: '0' });
+      expect(byId('a').getAttribute('tabindex')).toBe('0');
+      expect(byId('b').getAttribute('tabindex')).toBe('-1');
+    });
+
+    it('restores in the innermost group left when nested roots nest', () => {
+      const { outer, nested } = renderNested(1);
+      const innermost = nestedRoot(button('m1', '0'));
+      byId('n1').after(innermost);
+      byId('m1').focus();
+
+      const restore = captureFocus(outer, directItems);
+      innermost.remove();
+
+      expect(restore()).toBe(byId('n2'));
+      expect(activeId()).toBe('n2');
+      expect(tabindexes(nested)).toEqual({ n1: '-1', n2: '0' });
+      expect(byId('a').getAttribute('tabindex')).toBe('0');
+    });
+
+    it('moves only the outer stop when focus was in no item at capture', () => {
+      const { outer, nested } = renderNested(1);
+      const input = document.createElement('input');
+      nested.append(input);
+      input.focus();
+
+      const restore = captureFocus(outer, directItems);
+      nested.remove();
+      byId('a').remove();
+
+      expect(restore()).toBe(byId('b'));
+      expect(document.activeElement).toBe(document.body);
+      expect(tabindexes(outer)).toEqual({ b: '0' });
+    });
+
+    describe('around a middle root with nothing to focus', () => {
+      const items = ':scope > li, :scope > button';
+
+      const renderMiddle = (html: string) => {
+        document.body.innerHTML = `
+          <div id="outer" data-keyrove-root>${html}</div>
+        `;
+        byId('n1').focus();
+
+        return byId('outer');
+      };
+      const middle = (content = '') => `
+        <div id="middle" data-keyrove-root>
+          ${content}
+          <div id="innermost" data-keyrove-root><button id="n1"></button></div>
+        </div>
+      `;
+      const siblings = (nested: string) =>
+        `<button id="a"></button>${nested}<button id="b"></button>`;
+
+      it('restores to the outer item around it', () => {
+        const outer = renderMiddle(`
+          <li id="a" tabindex="-1"></li>
+          <li id="b" tabindex="-1">${middle()}</li>
+          <li id="c" tabindex="-1"></li>
+        `);
+
+        const restore = captureFocus(outer, { items });
+        byId('innermost').remove();
+
+        expect(restore()).toBe(byId('b'));
+        expect(activeId()).toBe('b');
+      });
+
+      it('restores next to it when no outer item is around it', () => {
+        const outer = renderMiddle(siblings(middle()));
+
+        const restore = captureFocus(outer, { items });
+        byId('innermost').remove();
+
+        expect(restore()).toBe(byId('b'));
+        expect(activeId()).toBe('b');
+      });
+
+      it('passes over it when its only item is disabled', () => {
+        const outer = renderMiddle(
+          siblings(middle('<button id="m1" disabled></button>')),
+        );
+
+        const restore = captureFocus(outer, { items });
+        byId('innermost').remove();
+
+        expect(restore()).toBe(byId('b'));
+        expect(activeId()).toBe('b');
+      });
+
+      it('passes over it when its items go in the same change', () => {
+        const outer = renderMiddle(
+          siblings(middle('<button id="m1"></button>')),
+        );
+
+        const restore = captureFocus(outer, { items });
+        byId('middle').replaceChildren();
+
+        expect(restore()).toBe(byId('b'));
+        expect(activeId()).toBe('b');
+      });
+    });
+
+    it('returns null when the last item of a nested root that stays is removed', () => {
+      const { outer } = renderNested(1);
+      byId('n2').remove();
+
+      const restore = captureFocus(outer, directItems);
+      byId('n1').remove();
+
+      expect(restore()).toBeNull();
+      expect(document.activeElement).toBe(document.body);
+      expect(tabindexes(outer)).toMatchObject({ a: '0', b: '-1' });
+    });
+
+    const inShadow = (id: string) => {
+      const host = document.createElement('div');
+      host.attachShadow({ mode: 'open' }).append(button(id));
+
+      return host;
+    };
+    const shadowItem = (host: Element) =>
+      host.shadowRoot!.querySelector('button')!;
+
+    it('finds the place of a nested item in a shadow root', () => {
+      const outer = render(['a', 'b'], 'a');
+      const host = inShadow('n1');
+      const nested = nestedRoot(host);
+      outer.prepend(nested);
+      shadowItem(host).focus();
+
+      const restore = captureFocus(outer, {
+        items: (root) =>
+          root === nested
+            ? [shadowItem(host)]
+            : Array.from(root.querySelectorAll(':scope > button')),
+      });
+      nested.remove();
+
+      expect(restore()).toBe(byId('a'));
+      expect(activeId()).toBe('a');
+    });
+
+    it('focuses an item left in the group when the outer items are in shadow roots', () => {
+      const hosts = ['a', 'b', 'c'].map(inShadow);
+      const outer = document.createElement('div');
+      const nested = nestedRoot(button('n1'));
+      outer.append(hosts[0]!, nested, hosts[1]!, hosts[2]!);
+      document.body.append(outer);
+      byId('n1').focus();
+
+      const restore = captureFocus(outer, {
+        items: (root) =>
+          root === nested ? [byId('n1')] : hosts.map(shadowItem),
+      });
+      nested.remove();
+
+      const restored = restore();
+      expect(hosts.map(shadowItem)).toContain(restored);
+      expect((restored!.getRootNode() as ShadowRoot).activeElement).toBe(
+        restored,
+      );
+    });
+  });
+
   it('works inside a shadow root', () => {
     const host = document.createElement('div');
     document.body.append(host);

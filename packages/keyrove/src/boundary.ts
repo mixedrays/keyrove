@@ -2,12 +2,8 @@
 // do. The destination group's own stop moves; the one left keeps its stop.
 
 import { activeElementOf } from './group.js';
-import { itemAround } from './nesting.js';
+import { FOLLOWING, itemAround } from './nesting.js';
 import type { BoundaryAction, Group, GroupReader } from './types.js';
-
-// `Node.DOCUMENT_POSITION_FOLLOWING`, spelled out so reading it needs no
-// global `Node`.
-const FOLLOWING = 4;
 
 type Crossing = { group: Group; to: Element };
 
