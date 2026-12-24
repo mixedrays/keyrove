@@ -713,10 +713,7 @@ const NAVIGATES = new Set<DemoExtra>([
  * Nested items are passed over while the surface has its own, so the nested
  * demo opens on the menu: the inner group's keys aren't introduced yet.
  */
-const firstItem = (
-  surface: HTMLElement,
-  { items: named, preferred }: GroupOptions,
-) => {
+const entryPoint = (surface: HTMLElement, { items: named }: GroupOptions) => {
   // A closed menu's items can't take focus; its button can.
   const opener = surface.querySelector<HTMLElement>('[aria-haspopup]');
   if (opener) return opener;
@@ -737,15 +734,14 @@ const firstItem = (
     return root !== null && root !== surface;
   };
 
+  const own = items.filter((item) => !isNested(item));
+  const candidates = own.length > 0 ? own : items;
+
   return (
     // Its items never take focus: they are the field's active descendants.
     surface.querySelector<HTMLElement>('[role="combobox"]') ??
-    // Where Tab lands.
-    items.find(
-      (item) => typeof preferred === 'string' && item.matches(preferred),
-    ) ??
-    items.find((item) => !isNested(item)) ??
-    items[0] ??
+    candidates.find((item) => item.getAttribute('tabindex') === '0') ??
+    candidates[0] ??
     surface.querySelector<HTMLElement>(`[${KEYROVE_ATTR_FOCUS_KEY}]`)
   );
 };
@@ -773,16 +769,16 @@ const inView = (element: HTMLElement) => {
 };
 
 /**
- * Hands the first bare navigation key to `item` while nothing holds focus and
- * `item` is in view. Taking focus on load sent the first Tab through the demo
- * and started screen readers mid-page.
+ * Hands a bare navigation key to the `entry` element while nothing holds focus
+ * and that element is in view. Taking focus on load sent the first Tab through
+ * the demo and started screen readers mid-page.
  */
 export const focusOnArrival = (
   demo: HTMLElement,
-  item: HTMLElement | null,
+  entry: () => HTMLElement | null,
   signal: AbortSignal,
 ) => {
-  if (!item || document.querySelector(LIVE_DEMO) !== demo) return;
+  if (document.querySelector(LIVE_DEMO) !== demo) return;
 
   document.addEventListener(
     'keydown',
@@ -794,11 +790,13 @@ export const focusOnArrival = (
         e.defaultPrevented ||
         !unclaimed ||
         !bare ||
-        !ARRIVAL_KEYS.has(e.key) ||
-        !inView(item)
+        !ARRIVAL_KEYS.has(e.key)
       ) {
         return;
       }
+
+      const item = entry();
+      if (!item || !inView(item)) return;
 
       e.preventDefault();
       item.focus();
@@ -817,10 +815,11 @@ export const mountDemo = (demo: HTMLElement, signal: AbortSignal) => {
     throw new Error(`[docs] the "${demo.dataset.demo}" demo has no surface.`);
   }
 
-  focusOnArrival(demo, firstItem(surface, group), signal);
+  const entry = () => entryPoint(surface, group);
+  focusOnArrival(demo, entry, signal);
 
   const readout = createReadout(demo, surface, signal);
-  wireKeypad(demo, surface, () => firstItem(surface, group), signal);
+  wireKeypad(demo, surface, entry, signal);
   const handlers: Handler[] = extras.map((extra) =>
     EXTRAS[extra](surface, readout, group, signal),
   );
