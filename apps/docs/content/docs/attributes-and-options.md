@@ -166,8 +166,10 @@ el.addEventListener('keydown', (e) => keyRove(e, config) || typeahead(e));
 
 Typeahead uses labels to find items. It has its own `label` option and ignores
 movement settings such as keys, columns and looping. Create the handler once
-per listener; if its options change, create a new handler. Item queries and
-attribute fallbacks still read the current DOM.
+per listener. If its options change, pass the current ones on each call, as in
+`typeahead(e, config)`: they
+[override the creation ones](/docs/api#options-per-call) and keep the typed
+prefix. Item queries and attribute fallbacks read the current DOM.
 
 [`initRovingTabindex`](/docs/api#initrovingtabindex-root-options),
 [`followFocus`](/docs/api#followfocus-event-options) and

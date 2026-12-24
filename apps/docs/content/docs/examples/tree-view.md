@@ -218,7 +218,7 @@ const visibleRows = (nodes: TreeNode[], open: Set<string>, level = 1): Row[] =>
 export const Tree = ({ nodes }: { nodes: TreeNode[] }) => {
   const tree = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState(() => new Set<string>());
-  const [typeahead] = useState(() => createTypeahead(config));
+  const [typeahead] = useState(() => createTypeahead());
   const rows = useMemo(() => visibleRows(nodes, open), [nodes, open]);
 
   useLayoutEffect(() => {
@@ -243,7 +243,7 @@ export const Tree = ({ nodes }: { nodes: TreeNode[] }) => {
       aria-label="Project files"
       onKeyDown={(e) =>
         keyRove(e, config) ||
-        typeahead(e) ||
+        typeahead(e, config) ||
         treeBranch(e, { ...config, onToggle })
       }
       onFocus={(e) => followFocus(e, config)}

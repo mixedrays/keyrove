@@ -25,6 +25,20 @@ const lowerCase = (text: string) => text.toLowerCase();
 const foldMarks = (text: string) =>
   text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 
+// Not a plain spread, where an explicit `undefined` would hide a creation value.
+const override = (
+  created: TypeaheadOptions,
+  callOptions: TypeaheadOptions,
+): TypeaheadOptions => {
+  const settings: Record<string, unknown> = { ...created };
+
+  for (const [field, value] of Object.entries(callOptions)) {
+    if (value !== undefined) settings[field] = value;
+  }
+
+  return settings;
+};
+
 /**
  * Creates a keydown handler that focuses items as their labels are typed.
  *
@@ -47,24 +61,22 @@ const foldMarks = (text: string) =>
  * left untouched; `{ action: 'typeahead', from, to }` when it was consumed,
  * with `to: null` when the match is the item already focused or a space typed
  * mid-buffer matches nothing. Chain it after navigation so bound keys win:
- * `keyRove(e) || typeahead(e)`.
+ * `keyRove(e) || typeahead(e)`. Options passed to it, as in
+ * `typeahead(e, options)`, override the creation ones for that press, one
+ * field at a time; a field left out or `undefined` keeps its creation value.
+ * The buffer survives a change of options.
  */
-export const createTypeahead = ({
-  label,
-  resetMs = 500,
-  matchMode = 'prefix',
-  foldDiacritics = true,
-  onMove,
-  ...settings
-}: TypeaheadOptions = {}) => {
-  const fold = foldDiacritics ? foldMarks : lowerCase;
-
-  const groups = readGroups(settings);
+export const createTypeahead = (options: TypeaheadOptions = {}) => {
+  const created = { ...options };
+  const createdGroups = readGroups(created);
   let buffer = '';
   let lastPressTime = 0;
   let lastRoot: Element | null = null;
 
-  return (e: KeyRoveEvent): TypeaheadResult | null => {
+  return (
+    e: KeyRoveEvent,
+    callOptions?: TypeaheadOptions,
+  ): TypeaheadResult | null => {
     if (e.defaultPrevented) return null;
 
     // Printable keys have a one-character `key`; "ArrowDown", "F6" don't.
@@ -72,6 +84,16 @@ export const createTypeahead = ({
 
     if (editableField(e)) return null;
 
+    const settings = callOptions ? override(created, callOptions) : created;
+    const {
+      label,
+      resetMs = 500,
+      matchMode,
+      foldDiacritics = true,
+      onMove,
+    } = settings;
+    const fold = foldDiacritics ? foldMarks : lowerCase;
+    const groups = callOptions ? readGroups(settings) : createdGroups;
     const group = groups.at(e.target as Element | null, e.currentTarget);
 
     if (!group) return null;

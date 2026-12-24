@@ -450,6 +450,18 @@ const typeahead = createTypeahead(config);
 menu.addEventListener('keydown', (e) => keyRove(e, config) || typeahead(e));
 ```
 
+The handler also takes options on each call, `typeahead(e, options)`. They
+override the ones given to `createTypeahead` one at a time, and the typed prefix
+carries on. An option left out or `undefined` keeps its creation value. In React,
+create the handler once without options and pass the current ones, so `onMove`
+reads the latest props and state:
+
+```tsx
+const [typeahead] = useState(() => createTypeahead());
+
+<div onKeyDown={(e) => keyRove(e, config) || typeahead(e, config)}>
+```
+
 Repeated characters normally extend the prefix: `S`, then `S`, looks for an
 item starting with `ss`. For menus that cycle through same-letter items, pass
 `{ matchMode: 'cycle' }`: a single character moves to the next item after the

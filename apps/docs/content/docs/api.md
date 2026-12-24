@@ -708,7 +708,9 @@ list.addEventListener('keydown', (e) => keyRove(e) || typeahead(e));
 | --------- | --------------------------------------------------------------------- | -------- | --------------------------------------------------------------- |
 | `options` | [`TypeaheadOptions`](#typeaheadoptions-typeaheadresult-typeaheadmove) | No       | The typeahead settings below, and the group settings it shares. |
 
-Returns a keydown handler, `(event: KeyRoveEvent) => TypeaheadResult | null`.
+Returns a keydown handler,
+`(event: KeyRoveEvent, options?: TypeaheadOptions) => TypeaheadResult | null`.
+Its [own options](#options-per-call) override the ones given here.
 
 Chain it _after_ `keyRove`, as above, so a printable binding like `KeyJ`
 navigates instead of entering the buffer. Create one handler per listener: the
@@ -742,9 +744,8 @@ el.addEventListener('keydown', (e) => keyRove(e, config) || typeahead(e));
 ```
 
 Typeahead ignores `preferred` and the movement options: `keys`, `cols`,
-`loop`, `orientation` and `pageLength`. Its options are captured when the
-handler is created; recreate it to change them. Item queries, skip predicates and attribute
-fallbacks still read the current DOM. The
+`loop`, `orientation` and `pageLength`. Item queries, skip predicates and
+attribute fallbacks read the current DOM on each press. The
 [complete roving setup](/docs/installation#complete-roving-setup) shows it
 beside navigation, initialization and focus tracking.
 
@@ -784,6 +785,27 @@ passed over for the next one.
 `onMove` fires after focus has moved and only when it actually moved, so both
 handlers can feed the same follow-focus logic. The roving tab stop moves with
 the match, as for an arrow move.
+
+### Options per call
+
+Pass options to the handler to override the creation ones for that press, here
+with an `onMove` that can change between presses:
+
+```ts
+const typeahead = createTypeahead({ items: 'button', resetMs: 800 });
+
+list.addEventListener('keydown', (e) => typeahead(e, { onMove }));
+```
+
+Any option can be overridden, one at a time. An option left out or `undefined`
+keeps the value given to `createTypeahead`, then falls back to the attribute
+or the default. The buffer survives a change of options, so a multi-letter
+match continues between calls. If `foldDiacritics` changes while the buffer
+holds characters, those characters stay as they are.
+
+In a component that builds its options while rendering, as in React, create
+the handler once without options and pass the current ones on each call. See
+[the React setup](/docs/installation#in-react-vue-and-svelte).
 
 ### Cycle mode
 
@@ -1552,10 +1574,10 @@ type BoundaryAction = 'exit' | 'enter';
 
 ### TypeaheadOptions, TypeaheadResult, TypeaheadMove
 
-What [`createTypeahead`](#createtypeahead-options) takes and its handler
-returns. The result has `MoveResult`'s shape with its own action. `AnyMove`
-is any handler's move: type an `onMove` with it when one object is passed
-to `keyRove`, `createTypeahead` and `treeBranch`.
+What [`createTypeahead`](#createtypeahead-options) and its handler take, and
+what the handler returns. The result has `MoveResult`'s shape with its own
+action. `AnyMove` is any handler's move: type an `onMove` with it when one
+object is passed to `keyRove`, `createTypeahead` and `treeBranch`.
 
 ```ts
 type TypeaheadOptions = Pick<

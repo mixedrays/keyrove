@@ -63,7 +63,7 @@ CI runs the suite on every pull request into `main`. Put a test there only when 
 
 ## React tests
 
-`tests/react`, the private package `@mixedrays/keyrove-react-tests`, checks what the docs promise React users, in a real browser: that `onFocus` and `onFocusCapture` both pass focus to `followFocus`, and that the docs' React `Choices` recipe enters on Tab, moves with arrow keys and typeahead, keeps the stop through a re-render and repairs a removed one. The library itself has no React dependency; this package has React 18 and React 19 under the aliases `react18`, `react-dom18`, `react19` and `react-dom19`.
+`tests/react`, the private package `@mixedrays/keyrove-react-tests`, checks what the docs promise React users, in a real browser: that `onFocus` and `onFocusCapture` both pass focus to `followFocus`; that the docs' React `Choices` recipe enters on Tab, moves with arrow keys and typeahead, keeps the stop through a re-render and repairs a removed one; and that a typeahead given options per call uses the latest render's. The library itself has no React dependency; this package has React 18 and React 19 under the aliases `react18`, `react-dom18`, `react19` and `react-dom19`.
 
 Its `vitest.config.ts` runs every file in two projects, `react18` and `react19`, each aliasing `react` and `react-dom` to its version, and a test checks that each project runs the React it names. Like the docs site, it imports `@mixedrays/keyrove` from the library's source, not `dist`, so it needs no build. `testUtils.ts` renders each component after a `#before` button inside `act`, and unmounts it after each test.
 
