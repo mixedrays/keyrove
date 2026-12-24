@@ -55,6 +55,7 @@ const TOOLS: Record<string, IconName> = {
 // something would surprise.
 export const DEMO_DEFINITIONS: Readonly<Record<string, DemoDefinition>> = {
   both: {},
+  dialog: { extras: ['dialog'] },
   editable: {},
   'field-edges': {
     icons: { Bold: 'bold', Italic: 'italic' },
