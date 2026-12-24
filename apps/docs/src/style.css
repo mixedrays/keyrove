@@ -240,7 +240,7 @@
   }
 
   .header-row {
-    @apply mx-auto flex h-16 max-w-[90rem] items-center justify-between gap-4 px-6;
+    @apply mx-auto flex h-14 max-w-[90rem] items-center justify-between gap-4 px-6;
   }
 
   /* The logo (src/brand.ts): its letters take the text colour, and the focus
