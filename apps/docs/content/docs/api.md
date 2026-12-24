@@ -1247,7 +1247,14 @@ That item takes the group's stop. It also takes focus when the recorded item
 held focus and focus has since fallen to `<body>`, or to the root itself.
 Focus anywhere else, such as on a dialog, a toolbar button or an item of
 another group, stays where it is, and only the stop moves. An item that
-refuses focus is passed over for the next.
+refuses focus, or whose `focus` handler drops it, is passed over for the next.
+
+An item's `focus` handler may send focus on, such as to a popup's search field.
+Focus then stays where it was sent, and the item keeps the stop and is
+returned. If focus went to another navigable item of the group, that item takes
+the stop and is returned instead. If the handler also removed or disabled the
+item, the stop goes to the nearest navigable item by the rule above. These
+rules also apply when the element found again sends focus on.
 
 Where a nested root's item is removed, the nested group restores its own stop
 and the outer group's stop stays. Where the whole nested root goes, with or
@@ -1263,7 +1270,7 @@ The restore returns `null` and changes nothing when:
 - the item was found but focus moved somewhere else;
 - the item wasn't found, and focus is on another item of the recorded group,
   which already holds or follows the stop;
-- the item wasn't found, and no navigable item is left.
+- no navigable item is left to take the item's place.
 
 The result is the same whether
 [`initRovingTabindex`](#initrovingtabindex-root-options) repaired the stop

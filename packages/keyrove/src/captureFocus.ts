@@ -93,18 +93,48 @@ const placeStop = (group: Group, item: Element) => {
   if (takesStop(group, item)) group.placeStop(item);
 };
 
-// Stop before focus: `tabindex="0"` is what makes a bare item focusable.
-const focusIn = ({ group, item }: Owner, target: Element) => {
+// Returns the item left with the stop, `null` where the group has none left, or
+// `undefined` where `target` refused or dropped focus. Focus a handler sent on
+// elsewhere stays there.
+const focusIn = (
+  groups: GroupReader,
+  group: Group,
+  item: Element,
+  target: Element,
+  scope: Element,
+) => {
+  const { root } = group;
+  const before = activeIn(root);
   const previous =
     group.roving.find((each) => each !== item && group.holdsStop(each)) ?? item;
 
+  // Stop before focus: `tabindex="0"` is what makes a bare item focusable.
   placeStop(group, item);
   (target as HTMLElement).focus();
 
-  if (holdsFocus(target)) return true;
+  const active = activeIn(root);
+
+  if (
+    holdsFocus(target) ||
+    (active !== before && !isFocusLost(active, [root, scope]))
+  ) {
+    const now = groups.of(root);
+    // The handler may have removed or disabled the item too.
+    const [nearest = null] = now.items.includes(item)
+      ? [item]
+      : destinations(snapshot(group, item), now);
+    const stop =
+      now.own.filter(now.isNavigable).find((each) => each === now.focused) ??
+      nearest;
+
+    if (stop) placeStop(now, stop);
+
+    return stop;
+  }
+
   if (takesStop(group, item)) group.placeStop(previous);
 
-  return false;
+  return undefined;
 };
 
 const neighbour = (
@@ -139,10 +169,9 @@ const neighbour = (
 
   if (hadFocus && (isLosingFocus || isFocusLost(active, [group.root, scope]))) {
     for (const to of candidates) {
-      placeStop(group, to);
-      (to as HTMLElement).focus();
+      const stop = focusIn(groups, group, to, to, scope);
 
-      if (holdsFocus(to)) return to;
+      if (stop !== undefined) return stop;
     }
   }
 
@@ -182,16 +211,22 @@ const neighbour = (
  * item at its old position takes it, else the last one. That item gets the
  * stop, and gets focus too when the captured item held focus and focus is now
  * on nothing, `<body>`, or the root itself. Focus anywhere else is left there.
+ *
+ * An item that sends focus on as it takes it keeps the stop, and focus stays
+ * where it was sent. Sent to another navigable item of the group, that item
+ * takes the stop and is returned. An item that also removes or disables itself
+ * leaves the stop to the nearest navigable item.
  * @param root - The group's root, or an element around the group: an element,
  * or the shadow root a listener is attached to. Nullish is a no-op.
  * @param options - The group settings that decide what its items are; see
  * {@link RovingTabindexOptions}. The attributes answer where they are left out.
  * @returns The restore, to call once after the render. Its optional `find`
- * receives the captured item and returns its element now, or an element
- * inside it, to focus. It returns the item now holding the stop, focused when
- * focus was lost, or `null` when there is nothing to restore: no item was
- * captured, focus moved away from the item found, focus is on another item of
- * its old group, or no navigable item is left.
+ * receives the captured item and returns its element now, or an element inside
+ * it, to focus. It returns the item now holding the stop. That item is focused
+ * if focus was lost, unless it sent focus on. It returns `null` when there is
+ * nothing to restore: no item was captured, focus moved away from the item
+ * found, focus is on another item of its old group, or no navigable item is
+ * left.
  */
 export const captureFocus = (
   root: Element | ShadowRoot | null | undefined,
@@ -259,7 +294,10 @@ export const captureFocus = (
       const roots = [scope, found.group.root, innermost.root];
 
       if (!isOnOldItem && !isFocusLost(active, roots)) return null;
-      if (focusIn(found, target)) return found.item;
+
+      const stop = focusIn(groups, found.group, found.item, target, scope);
+
+      if (stop) return stop;
     }
 
     return neighbour(snapshots, groups, hadFocus, scope);

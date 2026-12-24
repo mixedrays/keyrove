@@ -6,6 +6,7 @@ import {
   button,
   config,
   list,
+  lists,
   outside,
   render,
   tabindexes,
@@ -14,15 +15,6 @@ import {
 afterEach(() => {
   document.body.innerHTML = '';
 });
-
-const lists = () => {
-  const from = list(['a', 'b', 'c'], 'b');
-  const to = render(['x', 'y'], 'x');
-  from.setAttribute('data-keyrove-root', '');
-  to.setAttribute('data-keyrove-root', '');
-
-  return { from, to };
-};
 
 describe('captureFocus after a move', () => {
   it('refocuses an item moved down one place, which keeps the only stop', () => {
