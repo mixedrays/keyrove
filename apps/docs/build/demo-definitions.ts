@@ -16,6 +16,7 @@ export type DemoExtra =
   | 'dialog'
   | 'tabs'
   | 'menu-button'
+  | 'menubar'
   | 'feed'
   | 'one-time-code'
   | 'messages';
@@ -127,6 +128,15 @@ export const DEMO_DEFINITIONS: Readonly<Record<string, DemoDefinition>> = {
   'menu-button': {
     group: { items: '[role="menuitem"]', loop: true, rovingTabindex: true },
     extras: ['menu-button'],
+  },
+  menubar: {
+    group: {
+      root: '[role="menubar"], [role="menu"]',
+      items: ':scope > [role="none"] > [role="menuitem"]',
+      loop: true,
+      rovingTabindex: true,
+    },
+    extras: ['menubar'],
   },
   messages: {
     group: { items: 'li', rovingTabindex: true, preferred: ':last-child' },

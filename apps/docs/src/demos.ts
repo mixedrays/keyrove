@@ -4,6 +4,7 @@ import {
   KEYROVE_ATTR_ROOT,
   KEYROVE_ATTR_SKIP,
   type GroupOptions,
+  type KeyRoveOptions,
   captureFocus,
   createTypeahead,
   followFocus,
@@ -524,6 +525,137 @@ const wireMenuButton = (
 };
 
 /**
+ * The menubar page's snippet made live. An arrow that leaves a submenu moves
+ * the menubar, so it calls `keyRove` itself. Returns the keydown half to chain.
+ */
+const wireMenubar = (
+  surface: HTMLElement,
+  readout: Readout,
+  group: GroupOptions,
+  signal: AbortSignal,
+): Handler => {
+  const opened = () =>
+    surface.querySelector<HTMLElement>('[aria-expanded="true"]');
+  const submenuOf = (item: Element) => item.nextElementSibling as HTMLElement;
+
+  const show = (shown: Element | null) => {
+    for (const item of surface.querySelectorAll('[aria-haspopup]')) {
+      item.setAttribute('aria-expanded', String(item === shown));
+      submenuOf(item).hidden = item !== shown;
+    }
+  };
+
+  const open = (item: Element, end: 'home' | 'end') => {
+    show(item);
+    rove(submenuOf(item), end, group);
+  };
+
+  const close = (options?: FocusOptions) => {
+    opened()?.focus(options);
+    show(null);
+  };
+
+  surface.addEventListener(
+    'click',
+    (e) => {
+      const item = (e.target as Element).closest('[role="menuitem"]');
+      if (!item) return;
+
+      const isParent = item.hasAttribute('aria-haspopup');
+      const opening =
+        isParent && !submenuOf(item).contains(document.activeElement);
+      if (opening) open(item, 'home');
+      else close();
+
+      // No key to name: the click did this, whatever set it off.
+      readout.widget(
+        item,
+        '',
+        opening ? 'opened' : isParent ? 'closed' : 'picked',
+      );
+    },
+    { signal },
+  );
+
+  surface.addEventListener('focusin', (e) => followFocus(e, group), { signal });
+  surface.addEventListener(
+    'focusout',
+    (e) => {
+      const next = e.relatedTarget as Node | null;
+      if (next && !surface.contains(next)) show(null);
+    },
+    { signal },
+  );
+
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      const target = e.target as Element;
+      // The on-screen keys stand in for a keyboard, so they aren't outside.
+      if (target.closest('.demo-keypad') || surface.contains(target)) return;
+
+      close({ preventScroll: true });
+    },
+    { signal },
+  );
+
+  surface.addEventListener('mousedown', (e) => e.preventDefault(), { signal });
+
+  initRovingTabindex(surface, group);
+  for (const submenu of surface.querySelectorAll('[role="menu"]')) {
+    initRovingTabindex(submenu, group);
+  }
+
+  return (e) => {
+    const current = opened();
+
+    if (e.repeat && e.key === 'Enter') {
+      const item = current ?? (e.target as Element);
+      e.preventDefault();
+      readout.widget(item, keyLabel(e), current ? 'opened' : 'closed');
+
+      return item;
+    }
+
+    const config: KeyRoveOptions = {
+      ...group,
+      onMove: (move) => {
+        if (current && !move.to.closest('[role="menu"]')) show(move.to);
+        readout.move(move);
+      },
+    };
+    const move =
+      keyRove(e, config) ||
+      keyRove(e, { ...config, root: '[role="menubar"]', from: current });
+    if (move) return move;
+
+    const item = (e.target as Element).closest('[aria-haspopup]');
+    const down = matchesCombo(e, 'ArrowDown');
+
+    if (item && (down || matchesCombo(e, 'ArrowUp'))) {
+      e.preventDefault();
+      open(item, down ? 'home' : 'end');
+      readout.widget(item, keyLabel(e), 'opened');
+
+      return item;
+    }
+
+    if (current && matchesCombo(e, 'Escape')) {
+      e.preventDefault();
+      close();
+      readout.widget(current, keyLabel(e), 'closed');
+
+      return current;
+    }
+
+    // Left to the browser, which moves on from the menubar item.
+    if (matchesCombo(e, 'Tab, shift+Tab')) close();
+
+    return null;
+  };
+};
+
+/**
  * The custom keys page's feed snippet made live. Its focus keys name elements,
  * so it calls `keyRove` itself. Returns the keydown half to chain.
  */
@@ -694,6 +826,7 @@ const EXTRAS: Record<
   dialog: (surface, _readout, _group, signal) => wireDialog(surface, signal),
   tabs: wireTabs,
   'menu-button': wireMenuButton,
+  menubar: wireMenubar,
   feed: wireFeed,
   'one-time-code': (surface, readout, _group, signal) =>
     wireOneTimeCode(surface, readout, signal),
@@ -704,6 +837,7 @@ const EXTRAS: Record<
 const NAVIGATES = new Set<DemoExtra>([
   'feed',
   'menu-button',
+  'menubar',
   'messages',
   'palette',
   'tabs',
@@ -715,7 +849,9 @@ const NAVIGATES = new Set<DemoExtra>([
  */
 const entryPoint = (surface: HTMLElement, { items: named }: GroupOptions) => {
   // A closed menu's items can't take focus; its button can.
-  const opener = surface.querySelector<HTMLElement>('[aria-haspopup]');
+  const opener =
+    surface.querySelector<HTMLElement>('[aria-haspopup][tabindex="0"]') ??
+    surface.querySelector<HTMLElement>('[aria-haspopup]');
   if (opener) return opener;
 
   // A group described in JavaScript has no attribute to look for.

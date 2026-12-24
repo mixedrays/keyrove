@@ -387,6 +387,38 @@
     @apply grid w-56 max-w-full gap-1 rounded-xl border border-rule bg-page p-1;
   }
 
+  /* Room for the open submenu, which hangs below its item. */
+  .demo-panel[data-demo='menubar'] .demo-panel-preview {
+    @apply min-h-52;
+  }
+
+  .demo-panel[data-demo='menubar'] .demo-surface {
+    @apply gap-1 rounded-lg border border-rule p-1;
+  }
+
+  .demo-panel[data-demo='menubar'] .demo-surface > li {
+    @apply relative;
+  }
+
+  .demo-panel[data-demo='menubar'] .demo-panel-preview [aria-haspopup] {
+    @apply border-0 aria-expanded:not-focus:bg-wash focus:bg-accent focus:text-on-accent;
+  }
+
+  .demo-panel[data-demo='menubar'] .demo-panel-preview [aria-haspopup]::before {
+    @apply hidden;
+  }
+
+  .demo-panel[data-demo='menubar'] .demo-panel-preview [role='menu'] {
+    @apply absolute start-0 top-full z-10 mt-2 grid w-40 gap-1 rounded-xl border border-rule bg-page p-1;
+  }
+
+  .demo-panel[data-demo='menubar']
+    .demo-panel-preview
+    [role='menu']
+    [role='menuitem'] {
+    @apply w-full text-start;
+  }
+
   .demo-panel[data-demo='feed'] .demo-surface {
     @apply justify-items-start gap-2;
   }
