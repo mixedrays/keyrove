@@ -805,7 +805,7 @@ el.addEventListener('keydown', (e) => keyRove(e, config) || typeahead(e));
 Typeahead ignores `preferred` and the movement options: `keys`, `cols`,
 `loop`, `orientation` and `pageLength`. Item queries, skip predicates and
 attribute fallbacks read the current DOM on each press. The
-[complete roving setup](/docs/installation#complete-roving-setup) shows it
+[complete roving setup](/docs/roving-setup) shows it
 beside navigation, initialization and focus tracking.
 
 Labels come from `label(item)`, then `data-keyrove-typeahead`, then
@@ -864,7 +864,7 @@ holds characters, those characters stay as they are.
 
 In a component that builds its options while rendering, as in React, create
 the handler once without options and pass the current ones on each call. See
-[the React setup](/docs/installation#in-react-vue-and-svelte).
+[the React setup](/docs/roving-setup#in-react-vue-and-svelte).
 
 ### Cycle mode
 
@@ -1056,7 +1056,7 @@ A valid `initial` overrides the preferred item and the existing stop. Pass it
 for first setup or an intentional external selection change. Omit it on
 routine renders to preserve the user's position. Null, skipped, disabled or non-roving items are ignored,
 using the fallback order above. The
-[complete roving setup](/docs/installation#complete-roving-setup) shows where
+[complete roving setup](/docs/roving-setup) shows where
 each call belongs.
 
 Use `eligible` to keep a fresh stop off items that can't be used yet, such as
@@ -1137,7 +1137,7 @@ item. It returns the preferred item of the innermost group that focus left, or
   stop; the window losing focus, which leaves focus on the item, doesn't.
 - A group with no preferred item keeps its stop, and focus never moves.
 
-See the [complete roving setup](/docs/installation#complete-roving-setup) for
+See the [complete roving setup](/docs/roving-setup) for
 all the helpers wired together, and
 [returning to the selected item](/docs/examples/roving-tabindex#returning-to-the-selected-item)
 for a preferred item at work.
@@ -1255,9 +1255,9 @@ The result is the same whether
 [`initRovingTabindex`](#initrovingtabindex-root-options) repaired the stop
 before the restore or not, so the restore can run before or after the
 post-render repair. Call it after your framework updates the DOM; the
-installation guide shows where in React, Vue and Svelte, after
-[removing](/docs/installation#after-removing-the-focused-item) or
-[moving](/docs/installation#after-moving-the-focused-item) the focused item.
+roving setup guide shows where in React, Vue and Svelte, after
+[removing](/docs/roving-setup#after-removing-the-focused-item) or
+[moving](/docs/roving-setup#after-moving-the-focused-item) the focused item.
 
 ## toggleTabIndex({ root, isActive })
 

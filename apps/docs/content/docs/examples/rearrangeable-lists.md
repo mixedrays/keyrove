@@ -103,7 +103,7 @@ restore((old) =>
 
 `find` receives the item that held focus, and returns its element now or an
 element inside it to focus. The
-[installation guide](/docs/installation#after-moving-the-focused-item) shows
+[roving setup](/docs/roving-setup#after-removing-the-focused-item) shows
 where to call `restore` in React, Vue and Svelte.
 
 ## When focus moved on

@@ -190,7 +190,7 @@ in the [options table](/docs/api#options).
 A component that renders from data can flatten the tree into the rows on
 screen instead of nesting groups. This version behaves like the file explorer
 above, with the same keys, typeahead and clicks. It builds on the
-[React roving setup](/docs/installation#in-react-vue-and-svelte):
+[React roving setup](/docs/roving-setup#in-react-vue-and-svelte):
 
 ```tsx title="React"
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -287,7 +287,7 @@ export const Tree = ({ nodes }: { nodes: TreeNode[] }) => {
   stop after the rows change and `onFocus` passes focus to `followFocus`, so
   a click only needs to move focus. `treeBranch` carries the stop itself. Keep `tabIndex={-1}`
   constant on every row; see
-  [let keyrove own the tab stop](/docs/installation#let-keyrove-own-the-tab-stop).
+  [let keyrove own the tab stop](/docs/roving-setup#let-keyrove-own-the-tab-stop).
 - **Opening and closing.** `treeBranch` covers the same four cases as in the
   file explorer. With no `role="group"` to count, it reads each row's depth
   from `aria-level`, so a closed folder's rows need not be rendered for it to

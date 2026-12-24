@@ -13,7 +13,7 @@ It explains each concept when the reader needs it, then links to the page that c
 Read the page you're changing and choose a reference for the kind of explanation it needs:
 
 - [Basic list](../apps/docs/content/docs/examples/basic.md) for an example page: one sentence of setup, what to press, the demo and its code, then what still holds and where to go next.
-- [Installation](../apps/docs/content/docs/installation.md) for a setup walkthrough: install, the smallest working use in each framework, then a complete setup.
+- [Installation](../apps/docs/content/docs/installation.md) for a setup walkthrough: install, then the smallest working use in each framework.
 - [Listbox](../apps/docs/content/docs/examples/listbox.md) for a widget recipe: what keyrove supplies and what the widget supplies, how the pieces fit, and variations.
 - [Typeahead](../apps/docs/content/docs/examples/typeahead.md) for a helper page: create it, what counts as input, its options, and what it reports.
 - [Attributes and options](../apps/docs/content/docs/attributes-and-options.md) for a comparison: two ways to do one thing, how they combine, and which to reach for.
@@ -87,7 +87,7 @@ Update the pages a change affects, without copying every detail onto every page:
 | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
 | Export, signature, public type, return value, callback, or default | `docs/api.md`, `packages/keyrove/README.md`, and the JSDoc                                          |
 | Attribute, option, scope, precedence, or replacement rule          | `docs/attributes-and-options.md`, the API reference, and the package README's configuration section |
-| Setup or framework integration                                     | `docs/installation.md` and the README setup examples                                                |
+| Setup or framework integration                                     | `docs/installation.md`, `docs/roving-setup.md` and the README setup examples                        |
 | Navigation or widget behavior                                      | The page in `docs/examples/` and its live demo                                                      |
 | Broad capability or basic usage                                    | `docs/introduction.md`, the landing page (`index.md`) and the root `README.md`                      |
 

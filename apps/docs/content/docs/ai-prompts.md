@@ -148,13 +148,13 @@ the keys it supports.
 
 ### A shared hook or component
 
-Wraps the setup from [complete roving setup](/docs/installation#complete-roving-setup)
+Wraps the setup from [roving setup](/docs/roving-setup)
 once, so every list in a design system gets the same behavior.
 
 ```text copy
 Wrap keyrove (@mixedrays/keyrove) for this project's design system. Read
-https://keyrove.pages.dev/llms.txt, then the "Complete roving setup" section
-of https://keyrove.pages.dev/docs/installation.md, and
+https://keyrove.pages.dev/llms.txt, then
+https://keyrove.pages.dev/docs/roving-setup.md and
 https://keyrove.pages.dev/docs/api.md.
 
 Create [a React hook | a Vue composable | a Svelte action | a web component]

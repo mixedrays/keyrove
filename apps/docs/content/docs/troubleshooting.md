@@ -78,7 +78,7 @@ list.addEventListener('keydown', (e) => console.log(keyRove(e)));
   Call [`initRovingTabindex`](/docs/api#initrovingtabindex-root-options) after
   each render that may change the items.
 - **The group has two stops.** Your framework is writing `tabindex` too.
-  [Let keyrove own it](/docs/installation#let-keyrove-own-the-tab-stop).
+  [Let keyrove own it](/docs/roving-setup#let-keyrove-own-the-tab-stop).
 - **<kbd class="kbd">Tab</kbd> returns to an old item after a click.** Attach
   [`followFocus`](/docs/api#followfocus-event-options) to `focusin`.
 
