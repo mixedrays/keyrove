@@ -7,7 +7,7 @@ import {
   isDisabled,
   readGroups,
 } from './group.js';
-import { itemAround } from './nesting.js';
+import { FOLLOWING, itemAround } from './nesting.js';
 import type { Group, GroupReader, RovingTabindexOptions } from './types.js';
 
 const outward = (sequence: Element[], index: number) => [
@@ -17,10 +17,20 @@ const outward = (sequence: Element[], index: number) => [
 
 type Snapshot = { root: Element; item: Element; own: Element[]; index: number };
 
-// Not `own.indexOf(item)`: a nested root's item is only in `all`.
-const snapshot = ({ root, all, own }: Group, item: Element): Snapshot => {
-  const before = new Set(all.slice(0, all.indexOf(item)));
-  const index = own.filter((each) => before.has(each)).length;
+// Not `own.indexOf(item)`: a nested root's item is only in `all`, or in neither
+// where `items` leaves it out. Document order places its root then.
+const snapshot = (
+  { root, all, own }: Group,
+  item: Element,
+  nested: Element = item,
+): Snapshot => {
+  const at = all.indexOf(item);
+  const before = new Set(all.slice(0, at));
+  const index = own.filter((each) =>
+    at < 0
+      ? each.compareDocumentPosition(nested) & FOLLOWING
+      : before.has(each),
+  ).length;
 
   return { root, item, own, index };
 };
@@ -93,7 +103,12 @@ const neighbour = (
   hadFocus: boolean,
   scope: Element,
 ) => {
-  const captured = snapshots.find(({ root }) => root.isConnected);
+  // An innermost root still in the document ends the restore, even if emptied.
+  const captured = snapshots.find(
+    (each, index) =>
+      each.root.isConnected &&
+      (!index || destinations(each, groups.of(each.root)).length),
+  );
 
   if (!captured) return null;
 
@@ -135,9 +150,10 @@ const neighbour = (
  * the focused element, and the item of its group holding focus, asking the
  * groups around it as far as `root`. With focus in no item, the group at
  * `root` and the item holding its stop are taken instead. Where focus is in
- * a nested root, the item around it in each outer group is taken too, so a
- * change that removes the whole nested root restores the outer group.
- * Nothing is written.
+ * a nested root, the item around it in each outer group is taken too, or the
+ * nested root's place in the document where the outer group has no such item,
+ * so a change that removes the whole nested root restores the nearest outer
+ * group left with a navigable item. Nothing is written.
  *
  * The restore looks for the item again: the element `find` returns for it,
  * else the item itself while it is in the document, else the element with its
@@ -184,7 +200,10 @@ export const captureFocus = (
     group;
     group = groups.around(group.root, scope)
   ) {
-    if (group.focused) snapshots.push(snapshot(group, group.focused));
+    const [innermost] = snapshots;
+    const item = group.focused ?? innermost?.item;
+
+    if (item) snapshots.push(snapshot(group, item, innermost?.root));
   }
 
   const hadFocus = snapshots.length > 0;
