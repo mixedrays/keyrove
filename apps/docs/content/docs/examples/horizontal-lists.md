@@ -156,5 +156,6 @@ keyrove reads its own attribute, not `aria-orientation`. A `role="toolbar"` or
 `role="tablist"` is horizontal by default in ARIA, so nothing more is needed
 there; a `role="listbox"` or `role="menu"` laid out sideways should carry
 `aria-orientation="horizontal"` alongside, so assistive technology announces
-the arrows the group actually answers to. A `role="radiogroup"` takes no
+the arrows the group actually answers to. The [tabs](/docs/examples/tabs)
+example is a complete tab list. A `role="radiogroup"` takes no
 `aria-orientation`, since its radios answer to every arrow.

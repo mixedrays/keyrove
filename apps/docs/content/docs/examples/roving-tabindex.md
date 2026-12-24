@@ -140,7 +140,8 @@ selection.
 In React, pass `onBlur` to the same call: it is built on `focusout`.
 `initRovingTabindex` reads the same option, giving the preferred item the stop
 after `initial` while focus is outside the group. The
-[listbox](/docs/examples/listbox) returns to its selected option this way.
+[listbox](/docs/examples/listbox) and [tabs](/docs/examples/tabs) examples
+return to the selected item this way.
 
 ## Choosing between the two
 
@@ -156,7 +157,7 @@ Choose the tab order that fits the widget:
 Use plain tab stops when each item should be a separate destination in the
 page's tab order. Use roving tabindex for a composite control such as a
 [listbox](/docs/examples/listbox), [tree](/docs/examples/tree-view), grid or
-tab list. See the
+[tab list](/docs/examples/tabs). See the
 [ARIA keyboard practices](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/)
 for widget-specific guidance. With roving tabindex,
 [<kbd class="kbd">Tab</kbd> can leave a nested group](/docs/examples/nested-roots#getting-back-out)

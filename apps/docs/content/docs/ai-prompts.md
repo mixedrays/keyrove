@@ -116,6 +116,7 @@ https://keyrove.pages.dev/llms.txt first, then
 https://keyrove.pages.dev/docs/api.md and the closest example:
 
 - Listboxes and menus: https://keyrove.pages.dev/docs/examples/listbox.md
+- Tabs: https://keyrove.pages.dev/docs/examples/tabs.md
 - Trees: https://keyrove.pages.dev/docs/examples/tree-view.md
 - Grids: https://keyrove.pages.dev/docs/examples/grid.md
 - Anything with a text field:

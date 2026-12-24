@@ -40,6 +40,7 @@ Options override attributes one setting at a time. For example,
 `keyRove(e, { loop: true })` enables looping while still finding items from
 markup. See [attributes and options](/docs/attributes-and-options) for
 replacement rules and the [API reference](/docs/api#options) for every field.
+The [tabs](/docs/examples/tabs) example selects its items by role too.
 
 ## One object, both handlers
 

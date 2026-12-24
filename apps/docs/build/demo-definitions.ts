@@ -4,9 +4,15 @@ import type { IconName } from './icons.ts';
 
 // Shared by build and browser, so no filesystem access and type-only imports.
 
-/** Chained after `keyRove` in order, as the pages' `||` chains do. */
+/** Chained in order, as the pages' `||` chains do. */
 export type DemoExtra =
-  'typeahead' | 'selection' | 'folds' | 'branches' | 'rearrange' | 'dialog';
+  | 'typeahead'
+  | 'selection'
+  | 'folds'
+  | 'branches'
+  | 'rearrange'
+  | 'dialog'
+  | 'tabs';
 
 /** One icon, or a folder's pair, which `aria-expanded` picks between. */
 export type ItemIcon = IconName | { closed: IconName; open: IconName };
@@ -120,6 +126,16 @@ export const DEMO_DEFINITIONS: Readonly<Record<string, DemoDefinition>> = {
     },
   },
   'tab-dialog': { extras: ['dialog'] },
+  tabs: {
+    group: {
+      items: '[role="tab"]',
+      orientation: 'horizontal',
+      loop: true,
+      rovingTabindex: true,
+      preferred: '[aria-selected="true"]',
+    },
+    extras: ['tabs'],
+  },
   tools: { icons: TOOLS },
   // Rows in a closed folder are still items; `skip` keeps moves off them.
   tree: {
