@@ -10,6 +10,7 @@ import {
   initRovingTabindex,
   keyRove,
   matchesCombo,
+  rove,
   treeBranch,
 } from '@mixedrays/keyrove';
 
@@ -24,11 +25,16 @@ import { createReadout, keyLabel, type Readout } from './readout.ts';
 /** A keydown handler with keyrove's contract: truthy when it claimed the key. */
 type Handler = (e: KeyboardEvent) => unknown;
 
-/** The listbox page's snippet made live. Returns the keydown half to chain. */
+/**
+ * The listbox page's snippet made live, and the current item page's with the
+ * two callbacks. Returns the keydown half to chain.
+ */
 const wireSelection = (
   surface: HTMLElement,
   readout: Readout,
   signal: AbortSignal,
+  onCurrent?: (option: Element) => void,
+  onSelect?: (option: Element) => void,
 ): Handler => {
   const OPTION = '[role="option"]';
   const config = { preferred: '[aria-selected="true"]' };
@@ -37,14 +43,16 @@ const wireSelection = (
     for (const each of surface.querySelectorAll(OPTION)) {
       each.setAttribute('aria-selected', String(each === option));
     }
+    onSelect?.(option);
   };
 
-  surface.addEventListener('focusin', (e) => followFocus(e, config), {
-    signal,
-  });
-  surface.addEventListener('focusout', (e) => followFocus(e, config), {
-    signal,
-  });
+  const follow = (e: FocusEvent) => {
+    const option = followFocus(e, config);
+    if (option) onCurrent?.(option);
+  };
+
+  surface.addEventListener('focusin', follow, { signal });
+  surface.addEventListener('focusout', follow, { signal });
 
   surface.addEventListener(
     'click',
@@ -71,6 +79,99 @@ const wireSelection = (
     readout.widget(option, keyLabel(e), 'selected');
 
     return option;
+  };
+};
+
+const wireCurrentItem = (
+  surface: HTMLElement,
+  readout: Readout,
+  signal: AbortSignal,
+): Handler => {
+  const showIn = (id: string) => (option: Element) => {
+    surface.querySelector(id)!.textContent = option.textContent;
+  };
+
+  return wireSelection(
+    surface,
+    readout,
+    signal,
+    showIn('#previewed-theme'),
+    showIn('#used-theme'),
+  );
+};
+
+/**
+ * The command palette page's snippet made live. Focus stays in the field, so
+ * it calls `keyRove` itself. Returns the keydown half to chain.
+ */
+const wirePalette = (
+  surface: HTMLElement,
+  readout: Readout,
+  group: GroupOptions,
+  signal: AbortSignal,
+): Handler => {
+  const input = surface.querySelector('input')!;
+  const list = surface.querySelector('ul')!;
+  const commands = list.querySelectorAll('li');
+
+  let current = list.querySelector('[aria-selected="true"]');
+
+  const setCurrent = (command: Element | null) => {
+    current?.setAttribute('aria-selected', 'false');
+    command?.setAttribute('aria-selected', 'true');
+    command?.scrollIntoView({ block: 'nearest' });
+    input.setAttribute('aria-activedescendant', command?.id ?? '');
+    current = command;
+  };
+
+  input.addEventListener(
+    'input',
+    () => {
+      const query = input.value.trim().toLowerCase();
+
+      for (const command of commands) {
+        command.hidden = !command.textContent.toLowerCase().includes(query);
+      }
+      setCurrent(rove(surface, 'home', { focus: false })?.to ?? null);
+    },
+    { signal },
+  );
+
+  // A press on a command would take focus from the field.
+  list.addEventListener('mousedown', (e) => e.preventDefault(), { signal });
+
+  list.addEventListener(
+    'click',
+    (e) => {
+      const command = (e.target as Element).closest('li');
+      if (!command) return;
+
+      setCurrent(command);
+
+      // No key to name: the pointer did this one.
+      readout.widget(command, '', 'ran');
+    },
+    { signal },
+  );
+
+  return (e) => {
+    const move = keyRove(e, {
+      ...group,
+      from: current,
+      focus: false,
+      onMove: (made) => {
+        setCurrent(made.to);
+        readout.move(made);
+      },
+    });
+
+    if (move) return move;
+    if (!current || e.isComposing || !matchesCombo(e, 'Enter')) return null;
+
+    e.preventDefault();
+    readout.widget(current, keyLabel(e), 'ran');
+
+    return current;
   };
 };
 
@@ -315,6 +416,9 @@ const EXTRAS: Record<
     createTypeahead({ ...group, onMove: readout.move }),
   selection: (surface, readout, _group, signal) =>
     wireSelection(surface, readout, signal),
+  'current-item': (surface, readout, _group, signal) =>
+    wireCurrentItem(surface, readout, signal),
+  palette: wirePalette,
   folds: (surface, readout, _group, signal) =>
     wireFolds(surface, readout, signal),
   branches: (surface, readout, group, signal) =>
@@ -324,6 +428,9 @@ const EXTRAS: Record<
   dialog: (surface, _readout, _group, signal) => wireDialog(surface, signal),
   tabs: wireTabs,
 };
+
+/** Extras that call `keyRove` themselves. */
+const NAVIGATES = new Set<DemoExtra>(['palette', 'tabs']);
 
 /**
  * Nested items are passed over while the surface has its own, so the nested
@@ -347,6 +454,8 @@ const firstItem = (surface: HTMLElement, { items: named }: GroupOptions) => {
   };
 
   return (
+    // Its items never take focus: they are the field's active descendants.
+    surface.querySelector<HTMLElement>('[role="combobox"]') ??
     items.find((item) => !isNested(item)) ??
     items[0] ??
     surface.querySelector<HTMLElement>(`[${KEYROVE_ATTR_FOCUS_KEY}]`)
@@ -427,7 +536,7 @@ export const mountDemo = (demo: HTMLElement, signal: AbortSignal) => {
   const handlers: Handler[] = extras.map((extra) =>
     EXTRAS[extra](surface, readout, group, signal),
   );
-  if (!extras.includes('tabs')) {
+  if (!extras.some((extra) => NAVIGATES.has(extra))) {
     handlers.unshift((e) => keyRove(e, { ...group, onMove: readout.move }));
   }
 

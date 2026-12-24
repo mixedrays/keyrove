@@ -237,7 +237,9 @@ they belong in `pick` too. See
   [grid navigation](/docs/examples/grid). For an ARIA grid, use `role="grid"`
   with rows and cells (`role="row"` and `role="gridcell"`) and implement
   selection for those cells. The key handler chain can stay the same.
-- **`aria-activedescendant`.** The other listbox model keeps DOM focus on the
-  container and moves a virtual cursor with `aria-activedescendant`. keyrove
-  moves real focus, so it does not implement that model; the roving stop above
-  is its equivalent.
+- **A preview.** To show the option being arrowed over apart from the selected
+  one, keep [both as your own state](/docs/examples/current-item).
+- **`aria-activedescendant`.** The other listbox model keeps focus on the
+  container and names the current option with `aria-activedescendant`. Pass
+  that option as `from` with `focus: false`; see
+  [a list that holds focus itself](/docs/examples/command-palette#a-list-that-holds-focus-itself).

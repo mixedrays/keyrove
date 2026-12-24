@@ -60,6 +60,9 @@ an action's key.
 | Tab redirects   | `data-keyrove-tab-next` and `data-keyrove-tab-prev` are selectors, read from the focused element, then from a roving group's root. | `tabNext` and `tabPrev` are functions of the focused element, returning an element, a selector or `null`. Each replaces its attribute read, root included. |
 | Typeahead label | `data-keyrove-typeahead` sets one item's label.                                                                                    | `label`, a `createTypeahead` option, is a function over every item. An empty result falls back to the attribute, then the item's text.                     |
 
+`from` and `focus`, options of `keyRove` and `rove`, have no attributes: they
+describe one call, not the group. See [`from` and `focus`](/docs/api#from-and-focus).
+
 For example, these two options have different replacement rules:
 
 ```ts

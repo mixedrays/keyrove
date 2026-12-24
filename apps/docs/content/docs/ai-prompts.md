@@ -117,6 +117,8 @@ https://keyrove.pages.dev/docs/api.md and the closest example:
 
 - Listboxes and menus: https://keyrove.pages.dev/docs/examples/listbox.md
 - Tabs: https://keyrove.pages.dev/docs/examples/tabs.md
+- Command palettes and comboboxes:
+  https://keyrove.pages.dev/docs/examples/command-palette.md
 - Trees: https://keyrove.pages.dev/docs/examples/tree-view.md
 - Grids: https://keyrove.pages.dev/docs/examples/grid.md
 - Anything with a text field:
@@ -128,10 +130,10 @@ selection, expanding and activation to you: add those handlers and chain
 them after keyRove with ||, as the listbox example does.
 
 Choose the focus model appropriate to the widget. Use roving tabindex for
-groups that move DOM focus between items. A search-based command palette
-using the combobox pattern may need focus to stay in the input, with
-aria-activedescendant tracking the active result; keyrove does not implement
-that model. Explain any behavior keyrove cannot provide.
+groups that move DOM focus between items. Where focus must stay in an input, as
+in a combobox or a command palette, keep the current item yourself, pass it to
+keyRove as `from` with `focus: false`, and set aria-activedescendant from
+onMove. Explain any behavior keyrove cannot provide.
 
 Write it as [a React component | a Vue component | a Svelte component |
 plain HTML and TypeScript] that follows this project's conventions, and list

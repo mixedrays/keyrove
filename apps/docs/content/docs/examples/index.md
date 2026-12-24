@@ -57,7 +57,11 @@ with it.
   configured without changing its markup.
 - [Listbox](/docs/examples/listbox) — navigation, typeahead, roving tabindex
   and selection in one widget.
+- [Current and selected items](/docs/examples/current-item) — preview the
+  current item and keep the selected one separately.
 - [Tabs](/docs/examples/tabs) — arrows that wrap and select, and one tab stop
   that returns to the selected tab.
+- [Command palette](/docs/examples/command-palette) — move through a filtered
+  list while focus stays in the search field.
 - [Rearrangeable lists](/docs/examples/rearrangeable-lists) — reorder items
   and move them between lists, with focus staying on the item.

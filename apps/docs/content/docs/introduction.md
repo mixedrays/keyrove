@@ -143,18 +143,22 @@ group, while the bound keys move between its items.
 
 - **Roles and ARIA.** Set the roles, labels and states your widget needs.
   keyrove does not write `role`, `aria-selected` or `aria-activedescendant`.
+- **The current and selected items.** keyrove reports each move, and you keep
+  [the state you need](/docs/examples/current-item#which-states-you-need).
 - **Selection and activation.** Decide what clicks, <kbd class="kbd">Enter</kbd> and <kbd class="kbd">Space</kbd> do, and
   add your own handlers. They are unbound by default.
 - **Initial tab stops.** Make items focusable in your markup. For a roving
   group, give one item `tabindex="0"` and the others `-1`, or call
   [`initRovingTabindex`](/docs/api#initrovingtabindex-root-options) after rendering.
 
-The [listbox example](/docs/examples/listbox) combines navigation with all three.
+The [listbox example](/docs/examples/listbox) combines navigation with roles,
+selection and tab stops.
 
 ## Which function?
 
 - **Arrows, <kbd class="kbd">Home</kbd>, <kbd class="kbd">End</kbd> and page keys in a group**: [`keyRove`](/docs/api#keyrove-event-options) on `keydown`.
 - **A move without a keypress**, from an on-screen button or a gamepad: [`rove`](/docs/api#rove-element-action-options), which takes an action name such as `'next'` where `keyRove` takes the event.
+- **A current item that moves while focus stays elsewhere**, as in a combobox or a [command palette](/docs/examples/command-palette): `keyRove` or `rove` with [`from` and `focus: false`](/docs/api#from-and-focus).
 - **Typing a label to focus an item**: [`createTypeahead`](/docs/api#createtypeahead-options), called when `keyRove` returns `null`.
 - **One tab stop for the group**: [`initRovingTabindex`](/docs/api#initrovingtabindex-root-options) after rendering and [`followFocus`](/docs/api#followfocus-event-options) on `focusin`. See the [complete roving setup](/docs/installation#complete-roving-setup), also [in React, Vue and Svelte](/docs/installation#in-react-vue-and-svelte).
 - **Focus after the focused item moves or is removed**: [`captureFocus`](/docs/api#capturefocus-root-options) before the change, and the function it returns after the render. See [after removing the focused item](/docs/installation#after-removing-the-focused-item), [after moving it](/docs/installation#after-moving-the-focused-item) and [rearrangeable lists](/docs/examples/rearrangeable-lists).

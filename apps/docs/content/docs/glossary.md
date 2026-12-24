@@ -26,6 +26,13 @@ A consumed key with nowhere to go, such as next at the end of a list that does
 not loop. The result's `to` is `null`. See [return
 value](/docs/api#return-value).
 
+## Current item
+
+The item your widget treats as its position, such as the highlighted result in a
+command palette. It is the focused item unless you keep it yourself and pass it
+as `from`. It is separate from the selected item, the one the user chose. See
+[current and selected items](/docs/examples/current-item).
+
 ## Editable target
 
 A `textarea`, `select` or `[contenteditable]` element, or an `input` whose type
