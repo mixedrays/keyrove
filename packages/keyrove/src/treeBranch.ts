@@ -1,6 +1,11 @@
 import { isRtl } from './config.js';
 import { readGroups } from './group.js';
-import { editableField, matchesCombo, parseAttributeInt } from './utils.js';
+import {
+  editableField,
+  matchesCombo,
+  parseAttributeInt,
+  shouldIgnoreKey,
+} from './utils.js';
 import type {
   KeyRoveEvent,
   TreeBranchOptions,
@@ -96,7 +101,7 @@ export const treeBranch = (
   e: KeyRoveEvent,
   options: TreeBranchOptions,
 ): TreeBranchResult | null => {
-  if (e.defaultPrevented || e.isComposing || editableField(e)) return null;
+  if (shouldIgnoreKey(e) || editableField(e)) return null;
 
   const right = matchesCombo(e, 'ArrowRight');
 

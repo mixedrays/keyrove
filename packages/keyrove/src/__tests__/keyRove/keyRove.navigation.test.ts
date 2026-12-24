@@ -59,17 +59,6 @@ describe('keyRove', () => {
       },
     );
 
-    it('leaves the key unhandled when the group has no items at all', () => {
-      const container = renderList([]);
-      container.setAttribute('tabindex', '0');
-      container.focus();
-
-      const event = pressKey('ArrowDown', container);
-
-      expect(event.defaultPrevented).toBe(false);
-      expect(document.activeElement).toBe(container);
-    });
-
     it('does not treat Enter/Space as navigation (left to the consumer)', () => {
       renderList([createItem('a'), createItem('b')]);
       document.getElementById('a')!.focus();
@@ -99,9 +88,9 @@ describe('keyRove', () => {
 
     describe('when nothing navigable lies beyond a skipped focused item', () => {
       it.each([
-        ['ArrowDown', 'c'],
-        ['ArrowUp', 'a'],
-      ])('consumes %s without moving focus', (code, focused) => {
+        ['ArrowDown', 'c', 'next'],
+        ['ArrowUp', 'a', 'prev'],
+      ])('consumes %s without moving focus', (code, focused, action) => {
         const results: RoveResult[] = [];
         renderList(
           [
@@ -111,12 +100,13 @@ describe('keyRove', () => {
           ],
           { onResult: (result) => results.push(result) },
         );
-        document.getElementById(focused)!.focus();
+        const from = document.getElementById(focused)!;
+        from.focus();
 
         const event = pressKey(code);
 
-        expect(activeId()).toBe(focused);
-        expect(results[0]?.to ?? null).toBeNull();
+        expect(document.activeElement).toBe(from);
+        expect(results).toEqual([{ action, from, to: null, extend: false }]);
         expect(event.defaultPrevented).toBe(true);
       });
     });

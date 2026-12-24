@@ -263,6 +263,25 @@ describe('treeBranch on a nested tree', () => {
     expect(onToggle).not.toHaveBeenCalled();
   });
 
+  it('leaves a branch closed when the native event is composing', () => {
+    const { tree, onToggle } = render({ focus: 'lib' });
+    const preventDefault = vi.fn();
+    const result = treeBranch(
+      {
+        code: 'ArrowRight',
+        target: byId('lib'),
+        currentTarget: tree,
+        nativeEvent: new KeyboardEvent('keydown', { isComposing: true }),
+        preventDefault,
+      },
+      { ...config, onToggle },
+    );
+
+    expect(result).toBeNull();
+    expect(preventDefault).not.toHaveBeenCalled();
+    expect(onToggle).not.toHaveBeenCalled();
+  });
+
   it('leaves the arrows to a text field inside a row', () => {
     const { onToggle, results } = render({
       html: `<ul role="tree">

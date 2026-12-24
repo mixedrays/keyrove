@@ -48,6 +48,27 @@ it('enters at the first item on Tab and moves with the arrow keys', async () => 
   expect(stops()).toEqual(['Drafts']);
 });
 
+it.each([
+  ['ArrowDown', 'ArrowDown'],
+  ['KeyD', 'd'],
+])('leaves %s to the input method mid-composition', async (code, key) => {
+  render(<Choices items={[inbox, drafts]} />);
+  await tabIn();
+
+  const event = new KeyboardEvent('keydown', {
+    code,
+    key,
+    bubbles: true,
+    cancelable: true,
+    isComposing: true,
+  });
+  items()[0].dispatchEvent(event);
+
+  expect(event.defaultPrevented).toBe(false);
+  expect(focused()).toBe('Inbox');
+  expect(stops()).toEqual(['Inbox']);
+});
+
 it('matches typeahead across characters', async () => {
   render(<Choices items={[inbox, drafts, deleted, sent]} />);
   await tabIn();

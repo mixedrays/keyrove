@@ -101,7 +101,7 @@ describe('a roving group in the Tab order', () => {
     expect(activeId()).toBe('c');
   });
 
-  it('is one stop however many items it has', async () => {
+  it('leaves no earlier tab stop after End moves focus to the last item', async () => {
     mount(ROVING_LIST);
     wire(byId('list'));
     byId('before').focus();
@@ -110,8 +110,11 @@ describe('a roving group in the Tab order', () => {
     await press('{End}');
     expect(activeId()).toBe('c');
 
+    await shiftTab();
+    expect(activeId()).toBe('before');
+
     await tab();
-    expect(activeId()).toBe('after');
+    expect(activeId()).toBe('c');
   });
 
   it('gets its stop from initRovingTabindex on bare items', async () => {

@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import {
   KEYROVE_ATTR_COLS,
+  KEYROVE_ATTR_END_KEY,
   KEYROVE_ATTR_LOOP,
   KEYROVE_ATTR_NEXT_KEY,
   KEYROVE_ATTR_ORIENTATION,
@@ -109,20 +110,21 @@ describe('keyRove', () => {
 
     it('leaves the moves an option does not name to their attributes', () => {
       renderList([createItem('a'), createItem('b'), createItem('c')], {
+        containerAttrs: { [KEYROVE_ATTR_END_KEY]: 'KeyG' },
         options: { keys: { next: 'KeyJ' } },
       });
       document.getElementById('a')!.focus();
 
-      // The rebound move frees its default, as an attribute binding does.
-      pressKey('ArrowDown');
-      expect(activeId()).toBe('a');
-
+      expect(pressKey('ArrowDown').defaultPrevented).toBe(false);
       pressKey('KeyJ');
       expect(activeId()).toBe('b');
 
-      // End was named by neither source, so it keeps its own default.
-      pressKey('End');
+      expect(pressKey('End').defaultPrevented).toBe(false);
+      pressKey('KeyG');
       expect(activeId()).toBe('c');
+
+      pressKey('Home');
+      expect(activeId()).toBe('a');
     });
 
     it.each<[string, Record<string, string>, Options, string, string, string]>([
@@ -304,6 +306,22 @@ describe('keyRove', () => {
       pressKey('KeyP');
 
       expect(activeId()).toBe('panel');
+    });
+
+    it('lets a focus key name an item that arrows skip', () => {
+      renderList(
+        [createItem('a'), createItem('b', { skip: true }), createItem('c')],
+        {
+          options: { focusKeys: { KeyB: '#b' } },
+        },
+      );
+      document.getElementById('a')!.focus();
+
+      pressKey('ArrowDown');
+      expect(activeId()).toBe('c');
+
+      pressKey('KeyB');
+      expect(activeId()).toBe('b');
     });
 
     it('replaces the attribute scan rather than adding to it', () => {
