@@ -30,7 +30,7 @@ value](/docs/api#return-value).
 
 The item the next move starts from. It is the focused item unless you keep your
 own and pass it as `from`, such as the highlighted result in a command palette.
-See [focused, current and selected items](/docs/introduction#focused-current-and-selected-items).
+See [focused, current and selected items](/docs/focused-current-selected).
 
 ## Editable target
 
@@ -64,7 +64,7 @@ not be an item. See [focus keys](/docs/examples/focus-keys).
 
 The item that has browser focus, on itself or on an element inside it. keyrove
 moves focus from it, and never changes the selected item with it. See [focused,
-current and selected items](/docs/introduction#focused-current-and-selected-items).
+current and selected items](/docs/focused-current-selected).
 
 ## Grid
 
@@ -157,7 +157,7 @@ tabindex](/docs/examples/roving-tabindex).
 The item the user chose, such as a listbox's value or the active tab. Your
 widget keeps it, usually in `aria-selected`; keyrove never changes it. It can
 differ from the focused and current items. See [focused, current and selected
-items](/docs/introduction#focused-current-and-selected-items).
+items](/docs/focused-current-selected).
 
 ## Skipped item
 

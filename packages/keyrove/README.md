@@ -76,6 +76,9 @@ Items with `tabindex="0"` are each a tab stop. For one stop per group, follow
   [count its columns](https://keyrove.pages.dev/docs/examples/responsive-grid) from the layout.
 - **[Trees](https://keyrove.pages.dev/docs/examples/tree-view):** navigate visible rows, and handle ← and →
   with `treeBranch` while your widget opens and closes branches.
+- **[Focused, current and selected items](https://keyrove.pages.dev/docs/focused-current-selected):** three separate states, so a
+  widget can select as it moves, wait for Enter, or keep focus in a
+  [search field](https://keyrove.pages.dev/docs/examples/command-palette) while the current item moves.
 - **[Custom keys](https://keyrove.pages.dev/docs/examples/custom-keys):** bind moves to physical keys with
   exact modifiers, list several keys per move, or switch a move off with `none`.
 - **[Horizontal and right-to-left lists](https://keyrove.pages.dev/docs/examples/horizontal-lists):** default
@@ -96,11 +99,8 @@ Items with `tabindex="0"` are each a tab stop. For one stop per group, follow
   and arrows can leave them at the edge of the text.
 - **[Range selection](https://keyrove.pages.dev/docs/examples/listbox#range-selection-with-shift):** Shift with
   a default key makes the same move and reports `extend: true`.
-- **[Current item](https://keyrove.pages.dev/docs/examples/command-palette):** move an item you track while
-  focus stays in a search field.
 
-Roles, ARIA, selection and activation stay with your widget. See
-[focused, current and selected items](https://keyrove.pages.dev/docs/introduction#focused-current-and-selected-items).
+Roles, ARIA, selection and activation stay with your widget.
 
 ## Exports
 

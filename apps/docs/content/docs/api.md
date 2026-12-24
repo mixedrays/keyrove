@@ -600,7 +600,7 @@ them too.
 | `from`  | `Element \| null` | The focused item, else the roving stop's item | The item the move starts from.                                                                          |
 | `focus` | `boolean`         | `true`                                        | `false` reports the move to `onMove` and in the result, without moving focus or writing any `tabindex`. |
 
-Together they move a [current item](/docs/introduction#focused-current-and-selected-items)
+Together they move a [current item](/docs/focused-current-selected)
 you keep yourself, while focus stays in a search field or on the list:
 
 ```ts
@@ -637,9 +637,7 @@ palette.addEventListener('keydown', (e) =>
   [Tab redirects](#tab-redirects) ignore both. So do `createTypeahead` and
   `treeBranch`.
 
-See the [command palette](/docs/examples/command-palette) for a demo and
-[current and selected items](/docs/examples/current-item) for the states a
-widget can keep.
+See the [command palette](/docs/examples/command-palette) for a demo.
 
 ### options.onMove
 

@@ -16,7 +16,7 @@ order: 23.7
 ---
 
 In a command palette, focus has to stay in the field so the user can keep
-typing, and only the [current item](/docs/introduction#focused-current-and-selected-items)
+typing, and only the [current item](/docs/focused-current-selected)
 moves. Pass your current item as `from` with `focus: false`, and `keyRove`
 reports where each arrow goes without moving focus. The widget supplies the
 ARIA roles, the filter, and what a command does.
