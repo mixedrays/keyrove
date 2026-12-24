@@ -17,12 +17,13 @@ const outward = (sequence: Element[], index: number) => [
 
 type Snapshot = { root: Element; item: Element; own: Element[]; index: number };
 
-const snapshot = ({ root, own }: Group, item: Element): Snapshot => ({
-  root,
-  item,
-  own,
-  index: own.indexOf(item),
-});
+// Not `own.indexOf(item)`: a nested root's item is only in `all`.
+const snapshot = ({ root, all, own }: Group, item: Element): Snapshot => {
+  const before = new Set(all.slice(0, all.indexOf(item)));
+  const index = own.filter((each) => before.has(each)).length;
+
+  return { root, item, own, index };
+};
 
 const destinations = ({ own, index }: Snapshot, group: Group) => {
   const navigable = new Set(group.own.filter(group.isNavigable));

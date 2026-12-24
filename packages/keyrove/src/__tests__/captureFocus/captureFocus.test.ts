@@ -5,7 +5,7 @@ import {
   KEYROVE_ATTR_ITEM,
   KEYROVE_ATTR_ROVING_TABINDEX,
 } from '../../index';
-import { byId } from '../testUtils';
+import { byId, nestedRoot } from '../testUtils';
 import {
   activeId,
   button,
@@ -334,6 +334,89 @@ describe('captureFocus', () => {
       expect(restore()).toBe(byId('c'));
       expect(activeId()).toBe('c');
       expect(ownTabindexes('a', 'c')).toEqual({ a: '-1', c: '0' });
+    });
+  });
+
+  describe('a nested root that no outer item contains', () => {
+    const outerConfig = { items: 'button', rovingTabindex: true };
+
+    const renderAroundNested = (position: number, ids = ['a', 'b', 'c']) => {
+      const outer = render(ids, 'a');
+      outer.setAttribute('data-keyrove-root', '');
+      const nested = nestedRoot(button('n1', '0'), button('n2'));
+      outer.insertBefore(nested, outer.children[position] ?? null);
+      byId('n1').focus();
+
+      return { outer, nested };
+    };
+
+    it.each([
+      ['first', 0, 'a'],
+      ['between two items', 1, 'b'],
+      ['last', 3, 'c'],
+    ])(
+      'restores next to where the removed root was, when it was %s',
+      (_, position, expected) => {
+        const { outer, nested } = renderAroundNested(position);
+
+        const restore = captureFocus(outer, outerConfig);
+        nested.remove();
+
+        expect(restore()).toBe(byId(expected));
+        expect(activeId()).toBe(expected);
+        expect(tabindexes(outer)).toEqual({
+          a: '-1',
+          b: '-1',
+          c: '-1',
+          [expected]: '0',
+        });
+      },
+    );
+
+    const reversed = (root: Element) =>
+      Array.from(root.querySelectorAll('button')).reverse();
+    const shuffled = (root: Element) =>
+      ['d', 'a', 'n1', 'n2', 'b', 'c'].flatMap(
+        (id) => root.querySelector(`#${id}`) ?? [],
+      );
+
+    it.each([
+      ['reversed', reversed, 'a'],
+      ['shuffled', shuffled, 'b'],
+    ])(
+      'goes by the order of a %s `items` function, not the document',
+      (_, items, expected) => {
+        const { outer, nested } = renderAroundNested(1, ['a', 'b', 'c', 'd']);
+
+        const restore = captureFocus(outer, { ...outerConfig, items });
+        nested.remove();
+
+        expect(restore()).toBe(byId(expected));
+        expect(activeId()).toBe(expected);
+      },
+    );
+
+    it('only moves the stop when focus moved elsewhere before the restore', () => {
+      const { outer, nested } = renderAroundNested(1);
+      const toolbar = outside('toolbar');
+
+      const restore = captureFocus(outer, outerConfig);
+      nested.remove();
+      toolbar.focus();
+
+      expect(restore()).toBe(byId('b'));
+      expect(activeId()).toBe('toolbar');
+      expect(tabindexes(outer)).toEqual({ a: '-1', b: '0', c: '-1' });
+    });
+
+    it('takes the item at the old place when every item was replaced', () => {
+      const { outer } = renderAroundNested(1);
+
+      const restore = captureFocus(outer, outerConfig);
+      outer.replaceChildren(button('x'), button('y'), button('z'));
+
+      expect(restore()).toBe(byId('y'));
+      expect(activeId()).toBe('y');
     });
   });
 
