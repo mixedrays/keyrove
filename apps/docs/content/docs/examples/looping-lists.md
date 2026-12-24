@@ -56,7 +56,8 @@ pattern.
 
 In a [roving group](/docs/examples/roving-tabindex), both keys land on the item
 holding the tab stop instead. To open a roving menu at its last item, call
-[`rove(menu, 'end')`](/docs/api#rove-element-action-options).
+[`rove(menu, 'end')`](/docs/api#rove-element-action-options), as the
+[menu button](/docs/examples/menu-button) example does.
 
 <kbd class="kbd">Home</kbd>, <kbd class="kbd">End</kbd>, and the page keys still require focus inside an item.
 
@@ -98,7 +99,7 @@ navigation guidance.
 
 ## When a list should wrap
 
-Wrapping works well for short menus, pickers, and
+Wrapping works well for short [menus](/docs/examples/menu-button), pickers, and
 [tab lists](/docs/examples/tabs) where both ends are visible.
 
 For long, scrolling lists, keeping the ends helps users track their position.

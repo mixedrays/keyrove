@@ -115,7 +115,8 @@ palette] for [what it holds, e.g. "choosing a project"], using keyrove
 https://keyrove.pages.dev/llms.txt first, then
 https://keyrove.pages.dev/docs/api.md and the closest example:
 
-- Listboxes and menus: https://keyrove.pages.dev/docs/examples/listbox.md
+- Listboxes: https://keyrove.pages.dev/docs/examples/listbox.md
+- Menus: https://keyrove.pages.dev/docs/examples/menu-button.md
 - Tabs: https://keyrove.pages.dev/docs/examples/tabs.md
 - Command palettes and comboboxes:
   https://keyrove.pages.dev/docs/examples/command-palette.md

@@ -12,7 +12,7 @@ const config = { items: 'button', rovingTabindex: true };
 
 export const Choices = ({ items }: { items: Item[] }) => {
   const list = useRef<HTMLDivElement>(null);
-  const [typeahead] = useState(() => createTypeahead(config));
+  const [typeahead] = useState(() => createTypeahead());
 
   useLayoutEffect(() => {
     initRovingTabindex(list.current, config);
@@ -21,7 +21,7 @@ export const Choices = ({ items }: { items: Item[] }) => {
   return (
     <div
       ref={list}
-      onKeyDown={(e) => keyRove(e, config) || typeahead(e)}
+      onKeyDown={(e) => keyRove(e, config) || typeahead(e, config)}
       onFocus={(e) => followFocus(e, config)}
     >
       {items.map((item) => (

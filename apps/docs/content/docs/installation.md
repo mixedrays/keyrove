@@ -300,7 +300,7 @@ const config = { items: 'button', rovingTabindex: true };
 
 export const Choices = ({ items }: { items: Item[] }) => {
   const list = useRef<HTMLDivElement>(null);
-  const [typeahead] = useState(() => createTypeahead(config));
+  const [typeahead] = useState(() => createTypeahead());
 
   useLayoutEffect(() => {
     initRovingTabindex(list.current, config);
@@ -309,7 +309,7 @@ export const Choices = ({ items }: { items: Item[] }) => {
   return (
     <div
       ref={list}
-      onKeyDown={(e) => keyRove(e, config) || typeahead(e)}
+      onKeyDown={(e) => keyRove(e, config) || typeahead(e, config)}
       onFocus={(e) => followFocus(e, config)}
     >
       {items.map((item) => (
@@ -388,12 +388,14 @@ onUpdated(repair);
 </div>
 ```
 
-- **React.** `useState(() => createTypeahead(config))` creates the typeahead
-  on the first render only; called in the render body, it would start a new
-  buffer on every render and lose multi-letter matches. `useLayoutEffect`
-  repairs the stop after each render that changes `items`, before the browser
-  paints. `onFocus` is enough: React's focus events bubble from the items, as
-  `focusin` does, so `onFocusCapture` isn't needed.
+- **React.** `useState(() => createTypeahead())` creates the typeahead on the
+  first render only; called in the render body, it would start a new buffer on
+  every render and lose multi-letter matches. `typeahead(e, config)` takes the
+  options on each call, as `keyRove` does, so a `config` built in the component
+  with an `onMove` that reads props or state is always the current one.
+  `useLayoutEffect` repairs the stop after each render that changes `items`,
+  before the browser paints. `onFocus` is enough: React's focus events bubble
+  from the items, as `focusin` does, so `onFocusCapture` isn't needed.
 - **Vue.** `<script setup>` runs once per component instance, so the
   typeahead lasts as long as the component. `onMounted` and `onUpdated`
   repair the stop after the first render and every re-render, including

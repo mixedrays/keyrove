@@ -14,7 +14,8 @@ export type DemoExtra =
   | 'branches'
   | 'rearrange'
   | 'dialog'
-  | 'tabs';
+  | 'tabs'
+  | 'menu-button';
 
 /** One icon, or a folder's pair, which `aria-expanded` picks between. */
 export type ItemIcon = IconName | { closed: IconName; open: IconName };
@@ -106,6 +107,10 @@ export const DEMO_DEFINITIONS: Readonly<Record<string, DemoDefinition>> = {
       'Post to Slack': 'message',
       'Open in Figma': 'pen',
     },
+  },
+  'menu-button': {
+    group: { items: '[role="menuitem"]', loop: true, rovingTabindex: true },
+    extras: ['menu-button'],
   },
   // The reaction buttons already have emoji; only the menu rows get icons.
   nested: {
