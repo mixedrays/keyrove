@@ -2,7 +2,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { KEYPAD_HTML } from '../src/keypad.ts';
+import { KEYPAD_HTML, PAGE_KEYPAD_HTML } from '../src/keypad.ts';
 import { READOUT_HTML } from '../src/readout.ts';
 import { demoDefinition } from './demo-definitions.ts';
 import { decorateDemo } from './demo-icons.ts';
@@ -95,6 +95,7 @@ const renderPanel = (
   markup: string,
   files: string,
 ) => {
+  const { icons, pageKeys } = demoDefinition(name);
   const live = withClass(
     toLive(markup),
     ['demo-surface', surfaceClass].filter(Boolean).join(' '),
@@ -105,8 +106,8 @@ const renderPanel = (
 <span class="demo-panel-label"><span class="demo-live-indicator" aria-hidden="true"></span>Live · ${escapeHtml(label)}</span>
 ${READOUT_HTML}
 </div>
-<div class="demo-panel-preview">${decorateDemo(live, demoDefinition(name).icons)}</div>
-${KEYPAD_HTML}
+<div class="demo-panel-preview">${decorateDemo(live, icons)}</div>
+${pageKeys ? PAGE_KEYPAD_HTML : KEYPAD_HTML}
 
 ${FENCE}html copy
 ${toExcerpt(markup)}

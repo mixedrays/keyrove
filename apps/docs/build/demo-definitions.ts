@@ -15,7 +15,10 @@ export type DemoExtra =
   | 'rearrange'
   | 'dialog'
   | 'tabs'
-  | 'menu-button';
+  | 'menu-button'
+  | 'feed'
+  | 'one-time-code'
+  | 'messages';
 
 /** One icon, or a folder's pair, which `aria-expanded` picks between. */
 export type ItemIcon = IconName | { closed: IconName; open: IconName };
@@ -30,6 +33,8 @@ export type DemoDefinition = {
   /** For a demo described in JavaScript; else attributes configure it. */
   group?: GroupOptions;
   extras?: readonly DemoExtra[];
+  /** Page keys on the on-screen keypad, for a demo the arrows don't move. */
+  pageKeys?: boolean;
   /**
    * Live preview only, and `aria-hidden`, so labels and typeahead are
    * unchanged. Only plain-text items are decorated.
@@ -74,6 +79,13 @@ export const DEMO_DEFINITIONS: Readonly<Record<string, DemoDefinition>> = {
   'current-item': { extras: ['current-item'] },
   dialog: { extras: ['dialog'] },
   editable: {},
+  feed: {
+    group: {
+      keys: { next: 'PageDown', prev: 'PageUp', home: 'none', end: 'none' },
+    },
+    extras: ['feed'],
+    pageKeys: true,
+  },
   'field-edges': {
     icons: { Bold: 'bold', Italic: 'italic' },
   },
@@ -112,6 +124,10 @@ export const DEMO_DEFINITIONS: Readonly<Record<string, DemoDefinition>> = {
     group: { items: '[role="menuitem"]', loop: true, rovingTabindex: true },
     extras: ['menu-button'],
   },
+  messages: {
+    group: { items: 'li', rovingTabindex: true, preferred: ':last-child' },
+    extras: ['messages'],
+  },
   // The reaction buttons already have emoji; only the menu rows get icons.
   nested: {
     icons: {
@@ -122,6 +138,7 @@ export const DEMO_DEFINITIONS: Readonly<Record<string, DemoDefinition>> = {
       'Delete message': 'trash',
     },
   },
+  'one-time-code': { extras: ['one-time-code'] },
   orientation: {},
   panes: {},
   rearrange: { extras: ['rearrange'], icons: TOOLS },

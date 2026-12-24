@@ -11,14 +11,39 @@ const KEYS = [
   ['End', 'End', 'End'],
 ] as const;
 
+const PAGE_KEYS = [
+  ['PageUp', 'PgUp', 'Page up'],
+  ['PageDown', 'PgDn', 'Page down'],
+] as const;
+
 /** Out of the Tab order, so buttons never take focus from the item. */
-export const KEYPAD_HTML =
+const keypadHtml = (keys: typeof KEYS | typeof PAGE_KEYS) =>
   `<div class="demo-keypad" role="group" aria-label="On-screen keys">` +
-  KEYS.map(
-    ([key, glyph, name]) =>
-      `<button type="button" tabindex="-1" value="${key}" aria-label="${name}">${glyph}</button>`,
-  ).join('') +
+  keys
+    .map(
+      ([key, glyph, name]) =>
+        `<button type="button" tabindex="-1" value="${key}" aria-label="${name}">${glyph}</button>`,
+    )
+    .join('') +
   `</div>`;
+
+export const KEYPAD_HTML = keypadHtml(KEYS);
+export const PAGE_KEYPAD_HTML = keypadHtml(PAGE_KEYS);
+
+// A dispatched arrow leaves the caret where it is, stranding it in a field
+// that the arrows leave only from an edge.
+const moveCaret = (field: HTMLInputElement, key: string) => {
+  const { selectionStart: start, selectionEnd: end } = field;
+  if (start === null || end === null) return;
+
+  const step = start === end ? 1 : 0;
+  if (key === 'ArrowLeft') {
+    const caret = Math.max(0, start - step);
+    field.setSelectionRange(caret, caret);
+  } else if (key === 'ArrowRight') {
+    field.setSelectionRange(end + step, end + step);
+  }
+};
 
 /**
  * A tap with focus outside the demo only focuses `first`, as a first key does.
@@ -63,7 +88,7 @@ export const wireKeypad = (
         return;
       }
 
-      active.dispatchEvent(
+      const unclaimed = active.dispatchEvent(
         new KeyboardEvent('keydown', {
           key,
           code: key,
@@ -71,6 +96,9 @@ export const wireKeypad = (
           cancelable: true,
         }),
       );
+      if (unclaimed && active instanceof HTMLInputElement) {
+        moveCaret(active, key);
+      }
     },
     { signal },
   );
