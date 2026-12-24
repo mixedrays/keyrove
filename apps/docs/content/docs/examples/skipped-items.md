@@ -50,7 +50,8 @@ since it matches `:disabled`:
 ```
 
 In a grid, a disabled cell keeps its slot, so the blocked dates of a calendar
-leave the other dates in their columns. A disabled cell hidden with
+leave the other dates in their columns, as in the
+[date picker](/docs/examples/date-picker). A disabled cell hidden with
 `display: none` keeps one too, though it takes no place on screen, so leave it
 out of the group's items. A disabled item inside another cell, such as one in a
 [nested root](/docs/examples/nested-roots#the-outer-group-still-sees-the-inner-items),

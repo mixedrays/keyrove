@@ -54,8 +54,12 @@ with it.
   current item and keep the selected one separately.
 - [Menu button](/docs/examples/menu-button) — open a menu at its first or last
   item, and return focus to the button when it closes.
+- [Menubar](/docs/examples/menubar) — arrows that cross from one submenu to the
+  next, and <kbd class="kbd">Escape</kbd> back to the item that opened it.
 - [Tabs](/docs/examples/tabs) — arrows that wrap and select, and one tab stop
   that returns to the selected tab.
+- [Date picker](/docs/examples/date-picker) — a calendar grid where the arrows
+  cross from month to month.
 - [Command palette](/docs/examples/command-palette) — move through a filtered
   list while focus stays in the search field.
 - [Tree view](/docs/examples/tree-view) — navigate visible rows while your

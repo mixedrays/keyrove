@@ -131,6 +131,10 @@ To remember the last focused button, set up
 preserve the stop in the group being left. The markup above uses ordinary tab
 stops, so <kbd class="kbd">Enter</kbd> starts at _Retry_ each time.
 
+A submenu that follows the item it belongs to isn't inside that item, so these
+two keys don't pair them. The [menubar](/docs/examples/menubar) moves between them
+another way.
+
 Neither action has a default binding. You can also use
 `keys: { enter: 'Enter', exit: 'Escape' }`. When no destination is found, the
 key remains available to the browser and your handlers. See the

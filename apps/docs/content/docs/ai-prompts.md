@@ -55,19 +55,21 @@ keyrove moves focus; the widget still needs its roles, states and selection.
 This prompt asks for both, following the ARIA pattern for the widget.
 
 ```text copy
-Build a [listbox | menu | tab list | toolbar | tree view | grid | command
-palette] for [what it holds, e.g. "choosing a project"], using keyrove
-(@mixedrays/keyrove) for focus movement. Read
+Build a [listbox | menu | menubar | tab list | toolbar | tree view | grid |
+date picker | command palette] for [what it holds, e.g. "choosing a project"],
+using keyrove (@mixedrays/keyrove) for focus movement. Read
 https://keyrove.pages.dev/llms.txt first, then
 https://keyrove.pages.dev/docs/api.md and the closest example:
 
 - Listboxes: https://keyrove.pages.dev/docs/examples/listbox.md
 - Menus: https://keyrove.pages.dev/docs/examples/menu-button.md
+- Menubars: https://keyrove.pages.dev/docs/examples/menubar.md
 - Tabs: https://keyrove.pages.dev/docs/examples/tabs.md
 - Command palettes and comboboxes:
   https://keyrove.pages.dev/docs/examples/command-palette.md
 - Trees: https://keyrove.pages.dev/docs/examples/tree-view.md
 - Grids: https://keyrove.pages.dev/docs/examples/grid.md
+- Date pickers: https://keyrove.pages.dev/docs/examples/date-picker.md
 - Anything with a text field:
   https://keyrove.pages.dev/docs/examples/editable-targets.md
 

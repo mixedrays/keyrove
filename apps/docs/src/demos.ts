@@ -4,6 +4,7 @@ import {
   KEYROVE_ATTR_ROOT,
   KEYROVE_ATTR_SKIP,
   type GroupOptions,
+  type KeyRoveOptions,
   captureFocus,
   createTypeahead,
   followFocus,
@@ -524,6 +525,319 @@ const wireMenuButton = (
 };
 
 /**
+ * The menubar page's snippet made live. An arrow that leaves a submenu moves
+ * the menubar, so it calls `keyRove` itself. Returns the keydown half to chain.
+ */
+const wireMenubar = (
+  surface: HTMLElement,
+  readout: Readout,
+  group: GroupOptions,
+  signal: AbortSignal,
+): Handler => {
+  const opened = () =>
+    surface.querySelector<HTMLElement>('[aria-expanded="true"]');
+  const submenuOf = (item: Element) => item.nextElementSibling as HTMLElement;
+
+  const show = (shown: Element | null) => {
+    for (const item of surface.querySelectorAll('[aria-haspopup]')) {
+      item.setAttribute('aria-expanded', String(item === shown));
+      submenuOf(item).hidden = item !== shown;
+    }
+  };
+
+  const open = (item: Element, end: 'home' | 'end') => {
+    show(item);
+    rove(submenuOf(item), end, group);
+  };
+
+  const close = (options?: FocusOptions) => {
+    opened()?.focus(options);
+    show(null);
+  };
+
+  surface.addEventListener(
+    'click',
+    (e) => {
+      const item = (e.target as Element).closest('[role="menuitem"]');
+      if (!item) return;
+
+      const isParent = item.hasAttribute('aria-haspopup');
+      const opening =
+        isParent && !submenuOf(item).contains(document.activeElement);
+      if (opening) open(item, 'home');
+      else close();
+
+      // No key to name: the click did this, whatever set it off.
+      readout.widget(
+        item,
+        '',
+        opening ? 'opened' : isParent ? 'closed' : 'picked',
+      );
+    },
+    { signal },
+  );
+
+  surface.addEventListener('focusin', (e) => followFocus(e, group), { signal });
+  surface.addEventListener(
+    'focusout',
+    (e) => {
+      const next = e.relatedTarget as Node | null;
+      if (next && !surface.contains(next)) show(null);
+    },
+    { signal },
+  );
+
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      const target = e.target as Element;
+      // The on-screen keys stand in for a keyboard, so they aren't outside.
+      if (target.closest('.demo-keypad') || surface.contains(target)) return;
+
+      close({ preventScroll: true });
+    },
+    { signal },
+  );
+
+  surface.addEventListener('mousedown', (e) => e.preventDefault(), { signal });
+
+  initRovingTabindex(surface, group);
+  for (const submenu of surface.querySelectorAll('[role="menu"]')) {
+    initRovingTabindex(submenu, group);
+  }
+
+  return (e) => {
+    const current = opened();
+
+    if (e.repeat && e.key === 'Enter') {
+      const item = current ?? (e.target as Element);
+      e.preventDefault();
+      readout.widget(item, keyLabel(e), current ? 'opened' : 'closed');
+
+      return item;
+    }
+
+    const config: KeyRoveOptions = {
+      ...group,
+      onMove: (move) => {
+        if (current && !move.to.closest('[role="menu"]')) show(move.to);
+        readout.move(move);
+      },
+    };
+    const move =
+      keyRove(e, config) ||
+      keyRove(e, { ...config, root: '[role="menubar"]', from: current });
+    if (move) return move;
+
+    const item = (e.target as Element).closest('[aria-haspopup]');
+    const down = matchesCombo(e, 'ArrowDown');
+
+    if (item && (down || matchesCombo(e, 'ArrowUp'))) {
+      e.preventDefault();
+      open(item, down ? 'home' : 'end');
+      readout.widget(item, keyLabel(e), 'opened');
+
+      return item;
+    }
+
+    if (current && matchesCombo(e, 'Escape')) {
+      e.preventDefault();
+      close();
+      readout.widget(current, keyLabel(e), 'closed');
+
+      return current;
+    }
+
+    // Left to the browser, which moves on from the menubar item.
+    if (matchesCombo(e, 'Tab, shift+Tab')) close();
+
+    return null;
+  };
+};
+
+/**
+ * The date picker page's snippet made live. A move that found no day turns the
+ * month, so it calls `keyRove` itself. Returns the keydown half to chain.
+ */
+const wireDatePicker = (
+  surface: HTMLElement,
+  readout: Readout,
+  group: GroupOptions,
+  signal: AbortSignal,
+): Handler => {
+  const grid = surface.querySelector('table')!;
+  const heading = surface.querySelector('p')!;
+  const [previous, following] = surface.querySelectorAll('button');
+
+  const DAYS: Record<string, number> = {
+    next: 1,
+    prev: -1,
+    nextRow: 7,
+    prevRow: -7,
+  };
+
+  const monthName = new Intl.DateTimeFormat('en', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+
+  const iso = (year: number, month: number, day: number) =>
+    new Date(Date.UTC(year, month - 1, day)).toISOString().slice(0, 10);
+
+  const addDays = (date: string, days: number) => {
+    const [year, month, day] = date.split('-').map(Number);
+    return iso(year, month, day + days);
+  };
+
+  const addMonths = (date: string, months: number) => {
+    const [year, month, day] = date.split('-').map(Number);
+    const last = new Date(Date.UTC(year, month + months, 0)).getUTCDate();
+    return iso(year, month + months, Math.min(day, last));
+  };
+
+  const now = new Date();
+  const today = iso(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  const min = addMonths(today, -3);
+  const max = addMonths(today, 3);
+  let selected = '';
+
+  const monthOf = (date: string) => date.slice(0, 7);
+  const dayCell = (date: string) =>
+    grid.querySelector<HTMLElement>(`[data-date="${date}"]`);
+  const current = () =>
+    grid.querySelector<HTMLElement>('[tabindex="0"]')!.dataset.date!;
+
+  const render = (date: string) => {
+    const month = monthOf(date);
+    const end = addMonths(`${month}-01`, 1);
+    let day = addDays(`${month}-01`, -new Date(`${month}-01`).getUTCDay());
+
+    heading.textContent = monthName.format(new Date(date));
+    previous.setAttribute('aria-disabled', String(month === monthOf(min)));
+    following.setAttribute('aria-disabled', String(month === monthOf(max)));
+
+    const body = grid.tBodies[0];
+    body.replaceChildren();
+
+    while (day < end) {
+      const row = body.insertRow();
+
+      for (let i = 0; i < 7; i++, day = addDays(day, 1)) {
+        const cell = row.insertCell();
+        if (monthOf(day) !== month) continue;
+
+        cell.dataset.date = day;
+        cell.textContent = String(Number(day.slice(8)));
+        if (day === today) cell.setAttribute('aria-current', 'date');
+        if (day === selected) cell.setAttribute('aria-selected', 'true');
+        if (day < min || day > max) {
+          cell.setAttribute('aria-disabled', 'true');
+        } else {
+          cell.dataset.keyroveRovingTabindex = '';
+          cell.tabIndex = day === date ? 0 : -1;
+        }
+      }
+    }
+  };
+
+  const goTo = (date: string) => {
+    if (!dayCell(date)) render(date);
+    const cell = dayCell(date)!;
+    cell.focus();
+
+    return cell;
+  };
+
+  const inMonths = (months: number) => {
+    const date = addMonths(current(), months);
+    return date < min ? min : date > max ? max : date;
+  };
+
+  const select = (date: string) => {
+    selected = date;
+    grid.querySelector('[aria-selected]')?.removeAttribute('aria-selected');
+    const cell = goTo(date);
+    cell.setAttribute('aria-selected', 'true');
+
+    return cell;
+  };
+
+  const turn = (button: Element, months: number) => {
+    if (button.getAttribute('aria-disabled') === 'true') return;
+
+    const date = inMonths(months);
+    const hadFocus = grid.contains(document.activeElement);
+    render(date);
+    if (hadFocus) goTo(date);
+
+    // No key to name: the click did this, whatever set it off.
+    readout.widget(heading, '', 'showing');
+  };
+
+  grid.addEventListener('focusin', (e) => followFocus(e, group), { signal });
+  surface.addEventListener('mousedown', (e) => e.preventDefault(), { signal });
+
+  grid.addEventListener(
+    'click',
+    (e) => {
+      const cell = (e.target as Element).closest<HTMLElement>(
+        '[data-date]:not([aria-disabled])',
+      );
+      if (!cell) return;
+
+      // No key to name: the pointer did this one.
+      readout.widget(select(cell.dataset.date!), '', 'selected');
+    },
+    { signal },
+  );
+
+  previous.addEventListener('click', () => turn(previous, -1), { signal });
+  following.addEventListener('click', () => turn(following, 1), { signal });
+
+  render(today);
+
+  return (e) => {
+    // The page listens on the grid, so the month buttons keep their keys.
+    if (!grid.contains(e.target as Element)) return null;
+
+    const move = keyRove(e, { ...group, onMove: readout.move });
+
+    if (move) {
+      const days = DAYS[move.action];
+      if (move.to || !days) return move;
+
+      const date = addDays(current(), days);
+      if (date < min || date > max) return move;
+
+      readout.widget(goTo(date), keyLabel(e), heading.textContent);
+
+      return move;
+    }
+
+    const back = matchesCombo(e, 'PageUp');
+
+    if (back || matchesCombo(e, 'PageDown')) {
+      e.preventDefault();
+      const cell = goTo(inMonths(back ? -1 : 1));
+      readout.widget(cell, keyLabel(e), heading.textContent);
+
+      return cell;
+    }
+
+    if (matchesCombo(e, 'Enter, Space')) {
+      e.preventDefault();
+      const cell = e.repeat ? dayCell(current())! : select(current());
+      readout.widget(cell, keyLabel(e), 'selected');
+
+      return cell;
+    }
+
+    return null;
+  };
+};
+
+/**
  * The custom keys page's feed snippet made live. Its focus keys name elements,
  * so it calls `keyRove` itself. Returns the keydown half to chain.
  */
@@ -694,6 +1008,8 @@ const EXTRAS: Record<
   dialog: (surface, _readout, _group, signal) => wireDialog(surface, signal),
   tabs: wireTabs,
   'menu-button': wireMenuButton,
+  menubar: wireMenubar,
+  'date-picker': wireDatePicker,
   feed: wireFeed,
   'one-time-code': (surface, readout, _group, signal) =>
     wireOneTimeCode(surface, readout, signal),
@@ -702,8 +1018,10 @@ const EXTRAS: Record<
 
 /** Extras that call `keyRove` themselves. */
 const NAVIGATES = new Set<DemoExtra>([
+  'date-picker',
   'feed',
   'menu-button',
+  'menubar',
   'messages',
   'palette',
   'tabs',
@@ -715,7 +1033,9 @@ const NAVIGATES = new Set<DemoExtra>([
  */
 const entryPoint = (surface: HTMLElement, { items: named }: GroupOptions) => {
   // A closed menu's items can't take focus; its button can.
-  const opener = surface.querySelector<HTMLElement>('[aria-haspopup]');
+  const opener =
+    surface.querySelector<HTMLElement>('[aria-haspopup][tabindex="0"]') ??
+    surface.querySelector<HTMLElement>('[aria-haspopup]');
   if (opener) return opener;
 
   // A group described in JavaScript has no attribute to look for.

@@ -16,6 +16,8 @@ export type DemoExtra =
   | 'dialog'
   | 'tabs'
   | 'menu-button'
+  | 'menubar'
+  | 'date-picker'
   | 'feed'
   | 'one-time-code'
   | 'messages';
@@ -81,6 +83,15 @@ export const DEMO_DEFINITIONS: Readonly<Record<string, DemoDefinition>> = {
     },
   },
   'current-item': { extras: ['current-item'] },
+  'date-picker': {
+    group: {
+      items: 'td',
+      cols: 7,
+      skip: ':not([data-date]), [aria-disabled="true"]',
+      keys: { pageUp: 'none', pageDown: 'none' },
+    },
+    extras: ['date-picker'],
+  },
   dialog: { extras: ['dialog'], keypad: false },
   editable: {},
   feed: {
@@ -127,6 +138,15 @@ export const DEMO_DEFINITIONS: Readonly<Record<string, DemoDefinition>> = {
   'menu-button': {
     group: { items: '[role="menuitem"]', loop: true, rovingTabindex: true },
     extras: ['menu-button'],
+  },
+  menubar: {
+    group: {
+      root: '[role="menubar"], [role="menu"]',
+      items: ':scope > [role="none"] > [role="menuitem"]',
+      loop: true,
+      rovingTabindex: true,
+    },
+    extras: ['menubar'],
   },
   messages: {
     group: { items: 'li', rovingTabindex: true, preferred: ':last-child' },
