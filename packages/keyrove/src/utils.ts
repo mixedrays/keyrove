@@ -75,6 +75,13 @@ export const isComboSet = (value: string | null | undefined): value is string =>
 export const isSelector = (value: string | null | undefined): value is string =>
   !!value && /\S/.test(value);
 
+// React exposes composition state only on the native keyboard event.
+export const shouldIgnoreKey = (e: KeyRoveEvent): boolean => {
+  const native: Partial<KeyboardEvent> | undefined = e.nativeEvent;
+
+  return !!(e.defaultPrevented || e.isComposing || native?.isComposing);
+};
+
 /**
  * Shift is typing, so it doesn't count. Nor does AltGr, which Windows reports
  * as Ctrl+Alt yet types "@" or "€" on a German layout.

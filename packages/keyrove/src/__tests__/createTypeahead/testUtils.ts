@@ -78,6 +78,7 @@ export const pressKey = (
     | 'metaKey'
     | 'modifierAltGraph'
     | 'composed'
+    | 'isComposing'
   > & {
     code?: string;
     from?: Element;
