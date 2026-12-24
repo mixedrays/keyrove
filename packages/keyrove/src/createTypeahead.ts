@@ -3,7 +3,7 @@
 
 import { KEYROVE_ATTR_TYPEAHEAD } from './attributes.js';
 import { readGroups } from './group.js';
-import { walkOn } from './position.js';
+import { scan } from './position.js';
 import { editableField, hasCommandModifier } from './utils.js';
 import type {
   KeyRoveEvent,
@@ -105,18 +105,15 @@ export const createTypeahead = ({
         ? items.indexOf(focused) + 1
         : 0;
     const rotation = [...items.slice(start), ...items.slice(0, start)];
-    const { to: target, retarget } = walkOn(function* (
-      isNavigable,
-    ): Generator<Element, undefined> {
-      for (const item of rotation) {
-        if (
-          isNavigable(item) &&
-          fold(getLabel(item, label)).startsWith(buffer)
-        ) {
-          yield item;
-        }
-      }
-    }, group.isNavigable);
+    const targets = scan(
+      rotation,
+      0,
+      1,
+      (item) =>
+        group.isNavigable(item) &&
+        fold(getLabel(item, label)).startsWith(buffer),
+    );
+    const target = targets.next().value;
 
     // The character stays buffered, so a mistyped prefix goes quiet until
     // the reset. A space is still consumed: left alone, it would scroll or
@@ -128,7 +125,7 @@ export const createTypeahead = ({
       action: 'typeahead',
       from: focused,
       to: target,
-      retarget,
+      rest: targets,
       onMove,
     });
   };

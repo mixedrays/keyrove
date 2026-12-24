@@ -5,10 +5,10 @@ import {
   KEYROVE_ATTR_ITEM,
   KEYROVE_ATTR_ROVING_TABINDEX,
 } from '../../index';
+import { byId } from '../testUtils';
 import {
   activeId,
   button,
-  byId,
   config,
   list,
   outside,

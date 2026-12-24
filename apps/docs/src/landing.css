@@ -21,7 +21,7 @@
   /* Side by side from `lg`, so the focused demo is in the first screen.
      Top-aligned: centring would move the headline as code tabs switch. */
   .hero {
-    @apply grid gap-12 pt-12 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_30rem] lg:items-start lg:pt-24;
+    @apply grid gap-12 pt-12 sm:pt-16 lg:grid-cols-2 lg:items-start lg:pt-24;
   }
 
   .landing .hero-copy h1 {
@@ -45,11 +45,11 @@
   /* First link is the primary call to action — the markdown cannot carry a
      class, and the order in the source is the order of importance. */
   .landing .hero-actions a:first-child {
-    @apply border-accent bg-accent px-6 text-on-accent hover:border-ink hover:bg-ink hover:text-page;
+    @apply border-accent bg-accent text-on-accent hover:border-ink hover:bg-ink hover:text-page;
   }
 
   .hero-install {
-    @apply inline-flex h-11 max-w-full items-center gap-2 pr-1 pl-3 font-mono text-[0.8125rem] text-body;
+    @apply inline-flex h-11 max-w-full items-center gap-2 pr-1 pl-2 font-mono text-[0.8125rem] text-body;
   }
 
   .hero-install code {
@@ -160,11 +160,14 @@
   }
 
   .hero-demo .demo-keypad {
-    @apply flex gap-2.5 px-6 pt-1 pb-6;
+    @apply flex gap-2 px-6 pt-1 pb-6;
   }
 
-  .hero-demo .demo-keypad button {
-    @apply min-w-14;
+  /* Touch readers keep the fingertip size. */
+  @media (any-pointer: fine) {
+    .hero-demo .demo-keypad button {
+      @apply h-9 px-2.5 text-[0.8125rem];
+    }
   }
 
   .hero-demo .demo-keypad button:is([value='ArrowLeft'], [value='ArrowRight']) {
@@ -172,7 +175,7 @@
   }
 
   .landing-section {
-    @apply mt-28 grid items-start gap-10 lg:mt-40 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16;
+    @apply mt-28 grid items-start gap-10 lg:mt-40 lg:grid-cols-2 lg:gap-12;
   }
 
   /* Side by side, the demo usually outruns its copy; the copy stays in view
@@ -235,7 +238,7 @@
   }
 
   .split {
-    @apply mt-12 grid gap-12 sm:grid-cols-2 sm:gap-10 lg:gap-16;
+    @apply mt-12 grid gap-12 sm:grid-cols-2 sm:gap-10 lg:gap-12;
   }
 
   .split-col {

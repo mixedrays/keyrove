@@ -51,13 +51,14 @@ export const rove = (
 
   const { focused } = group;
   const from = focused ?? group.stop;
-  const { to: target, retarget } = walkStride(
+  const targets = walkStride(
     action,
     from,
     group,
     config,
     focused ? walkTargets : walkFromStop,
   );
+  const target = targets.next().value;
 
   if (!target && !from) return null;
 
@@ -65,7 +66,7 @@ export const rove = (
     action,
     from,
     to: target,
-    retarget,
+    rest: targets,
     fields: NOT_EXTENDING,
     onMove: options.onMove,
   });

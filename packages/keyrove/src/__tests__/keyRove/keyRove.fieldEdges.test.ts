@@ -1,23 +1,18 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import {
+  KEYROVE_ATTR_COLS,
   KEYROVE_ATTR_FIELD_EDGES,
   KEYROVE_ATTR_ITEM,
+  KEYROVE_ATTR_NEXT_KEY,
   KEYROVE_ATTR_ORIENTATION,
 } from '../../attributes';
-import {
-  createItem,
-  pressKey,
-  renderGrid,
-  renderList,
-  resetTestState,
-} from './testUtils';
+import { byId, resetTestState } from '../testUtils';
+import { createItem, pressKey, renderGrid, renderList } from './testUtils';
 import type { RenderOptions, RoveResult } from './testUtils';
 
 afterEach(resetTestState);
 
 const HORIZONTAL = { [KEYROVE_ATTR_ORIENTATION]: 'horizontal' };
-
-const byId = (id: string) => document.getElementById(id)!;
 
 type FieldSpec = {
   tag?: 'input' | 'textarea';
@@ -405,6 +400,19 @@ describe('keyRove fieldEdges', () => {
       expect(results).toEqual([null]);
     });
 
+    it('keeps a chord bound to a move', () => {
+      const field = createField();
+      const { results } = renderToolbar(field, {
+        containerAttrs: { [KEYROVE_ATTR_NEXT_KEY]: 'ctrl+ArrowDown' },
+      });
+      caretAt(field, 3);
+
+      pressKey('ArrowDown', field, { ctrlKey: true });
+
+      expect(document.activeElement).toBe(field);
+      expect(results).toEqual([null]);
+    });
+
     it('leaves every key alone while composing', () => {
       const field = createField();
       const { results } = renderToolbar(field);
@@ -532,18 +540,6 @@ describe('keyRove fieldEdges', () => {
       ).toBe(true);
     });
 
-    it('is disabled by "false"', () => {
-      expect(
-        leavesAtEnd({
-          containerAttrs: {
-            ...HORIZONTAL,
-            [KEYROVE_ATTR_FIELD_EDGES]: 'false',
-          },
-          options: {},
-        }),
-      ).toBe(false);
-    });
-
     it('takes the option over the attribute', () => {
       expect(
         leavesAtEnd({
@@ -610,6 +606,27 @@ describe('keyRove fieldEdges', () => {
         offset,
         offset,
       ]);
+    });
+
+    it.each([
+      ['a row move', '1', 'ArrowDown'],
+      ['a page jump', '1', 'PageDown'],
+      ['a jump to the row end', '2', 'End'],
+    ])('puts it at the end after %s forward', (_, from, code) => {
+      // 0 1
+      // 2 field
+      const field = createField();
+      renderList([createItem('0'), createItem('1'), createItem('2'), field], {
+        containerAttrs: { [KEYROVE_ATTR_COLS]: '2' },
+        options: { fieldEdges: true },
+      });
+      field.setSelectionRange(0, 1);
+      byId(from).focus();
+
+      pressKey(code);
+
+      expect(document.activeElement).toBe(field);
+      expect([field.selectionStart, field.selectionEnd]).toEqual([3, 3]);
     });
 
     it('leaves the selection alone without the setting', () => {

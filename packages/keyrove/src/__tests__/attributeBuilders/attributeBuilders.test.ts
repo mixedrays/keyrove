@@ -11,7 +11,8 @@ import type {
   ItemAttributeOptions,
   RootAttributeOptions,
 } from '../../index';
-import { pressKey, resetTestState } from '../keyRove/testUtils';
+import { pressKey } from '../keyRove/testUtils';
+import { resetTestState } from '../testUtils';
 
 afterEach(resetTestState);
 
@@ -40,6 +41,8 @@ describe('attribute builders', () => {
         loop: false,
         orientation: 'horizontal',
         pageLength: 2,
+        extend: true,
+        fieldEdges: true,
         keys: {
           next: 'KeyJ, ArrowDown',
           prev: 'none',
@@ -61,6 +64,8 @@ describe('attribute builders', () => {
       'data-keyrove-loop': 'false',
       'data-keyrove-orientation': 'horizontal',
       'data-keyrove-page-length': '2',
+      'data-keyrove-extend': 'true',
+      'data-keyrove-field-edges': 'true',
       'data-keyrove-next-key': 'KeyJ, ArrowDown',
       'data-keyrove-prev-key': 'none',
       'data-keyrove-next-row-key': 'KeyN',
@@ -74,30 +79,12 @@ describe('attribute builders', () => {
       'data-keyrove-exit-key': 'Escape',
       'data-keyrove-enter-key': 'Enter',
     });
-    expect(rootAttributes({ cols: 'auto', loop: true })).toMatchObject({
+    expect(
+      rootAttributes({ cols: 'auto', loop: true, orientation: 'both' }),
+    ).toMatchObject({
       'data-keyrove-cols': 'auto',
       'data-keyrove-loop': 'true',
-    });
-  });
-
-  it('serializes the both orientation', () => {
-    expect(rootAttributes({ orientation: 'both' })).toEqual({
-      'data-keyrove-root': 'true',
       'data-keyrove-orientation': 'both',
-    });
-  });
-
-  it('serializes extend', () => {
-    expect(rootAttributes({ extend: true })).toEqual({
-      'data-keyrove-root': 'true',
-      'data-keyrove-extend': 'true',
-    });
-  });
-
-  it('serializes fieldEdges', () => {
-    expect(rootAttributes({ fieldEdges: true })).toEqual({
-      'data-keyrove-root': 'true',
-      'data-keyrove-field-edges': 'true',
     });
   });
 

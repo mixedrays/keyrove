@@ -1,15 +1,8 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { KEYROVE_ATTR_COLS, KEYROVE_ATTR_ROOT } from '../../attributes';
 import type { Move } from '../../types';
-import {
-  activeId,
-  createItem,
-  named,
-  pressKey,
-  renderList,
-  resetTestState,
-  stops,
-} from './testUtils';
+import { activeId, named, resetTestState } from '../testUtils';
+import { createItem, pressKey, renderList, stops } from './testUtils';
 
 afterEach(resetTestState);
 

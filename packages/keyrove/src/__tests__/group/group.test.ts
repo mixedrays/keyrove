@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readGroups } from '../../group';
+import { byId, tabindexes } from '../testUtils';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -10,14 +11,6 @@ afterEach(() => {
 const render = (html: string) => {
   document.body.innerHTML = html;
 };
-
-const byId = (id: string) => document.getElementById(id)!;
-
-/** Every element's `tabindex`, by id, for the ids given. */
-const tabindexes = (...names: string[]) =>
-  Object.fromEntries(
-    names.map((id) => [id, byId(id).getAttribute('tabindex')]),
-  );
 
 const ids = (elements: readonly (Element | null | undefined)[]) =>
   elements.map((element) => element?.id ?? null);
@@ -571,40 +564,23 @@ describe('readGroups', () => {
       expect(onMove).not.toHaveBeenCalled();
     });
 
-    it('walks on by retarget, passing over each item that refused', () => {
+    it('goes on to the next of the rest where an item refuses focus', () => {
       render(list);
       byId('a').focus();
       vi.spyOn(byId('b'), 'focus').mockImplementation(() => {});
-      const retarget = vi.fn((isNavigable: (item: Element) => boolean) =>
-        ['b', 'c'].map(byId).find(isNavigable),
-      );
+      const rest = [byId('c'), byId('a')].values();
 
       const result = readGroups({})
         .of(byId('root'))
-        .move({ action: 'next', from: byId('a'), to: byId('b'), retarget });
+        .move({ action: 'next', from: byId('a'), to: byId('b'), rest });
 
       expect(result).toEqual({
         action: 'next',
         from: byId('a'),
         to: byId('c'),
       });
-      expect(retarget).toHaveBeenCalledTimes(1);
       expect(document.activeElement).toBe(byId('c'));
-    });
-
-    it('ends the walk where retarget hands back an item that already refused', () => {
-      render(list);
-      byId('a').focus();
-      vi.spyOn(byId('c'), 'focus').mockImplementation(() => {});
-      const retarget = vi.fn(() => byId('c'));
-
-      const result = readGroups({})
-        .of(byId('root'))
-        .move({ action: 'end', from: byId('a'), to: byId('c'), retarget });
-
-      expect(result).toEqual({ action: 'end', from: byId('a'), to: null });
-      expect(retarget).toHaveBeenCalledTimes(1);
-      expect(document.activeElement).toBe(byId('a'));
+      expect(rest.next().value).toBe(byId('a'));
     });
 
     it('carries no stop between items that carry none, and the one there is into the group from outside', () => {

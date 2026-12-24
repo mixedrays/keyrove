@@ -137,13 +137,14 @@ export const keyRove = (
   if (!focused && !ENTERING.has(intent)) return null;
 
   const from = focused ?? pressed.stop;
-  const { to: target, retarget } = walkStride(
+  const targets = walkStride(
     intent,
     from,
     pressed,
     config,
     focused ? walkTargets : walkEntry,
   );
+  const target = targets.next().value;
 
   // From an item the press is ours, even at an edge: the group owns its bound
   // keys up to its boundary. An entry is ours only once an item takes focus.
@@ -152,7 +153,7 @@ export const keyRove = (
     action: intent,
     from,
     to: target,
-    retarget,
+    rest: targets,
     caret: config.fieldEdges
       ? (field) => landingEdge(e, field, FORWARD.has(intent))
       : undefined,

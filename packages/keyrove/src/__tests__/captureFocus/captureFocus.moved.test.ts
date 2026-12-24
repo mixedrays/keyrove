@@ -1,9 +1,9 @@
 import { describe, expect, it, afterEach, vi } from 'vitest';
 import { captureFocus, initRovingTabindex } from '../../index';
+import { byId } from '../testUtils';
 import {
   activeId,
   button,
-  byId,
   config,
   list,
   outside,

@@ -7,7 +7,8 @@ import {
   KEYROVE_ATTR_SKIP,
 } from '../../index';
 import type { RovingTabindexOptions } from '../../index';
-import { byId, item, nestedRoot, tabindexes } from './testUtils';
+import { byId, nestedRoot, tabindexes } from '../testUtils';
+import { item } from './testUtils';
 
 afterEach(() => {
   document.body.innerHTML = '';

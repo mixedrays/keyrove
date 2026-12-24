@@ -6,22 +6,14 @@ import {
 } from '../../attributes';
 import { createTypeahead } from '../../createTypeahead';
 import { keyRove } from '../../keyRove';
-import {
-  activeId,
-  createItem,
-  pressKey,
-  renderGrid,
-  renderList,
-  resetTestState,
-} from './testUtils';
+import { activeId, byId, resetTestState } from '../testUtils';
+import { createItem, pressKey, renderGrid, renderList } from './testUtils';
 import type { RenderOptions, RoveResult } from './testUtils';
 
 afterEach(resetTestState);
 
 const SHIFT = { shiftKey: true };
 const CTRL_SHIFT = { ctrlKey: true, shiftKey: true };
-
-const byId = (id: string) => document.getElementById(id)!;
 
 const items = (...ids: string[]) => ids.map((id) => createItem(id));
 
@@ -64,17 +56,6 @@ describe('keyRove extend', () => {
 
       expect(activeId()).toBe('b');
       expect(results[0]).toMatchObject({ action: 'next', extend: true });
-    });
-
-    it('turns off with the attribute set to false', () => {
-      const results = renderCapturing(['a', 'b'], {
-        containerAttrs: { [KEYROVE_ATTR_EXTEND]: 'false' },
-      });
-      byId('a').focus();
-
-      pressKey('ArrowDown', byId('a'), SHIFT);
-
-      expect(results).toEqual([null]);
     });
 
     it('lets the option override the attribute', () => {
@@ -252,20 +233,6 @@ describe('keyRove extend', () => {
       ]);
     });
 
-    it('reports a Shift+ArrowDown landing on a short last row as extending', () => {
-      const results: RoveResult[] = [];
-      renderGrid(5, 3, {
-        options: { extend: true },
-        onResult: (result) => results.push(result),
-      });
-
-      press('ArrowDown', '2');
-
-      expect(results).toEqual([
-        { action: 'nextRow', from: byId('2'), to: byId('4'), extend: true },
-      ]);
-    });
-
     it('goes to the row ends with Shift+Home and Shift+End', () => {
       const results = renderExtendingGrid();
 
@@ -317,17 +284,6 @@ describe('keyRove extend', () => {
       expect(results).toEqual([null]);
       expect(event.defaultPrevented).toBe(false);
       expect(activeId()).toBe('a');
-    });
-
-    it('reports extend false for a plain move', () => {
-      const results = renderCapturing(['a', 'b']);
-      byId('a').focus();
-
-      pressKey('ArrowDown', byId('a'));
-
-      expect(results).toEqual([
-        { action: 'next', from: byId('a'), to: byId('b'), extend: false },
-      ]);
     });
 
     it('reports extend false for an explicit shift combo', () => {

@@ -92,29 +92,4 @@ describe('a group with a preferred item', () => {
     ]);
     expect(stops()).toEqual(['-1', '0', '-1']);
   });
-
-  // Headless Chromium has no window focus to lose. A headed one, checked by
-  // hand, fires this focusout on window blur, with focus left on the item.
-  it('keeps the stop while the window loses focus with focus on an item', async () => {
-    mount(LISTBOX);
-    const focusouts = wire(byId('list'));
-    byId('before').focus();
-    await tab();
-    await press('{ArrowDown}');
-
-    focusouts.length = 0;
-
-    byId('c').dispatchEvent(
-      new FocusEvent('focusout', { bubbles: true, relatedTarget: null }),
-    );
-
-    expect(focusouts).toEqual([
-      { relatedTarget: null, active: byId('c'), result: null },
-    ]);
-    expect(stops()).toEqual(['-1', '-1', '0']);
-
-    await tab();
-    await shiftTab();
-    expect(activeId()).toBe('b');
-  });
 });

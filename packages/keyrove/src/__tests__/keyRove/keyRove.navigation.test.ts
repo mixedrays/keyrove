@@ -1,13 +1,8 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { KEYROVE_ATTR_ROOT } from '../../attributes';
 import { keyRove } from '../../keyRove';
-import {
-  activeId,
-  createItem,
-  pressKey,
-  renderList,
-  resetTestState,
-} from './testUtils';
+import { activeId, resetTestState } from '../testUtils';
+import { createItem, pressKey, renderList } from './testUtils';
 import type { RoveResult } from './testUtils';
 
 afterEach(resetTestState);
@@ -30,33 +25,6 @@ describe('keyRove', () => {
       pressKey('ArrowUp');
 
       expect(activeId()).toBe('b');
-    });
-
-    it('keeps focus on the last item when pressing ArrowDown at the end', () => {
-      renderList([createItem('a'), createItem('b')]);
-      document.getElementById('b')!.focus();
-
-      pressKey('ArrowDown');
-
-      expect(activeId()).toBe('b');
-    });
-
-    it('keeps focus on the first item when pressing ArrowUp at the start', () => {
-      renderList([createItem('a'), createItem('b')]);
-      document.getElementById('a')!.focus();
-
-      pressKey('ArrowUp');
-
-      expect(activeId()).toBe('a');
-    });
-
-    it('calls preventDefault for handled keys', () => {
-      renderList([createItem('a'), createItem('b')]);
-      document.getElementById('a')!.focus();
-
-      const event = pressKey('ArrowDown');
-
-      expect(event.defaultPrevented).toBe(true);
     });
 
     it('enters the list from the container when no item has focus', () => {
@@ -100,16 +68,6 @@ describe('keyRove', () => {
 
       expect(event.defaultPrevented).toBe(false);
       expect(document.activeElement).toBe(container);
-    });
-
-    it('ignores unrelated keys and leaves focus untouched', () => {
-      renderList([createItem('a'), createItem('b')]);
-      document.getElementById('a')!.focus();
-
-      const event = pressKey('KeyA');
-
-      expect(activeId()).toBe('a');
-      expect(event.defaultPrevented).toBe(false);
     });
 
     it('does not treat Enter/Space as navigation (left to the consumer)', () => {

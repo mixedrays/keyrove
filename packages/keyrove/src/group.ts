@@ -44,8 +44,16 @@ const attributePreferred: IsPreferred = (item) =>
   hasEnabledAttribute(item, KEYROVE_ATTR_PREFERRED);
 
 // A shadow root handed to `rove` is asked too, and has no `matches`.
-const rootTest = ({ root }: RovingTabindexOptions): IsRoot =>
-  root ? (element) => !!element.matches?.(root) : attributeRoot;
+export const elementTest = (
+  given: string | ((element: Element) => boolean) | undefined,
+  fallback: (element: Element) => boolean,
+): ((element: Element) => boolean) => {
+  if (!given) return fallback;
+
+  return typeof given === 'string'
+    ? (element) => !!element.matches?.(given)
+    : given;
+};
 
 const itemsReader = ({ items }: RovingTabindexOptions): ReadItems => {
   if (!items) return attributeItems;
@@ -55,20 +63,6 @@ const itemsReader = ({ items }: RovingTabindexOptions): ReadItems => {
   }
 
   return items;
-};
-
-const skipTest = ({ skip }: RovingTabindexOptions): IsSkipped => {
-  if (!skip) return attributeSkip;
-
-  return typeof skip === 'string' ? (element) => element.matches(skip) : skip;
-};
-
-const preferredTest = ({ preferred }: RovingTabindexOptions): IsPreferred => {
-  if (!preferred) return attributePreferred;
-
-  return typeof preferred === 'string'
-    ? (item) => item.matches(preferred)
-    : preferred;
 };
 
 const rovingTest = ({ rovingTabindex }: RovingTabindexOptions): IsRoving =>
@@ -128,7 +122,7 @@ const carryStop = (from: Element, to: Element) => {
 /**
  * Call only once the press is the handler's own: `preventDefault` is
  * unconditional. A `to` refusing focus (inert, hidden) gets its stop put back
- * and the walk goes on via `retarget`.
+ * and the move goes on to the next of `rest`.
  */
 const land = <Action extends string, Fields extends object>(
   {
@@ -136,12 +130,11 @@ const land = <Action extends string, Fields extends object>(
     action,
     from,
     to,
-    retarget,
+    rest,
     caret,
     fields,
     onMove,
   }: MoveArgs<Action, Fields>,
-  isNavigable: (item: Element) => boolean,
   groupOf: (to: Element) => Group | null,
 ): ActionResult<Action> & Fields => {
   // Left out only where `Fields` is its default, so nothing is missing.
@@ -149,10 +142,7 @@ const land = <Action extends string, Fields extends object>(
 
   e?.preventDefault();
 
-  let refused: Set<Element> | undefined;
-
-  // A `retarget` handing back a refused item would loop forever.
-  while (to && !(to === from && holdsFocus(to)) && !refused?.has(to)) {
+  for (; to && !(to === from && holdsFocus(to)); to = rest?.next().value) {
     // Stop before focus: `tabindex="0"` is what makes a bare item focusable.
     const stop = groupOf(to)?.stopFor(to, from);
     const putBack = stop && stop !== to ? carryStop(stop, to) : undefined;
@@ -174,12 +164,6 @@ const land = <Action extends string, Fields extends object>(
     }
 
     putBack?.();
-
-    if (!retarget) break;
-
-    const passed = (refused ??= new Set());
-    passed.add(to);
-    to = retarget((item) => !passed.has(item) && isNavigable(item));
   }
 
   return { action, from, to: null, ...extra };
@@ -203,13 +187,12 @@ class ResolvedGroup implements Group {
   readonly holdsStop: (item: Element) => boolean;
   private readonly readings: Readings;
   // `undefined` until first asked for.
-  private read: Element[] | undefined = undefined;
-  private sequence: Element[] | undefined = undefined;
-  private focus: Element | null | undefined = undefined;
-  private owned: Element[] | undefined = undefined;
-  private shared: Element[] | undefined = undefined;
-  private holder: Element | null | undefined = undefined;
-  private preference: Element | null | undefined = undefined;
+  private read?: Element[];
+  private sequence?: Element[];
+  private focus?: Element | null;
+  private owned?: Element[];
+  private shared?: Element[];
+  private holder?: Element | null;
 
   constructor(root: Element | ShadowRoot, readings: Readings) {
     // A shadow root is read as a root with no attributes.
@@ -263,6 +246,7 @@ class ResolvedGroup implements Group {
   }
 
   get stop() {
+    // Asked again at each refusal, so a scan every time would be quadratic.
     if (this.holder === undefined) {
       // Not `own`, which looks for the root around every item.
       this.holder =
@@ -274,16 +258,12 @@ class ResolvedGroup implements Group {
   }
 
   get preferred() {
-    if (this.preference === undefined) {
-      const { isPreferred } = this.readings;
+    const { isPreferred } = this.readings;
 
-      this.preference =
-        this.roving.find(
-          (item) => this.isNavigable(item) && isPreferred(item),
-        ) ?? null;
-    }
-
-    return this.preference;
+    return (
+      this.roving.find((item) => this.isNavigable(item) && isPreferred(item)) ??
+      null
+    );
   }
 
   placeStop(stop: Element | null) {
@@ -293,7 +273,10 @@ class ResolvedGroup implements Group {
   stopFor(to: Element, from: Element | null) {
     if (!this.readings.isRoving(to) || !this.items.includes(to)) return null;
 
-    if (this.stop) return this.stop;
+    // `stop` passes over a disabled item, but one still gives its stop up.
+    const holder = this.stop ?? this.roving.find(this.holdsStop);
+
+    if (holder) return holder;
 
     return from && this.roving.includes(from) ? from : null;
   }
@@ -303,7 +286,7 @@ class ResolvedGroup implements Group {
   ): ActionResult<Action> & Fields {
     const { root, readings } = this;
 
-    return land(move, readings.isNavigable, (to) => {
+    return land(move, (to) => {
       const owner = ownerRoot(to, root, readings.isRoot);
 
       return owner === root ? this : readings.of(owner);
@@ -339,7 +322,7 @@ const createReader = (
     around: (element, reach) => ofFound(outerRoot(element, reach, isRoot)),
     inside: (item) => ofFound(innerRoot(item, isRoot)),
     land: (move, listener) =>
-      land(move, readings.isNavigable, (to) => at(to.parentElement, listener)),
+      land(move, (to) => at(to.parentElement, listener)),
   };
 };
 
@@ -360,9 +343,9 @@ export const readGroups = (options: RovingTabindexOptions): GroupReader =>
   options.rovingTabindex === undefined
     ? attributeReader
     : createReader(
-        rootTest(options),
+        elementTest(options.root, attributeRoot),
         itemsReader(options),
-        skipTest(options),
+        elementTest(options.skip, attributeSkip),
         rovingTest(options),
-        preferredTest(options),
+        elementTest(options.preferred, attributePreferred),
       );
