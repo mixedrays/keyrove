@@ -58,7 +58,12 @@ _Avoid_: Skipped item, inactive item, unavailable item
 **Focused item**:
 The innermost own item that contains browser focus, on itself or on a descendant. Where no own item contains it, the innermost item of a nested root that does.
 In keyrove, the focused item differs from the focused element when focus is on a control inside an item, or in a nested root inside it.
-_Avoid_: Current item, active item, selected item, position
+_Avoid_: Active item, selected item, position
+
+**Current item**:
+The item a stride action starts from: the one the application passes as `from`, otherwise the focused item. An application that passes one keeps the record of it, separate from focus and from its selection.
+In keyrove, an item passed as `from` that is not in the item sequence counts as no current item, so the action is a group entry.
+_Avoid_: Active item, highlighted item, virtual focus
 
 ## Layout
 
@@ -106,6 +111,10 @@ _Avoid_: Intent, command
 A transfer of browser focus, made by keyrove, that lands on or inside its destination.
 In keyrove, "move" means focus actually transferred; an action that ends as a consumed no-op is not a move.
 _Avoid_: Navigation, focus change
+
+**Reported move**:
+A stride action's destination given to the application without focusing it or writing `tabindex`, under `focus: false`. The application makes it the current item.
+_Avoid_: Virtual move, dry run, peek
 
 **Stride action**:
 An action through a group's item sequence: next or previous item, next or previous row, the ends of the group or row, or a page jump. Row actions exist only in grids and keep the column, except a next-row move into a short last row, which lands on the row's nearest navigable item. Next and previous item actions continue across rows.
@@ -243,7 +252,7 @@ An application component, such as a menu, listbox, or tree, built on one or more
 _Avoid_: Component, control
 
 **Selection**:
-A widget's record of chosen items, separate from the focused item and the roving tab stop.
+A widget's record of chosen items, separate from the focused item, the current item and the roving tab stop.
 In keyrove, selection never follows focus on its own; a widget that wants it to updates selection after each move.
 _Avoid_: Focus, highlight
 

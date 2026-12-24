@@ -89,10 +89,11 @@ export type MoveAction =
   StrideAction | BoundaryAction | 'focus' | 'tabNext' | 'tabPrev';
 
 /**
- * `from` is the focused item, else, for an arrow, an item's focus key or
- * `rove`, the item holding the roving stop, else null. A jump to a non-item
- * has a null `from`. `to` is null for a consumed no-op: nowhere to go, no
- * target takes focus, or the target is already focused.
+ * `from` is the `from` option's item, else the focused item, else, for an
+ * arrow, an item's focus key or `rove`, the item holding the roving stop, else
+ * null. A jump to a non-item has a null `from`. `to` is null for a consumed
+ * no-op: nowhere to go, no target takes focus, or the target is already
+ * focused.
  */
 export type ActionResult<Action extends string> = {
   action: Action;
@@ -185,9 +186,27 @@ export type GroupOptions = {
   rovingTabindex?: boolean;
 };
 
-/** What `keyRove` and `rove` take: the group's settings, and `onMove`. */
+/**
+ * What `keyRove` and `rove` take: the group's settings, where a move starts,
+ * whether it moves focus, and `onMove`.
+ */
 export type KeyRoveOptions = GroupOptions & {
-  /** Fired only when focus actually moved. */
+  /**
+   * The item a stride action starts from, such as a current item the app keeps
+   * itself. `null`, or an element that isn't one of the group's items, enters
+   * the group. Defaults to the focused item, then the item holding the stop.
+   */
+  from?: Element | null;
+  /**
+   * `false` makes a stride action report its item without focusing it or
+   * writing `tabindex`, passing over inert and hidden items as focus would.
+   * Every other action still moves focus. Defaults to `true`.
+   */
+  focus?: boolean;
+  /**
+   * Fired only when focus actually moved or, with `focus: false`, when there is
+   * an item to move to.
+   */
   onMove?: (move: Move) => void;
 };
 

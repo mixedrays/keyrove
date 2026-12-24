@@ -27,6 +27,8 @@ Rules every public function, option and attribute follows, current and future. "
 | The item the stop returns to       | `preferred`, and `data-keyrove-preferred` on the item        |
 | Items a fresh stop goes to first   | `eligible`                                                   |
 | Focus moved                        | `onMove`                                                     |
+| The item a move starts from        | `from`, on the options and on the result                     |
+| Whether a move takes focus         | `focus` (default `true`)                                     |
 | A move with no key                 | `'none'` (§9)                                                |
 
 - **No `dir` option.** Direction is read from the DOM: the nearest `dir`, then the computed `direction`.
@@ -45,11 +47,11 @@ type Result =
 ```
 
 - **`to: null` is a claimed no-op:** nowhere to go, or the target is already focused.
-- **`from` is where the move started:** the focused item, else, for an arrow, an item's focus key or `rove`, the item holding the roving stop, else `null`. A move that lands on that stop has `from === to`. A focus key to a non-item reports `null`.
+- **`from` is where the move started:** the `from` option's item, else the focused item, else, for an arrow, an item's focus key or `rove`, the item holding the roving stop, else `null`. A move that lands on that stop has `from === to`. A focus key to a non-item reports `null`.
 - **`keyRove`'s result adds `extend`,** always present: `true` when Shift was held on a stride action's key in an `extend` group, so a widget extends its selection without reading the event. `rove` reports `false`, and a typeahead result has no `extend`.
 - **Non-null means claimed,** so handlers chain with `||`: `keyRove(e) || typeahead(e)`. A new handler follows the same contract, as `createTypeahead`'s does.
 - **A press an earlier handler claimed is left alone.** Every handler returns `null` when `defaultPrevented` is set.
-- **`onMove` fires only when focus moved,** never for a no-op or a target that refused focus. It gets the result, with `to` an element.
+- **`onMove` fires only when focus moved,** or, under `focus: false`, when a stride has an item to go to; never for a no-op or a target that refused focus. It gets the result, with `to` an element.
 - **One object, not positional arguments.** Context goes on the result, never in a second argument, and its type is named and exported: `Move`, `TypeaheadMove`, `TreeBranchMove`, and `AnyMove` for one options object serving every handler.
 - **Functions that place a stop return the element holding it,** or `null`: `initRovingTabindex`, `followFocus` and the restore `captureFocus` returns. `rove` returns what a keypress would.
 - **Nullish in, no-op out.** `rove` and `initRovingTabindex` return `null` for a nullish element.
@@ -88,7 +90,7 @@ Declare these once, in `types.ts`, with JSDoc, and build the rest from them with
 
 - **`RovingTabindexOptions`** (`items`, `root`, `skip`, `rovingTabindex`, `preferred`) decides a group's items, and which one the stop returns to. Every function takes it, so one object configures all of them.
 - **`GroupOptions`** adds the layout and the keys: `cols`, `loop`, `orientation`, `pageLength`, `keys`, `focusKeys`.
-- **`KeyRoveOptions`** adds `onMove`, for `keyRove` and `rove`. `TypeaheadOptions`, `TreeBranchOptions` and `InitRovingTabindexOptions` add their own fields to `RovingTabindexOptions`.
+- **`KeyRoveOptions`** adds `from`, `focus` and `onMove`, for `keyRove` and `rove`. The first two describe one call rather than the group, so they have no attributes. `TypeaheadOptions`, `TreeBranchOptions` and `InitRovingTabindexOptions` add their own fields to `RovingTabindexOptions`.
 - **`RootAttributeOptions` and `ItemAttributeOptions`** are the settings that can be written as attributes, on a root or on one item. The attribute builders take them.
 - **A renamed type keeps its old name** as a `@deprecated` alias until the next major version, like `Options` for `KeyRoveOptions`.
 
@@ -138,7 +140,7 @@ A combo has one syntax everywhere, in attributes and options alike, like `"mod+K
 Choices that come up often, with the reason for each.
 
 - **A grid never wraps,** per the APG grid pattern. `loop` is for lists.
-- **keyrove moves focus, and nothing else.** Roles, ARIA, selection and what Enter, Space and clicks do belong to the application, which knows what its widget means.
+- **keyrove moves focus, and nothing else.** Under `focus: false` it moves nothing and only names the item, so `aria-activedescendant` and scrolling are the application's too. Roles, ARIA, selection and what Enter, Space and clicks do belong to the application, which knows what its widget means.
 - **One stateless handler.** `keyRove` reads the DOM on every press, so there is nothing to create, update or destroy. Typeahead is a separate handler from `createTypeahead`, so its buffer stays out of `keyRove`.
 - **Trees read their shape from ARIA, and the widget toggles.** `treeBranch` reads `aria-expanded` and `aria-level` (or `role="group"` nesting), with `expanded` and `level` overriding them, and never writes them: opening and closing go to `onToggle`. Its keys follow the APG and can't be rebound; `*` and Enter stay the widget's.
 - **Explicit bindings never flip for right to left.** Only the default horizontal arrows do.

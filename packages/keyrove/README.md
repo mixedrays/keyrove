@@ -60,6 +60,9 @@ pnpm add @mixedrays/keyrove
   content their native keys. Checkbox and button inputs still navigate.
 - **Typeahead:** find items by label with case and accent handling, prefix
   matching or repeated-character cycling.
+- **Your own current item:** move an item you track while focus stays in a
+  search field, for comboboxes and command palettes; see
+  [Moves without focus](#moves-without-focus).
 - **Moves from code:** run any move from a button, gamepad or remote with
   `rove(list, 'next')`; see [Moves without a keypress](#moves-without-a-keypress).
 
@@ -586,7 +589,8 @@ const result = keyRove(e, {
 });
 ```
 
-`onMove` runs only after focus moves successfully. Consumed keys at an edge,
+`onMove` runs only after focus moves successfully, or, with
+[`focus: false`](#moves-without-focus), when there is an item to move to. Consumed keys at an edge,
 or moves where no target can take focus, do not trigger it. A move passes over
 a target that cannot take focus, such as a hidden or inert item, and lands on
 the next one that can. If none can, an arrow from outside the group stays
@@ -638,6 +642,37 @@ The move starts from the focused item. If focus is elsewhere, such as on the
 button, a roving group starts from its tab stop, and focuses it when there is
 nowhere to go from there. Otherwise, `next` enters at the first item and `prev`
 at the last, as their keys do.
+
+## Moves without focus
+
+In a combobox or a command palette, focus stays in the field while a current
+item moves through the list. Keep that item yourself, pass it as `from`, and set
+`focus: false`. `keyRove` and `rove` then report where the move goes and leave
+focus and `tabindex` alone:
+
+```ts
+let current: Element | null = null;
+
+palette.addEventListener('keydown', (e) =>
+  keyRove(e, {
+    from: current,
+    focus: false,
+    fieldEdges: true, // lets ↑ and ↓ leave the field
+    onMove: ({ to }) => {
+      current = to;
+      input.setAttribute('aria-activedescendant', to.id);
+      to.scrollIntoView({ block: 'nearest' });
+    },
+  }),
+);
+```
+
+Skipped, disabled, inert and hidden items are passed over. With `from: null`,
+the arrows enter the group. Both options apply to moves through the items only:
+focus keys, `exit`, `enter`, Tab redirects, typeahead and `treeBranch` still
+move focus. See the
+[command palette example](https://keyrove.pages.dev/docs/examples/command-palette)
+and the [states a widget can keep](https://keyrove.pages.dev/docs/examples/current-item#which-states-you-need).
 
 ## License
 
