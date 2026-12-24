@@ -41,6 +41,20 @@ describe('keyRove', () => {
       expect(home.defaultPrevented).toBe(false);
     });
 
+    it.each(['textarea', 'select'])(
+      'keeps the keys of a %s with contenteditable="false"',
+      (tag) => {
+        const field = renderWithEditable(document.createElement(tag));
+        field.setAttribute('contenteditable', 'false');
+        field.focus();
+
+        const down = pressKey('ArrowDown');
+
+        expect(document.activeElement).toBe(field);
+        expect(down.defaultPrevented).toBe(false);
+      },
+    );
+
     it('treats a descendant of a contenteditable region as editable', () => {
       const region = document.createElement('div');
       region.setAttribute('contenteditable', 'true');
