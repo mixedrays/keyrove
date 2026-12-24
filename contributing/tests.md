@@ -83,7 +83,7 @@ Put a test here only when it needs React; a behavior of the library alone belong
 
 - every site address and `.md` twin sits under the deploy base, and every link in `llms.txt` is absolute;
 - every indexed page opens with its `# Live page:` comment, the landing hero shows the markup its list runs, and the examples overview links to every example;
-- a demo placeholder expands whatever the order of its attributes, a malformed one fails the build, each demo has one definition, and its live items wear the icons the definition names;
+- a demo placeholder expands whatever the order of its attributes, a malformed one fails the build, each demo has one definition, its live items wear the icons the definition names, and its panel has on-screen keys unless the definition leaves them out;
 - every placeholder in the registry is used, and every `data-*` hook a page carries is one;
 - code groups and copy buttons carry only what their components read, and a `.md` twin shows each demo as its source, without icons;
 - the HTML tree keeps every child of an element as its own node, so a heading that ends in inline code renders;
