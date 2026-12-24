@@ -1,13 +1,15 @@
-import { describe, it, expect, afterEach } from 'vitest';
-import { KEYROVE_ATTR_PAGE_LENGTH } from '../../attributes';
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { KEYROVE_ATTR_COLS, KEYROVE_ATTR_PAGE_LENGTH } from '../../attributes';
+import { rove } from '../../rove';
+import { activeId, byId, resetTestState } from '../testUtils';
 import {
-  activeId,
   createItem,
   pressKey,
   renderGrid,
   renderList,
-  resetTestState,
+  stops,
 } from './testUtils';
+import type { RoveResult } from './testUtils';
 
 afterEach(resetTestState);
 
@@ -55,38 +57,11 @@ describe('keyRove', () => {
       expect(activeId()).toBe('i13');
     });
 
-    it('clamps to the last item when the jump overshoots the end', () => {
+    it('leaves a disabled item out of the page length in a list', () => {
       renderList(
-        [createItem('a'), createItem('b'), createItem('c'), createItem('d')],
-        { containerAttrs: { [KEYROVE_ATTR_PAGE_LENGTH]: '3' } },
-      );
-      document.getElementById('b')!.focus();
-
-      pressKey('PageDown');
-
-      expect(activeId()).toBe('d');
-    });
-
-    it('clamps to the first item when the jump overshoots the start', () => {
-      renderList(
-        [createItem('a'), createItem('b'), createItem('c'), createItem('d')],
-        { containerAttrs: { [KEYROVE_ATTR_PAGE_LENGTH]: '3' } },
-      );
-      document.getElementById('c')!.focus();
-
-      pressKey('PageUp');
-
-      expect(activeId()).toBe('a');
-    });
-
-    it('steps over a skipped item it would have landed on', () => {
-      renderList(
-        [
-          createItem('a'),
-          createItem('b'),
-          createItem('c', { skip: true }),
-          createItem('d'),
-        ],
+        ['a', 'b', 'c', 'd', 'e'].map((id) =>
+          createItem(id, { disabled: id === 'b' }),
+        ),
         { containerAttrs: { [KEYROVE_ATTR_PAGE_LENGTH]: '2' } },
       );
       document.getElementById('a')!.focus();
@@ -106,6 +81,77 @@ describe('keyRove', () => {
       pressKey('PageDown');
 
       expect(activeId()).toBe('7');
+    });
+
+    it('clamps to the last and first cell when a jump overshoots the grid', () => {
+      renderGrid(9, 3);
+      document.getElementById('1')!.focus();
+
+      pressKey('PageDown');
+      expect(activeId()).toBe('8');
+
+      document.getElementById('7')!.focus();
+
+      pressKey('PageUp');
+      expect(activeId()).toBe('0');
+    });
+
+    it('turns back from the end when every item past its landing refuses focus', () => {
+      const root = renderList(
+        ['a', 'b', 'c', 'd', 'e', 'f'].map((id) =>
+          createItem(id, { roving: true, tabindex: id === 'a' ? '0' : '-1' }),
+        ),
+        { containerAttrs: { [KEYROVE_ATTR_PAGE_LENGTH]: '2' } },
+      );
+      for (const id of ['c', 'd', 'e', 'f']) {
+        vi.spyOn(byId(id), 'focus').mockImplementation(() => {});
+      }
+      byId('a').focus();
+
+      pressKey('PageDown');
+
+      expect(activeId()).toBe('b');
+      expect(stops(root)).toEqual(['b']);
+    });
+
+    it.each([
+      ['list', 1, 'PageDown', 'f'],
+      ['list', 1, 'PageUp', 'a'],
+      ['grid', 2, 'PageDown', 'f'],
+      ['grid', 2, 'PageUp', 'a'],
+    ])(
+      'never goes back past a skipped end, in a %s of %i columns: %s',
+      (_, columns, code, id) => {
+        const results: RoveResult[] = [];
+        renderList(
+          ['a', 'b', 'c', 'd', 'e', 'f'].map((each) =>
+            createItem(each, { skip: each === id }),
+          ),
+          {
+            containerAttrs: { [KEYROVE_ATTR_COLS]: String(columns) },
+            onResult: (result) => results.push(result),
+          },
+        );
+        byId(id).focus();
+
+        const press = pressKey(code);
+
+        expect(activeId()).toBe(id);
+        expect(results[0]?.to).toBeNull();
+        expect(press.defaultPrevented).toBe(true);
+      },
+    );
+
+    it('names no item behind a skipped one it moves from without focus', () => {
+      const root = renderList([
+        createItem('a'),
+        createItem('b'),
+        createItem('c', { skip: true }),
+      ]);
+
+      const move = rove(root, 'pageDown', { from: byId('c'), focus: false });
+
+      expect(move?.to).toBeNull();
     });
 
     it('leaves the key unhandled when no item has focus', () => {

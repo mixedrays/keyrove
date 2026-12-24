@@ -4,12 +4,14 @@ title: Listbox
 description: Build a single-select listbox with keyboard navigation, typeahead, roving tabindex and explicit selection, while your widget supplies the ARIA roles.
 keywords: [listbox, single select, aria-selected, typeahead, roving tabindex]
 titleTag: Accessible listbox with keyboard navigation — keyrove
-group: Examples
+group: Widget examples
 order: 23
 ---
 
 This single-select listbox combines navigation, roving tabindex and typeahead.
-The widget supplies ARIA roles, selection and click handling.
+The widget supplies ARIA roles, selection and click handling. The arrows move
+focus and leave the selection alone, since
+[the two are separate states](/docs/focused-current-selected).
 
 <kbd class="kbd">Tab</kbd> into it and arrow around, type a first letter to
 jump, then press <kbd class="kbd">Enter</kbd> to pick. <kbd class="kbd">Space</kbd> also selects
@@ -27,20 +29,20 @@ import {
   matchesCombo,
 } from '@mixedrays/keyrove';
 
-const listbox = document.querySelector('#assignee');
+const listbox = document.querySelector<HTMLElement>('#assignee')!;
 const typeahead = createTypeahead();
 const config = { preferred: '[aria-selected="true"]' };
 
-const select = (option) => {
+const select = (option: Element) => {
   for (const each of listbox.querySelectorAll('[role="option"]')) {
     each.setAttribute('aria-selected', String(each === option));
   }
 };
 
-const pick = (e) => {
+const pick = (e: KeyboardEvent) => {
   if (!matchesCombo(e, 'Space, Enter')) return null;
 
-  const option = e.target.closest('[role="option"]');
+  const option = (e.target as Element).closest('[role="option"]');
   if (!option) return null;
 
   e.preventDefault();
@@ -57,7 +59,7 @@ listbox.addEventListener('focusin', (e) => followFocus(e, config));
 listbox.addEventListener('focusout', (e) => followFocus(e, config));
 
 listbox.addEventListener('click', (e) => {
-  const option = e.target.closest('[role="option"]');
+  const option = (e.target as Element).closest('[role="option"]');
   if (option) select(option);
 });
 ```
@@ -111,7 +113,7 @@ To select each option as keyboard navigation or typeahead focuses it, pass
 `onMove` to both handlers. Replace the keydown chain above with:
 
 ```ts
-const onMove = ({ to }) => select(to);
+const onMove = ({ to }: { to: Element }) => select(to);
 
 const typeahead = createTypeahead({ onMove });
 
@@ -179,9 +181,9 @@ keydown and click listeners above with these, and have `pick` call `toggle`
 instead of `select`:
 
 ```ts
-let anchor = null;
+let anchor: Element | null = null;
 
-const toggle = (option) => {
+const toggle = (option: Element) => {
   anchor = option;
   option.setAttribute(
     'aria-selected',
@@ -189,7 +191,7 @@ const toggle = (option) => {
   );
 };
 
-const selectTo = (option) => {
+const selectTo = (option: Element) => {
   const options = [...listbox.querySelectorAll('[role="option"]')];
   const [first, last] = [
     options.indexOf(anchor ?? option),
@@ -201,7 +203,7 @@ const selectTo = (option) => {
   });
 };
 
-const onMove = ({ to, extend }) => {
+const onMove = ({ to, extend }: { to: Element; extend: boolean }) => {
   if (extend) selectTo(to);
 };
 
@@ -210,7 +212,7 @@ listbox.addEventListener('keydown', (e) => {
 });
 
 listbox.addEventListener('click', (e) => {
-  const option = e.target.closest('[role="option"]');
+  const option = (e.target as Element).closest('[role="option"]');
   if (!option) return;
 
   if (e.shiftKey) selectTo(option);
@@ -232,12 +234,15 @@ they belong in `pick` too. See
 - **Multi-select.** Add `aria-multiselectable="true"` to the list and make
   `pick` toggle the focused option's `aria-selected` instead of moving a single
   selection. Nothing about navigation changes, and the stop returns to the
-  first selected option.
+  first selected option. Try the
+  [issue label picker](/docs/examples/current-item#multiple-selected-items).
 - **A grid of options.** `data-keyrove-cols` adds
   [grid navigation](/docs/examples/grid). For an ARIA grid, use `role="grid"`
   with rows and cells (`role="row"` and `role="gridcell"`) and implement
   selection for those cells. The key handler chain can stay the same.
-- **`aria-activedescendant`.** The other listbox model keeps DOM focus on the
-  container and moves a virtual cursor with `aria-activedescendant`. keyrove
-  moves real focus, so it does not implement that model; the roving stop above
-  is its equivalent.
+- **A preview.** To show the option being arrowed over apart from the selected
+  one, keep [both as your own state](/docs/examples/current-item).
+- **`aria-activedescendant`.** The other listbox model keeps focus on the
+  container and names the current option with `aria-activedescendant`. Pass
+  that option as `from` with `focus: false`; see
+  [a list that holds focus itself](/docs/examples/command-palette#a-list-that-holds-focus-itself).

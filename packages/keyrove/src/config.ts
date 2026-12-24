@@ -16,6 +16,7 @@ import {
   count,
   hasEnabledAttribute,
   isComboSet,
+  isSelector,
   parseAttributeInt,
   readAttribute,
 } from './utils.js';
@@ -27,21 +28,23 @@ import type {
   Layout,
 } from './types.js';
 
-// `items` is read only by `auto` columns, so pass it as a lazy getter.
+// `all` is read only by `auto` columns, so pass it as a lazy getter.
 type ConfigGroup = {
   readonly root: Element;
-  readonly items: readonly Element[];
+  readonly all: readonly Element[];
 };
 
 // `Node.DOCUMENT_FRAGMENT_NODE`, spelled out so reading it needs no global
 // `Node`.
 const DOCUMENT_FRAGMENT_NODE = 11;
 
-// A shadow root has no box or style; its children lay out as the host's.
-const boxOf = (root: Element): Element =>
+export const shadowHost = (root: Node): Element | undefined =>
   root.nodeType === DOCUMENT_FRAGMENT_NODE
-    ? (root as unknown as ShadowRoot).host
-    : root;
+    ? (root as ShadowRoot).host
+    : undefined;
+
+// A shadow root has no box or style; its children lay out as the host's.
+const boxOf = (root: Element): Element => shadowHost(root) ?? root;
 
 // `dir` first, as the DOM resolves it and jsdom can read it; `dir="auto"`
 // needs the browser, so it falls through to the computed style.
@@ -73,6 +76,10 @@ const countTracks = (root: Element): number => {
   return tracks.every((track) => TRACK.test(track)) ? tracks.length : 1;
 };
 
+// A row scrolled under a sticky one overlaps it, but starts back at its left.
+const sharesLine = (first: DOMRect, box: DOMRect | undefined): boolean =>
+  !!box && box.top < first.bottom && box.left !== first.left;
+
 // Stops at the first item starting below the first item's bottom, so items of
 // different heights centred on one line count as that line. An item with no
 // box (`display: none`, jsdom) ends the count.
@@ -87,7 +94,7 @@ const countFirstLine = (items: readonly Element[]): number => {
 
   while (
     columns < items.length &&
-    (firstBox(items[columns])?.top ?? Infinity) < first.bottom
+    sharesLine(first, firstBox(items[columns]))
   ) {
     columns++;
   }
@@ -98,7 +105,7 @@ const countFirstLine = (items: readonly Element[]): number => {
 const countColumns = (group: ConfigGroup): number => {
   const tracks = countTracks(group.root);
 
-  return tracks > 1 ? tracks : countFirstLine(group.items);
+  return tracks > 1 ? tracks : countFirstLine(group.all);
 };
 
 const readColumns = (
@@ -186,13 +193,14 @@ export const readFocusKeys = (
 ): FocusKey[] => {
   if (!code) return [];
 
+  const find = (selector: string) =>
+    isSelector(selector) ? scope.querySelector(selector) : null;
   const declared: { combo: string; target: Element | null }[] = focusKeys
     ? Object.entries(focusKeys)
         .filter(([combo]) => combo.includes(code))
         .map(([combo, target]) => ({
           combo,
-          target:
-            typeof target === 'string' ? scope.querySelector(target) : target,
+          target: typeof target === 'string' ? find(target) : target,
         }))
     : Array.from(scanFocusKeys(scope, code))
         .map((target) => ({

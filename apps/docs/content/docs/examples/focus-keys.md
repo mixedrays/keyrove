@@ -4,7 +4,7 @@ title: Focus keys
 description: Assign keyboard shortcuts that focus an item or panel from anywhere under the listener, across groups and even from inside a text field.
 keywords: [keyboard shortcuts, focus keys, aria-keyshortcuts]
 titleTag: Keyboard shortcuts that focus an element — keyrove
-group: Examples
+group: Focus examples
 order: 19
 ---
 
@@ -19,9 +19,8 @@ area: focus keys with <kbd class="kbd">Ctrl</kbd>, <kbd class="kbd">Alt</kbd> or
 ```ts
 import { keyRove } from '@mixedrays/keyrove';
 
-document
-  .querySelector('#editor-panes')
-  .addEventListener('keydown', (e) => keyRove(e));
+const panes = document.querySelector<HTMLElement>('#editor-panes')!;
+panes.addEventListener('keydown', (e) => keyRove(e));
 ```
 
 The panels are not navigation items, so arrows do not move between them.
@@ -42,7 +41,8 @@ scope control:
 - On `document`, they work page-wide.
 - From inside a [nested root](/docs/examples/nested-roots), a focus key
   outside it still fires. Focus keys are the third way out of a nested group,
-  after <kbd class="kbd">Tab</kbd> and a key of your own.
+  after <kbd class="kbd">Tab</kbd> and an
+  [exit key](/docs/examples/nested-roots#getting-back-out).
 
 ## A key and an order
 
@@ -52,7 +52,8 @@ supports arrow navigation and direct shortcuts to tools.
 <div data-demo="tools" data-demo-label="drawing tools"></div>
 
 ```ts
-document.querySelector('#tools').addEventListener('keydown', (e) => keyRove(e));
+const tools = document.querySelector<HTMLElement>('#tools')!;
+tools.addEventListener('keydown', (e) => keyRove(e));
 ```
 
 Press <kbd class="kbd">P</kbd> for the pen, then <kbd class="kbd">↓</kbd>: the
@@ -80,11 +81,10 @@ decides what else reaches it:
 
 - **An item**, like a tool in the palette, stays in its group's order, so the
   arrows reach it too, and the key is a shortcut to a place they already go.
-  The jump is a move in that group: `from` is the item focus left, or `null`
-  from outside the group, and a
-  [roving tab stop](/docs/examples/roving-tabindex) moves when focus leaves a
-  roving item. Attach `followFocus` to `focusin` to update the stop when the
-  shortcut enters from outside the group.
+  The jump is a move in that group: `from` is the item focus left, and a
+  [roving tab stop](/docs/examples/roving-tabindex) moves to a roving item.
+  From outside the group, `from` is the item that held the stop, or `null` if
+  none did.
 - **Any other element**, like the panels, is reached by its key alone. No arrow
   lands on it. A jump to it reports `from: null` and moves no group tab stop.
   If focus is already inside it, `from` is that element and `to` is `null`.
@@ -95,9 +95,11 @@ consumed no-op: the key is claimed, and focus stays where it is. The
 
 A panel with a list inside is best made that list's root: put
 `data-keyrove-root` on the panel itself. The jump leaves focus on the panel,
-and an arrow pressed there then enters the panel's own list. Without the root,
-the arrow belongs to the group around the panels and lands on the first item
-under the listener, whichever panel that is in.
+and an arrow pressed there then enters the panel's own list. If the list has a
+[roving tab stop](/docs/examples/roving-tabindex), the arrow lands on it, where
+the user left off. Without the root, the arrow enters the group around the
+panels, at its tab stop or else at its first or last item, whichever panel that
+is in.
 
 ```html
 <section

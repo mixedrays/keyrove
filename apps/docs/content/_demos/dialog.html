@@ -1,0 +1,43 @@
+<div>
+  <button id="move-open">Move to…</button>
+  <dialog id="move" aria-labelledby="move-title">
+    <p id="move-title">Move to folder</p>
+    <form method="dialog">
+      <ul id="folders">
+        <li>
+          <button
+            data-keyrove-item
+            data-keyrove-roving-tabindex
+            tabindex="0"
+            autofocus
+          >
+            Inbox
+          </button>
+        </li>
+        <li>
+          <button data-keyrove-item data-keyrove-roving-tabindex tabindex="-1">
+            Drafts
+          </button>
+        </li>
+        <!-- fold -->
+        <li>
+          <button data-keyrove-item data-keyrove-roving-tabindex tabindex="-1">
+            Receipts
+          </button>
+        </li>
+        <li>
+          <button data-keyrove-item data-keyrove-roving-tabindex tabindex="-1">
+            Travel
+          </button>
+        </li>
+        <!-- /fold -->
+        <li>
+          <button data-keyrove-item data-keyrove-roving-tabindex tabindex="-1">
+            Archive
+          </button>
+        </li>
+      </ul>
+      <button id="move-cancel" type="button">Cancel</button>
+    </form>
+  </dialog>
+</div>

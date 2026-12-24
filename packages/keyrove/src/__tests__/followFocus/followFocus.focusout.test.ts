@@ -5,7 +5,8 @@ import {
   KEYROVE_ATTR_SKIP,
 } from '../../index';
 import type { RovingTabindexOptions } from '../../index';
-import { byId, item, nestedRoot, tabindexes } from './testUtils';
+import { byId, nestedRoot, tabindexes } from '../testUtils';
+import { item } from './testUtils';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -106,8 +107,8 @@ describe('followFocus on focusout', () => {
 
   it('returns every group focus leaves to its preferred item, innermost first', () => {
     const { results } = listen([
-      item('a'),
-      preferred(item('b', { tabindex: '0' })),
+      item('a', { tabindex: '0' }),
+      preferred(item('b')),
       nestedRoot(preferred(item('n0', { tabindex: '0' })), item('n1')),
     ]);
     byId('n1').focus();

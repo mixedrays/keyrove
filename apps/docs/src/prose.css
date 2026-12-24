@@ -1,0 +1,188 @@
+@layer components {
+  /* `:where()` keeps specificity at `.markdown`, so landing and demo classes
+     override without escalating. Demo `<ul>`s are excluded from list styling. */
+  .markdown {
+    @apply text-body;
+  }
+
+  .markdown :where(h1) {
+    @apply type-display scroll-mt-24 text-4xl leading-[1.1] text-ink sm:text-[2.75rem];
+  }
+
+  .markdown :where(h2) {
+    @apply mt-16 scroll-mt-24 text-2xl leading-snug font-medium tracking-[-0.02em] text-balance text-ink;
+    font-stretch: 108%;
+  }
+
+  .markdown :where(h3) {
+    @apply mt-10 scroll-mt-24 text-[1.0625rem] leading-snug font-semibold tracking-[-0.01em] text-ink;
+  }
+
+  .markdown :where(p) {
+    @apply mt-4 leading-7;
+  }
+
+  .markdown :where(.lead) {
+    @apply mt-4 text-lg leading-relaxed text-pretty text-muted;
+  }
+
+  .markdown :where(a) {
+    @apply text-accent underline decoration-accent/35 decoration-1 underline-offset-[0.22em] transition-colors hover:decoration-accent;
+  }
+
+  /* The anchor must not repaint the heading it wraps, so it beats the generic
+     prose link rule on specificity rather than on source order. */
+  .markdown a.heading-anchor {
+    @apply text-inherit no-underline;
+  }
+
+  .heading-anchor-mark {
+    @apply ml-2 text-accent opacity-0 transition-opacity;
+  }
+
+  .heading-anchor:hover .heading-anchor-mark,
+  .heading-anchor:focus-visible .heading-anchor-mark {
+    @apply opacity-100;
+  }
+
+  .markdown :where(strong) {
+    @apply font-semibold text-ink;
+  }
+
+  .markdown
+    :where(
+      ul:not(.demo-surface, .demo-surface ul, .hero-facts, .hero-folders)
+    ) {
+    @apply mt-4 list-disc space-y-2 pl-6;
+  }
+
+  .markdown :where(ol) {
+    @apply mt-4 list-decimal space-y-2 pl-6;
+  }
+
+  .markdown :where(li:not([data-keyrove-item], .demo-surface li)) {
+    @apply leading-7;
+  }
+
+  .markdown :where(li:not([data-keyrove-item]))::marker {
+    @apply text-trim;
+  }
+
+  .markdown
+    :where(li:not([data-keyrove-item], .demo-surface li))
+    :where(ul, ol) {
+    @apply mt-2;
+  }
+
+  .markdown :where(pre) {
+    @apply mt-5;
+  }
+
+  .markdown :where(blockquote) {
+    @apply mt-6 rounded-r-lg border-l-4 border-warn py-3 pr-5 pl-4;
+    /* A stronger tint takes the light theme's label below 4.5:1. */
+    background-color: color-mix(in oklab, var(--warn) 6%, transparent);
+  }
+
+  .markdown :where(blockquote > p:first-child) {
+    @apply mt-0;
+  }
+
+  .markdown :where(blockquote > p:first-child > strong:first-child) {
+    @apply text-warn;
+  }
+
+  .markdown :where(hr) {
+    @apply mt-12 border-rule;
+  }
+
+  /* markdown-it emits a bare <table>; the plugin wraps it so a wide one scrolls
+     in its own box rather than widening the page. */
+  .table-wrap {
+    @apply mt-6 overflow-x-auto border-y border-rule;
+  }
+
+  .markdown :where(table) {
+    @apply w-full min-w-[36rem] border-collapse text-sm;
+  }
+
+  .markdown :where(th) {
+    @apply border-b border-rule-strong py-3 pr-6 text-left text-[0.8125rem] font-medium text-muted last:pr-0;
+  }
+
+  .markdown :where(td) {
+    @apply border-b border-rule py-3 pr-6 align-top leading-6 last:pr-0;
+  }
+
+  .markdown :where(tr:last-child td) {
+    @apply border-b-0;
+  }
+
+  /* Inline and block code. Preflight strips the browser defaults, so size and
+     background are set here rather than inherited. */
+  .code-inline {
+    @apply rounded-[0.3125rem] bg-wash px-1.5 py-0.5 font-mono text-[0.86em] text-ink;
+  }
+
+  .code-block {
+    @apply overflow-auto rounded-xl border border-rule bg-sunk px-5 py-4 font-mono text-[0.8125rem] leading-relaxed text-body;
+    max-height: min(20rem, 60dvh);
+  }
+
+  /* The panel takes over each block's own frame. */
+  .code-tabs {
+    @apply mt-5 overflow-hidden rounded-xl border border-rule bg-sunk;
+  }
+
+  /* The rule is a shadow, so the selected tab's own line covers it without
+     hanging out of a box that scrolls. */
+  .code-tabs-bar {
+    @apply flex h-11 gap-5 overflow-x-auto px-5;
+    box-shadow: inset 0 -1px var(--rule);
+    scrollbar-width: none;
+  }
+
+  .code-tab {
+    @apply h-full shrink-0 cursor-pointer border-y border-transparent text-[0.8125rem] font-medium text-muted transition-colors hover:text-ink;
+  }
+
+  .code-tab[aria-selected='true'] {
+    @apply border-b-accent text-ink;
+  }
+
+  .code-tab:focus-visible {
+    @apply -outline-offset-2;
+  }
+
+  .code-tabs .code-block {
+    @apply mt-0 rounded-none border-0;
+  }
+
+  /* Inside the block: a panel clips what overflows it, and the graphite's
+     accent is too pale for a ring on a light page. */
+  .code-block:focus-visible {
+    @apply -outline-offset-2;
+  }
+
+  /* The container takes the block's margin, so the button aligns with the
+     block's top edge, not the gap above. */
+  .code-copyable {
+    @apply relative mt-5;
+  }
+
+  .code-copyable > .code-block {
+    @apply mt-0 pr-14;
+  }
+
+  .code-copyable > .code-tabs-bar {
+    @apply pr-14;
+  }
+
+  .code-copy {
+    @apply absolute top-2 right-2 z-10 inline-flex size-7 cursor-pointer items-center justify-center rounded-md bg-sunk text-muted transition-colors hover:bg-raised hover:text-ink;
+  }
+
+  .kbd {
+    @apply inline-block min-w-[2em] rounded-[0.3125rem] border border-b-2 border-rule-strong bg-raised px-1.5 py-0.5 text-center font-sans text-[0.75rem] leading-[1.5em] font-medium text-ink;
+  }
+}

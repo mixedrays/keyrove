@@ -1,0 +1,58 @@
+<div id="palette">
+  <input
+    type="search"
+    role="combobox"
+    aria-label="Command"
+    aria-autocomplete="list"
+    aria-expanded="true"
+    aria-controls="commands"
+    aria-activedescendant="new-file"
+    autocomplete="off"
+    placeholder="Type a command"
+  />
+  <ul id="commands" role="listbox" aria-label="Commands">
+    <li id="new-file" role="option" aria-selected="true" data-keyrove-item>
+      New file
+    </li>
+    <li id="open-file" role="option" aria-selected="false" data-keyrove-item>
+      Open file…
+    </li>
+    <!-- fold -->
+    <li
+      id="find-in-files"
+      role="option"
+      aria-selected="false"
+      data-keyrove-item
+    >
+      Find in files
+    </li>
+    <li id="go-to-line" role="option" aria-selected="false" data-keyrove-item>
+      Go to line…
+    </li>
+    <li
+      id="format-document"
+      role="option"
+      aria-selected="false"
+      data-keyrove-item
+    >
+      Format document
+    </li>
+    <li
+      id="toggle-sidebar"
+      role="option"
+      aria-selected="false"
+      data-keyrove-item
+    >
+      Toggle sidebar
+    </li>
+    <!-- /fold -->
+    <li
+      id="toggle-terminal"
+      role="option"
+      aria-selected="false"
+      data-keyrove-item
+    >
+      Toggle terminal
+    </li>
+  </ul>
+</div>

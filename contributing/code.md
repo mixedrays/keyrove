@@ -49,7 +49,7 @@ Write code a highly skilled team would be glad to read, review and extend. Reada
 ## Tests
 
 - **One behavior per test,** titled as a plain sentence a reader can check: `it('wraps from the last item to the first and vice versa')`.
-- **Unit tests sit with their module,** in `src/__tests__/<module>/`, split by topic as `<module>.<topic>.test.ts`, with that folder's helpers in `testUtils.ts`. A test that needs real focus, Tab order or layout goes in `browser/`. See [tests.md](tests.md).
+- **Unit tests sit with their module,** in `src/__tests__/<module>/`, split by topic as `<module>.<topic>.test.ts`, with that folder's helpers in its `testUtils.ts` and those shared between folders in `src/__tests__/testUtils.ts`. A test that needs real focus, Tab order or layout goes in `browser/`. See [tests.md](tests.md).
 - **Real key presses and real conditions.** Browser tests press keys through `userEvent` and await them, never fixed sleeps.
 - **Fixtures as small as the behavior needs.**
 - **A fix comes with the test that fails without it.**

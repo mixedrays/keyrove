@@ -4,7 +4,7 @@ title: Basic list
 description: Add keyboard navigation to a list with one keydown listener, keep its normal tab order, and react to each move with onMove.
 keywords: [list, arrow keys, page keys, onMove]
 titleTag: Arrow key navigation for lists — keyrove
-group: Examples
+group: List and grid examples
 order: 10
 ---
 
@@ -54,6 +54,11 @@ list.addEventListener('keydown', (e) => {
   });
 });
 ```
+
+Use it to show details for the item the user is on, or to select it. Moving
+focus never selects anything by itself:
+[the focused, current and selected items](/docs/focused-current-selected)
+are separate states.
 
 The readout at the top of the demo shows three outcomes:
 

@@ -34,7 +34,7 @@ In keyrove, an item is defined by designation, not by its ARIA role.
 _Avoid_: Option, node, entry
 
 **Item sequence**:
-A group's items in navigation order, with disabled items removed and skipped items kept in place. The order is document order unless a function supplies the items in another order.
+A group's items in navigation order. Skipped items keep their place; disabled items keep theirs in a grid and are removed from a list. The order is document order unless a function supplies the items in another order.
 In keyrove, the item sequence ignores visual layout, so CSS reordering does not change it.
 _Avoid_: Tab order, visual order, item list
 
@@ -51,14 +51,19 @@ An item that keeps its place in the item sequence but is not navigable. Skipping
 _Avoid_: Disabled item, hidden item, removed item
 
 **Disabled item**:
-An item carrying the `disabled` attribute, or disabled by an ancestor `<fieldset disabled>` (it matches `:disabled`), which removes it from the item sequence and from focus-key destinations.
+An item carrying the `disabled` attribute, or disabled by an ancestor `<fieldset disabled>` (it matches `:disabled`). It is neither navigable nor a focus key's destination, and it is never the focused item or the holder of the roving tab stop. In a list it is removed from the item sequence; in a grid it keeps its place, so the rows match the layout.
 In keyrove, `aria-disabled` alone does not make a disabled item.
 _Avoid_: Skipped item, inactive item, unavailable item
 
 **Focused item**:
-The first item in the item sequence that contains browser focus, on itself or on a descendant. Where items nest, the outer item is therefore the focused item.
-In keyrove, the focused item differs from the focused element when focus is on a control inside an item.
-_Avoid_: Current item, active item, selected item, position
+The innermost own item that contains browser focus, on itself or on a descendant. Where no own item contains it, the innermost item of a nested root that does.
+In keyrove, the focused item differs from the focused element when focus is on a control inside an item, or in a nested root inside it.
+_Avoid_: Active item, selected item, position
+
+**Current item**:
+The item a stride action starts from: the one the application passes as `from`, otherwise the focused item. An application that passes one keeps the record of it, separate from focus and from its selection.
+In keyrove, an item passed as `from` that is not in the item sequence counts as no current item, so the action is a group entry.
+_Avoid_: Active item, highlighted item, virtual focus
 
 ## Layout
 
@@ -72,7 +77,7 @@ In keyrove, "grid" means a column count above one, which a CSS grid or a wrappin
 _Avoid_: Matrix, table, spatial navigation
 
 **Column count**:
-The number of items per row of a group's item sequence, either fixed or counted on screen, from the root's CSS grid columns or from the items on its first line. A column count of one makes a list.
+The number of items per row of a group's item sequence, either fixed or counted on screen, from the root's CSS grid columns or from the items on its first line, disabled ones included. A column count of one makes a list.
 _Avoid_: Row length, width
 
 **Orientation**:
@@ -86,7 +91,7 @@ In keyrove, reading direction affects only default bindings; an explicit key bin
 _Avoid_: Text direction, RTL mode
 
 **Page length**:
-The distance of a page jump: that many items in a list, or rows in a grid. Skipped items count toward it, though a page jump never lands on one.
+The distance of a page jump: that many items in a list, or rows in a grid. Skipped items, and a grid's disabled ones, count toward it, though a page jump never lands on one.
 In keyrove, page length is a fixed count, not the number of items visible in a scrolled viewport.
 _Avoid_: Page size, visible-page size
 
@@ -107,12 +112,16 @@ A transfer of browser focus, made by keyrove, that lands on or inside its destin
 In keyrove, "move" means focus actually transferred; an action that ends as a consumed no-op is not a move.
 _Avoid_: Navigation, focus change
 
+**Reported move**:
+A stride action's destination given to the application without focusing it or writing `tabindex`, under `focus: false`. The application makes it the current item.
+_Avoid_: Virtual move, dry run, peek
+
 **Stride action**:
 An action through a group's item sequence: next or previous item, next or previous row, the ends of the group or row, or a page jump. Row actions exist only in grids and keep the column, except a next-row move into a short last row, which lands on the row's nearest navigable item. Next and previous item actions continue across rows.
 _Avoid_: Arrow action, step
 
 **Group entry**:
-A move into a group while none of its items holds focus. By keypress, only next and previous item or row actions and focus keys can make one. A forward action enters at the first navigable item, a backward one at the last, whether or not the list loops.
+A move into a group while none of its items holds focus. By keypress, next and previous item or row actions, focus keys, typeahead matches, exit and Tab redirects can make one; the ends and page jumps cannot. A keypress's item or row action lands on the roving tab stop, while a programmatic action starts from it. In a group without a stop, a forward action enters at the first navigable item, a backward one at the last, whether or not the list loops.
 In keyrove, group entry is distinct from enter, the boundary action into a nested root.
 _Avoid_: Enter, focus-in
 
@@ -126,7 +135,7 @@ In keyrove, enter names this action, never the Enter key, which stays unbound fo
 _Avoid_: Drill in, expand, open
 
 **Exit**:
-The boundary action from a nested root to a navigable own item of the group around it: the item containing the nested root, otherwise the nearest one after it, otherwise the nearest one before it. Exit never leaves the listener.
+The boundary action from a nested root to a navigable own item of the group around it: the innermost one containing the nested root, otherwise the nearest one after it, otherwise the nearest one before it. Exit never leaves the listener.
 In keyrove, exit names this action, never the Escape key or a loss of focus.
 _Avoid_: Back out, collapse, escape
 
@@ -136,7 +145,7 @@ In keyrove, extending changes only which combos match and what the result report
 _Avoid_: Range move, shift move, selection move
 
 **Programmatic action**:
-A stride action requested by name from code rather than by a keypress, independent of key bindings. It acts from the focused item, otherwise from the roving tab stop, otherwise as a group entry.
+A stride action requested by name from code rather than by a keypress, independent of key bindings. It acts from the focused item, otherwise from the roving tab stop, which it focuses when the action has nowhere to go from there, otherwise as a group entry.
 In keyrove, app code that focuses an element directly makes programmatic focus, not a programmatic action.
 _Avoid_: Programmatic move, synthetic keypress
 
@@ -243,7 +252,7 @@ An application component, such as a menu, listbox, or tree, built on one or more
 _Avoid_: Component, control
 
 **Selection**:
-A widget's record of chosen items, separate from the focused item and the roving tab stop.
+A widget's record of chosen items, separate from the focused item, the current item and the roving tab stop.
 In keyrove, selection never follows focus on its own; a widget that wants it to updates selection after each move.
 _Avoid_: Focus, highlight
 

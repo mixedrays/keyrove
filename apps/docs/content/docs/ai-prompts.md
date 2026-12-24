@@ -1,11 +1,11 @@
 ---
 # Live page: https://keyrove.pages.dev/docs/ai-prompts
 title: AI prompts
-description: Copy-ready prompts that point a coding assistant at these docs, from adding keyrove to a project to building a playground.
+description: Copy-ready prompts that point a coding assistant at these docs, from adding keyrove to a project to auditing its keyboard access.
 keywords: [ai prompts, coding assistant, llms.txt]
 titleTag: Prompts for AI coding assistants — keyrove
 group: Guide
-order: 2.5
+order: 4.7
 ---
 
 An assistant may not know keyrove's current API. Each prompt below first
@@ -47,60 +47,6 @@ for API names and behavior.
 5. Tell me which keys now work and how to try them.
 ```
 
-### Build a playground
-
-A throwaway app with one demo per feature and a log of every move. The React
-version is a Vite project; the single-file version runs straight from disk
-with no install and needs an internet connection to load keyrove from a CDN.
-
-```text title="React" copy
-Build me a playground for trying keyrove (@mixedrays/keyrove), a keyboard
-navigation library. Read https://keyrove.pages.dev/llms.txt first, then
-https://keyrove.pages.dev/docs/installation.md and
-https://keyrove.pages.dev/docs/api.md. Use only APIs those pages document.
-
-Make it a Vite + React + TypeScript app: one page, with a section per demo,
-each captioned with the keys to press.
-
-- A vertical list with the arrows, Home and End
-- A looping list
-- A horizontal toolbar
-- A grid with a fixed column count, and a CSS grid using cols "auto"
-- A list with skipped and disabled items
-- A roving-tabindex list with typeahead, using initRovingTabindex,
-  followFocus and createTypeahead
-- A nested group with enter and exit keys
-
-Add a settings panel for loop, orientation, columns and custom next/prev
-keys, applied to the demos with rootAttributes so a change takes effect on
-the next keypress. Log every move from onMove (action, from, to) in a panel
-at the bottom. Keep the styling plain, with a clearly visible focus ring.
-
-Finish with the commands to install and run it.
-```
-
-```text title="One HTML file" copy
-Build a single HTML file for trying keyrove (@mixedrays/keyrove), a keyboard
-navigation library, with a CDN dependency and no build step.
-Read https://keyrove.pages.dev/llms.txt first, then
-https://keyrove.pages.dev/docs/introduction.md and
-https://keyrove.pages.dev/docs/api.md. Use only APIs those pages document.
-
-Import the package as an ES module from a CDN such as
-https://esm.sh/@mixedrays/keyrove, in a <script type="module">. Put one
-demo per section, each captioned with the keys to press:
-
-- A vertical list with the arrows, Home and End
-- A looping list
-- A grid with a fixed column count
-- A roving-tabindex list with typeahead
-- A nested group with enter and exit keys
-
-Configure the demos with data-keyrove-* attributes, and log every move from
-onMove (action, from, to) in a panel at the bottom. Keep the styling plain,
-with a clearly visible focus ring.
-```
-
 ## Build something
 
 ### An accessible widget
@@ -109,15 +55,21 @@ keyrove moves focus; the widget still needs its roles, states and selection.
 This prompt asks for both, following the ARIA pattern for the widget.
 
 ```text copy
-Build a [listbox | menu | tab list | toolbar | tree view | grid | command
-palette] for [what it holds, e.g. "choosing a project"], using keyrove
-(@mixedrays/keyrove) for focus movement. Read
+Build a [listbox | menu | menubar | tab list | toolbar | tree view | grid |
+date picker | command palette] for [what it holds, e.g. "choosing a project"],
+using keyrove (@mixedrays/keyrove) for focus movement. Read
 https://keyrove.pages.dev/llms.txt first, then
 https://keyrove.pages.dev/docs/api.md and the closest example:
 
-- Listboxes and menus: https://keyrove.pages.dev/docs/examples/listbox.md
+- Listboxes: https://keyrove.pages.dev/docs/examples/listbox.md
+- Menus: https://keyrove.pages.dev/docs/examples/menu-button.md
+- Menubars: https://keyrove.pages.dev/docs/examples/menubar.md
+- Tabs: https://keyrove.pages.dev/docs/examples/tabs.md
+- Command palettes and comboboxes:
+  https://keyrove.pages.dev/docs/examples/command-palette.md
 - Trees: https://keyrove.pages.dev/docs/examples/tree-view.md
 - Grids: https://keyrove.pages.dev/docs/examples/grid.md
+- Date pickers: https://keyrove.pages.dev/docs/examples/date-picker.md
 - Anything with a text field:
   https://keyrove.pages.dev/docs/examples/editable-targets.md
 
@@ -126,11 +78,16 @@ and keys. keyrove does not write roles or aria-* states, and it leaves
 selection, expanding and activation to you: add those handlers and chain
 them after keyRove with ||, as the listbox example does.
 
+Decide which states the widget needs, as
+https://keyrove.pages.dev/docs/focused-current-selected.md describes, and keep
+them separate: moving focus never changes the selection unless the pattern asks
+for it.
+
 Choose the focus model appropriate to the widget. Use roving tabindex for
-groups that move DOM focus between items. A search-based command palette
-using the combobox pattern may need focus to stay in the input, with
-aria-activedescendant tracking the active result; keyrove does not implement
-that model. Explain any behavior keyrove cannot provide.
+groups that move DOM focus between items. Where focus must stay in an input, as
+in a combobox or a command palette, keep the current item yourself, pass it to
+keyRove as `from` with `focus: false`, and set aria-activedescendant from
+onMove. Explain any behavior keyrove cannot provide.
 
 Write it as [a React component | a Vue component | a Svelte component |
 plain HTML and TypeScript] that follows this project's conventions, and list
@@ -139,13 +96,13 @@ the keys it supports.
 
 ### A shared hook or component
 
-Wraps the setup from [complete roving setup](/docs/installation#complete-roving-setup)
+Wraps the setup from [roving setup](/docs/roving-setup)
 once, so every list in a design system gets the same behavior.
 
 ```text copy
 Wrap keyrove (@mixedrays/keyrove) for this project's design system. Read
-https://keyrove.pages.dev/llms.txt, then the "Complete roving setup" section
-of https://keyrove.pages.dev/docs/installation.md, and
+https://keyrove.pages.dev/llms.txt, then
+https://keyrove.pages.dev/docs/roving-setup.md and
 https://keyrove.pages.dev/docs/api.md.
 
 Create [a React hook | a Vue composable | a Svelte action | a web component]
@@ -243,24 +200,18 @@ Tests that press real keys and check where focus lands.
 
 ```text copy
 Write tests for the keyboard navigation in [component or file]. It uses
-keyrove (@mixedrays/keyrove); read https://keyrove.pages.dev/llms.txt and
+keyrove (@mixedrays/keyrove). Read https://keyrove.pages.dev/docs/testing.md
+for how to press keys and what to check, and
 https://keyrove.pages.dev/docs/api.md for the behavior to expect.
 
-Use the test tools this project already has, such as Testing Library's
-user-event or Playwright. Cover:
-- each bound key produces the expected movement or no-op, including at
-  boundaries
-- looping, skipped and disabled items, where the group uses them
-- Tab enters and leaves the group, with one tab stop if it roves
-- text fields inside the group keep their editing keys
-- unbound keys remain unhandled by keyrove, and events an earlier handler
-  already prevented cause no navigation
-- onMove fires only when focus actually changes, with the expected side
-  effects, such as selection that follows focus
+Use the test tools this project already has. Cover every bound key,
+including at the ends, and looping, skipped items, text fields and the
+single tab stop where the group uses them. Check that keys keyrove doesn't
+bind are left alone.
 
 Assert on document.activeElement and tabindex attributes, not on internal
-state. A grid with cols "auto" reads CSS layout, so test it in a real
-browser rather than jsdom.
+state. Put anything the testing page says jsdom can't show in a real
+browser test.
 ```
 
 ### Debug a group that does not move
@@ -270,20 +221,13 @@ Walks the assistant through the usual causes before it changes any code.
 ```text copy
 Keyboard navigation with keyrove (@mixedrays/keyrove) is not working in
 [component or file]: [what happens, e.g. "ArrowDown does nothing" or "focus
-jumps to the wrong list"]. Read https://keyrove.pages.dev/llms.txt and
-https://keyrove.pages.dev/docs/api.md, especially the sections on roots,
-precedence, consumed and untouched keys, and editable targets.
+jumps to the wrong list"].
 
-Check, in this order:
-- the keydown listener is on an element that contains the items
-- the items match data-keyrove-item or the items option, and can take focus
-- the nearest data-keyrove-root above the target is the intended one
-- another handler calls preventDefault first, or a binding overrides the key
-- focus is in a text field, select or contenteditable element
-- the items are hidden, skipped or disabled
+Read https://keyrove.pages.dev/docs/troubleshooting.md, log what keyRove
+returns for the key, and go through the causes listed for that result. Use
+https://keyrove.pages.dev/docs/api.md for the exact rules.
 
-Log keyRove's return value to see whether it consumed the key, and explain
-the cause before changing any code.
+Explain the cause before changing any code.
 ```
 
 ## Writing your own

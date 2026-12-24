@@ -1,11 +1,12 @@
 import { describe, expect, it, afterEach, vi } from 'vitest';
 import { captureFocus, initRovingTabindex } from '../../index';
+import { byId } from '../testUtils';
 import {
   activeId,
   button,
-  byId,
   config,
   list,
+  lists,
   outside,
   render,
   tabindexes,
@@ -14,15 +15,6 @@ import {
 afterEach(() => {
   document.body.innerHTML = '';
 });
-
-const lists = () => {
-  const from = list(['a', 'b', 'c'], 'b');
-  const to = render(['x', 'y'], 'x');
-  from.setAttribute('data-keyrove-root', '');
-  to.setAttribute('data-keyrove-root', '');
-
-  return { from, to };
-};
 
 describe('captureFocus after a move', () => {
   it('refocuses an item moved down one place, which keeps the only stop', () => {
@@ -83,6 +75,22 @@ describe('captureFocus after a move', () => {
     expect(tabindexes(to)).toEqual({ x: '-1', y: '-1', b: '0' });
     expect(initRovingTabindex(from, config)).toBe(byId('a'));
     expect(tabindexes(from)).toEqual({ a: '0', c: '-1' });
+  });
+
+  it('follows an item out of a list inside a link that is then removed', () => {
+    const { from, to } = lists();
+    const link = document.createElement('a');
+    link.href = 'http://x.com/';
+    from.replaceWith(link);
+    link.append(from);
+    byId('b').focus();
+
+    const restore = captureFocus(from, config);
+    to.append(byId('b'));
+    link.remove();
+
+    expect(restore()).toBe(byId('b'));
+    expect(activeId()).toBe('b');
   });
 
   it('gives the same result when initRovingTabindex ran on the new group first', () => {
@@ -286,6 +294,115 @@ describe('captureFocus after a move', () => {
         b2: '0',
       });
       expect(ownTabindexes('b1', 'b3')).toEqual({ b1: '-1', b3: '-1' });
+    });
+  });
+
+  describe('items nested in an item', () => {
+    const treeConfig = { items: '[role="treeitem"]', rovingTabindex: true };
+
+    const tree = () => {
+      document.body.innerHTML = `
+        <ul id="tree">
+          <li id="src" role="treeitem" tabindex="-1">
+            <ul role="group">
+              <li id="a" role="treeitem" tabindex="0"></li>
+              <li id="b" role="treeitem" tabindex="-1"></li>
+            </ul>
+          </li>
+          <li id="z" role="treeitem" tabindex="-1"></li>
+        </ul>
+      `;
+      byId('a').focus();
+
+      return byId('tree');
+    };
+
+    const stops = () =>
+      Array.from(document.querySelectorAll('[tabindex="0"]'), ({ id }) => id);
+
+    it('gives a moved nested item its focus and stop back, not the item around it', () => {
+      const root = tree();
+
+      const restore = captureFocus(root, treeConfig);
+      byId('b').after(byId('a'));
+
+      expect(restore()).toBe(byId('a'));
+      expect(activeId()).toBe('a');
+      expect(stops()).toEqual(['a']);
+    });
+
+    it('goes from a removed nested item to its next sibling, not the item around it', () => {
+      const root = tree();
+
+      const restore = captureFocus(root, treeConfig);
+      byId('a').remove();
+
+      expect(restore()).toBe(byId('b'));
+      expect(activeId()).toBe('b');
+      expect(stops()).toEqual(['b']);
+    });
+
+    it('goes from a nested item disabled under focus to its next sibling', () => {
+      const root = tree();
+
+      const restore = captureFocus(root, treeConfig);
+      byId('a').setAttribute('disabled', '');
+
+      expect(restore()).toBe(byId('b'));
+      expect(activeId()).toBe('b');
+      expect(stops()).toEqual(['b']);
+    });
+
+    it('leaves focus and the stop alone when focus moved on to an item nested in the captured one', () => {
+      const root = tree();
+      byId('src').focus();
+
+      const restore = captureFocus(root, treeConfig);
+      byId('a').focus();
+
+      expect(restore()).toBeNull();
+      expect(activeId()).toBe('a');
+      expect(stops()).toEqual(['a']);
+    });
+
+    it('leaves focus on a nested item rendered and focused after the capture', () => {
+      const root = tree();
+      byId('src').focus();
+
+      const restore = captureFocus(root, treeConfig);
+      byId('b').insertAdjacentHTML(
+        'afterend',
+        '<li id="c" role="treeitem" tabindex="-1"></li>',
+      );
+      byId('c').focus();
+
+      expect(restore()).toBeNull();
+      expect(activeId()).toBe('c');
+    });
+
+    it('leaves focus that moved to one nested item when find returns another', () => {
+      const root = tree();
+      byId('src').focus();
+
+      const restore = captureFocus(root, treeConfig);
+      byId('b').focus();
+
+      expect(restore(() => byId('a'))).toBeNull();
+      expect(activeId()).toBe('b');
+      expect(stops()).toEqual(['a']);
+    });
+
+    it('leaves focus that moved to a nested item when the captured one is disabled', () => {
+      const root = tree();
+      byId('src').focus();
+
+      const restore = captureFocus(root, treeConfig);
+      byId('src').setAttribute('disabled', '');
+      byId('b').focus();
+
+      expect(restore()).toBeNull();
+      expect(activeId()).toBe('b');
+      expect(stops()).toEqual(['a']);
     });
   });
 

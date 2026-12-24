@@ -11,7 +11,7 @@ export const mountHero = (root: HTMLElement, signal: AbortSignal) => {
   if (!list) throw new Error('[docs] the hero has no [data-hero-list].');
 
   const first = () => list.querySelector<HTMLElement>('[data-keyrove-item]');
-  focusOnArrival(root, first(), signal);
+  focusOnArrival(root, first, signal);
 
   const readout = createReadout(root, list, signal, { easterEggs: true });
   wireKeypad(root, list, first, signal);

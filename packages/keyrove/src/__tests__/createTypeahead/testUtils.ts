@@ -1,4 +1,3 @@
-import { vi } from 'vitest';
 import { createTypeahead } from '../../createTypeahead';
 import {
   KEYROVE_ATTR_ITEM,
@@ -79,6 +78,7 @@ export const pressKey = (
     | 'metaKey'
     | 'modifierAltGraph'
     | 'composed'
+    | 'isComposing'
   > & {
     code?: string;
     from?: Element;
@@ -96,15 +96,8 @@ export const pressKey = (
   return event;
 };
 
-export const activeId = () => document.activeElement?.id;
-
 export const mailbox = () => [
   createItem('a', 'Drafts'),
   createItem('b', 'Dashboard'),
   createItem('c', 'Sent'),
 ];
-
-export const resetTestState = () => {
-  document.body.innerHTML = '';
-  vi.restoreAllMocks();
-};

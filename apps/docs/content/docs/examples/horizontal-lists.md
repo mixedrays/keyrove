@@ -4,7 +4,7 @@ title: Horizontal lists
 description: Navigate a horizontal list or toolbar with the Left and Right arrow keys, with defaults that follow the text direction in right-to-left layouts.
 keywords: [horizontal list, toolbar, orientation, right-to-left, radio group]
 titleTag: Horizontal list keyboard navigation — keyrove
-group: Examples
+group: List and grid examples
 order: 13
 ---
 
@@ -17,16 +17,15 @@ previous one. <kbd class="kbd">↑</kbd>/<kbd class="kbd">↓</kbd> keep their b
 ```ts
 import { keyRove } from '@mixedrays/keyrove';
 
-document
-  .querySelector('#filters')
-  .addEventListener('keydown', (e) => keyRove(e));
+const filters = document.querySelector<HTMLElement>('#filters')!;
+filters.addEventListener('keydown', (e) => keyRove(e));
 ```
 
 <kbd class="kbd">Home</kbd>/<kbd class="kbd">End</kbd> still jump to the ends, <kbd class="kbd">PageUp</kbd>/<kbd class="kbd">PageDown</kbd> still move a page, and <kbd class="kbd">Tab</kbd>
 keeps its default behavior. Moves follow DOM order. Lists are vertical unless
-the orientation is set to `horizontal`. The attribute is trimmed and read in
-any case, so `" Horizontal "` counts too; the `orientation` option must be
-exactly `'horizontal'`.
+the orientation is `horizontal` or [`both`](#all-four-arrows). The attribute is
+trimmed and read in any case, so `" Horizontal "` counts too; the `orientation`
+option must match exactly.
 
 ## Right to left
 
@@ -72,7 +71,8 @@ and <kbd class="kbd">→</kbd> move to the next item, and
 ```ts
 import { keyRove } from '@mixedrays/keyrove';
 
-document.querySelector('#sizes').addEventListener('keydown', (e) => keyRove(e));
+const sizes = document.querySelector<HTMLElement>('#sizes')!;
+sizes.addEventListener('keydown', (e) => keyRove(e));
 ```
 
 Under `dir="rtl"`, <kbd class="kbd">←</kbd> joins <kbd class="kbd">↓</kbd> as
@@ -117,9 +117,9 @@ wraps at the ends and checks the radio that focus lands on. Add
 ```ts
 import { keyRove } from '@mixedrays/keyrove';
 
-const group = document.querySelector('#shipping');
+const group = document.querySelector<HTMLElement>('#shipping')!;
 
-const check = (checked) => {
+const check = (checked: Element) => {
   for (const radio of group.querySelectorAll('[role="radio"]')) {
     radio.setAttribute('aria-checked', String(radio === checked));
   }
@@ -156,5 +156,6 @@ keyrove reads its own attribute, not `aria-orientation`. A `role="toolbar"` or
 `role="tablist"` is horizontal by default in ARIA, so nothing more is needed
 there; a `role="listbox"` or `role="menu"` laid out sideways should carry
 `aria-orientation="horizontal"` alongside, so assistive technology announces
-the arrows the group actually answers to. A `role="radiogroup"` takes no
+the arrows the group actually answers to. The [tabs](/docs/examples/tabs)
+example is a complete tab list. A `role="radiogroup"` takes no
 `aria-orientation`, since its radios answer to every arrow.

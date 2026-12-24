@@ -8,9 +8,6 @@ group: Guide
 order: 4
 ---
 
-To find a function by the job it does, see
-[which function?](/docs/introduction#which-function) in the introduction.
-
 | Export                                                                   | Purpose                                           |
 | ------------------------------------------------------------------------ | ------------------------------------------------- |
 | [`keyRove(event, options?)`](#keyrove-event-options)                     | Handles a keydown and reports the focus move.     |
@@ -27,6 +24,17 @@ To find a function by the job it does, see
 | [`KEYROVE_ATTR_*`](#constants)                                           | Constants for attribute names.                    |
 | [Types](#types)                                                          | Event, configuration and result types.            |
 
+## Which function?
+
+- **Arrows, <kbd class="kbd">Home</kbd>, <kbd class="kbd">End</kbd> and page keys in a group**: [`keyRove`](#keyrove-event-options) on `keydown`.
+- **A move without a keypress**, from an on-screen button or a gamepad: [`rove`](#rove-element-action-options), which takes an action name such as `'next'` where `keyRove` takes the event.
+- **A current item that moves while focus stays elsewhere**, as in a combobox or a [command palette](/docs/examples/command-palette): `keyRove` or `rove` with [`from` and `focus: false`](#from-and-focus).
+- **Typing a label to focus an item**: [`createTypeahead`](#createtypeahead-options), called when `keyRove` returns `null`.
+- **One tab stop for the group**: [`initRovingTabindex`](#initrovingtabindex-root-options) after rendering and [`followFocus`](#followfocus-event-options) on `focusin`. See [roving setup](/docs/roving-setup) for vanilla JavaScript, React, Vue and Svelte.
+- **Focus after the focused item moves or is removed**: [`captureFocus`](#capturefocus-root-options) before the change, and the function it returns after the render. See [after removing the focused item](/docs/roving-setup#after-removing-the-focused-item), [after moving it](/docs/roving-setup#after-moving-the-focused-item) and [rearrangeable lists](/docs/examples/rearrangeable-lists).
+- **<kbd class="kbd">←</kbd>/<kbd class="kbd">→</kbd> in a tree**: [`treeBranch`](#treebranch-event-options), called when `keyRove` returns `null`, with your code to open and close branches.
+- **Your own keys**, such as <kbd class="kbd">Enter</kbd> or <kbd class="kbd">Space</kbd>: [`matchesCombo`](#matchescombo-event-combo) in your handler.
+
 ## keyRove(event, options?)
 
 Handles one keydown: reads the event's `code`, finds the item the key resolves
@@ -38,10 +46,10 @@ import { keyRove } from '@mixedrays/keyrove';
 list.addEventListener('keydown', (e) => keyRove(e));
 ```
 
-| Parameter | Type                                | Required | Description                                            |
-| --------- | ----------------------------------- | -------- | ------------------------------------------------------ |
-| `event`   | [`KeyRoveEvent`](#keyroveevent)     | Yes      | The keydown. Native and framework events both qualify. |
-| `options` | [`KeyRoveOptions`](#keyroveoptions) | No       | Group settings and `onMove`; see [options](#options).  |
+| Parameter | Type                                | Required | Description                                                            |
+| --------- | ----------------------------------- | -------- | ---------------------------------------------------------------------- |
+| `event`   | [`KeyRoveEvent`](#keyroveevent)     | Yes      | The keydown. Native and framework events both qualify.                 |
+| `options` | [`KeyRoveOptions`](#keyroveoptions) | No       | Group settings, `from`, `focus` and `onMove`; see [options](#options). |
 
 Returns a [`MoveResult`](#moveaction-moveresult-move), or `null` when the key
 is not keyrove's; see [return value](#return-value).
@@ -92,7 +100,7 @@ See [custom keys](/docs/examples/custom-keys).
 ### Exit and enter
 
 Bind `exit` on an inner root to leave it, or `enter` on the outer root to
-focus a group inside the current item. Neither action has a default key.
+focus a group inside the focused item. Neither action has a default key.
 
 | Bound by                 | `keys` field | Moves                                                |
 | ------------------------ | ------------ | ---------------------------------------------------- |
@@ -111,12 +119,16 @@ focus a group inside the current item. Neither action has a default key.
 </ul>
 ```
 
-- **Exit** focuses the containing item in the outer group. If none is eligible,
-  it chooses the nearest eligible item after the root, then the nearest before
-  it. It never exits beyond the listener's element.
-- **Enter** uses the first nested root inside the focused item. It chooses
-  that group's first navigable roving item with `tabindex="0"`, or its first
-  navigable item. It does not try later roots if the first has no destination.
+- **Exit** focuses the containing item in the outer group, the innermost where
+  items nest. If none is eligible, it chooses the nearest eligible item after
+  the root, then the nearest before it. It never exits beyond the listener's
+  element.
+- From inside a root that is itself an eligible item, exit focuses the root.
+  From the root itself, it goes only to an item around it.
+- **Enter** uses the first nested root inside the focused item, the innermost
+  where items nest. It chooses that group's first navigable roving item with
+  `tabindex="0"`, or its first navigable item. It does not try later roots if
+  the first has no destination.
 - Both exclude skipped and disabled items and items belonging to deeper roots.
 - Each group keeps its own roving tab stop. A move updates an existing stop in
   the destination group, leaving the source group's stop in place. This lets
@@ -213,14 +225,17 @@ element.
 - The root's attributes configure the group. They are read on every keypress,
   so changing one takes effect at once; see
   [responsive grid](/docs/examples/responsive-grid).
-- Items are all enabled `data-keyrove-item` elements under the root, in DOM
-  order, except disabled ones: those carrying `disabled` or matching
-  `:disabled`, as a control inside a `<fieldset disabled>` does. This
-  includes items in nested roots. Use sibling roots to keep
+- Items are all elements under the root with `data-keyrove-item` enabled, in DOM
+  order. This includes items in nested roots. Use sibling roots to keep
   attribute-selected sequences separate.
   With [roving tabindex](/docs/examples/roving-tabindex), each root keeps its
   own tab stop: a move onto a nested root's item moves that root's stop and
   leaves the outer group's in place.
+- No move lands on a disabled item: one carrying `disabled` or matching
+  `:disabled`, as a control inside a `<fieldset disabled>` does. A list leaves
+  it out of the sequence. In a grid it keeps its place, so the cells after it
+  stay in their columns, unless it has no cell of its own on screen; see
+  [disabled elements](/docs/examples/skipped-items#disabled-elements).
 - One delegated listener can serve several roots. Inside a
   [nested root](/docs/examples/nested-roots), only that root's movement
   bindings apply; unbound keys do not fall through to the outer group.
@@ -230,6 +245,10 @@ element.
 - An item counts as focused when focus is anywhere inside it
   (`:focus-within`), so an item wrapping a link or a button is still the
   position after <kbd class="kbd">Tab</kbd> lands on that inner control.
+  Where items nest, the innermost one is the position, so a move from a
+  `treeitem` inside another, or from a cell inside a row, starts there. Focus in
+  a nested root counts, for the outer group, as focus on the item around that
+  root.
 
 ### Consumed and untouched keys
 
@@ -241,10 +260,13 @@ on where focus is:
   At the end of a list or the edge of a grid there is nowhere to go, and the
   key is still consumed: a group owns its bound keys up to its own boundary.
 - **Nothing in the group focused.** Only the moves that can enter a group are
-  consumed: the four directional moves and a [focus key](#focus-keys). Next
-  and next row land on the first navigable item that takes focus, prev and
-  prev row on the last, and a focus key lands on its element. A directional
-  move that finds no item to take focus is unhandled. <kbd class="kbd">Home</kbd>, <kbd class="kbd">End</kbd>, the row ends and the page moves act only
+  consumed: the four directional moves and a [focus key](#focus-keys). In a
+  roving group, a directional move lands on the item holding the tab stop, and
+  the next one steps from it. Without a stop, next and next row land on the
+  first navigable item that takes focus, prev and prev row on the last. If the
+  stop is skipped or can't take focus, the move tries the items past it, then
+  enters as if there were no stop. A directional move that finds no item to
+  take focus is unhandled. A focus key lands on its element. <kbd class="kbd">Home</kbd>, <kbd class="kbd">End</kbd>, the row ends and the page moves act only
   once focus is inside an item; pressed here, they keep their browser default.
 - **A group with no items.** Movement keys keep their browser defaults.
   Focus shortcuts can still reach elements that are not items.
@@ -255,11 +277,14 @@ Give targets native focusability or a `tabindex`. If a move's target cannot
 take focus, such as a hidden or inert element, the move passes over it and
 tries the next one it would reach, the same way it passes over a skipped item.
 The roving stop is put back on every item passed over, and `onMove` fires once,
-for the item that took focus. When nothing beyond can take focus, the key is
+for the item that took focus. When no target can take focus, the key is
 consumed without moving if focus is in an item, and unhandled if it is outside
 the group. A [focus key](#focus-keys) and
 [exit and enter](#exit-and-enter) name a single destination, so they are
-consumed without moving if it cannot take focus.
+consumed without moving if it cannot take focus. An item whose own focus
+handler sends focus on to an element outside it ends the move there, with
+`to: null` (a `null` result for a directional key from outside the group) and
+no `onMove`.
 
 Unbound keys keep their browser behavior and remain available to your
 handlers. <kbd class="kbd">Tab</kbd>, <kbd class="kbd">Shift</kbd>+<kbd class="kbd">Tab</kbd>, <kbd class="kbd">Enter</kbd>, <kbd class="kbd">Space</kbd> and <kbd class="kbd">Escape</kbd> are unbound by default.
@@ -278,21 +303,24 @@ Only next/prev in lists loop; grids keep their boundaries. See
 [looping lists](/docs/examples/looping-lists).
 
 If a next-row move reaches a missing column in a short last row, it tries that
-row's items from last to first, passing over skipped items and those that
-refuse focus. If none can take focus, the key is consumed without moving.
+row's items from last to first, passing over skipped and disabled items and
+those that refuse focus. If none can take focus, the key is consumed without
+moving.
 
 A page jump that would overshoot lands on the last (or first) navigable item
 rather than doing nothing; in a grid that is the grid's last (or first)
-navigable cell, whatever column the jump started in. The row ends are
-stricter: `Home` and `End` in a grid look only at the focused row, so a row of
-nothing but skipped cells is a consumed no-op.
+navigable cell, whatever column the jump started in. A page jump never goes
+back past its start, so one from a skipped item at the end is a consumed no-op.
+The row ends are stricter: `Home` and `End` in a grid look only at the focused
+row, so a row of nothing but skipped or disabled cells is a consumed no-op.
 
 A skipped item is never a move's destination, including when every item is
 skipped. Then no move has anywhere to land. From outside the group, the
 directional keys are unhandled and keep their browser default. With focus
 already inside an item, such as a skipped item the user clicked, a bound move
 is a consumed no-op. The same holds when no item can take focus, as in a
-focusable root of bare options with `aria-activedescendant`. Typeahead excludes skipped items the same way. In a
+focusable root of bare options with `aria-activedescendant`; navigate those with
+[`from` and `focus: false`](#from-and-focus). Typeahead excludes skipped items the same way. In a
 roving group, [`initRovingTabindex`](#initrovingtabindex-root-options) still
 gives the first skipped item the stop, so <kbd class="kbd">Tab</kbd> reaches the group.
 
@@ -440,26 +468,24 @@ editable targets. The reported action is `'focus'`.
   arrows reach it too; any other element is reached by its key alone.
 - On an item, the move happens in the item's own group: the nearest root above
   it, else the listener's element. An item that is itself a root belongs to
-  the group above it. `from` is the item of that group holding focus, or `null`
-  when focus was outside it.
+  the group above it. `from` is the item of that group holding focus. When focus
+  was outside it, `from` is the item holding the roving tab stop, or `null`
+  without one.
 - On a non-item destination, `from` is `null` when jumping to it, and no
   roving stop moves. If focus is already inside it, `from` is that element.
   Make a panel its inner list's root so an arrow after the shortcut enters
   that list.
 - Pressed while focus is already inside its element, the key is a consumed
-  no-op, with `to: null`.
+  no-op, with `to: null`. From an item nested in another, the outer item's key
+  moves focus out to it.
 - The element has to be able to take focus. A panel usually needs
   `tabindex="-1"`, which also keeps it out of the
   <kbd class="kbd">Tab</kbd> order. On an element that cannot take focus, the
   key is the same consumed no-op.
-- On an item, the roving tab stop moves within the item's group, as for an
-  arrow move: when the item focus leaves carries
-  `data-keyrove-roving-tabindex`, it drops to `tabindex="-1"` and the target
-  takes `0`. When focus leaves an item of a nested group, that group keeps its
-  stop, and the target takes its own group's stop. From outside the group
-  keyRove leaves the stop where it was, though a
-  [`followFocus`](#followfocus-event-options) listener then moves it to the
-  item focus landed on.
+- An item that carries `data-keyrove-roving-tabindex` takes its group's tab
+  stop, as for an arrow move, from outside the group too: the item holding the
+  stop drops to `tabindex="-1"` and the target takes `0`. When focus leaves an
+  item of a nested group, that group keeps its own stop.
 
 See [focus keys](/docs/examples/focus-keys) for the pattern at work.
 
@@ -563,14 +589,67 @@ per page.
 
 Supply computed values in the call, for example
 `keyRove(e, { cols: columnsNow() })`. See
-[options in JavaScript](/docs/examples/javascript-options) and the shared
-settings accepted by [`createTypeahead`](#createtypeahead-options).
+[when to use options](/docs/attributes-and-options#which-to-reach-for) and the
+shared settings accepted by [`createTypeahead`](#createtypeahead-options).
+
+### from and focus
+
+A move starts from the focused item and moves focus. These two options change
+that for a stride action: `next`, `prev`, the ends, the rows and the page
+moves. They describe one call, so they have no attributes, and `rove` takes
+them too.
+
+| Option  | Type              | Default                                       | Meaning                                                                                                 |
+| ------- | ----------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `from`  | `Element \| null` | The focused item, else the roving stop's item | The item the move starts from.                                                                          |
+| `focus` | `boolean`         | `true`                                        | `false` reports the move to `onMove` and in the result, without moving focus or writing any `tabindex`. |
+
+Together they move a [current item](/docs/focused-current-selected)
+you keep yourself, while focus stays in a search field or on the list:
+
+```ts
+palette.addEventListener('keydown', (e) =>
+  keyRove(e, {
+    from: current,
+    focus: false,
+    fieldEdges: true,
+    onMove: ({ to }) => setCurrent(to),
+  }),
+);
+```
+
+- With `from: null`, or an element that is not one of the group's items, there
+  is no current item, and the move enters the group: `next` and `nextRow` at
+  the first navigable item, `prev` and `prevRow` at the last.
+  <kbd class="kbd">Home</kbd>, <kbd class="kbd">End</kbd>, the row ends and the
+  page moves then keep their browser defaults, though `rove` can still make
+  `home`, `end` and the page moves. The focused item and the roving stop are
+  not consulted.
+- With a current item, the group's bound keys are consumed at its edges too, as
+  they are from a focused item.
+- `focus: false` passes over skipped, disabled, `inert` and hidden items.
+  Hidden items are found with
+  [`checkVisibility`](https://developer.mozilla.org/en-US/docs/Web/API/Element/checkVisibility);
+  where it is missing, in Safari before 17.4 and in jsdom, `skip` them
+  yourself.
+- `fieldEdges` lets <kbd class="kbd">↑</kbd> and <kbd class="kbd">↓</kbd> out of
+  a single-line input; see [editable targets](#editable-targets).
+- Each option works alone. `from` with focus on moves focus from an item of
+  your choosing. `focus: false` without `from` reports where the focused item's
+  move would go.
+- [Focus keys](#focus-keys), [exit and enter](#exit-and-enter) and
+  [Tab redirects](#tab-redirects) ignore both. So do `createTypeahead` and
+  `treeBranch`.
+
+See the [command palette](/docs/examples/command-palette) for a demo.
 
 ### options.onMove
 
 Fired _after_ focus has moved, and only when it actually moved. A consumed key
 with nowhere to go, at the end of a list or the edge of a grid, fires nothing,
-and neither does a move where no target takes focus.
+and neither does a move where no target takes focus. With
+[`focus: false`](#from-and-focus), it fires for a move that has an item to go
+to, and focus stays where it was.
 
 ```ts
 keyRove(e, {
@@ -581,12 +660,20 @@ keyRove(e, {
 `action` is `'next'`, `'prev'`, `'home'`, `'end'`, `'pageUp'` or `'pageDown'`;
 `'nextRow'`, `'prevRow'`, `'homeRow'` or `'endRow'` in a grid; `'exit'` or
 `'enter'` between nested groups; `'focus'` for a shortcut; or `'tabNext'` or
-`'tabPrev'` for a [Tab redirect](#tab-redirects). `from` is the item
-focus left, or `null` when no item was focused or the destination is a non-item.
-For a Tab redirect, `from` is the element focus left.
-`to` is the element that received focus. `extend` is `true` when
-<kbd class="kbd">Shift</kbd> was held on a move in a group with
-[extend](#extending-with-shift) set, and `false` otherwise.
+`'tabPrev'` for a [Tab redirect](#tab-redirects). `to` is the element that
+received focus. `extend` is `true` when <kbd class="kbd">Shift</kbd> was held on
+a move in a group with [extend](#extending-with-shift) set, and `false` otherwise.
+
+`from` is the group's item holding focus. When focus is on none of its items, it
+is the item holding the group's roving tab stop, or `null` without one, so a
+move that lands on the stop has the same item in `from` and `to`. For a focus
+key, the group is the target's; on exit, it is the group being left. Three moves
+differ:
+
+- A stride action given the [`from`](#from-and-focus) option reports that item,
+  or `null` if it is not one of the group's.
+- A [focus key](#focus-keys) that jumps to a non-item reports `null`.
+- A [Tab redirect](#tab-redirects) reports the element focus left.
 
 ### Return value
 
@@ -595,7 +682,8 @@ For a Tab redirect, `from` is the element focus left.
 - `null`: the key was not keyrove's and is untouched, browser default included.
   This includes a key another handler already consumed.
 - `{ action, from, to, extend }`: the key was consumed. `to` is the newly
-  focused element, or `null` for a consumed no-op, where the group owns the key
+  focused element (with [`focus: false`](#from-and-focus), the item to make
+  current), or `null` for a consumed no-op, where the group owns the key
   but there is nowhere left to go, or no target could take focus. A
   directional key from outside the group is consumed only when it lands. `extend` is
   as in [`onMove`](#options-onmove).
@@ -648,26 +736,32 @@ The group is found as for a keypress, with `element` as both target and
 listener: the nearest [root](#roots) at or above `element`, else `element`
 itself.
 
-The move starts from, in this order:
+The move starts from the [`from`](#from-and-focus) option's item when you pass
+one. Otherwise it starts from, in this order:
 
 1. The focused item. The move matches its key exactly: same result, roving
    stop and `onMove`.
 2. In a roving group, the item holding the tab stop. A button takes focus when
    pressed, so this lets repeated presses continue from the user's position.
+   A move with nowhere to go from that item, such as `next` from the last one,
+   focuses it, and so does a move that lands on it, such as `home` from the
+   first.
 3. Otherwise, the move enters the group. `home`, `next`, `nextRow` and
    `pageDown` go to the first navigable item; `end`, `prev`, `prevRow` and
    `pageUp` go to the last, so `next`, `prev`, `nextRow` and `prevRow` enter
    where their keys do. `homeRow` and `endRow` do nothing.
 
-It accepts the same [options](#options) as `keyRove`, including `onMove`, and
-ignores `keys`, `focusKeys`, `tabNext`, `tabPrev` and `fieldEdges`.
+It accepts the same [options](#options) as `keyRove`, including `onMove`,
+`from` and `focus`, and ignores `keys`, `focusKeys`, `tabNext`, `tabPrev`,
+`extend` and `fieldEdges`.
 
 It returns `{ action, from, to }`, as a keypress does (see
-[Return value](#return-value)). `from` is `null` when the move entered the
-group. A target that cannot take focus is passed over for the next one, as
-for a keypress. `to` is `null` when there was nowhere to go or no target could
-take focus. It returns `null` when there is no move to make: no group, no item
-to enter, or a row action in a list.
+[Return value](#return-value)). `from` is the item the move started from, or
+`null` when the move entered the group. A target that cannot take focus is
+passed over for the next one, as for a keypress. `to` is `null` when there was
+nowhere to go from a focused item, or no target could take focus. It returns
+`null` when there is no move to make: no group, no item to enter, or a row
+action in a list.
 
 ## createTypeahead(options?)
 
@@ -689,7 +783,9 @@ list.addEventListener('keydown', (e) => keyRove(e) || typeahead(e));
 | --------- | --------------------------------------------------------------------- | -------- | --------------------------------------------------------------- |
 | `options` | [`TypeaheadOptions`](#typeaheadoptions-typeaheadresult-typeaheadmove) | No       | The typeahead settings below, and the group settings it shares. |
 
-Returns a keydown handler, `(event: KeyRoveEvent) => TypeaheadResult | null`.
+Returns a keydown handler,
+`(event: KeyRoveEvent, options?: TypeaheadOptions) => TypeaheadResult | null`.
+Its [own options](#options-per-call) override the ones given here.
 
 Chain it _after_ `keyRove`, as above, so a printable binding like `KeyJ`
 navigates instead of entering the buffer. Create one handler per listener: the
@@ -723,10 +819,9 @@ el.addEventListener('keydown', (e) => keyRove(e, config) || typeahead(e));
 ```
 
 Typeahead ignores `preferred` and the movement options: `keys`, `cols`,
-`loop`, `orientation` and `pageLength`. Its options are captured when the
-handler is created; recreate it to change them. Item queries, skip predicates and attribute
-fallbacks still read the current DOM. The
-[complete roving setup](/docs/installation#complete-roving-setup) shows it
+`loop`, `orientation` and `pageLength`. Item queries, skip predicates and
+attribute fallbacks read the current DOM on each press. The
+[complete roving setup](/docs/roving-setup) shows it
 beside navigation, initialization and focus tracking.
 
 Labels come from `label(item)`, then `data-keyrove-typeahead`, then
@@ -761,10 +856,33 @@ untouched or [already consumed](#return-value), which leaves the buffer
 unchanged, and `{ action: 'typeahead', from, to }` when it was consumed, with
 `to: null` when the match is already focused, no match can receive focus, or a
 space typed mid-buffer matches nothing. A match that cannot receive focus is
-passed over for the next one.
+passed over for the next one. `from` follows [`keyRove`'s rule](#options-onmove):
+the group's focused item, else the item holding its roving tab stop, else
+`null`.
 `onMove` fires after focus has moved and only when it actually moved, so both
 handlers can feed the same follow-focus logic. The roving tab stop moves with
 the match, as for an arrow move.
+
+### Options per call
+
+Pass options to the handler to override the creation ones for that press, here
+with an `onMove` that can change between presses:
+
+```ts
+const typeahead = createTypeahead({ items: 'button', resetMs: 800 });
+
+list.addEventListener('keydown', (e) => typeahead(e, { onMove }));
+```
+
+Any option can be overridden, one at a time. An option left out or `undefined`
+keeps the value given to `createTypeahead`, then falls back to the attribute
+or the default. The buffer survives a change of options, so a multi-letter
+match continues between calls. If `foldDiacritics` changes while the buffer
+holds characters, those characters stay as they are.
+
+In a component that builds its options while rendering, as in React, create
+the handler once without options and pass the current ones on each call. See
+[the React setup](/docs/roving-setup#in-react-vue-and-svelte).
 
 ### Cycle mode
 
@@ -956,7 +1074,7 @@ A valid `initial` overrides the preferred item and the existing stop. Pass it
 for first setup or an intentional external selection change. Omit it on
 routine renders to preserve the user's position. Null, skipped, disabled or non-roving items are ignored,
 using the fallback order above. The
-[complete roving setup](/docs/installation#complete-roving-setup) shows where
+[complete roving setup](/docs/roving-setup) shows where
 each call belongs.
 
 Use `eligible` to keep a fresh stop off items that can't be used yet, such as
@@ -1003,8 +1121,9 @@ list.addEventListener('focusout', (e) => followFocus(e, config));
 On `focusin`, it returns the item now holding the stop, or `null`.
 
 - The item is found the way a keypress finds its position: the nearest
-  [root](#roots) above the target, and the item of its group holding focus.
-  Focus on a control inside an item counts as focus on the item.
+  [root](#roots) above the target, and the item of its group holding focus,
+  the innermost where items nest. Focus on a control inside an item counts as
+  focus on the item.
 - Where that root's own items hold no focus, the group around it is asked,
   as far as the listener's element. That covers a panel that is a root and
   also an item of the group around it, and a control of a nested root that
@@ -1015,7 +1134,8 @@ On `focusin`, it returns the item now holding the stop, or `null`.
 - Only attributes that change are written. After one of keyRove's own moves,
   which has already carried the stop, the `focusin` it causes writes nothing.
 
-It returns `null` when focus is in no item that carries one.
+It returns `null` when focus is in no item, or in one that carries no stop or
+is skipped. An outer item doesn't take the stop for an item nested in it.
 
 On `focusout`, each group that focus leaves gives its stop to its preferred
 item. It returns the preferred item of the innermost group that focus left, or
@@ -1035,7 +1155,7 @@ item. It returns the preferred item of the innermost group that focus left, or
   stop; the window losing focus, which leaves focus on the item, doesn't.
 - A group with no preferred item keeps its stop, and focus never moves.
 
-See the [complete roving setup](/docs/installation#complete-roving-setup) for
+See the [complete roving setup](/docs/roving-setup) for
 all the helpers wired together, and
 [returning to the selected item](/docs/examples/roving-tabindex#returning-to-the-selected-item)
 for a preferred item at work.
@@ -1076,7 +1196,9 @@ place in the item sequence:
   finds it: the nearest [root](#roots) above the focused element, and the item
   of its group holding focus. Focus on a control inside an item counts as
   focus on the item. Where focus is in a nested root's item, the item around it
-  in each outer group is recorded too.
+  in each outer group is recorded too. An outer group with no such item, as when
+  its `items` option leaves the nested root's items out, records the nested
+  root's place in document order instead.
 - With focus in no item of the group, such as on a toolbar button outside it,
   the item holding the group's stop is recorded instead.
 
@@ -1087,8 +1209,8 @@ The restore first looks for the recorded item:
 1. The element `find` returns, when `find` is passed.
 2. Without `find`, the recorded item while it is still in the document, as
    after a move.
-3. Otherwise the element with the recorded item's `id` in the same document
-   or shadow root, as after a render that replaced it.
+3. Otherwise the element with the recorded item's `id` in the document or
+   shadow root the item was in, as after a render that replaced it.
 
 The group that now holds it is found from that element, the way
 `followFocus` finds a focused item: the nearest root above it, then the groups
@@ -1098,16 +1220,16 @@ the nearest root above the element counts.
 
 When the element is found:
 
-- Focus still in the item, as after a move with `moveBefore()` or one that
-  moved the other elements, stays where it is. The item takes its group's
-  stop, so a list it moved into is left with one.
+- Focus still on the item or a control inside it, as after a move with
+  `moveBefore()` or one that moved the other elements, stays where it is. The
+  item takes its group's stop, so a list it moved into is left with one.
 - Focus lost to `<body>` or nothing, on `root` or either group's root, or
   left on the old element when `find` returned a new one, is taken back. The
   item takes the stop and the element found takes focus. When `find` wasn't
   passed and focus was on a control inside the item, the item takes focus,
   not the control.
-- Focus anywhere else, such as on a dialog, stays there, and nothing is
-  written.
+- Focus anywhere else, such as on a dialog or an item nested in this one,
+  stays there, and nothing is written.
 - With no item focused at capture, the item takes the stop and focus is left
   alone.
 
@@ -1118,7 +1240,8 @@ render, as after any render.
 
 ### The neighbour rule
 
-When no element is found, or the element refuses focus, such as a hidden one,
+When no element is found, or the element can't take focus, being disabled or
+hidden,
 the restore reads the recorded group again and picks where to go:
 
 1. The first navigable item after the recorded one that was in the group
@@ -1132,11 +1255,20 @@ That item takes the group's stop. It also takes focus when the recorded item
 held focus and focus has since fallen to `<body>`, or to the root itself.
 Focus anywhere else, such as on a dialog, a toolbar button or an item of
 another group, stays where it is, and only the stop moves. An item that
-refuses focus is passed over for the next.
+refuses focus, or whose `focus` handler drops it, is passed over for the next.
+
+An item's `focus` handler may send focus on, such as to a popup's search field.
+Focus then stays where it was sent, and the item keeps the stop and is
+returned. If focus went to another navigable item of the group, that item takes
+the stop and is returned instead. If the handler also removed or disabled the
+item, the stop goes to the nearest navigable item by the rule above. These
+rules also apply when the element found again sends focus on.
 
 Where a nested root's item is removed, the nested group restores its own stop
-and the outer group's stop stays. Where the outer item goes with the nested
-root inside it, the outer group restores instead.
+and the outer group's stop stays. Where the whole nested root goes, with or
+without an outer item around it, the outer group restores instead: the nearest
+one still in the document with a navigable item. A nested root that stays but
+has no navigable item left restores nothing.
 
 ### When it returns null
 
@@ -1146,15 +1278,15 @@ The restore returns `null` and changes nothing when:
 - the item was found but focus moved somewhere else;
 - the item wasn't found, and focus is on another item of the recorded group,
   which already holds or follows the stop;
-- the item wasn't found, and no navigable item is left.
+- no navigable item is left to take the item's place.
 
 The result is the same whether
 [`initRovingTabindex`](#initrovingtabindex-root-options) repaired the stop
 before the restore or not, so the restore can run before or after the
 post-render repair. Call it after your framework updates the DOM; the
-installation guide shows where in React, Vue and Svelte, after
-[removing](/docs/installation#after-removing-the-focused-item) or
-[moving](/docs/installation#after-moving-the-focused-item) the focused item.
+roving setup guide shows where in React, Vue and Svelte, after
+[removing](/docs/roving-setup#after-removing-the-focused-item) or
+[moving](/docs/roving-setup#after-moving-the-focused-item) the focused item.
 
 ## toggleTabIndex({ root, isActive })
 
@@ -1190,16 +1322,16 @@ explains scope and replacement exceptions.
 
 On an item:
 
-| Attribute                      | Meaning                                                                                                                                                                                                                            |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `data-keyrove-item`            | Marks an element as navigable. It is the position whenever focus is anywhere inside it.                                                                                                                                            |
-| `data-keyrove-skip`            | Passed over when moving; keeps its place in the sequence. A disabled element, carrying `disabled` or inside a `<fieldset disabled>`, is excluded too, but leaves the sequence entirely, so in a grid it shifts the cells after it. |
-| `data-keyrove-roving-tabindex` | Moves the `tabindex="0"` tab stop along with focus.                                                                                                                                                                                |
-| `data-keyrove-preferred`       | The item the roving stop returns to when focus leaves the group, such as the selected option. See [`followFocus`](#followfocus-event-options).                                                                                     |
-| `data-keyrove-focus-key`       | [Combo](#combos) that focuses this element from anywhere under the listener, e.g. `ctrl+shift+KeyE`. Works without `data-keyrove-item`, too.                                                                                       |
-| `data-keyrove-typeahead`       | Label for [type-to-focus](#createtypeahead-options), when the item's own text is not it.                                                                                                                                           |
-| `data-keyrove-tab-next`        | Selector for where <kbd class="kbd">Tab</kbd> goes from this element. Works on any element, and on a roving group's root for its items. See [Tab redirects](#tab-redirects).                                                       |
-| `data-keyrove-tab-prev`        | Selector for where <kbd class="kbd">Shift</kbd>+<kbd class="kbd">Tab</kbd> goes from this element.                                                                                                                                 |
+| Attribute                      | Meaning                                                                                                                                                                                        |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data-keyrove-item`            | Marks an element as navigable. It is the position whenever focus is anywhere inside it.                                                                                                        |
+| `data-keyrove-skip`            | Passed over when moving; keeps its place in the sequence. A disabled element, carrying `disabled` or inside a `<fieldset disabled>`, is passed over without it, and keeps its place in a grid. |
+| `data-keyrove-roving-tabindex` | Moves the `tabindex="0"` tab stop along with focus.                                                                                                                                            |
+| `data-keyrove-preferred`       | The item the roving stop returns to when focus leaves the group, such as the selected option. See [`followFocus`](#followfocus-event-options).                                                 |
+| `data-keyrove-focus-key`       | [Combo](#combos) that focuses this element from anywhere under the listener, e.g. `ctrl+shift+KeyE`. Works without `data-keyrove-item`, too.                                                   |
+| `data-keyrove-typeahead`       | Label for [type-to-focus](#createtypeahead-options), when the item's own text is not it.                                                                                                       |
+| `data-keyrove-tab-next`        | Selector for where <kbd class="kbd">Tab</kbd> goes from this element. Works on any element, and on a roving group's root for its items. See [Tab redirects](#tab-redirects).                   |
+| `data-keyrove-tab-prev`        | Selector for where <kbd class="kbd">Shift</kbd>+<kbd class="kbd">Tab</kbd> goes from this element.                                                                                             |
 
 On the root, read on every keypress:
 
@@ -1227,8 +1359,8 @@ On the root, read on every keypress:
 
 The boolean attributes — `data-keyrove-item`, `data-keyrove-skip`,
 `data-keyrove-preferred`, `data-keyrove-roving-tabindex`, `data-keyrove-root`,
-and `data-keyrove-loop` — are enabled when bare or set to `"true"`; set one
-to `"false"` to disable it.
+`data-keyrove-loop`, `data-keyrove-extend` and `data-keyrove-field-edges` — are
+enabled when bare or set to `"true"`; set one to `"false"` to disable it.
 
 Every `*-key` attribute takes `none` as well as a combo, which leaves its move
 with no key and its default key to the browser.
@@ -1476,19 +1608,24 @@ type MoveResult = {
   extend: boolean; // Shift held on a stride action's key, in an extend group
 };
 
-// what onMove receives: a move that actually happened
+// what onMove receives: a move that has somewhere to go
 type Move = MoveResult & { to: Element };
 ```
 
 ### KeyRoveOptions
 
 What [`keyRove`](#options) and [`rove`](#rove-element-action-options) take:
-the group settings and `onMove`. `Options` is its earlier name, still
+the group settings, [`from` and `focus`](#from-and-focus), and `onMove`.
+`Options` is its earlier name, still
 exported as the same type. It is deprecated and will be removed in the next
 major version.
 
 ```ts
-type KeyRoveOptions = GroupOptions & { onMove?: (move: Move) => void };
+type KeyRoveOptions = GroupOptions & {
+  from?: Element | null; // the item a stride starts from
+  focus?: boolean; // false: report the move, leave focus alone
+  onMove?: (move: Move) => void;
+};
 
 /** @deprecated Use KeyRoveOptions. */
 type Options = KeyRoveOptions;
@@ -1530,10 +1667,10 @@ type BoundaryAction = 'exit' | 'enter';
 
 ### TypeaheadOptions, TypeaheadResult, TypeaheadMove
 
-What [`createTypeahead`](#createtypeahead-options) takes and its handler
-returns. The result has `MoveResult`'s shape with its own action. `AnyMove`
-is any handler's move: type an `onMove` with it when one object is passed
-to `keyRove`, `createTypeahead` and `treeBranch`.
+What [`createTypeahead`](#createtypeahead-options) and its handler take, and
+what the handler returns. The result has `MoveResult`'s shape with its own
+action. `AnyMove` is any handler's move: type an `onMove` with it when one
+object is passed to `keyRove`, `createTypeahead` and `treeBranch`.
 
 ```ts
 type TypeaheadOptions = Pick<
@@ -1568,7 +1705,7 @@ has `MoveResult`'s shape with the tree's own actions.
 ```ts
 type TreeBranchOptions = Pick<
   GroupOptions,
-  'items' | 'root' | 'skip' | 'rovingTabindex'
+  'items' | 'root' | 'skip' | 'rovingTabindex' | 'preferred'
 > & {
   onToggle: (item: Element, open: boolean) => void; // opens or closes a folder
   expanded?: (item: Element) => boolean | null; // over aria-expanded

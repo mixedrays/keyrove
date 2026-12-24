@@ -6,7 +6,8 @@ import {
   KEYROVE_ATTR_TAB_PREV,
 } from '../../attributes';
 import { keyRove } from '../../keyRove';
-import { activeId, pressKey, resetTestState } from './testUtils';
+import { activeId, named, resetTestState } from '../testUtils';
+import { pressKey } from './testUtils';
 import type { RoveResult } from './testUtils';
 
 afterEach(resetTestState);
@@ -55,6 +56,21 @@ describe('keyRove — Tab redirects', () => {
     expect(activeId()).toBe('last');
   });
 
+  it('reports no move when the target around the focused element refuses focus', () => {
+    const onMove = vi.fn();
+    const results = render(
+      `<div id="filters"><button id="only" ${KEYROVE_ATTR_TAB_NEXT}="#filters">Open</button></div>`,
+      { onMove },
+    );
+    focus('only');
+
+    pressKey('Tab');
+
+    expect(activeId()).toBe('only');
+    expect(results[0]).toMatchObject({ action: 'tabNext', to: null });
+    expect(onMove).not.toHaveBeenCalled();
+  });
+
   it('leaves Tab to the browser from an element without a redirect', () => {
     const results = render(LOOP);
     focus('middle');
@@ -100,6 +116,26 @@ describe('keyRove — Tab redirects', () => {
     expect(results).toEqual([null]);
   });
 
+  it('leaves every other key to the group', () => {
+    const results = render(`
+      <div id="filters">
+        <button id="a" ${KEYROVE_ATTR_ITEM} ${KEYROVE_ATTR_TAB_NEXT}="#after">Open</button>
+        <button id="b" ${KEYROVE_ATTR_ITEM}>Closed</button>
+        <button id="after">After</button>
+      </div>`);
+    focus('a');
+
+    pressKey('KeyX');
+    expect(activeId()).toBe('a');
+
+    pressKey('ArrowDown');
+    expect(activeId()).toBe('b');
+    expect(results.map(named)).toEqual([
+      null,
+      { action: 'next', from: 'a', to: 'b' },
+    ]);
+  });
+
   it('leaves a press an earlier handler claimed alone', () => {
     const results = render(LOOP);
     document
@@ -140,10 +176,16 @@ describe('keyRove — Tab redirects', () => {
     expect(activeId()).toBe('result');
   });
 
-  it('passes over a match that refuses focus to the next one', () => {
-    render(`
+  it.each([
+    ['a match that refuses focus', ''],
+    [
+      'a focusable disabled item',
+      `${KEYROVE_ATTR_ITEM} disabled tabindex="-1"`,
+    ],
+  ])('passes over %s to the next match', (_, attributes) => {
+    const results = render(`
       <div id="filters">
-        <div class="target">Not focusable</div>
+        <div class="target" ${attributes}>Archived</div>
         <button id="first" class="target">Open</button>
         <button id="last" ${KEYROVE_ATTR_TAB_NEXT}=".target">Merged</button>
       </div>`);
@@ -152,12 +194,18 @@ describe('keyRove — Tab redirects', () => {
     pressKey('Tab');
 
     expect(activeId()).toBe('first');
+    expect(results.map(named)).toEqual([
+      { action: 'tabNext', from: 'last', to: 'first' },
+    ]);
   });
 
-  it('claims Tab and keeps focus when every match refuses it', () => {
+  it.each([
+    ['refuses focus', ''],
+    ['is disabled', 'disabled tabindex="-1"'],
+  ])('claims Tab and keeps focus when every match %s', (_, attributes) => {
     const results = render(`
       <div id="filters">
-        <div id="note">Not focusable</div>
+        <div id="note" ${attributes}>Archived</div>
         <button id="last" ${KEYROVE_ATTR_TAB_NEXT}="#note">Merged</button>
       </div>`);
     focus('last');
@@ -166,7 +214,9 @@ describe('keyRove — Tab redirects', () => {
 
     expect(event.defaultPrevented).toBe(true);
     expect(activeId()).toBe('last');
-    expect(results[0]).toMatchObject({ action: 'tabNext', to: null });
+    expect(results.map(named)).toEqual([
+      { action: 'tabNext', from: 'last', to: null },
+    ]);
   });
 
   it('reports the move and fires onMove', () => {
@@ -235,6 +285,19 @@ describe('keyRove — Tab redirects', () => {
       expect(activeId()).toBe('last');
     });
 
+    it.each([
+      ['an empty', ''],
+      ['a blank', '  '],
+    ])('leaves Tab to the browser for %s selector', (_, selector) => {
+      const results = render(LOOP, { tabNext: () => selector });
+      focus('last');
+
+      const event = pressKey('Tab');
+
+      expect(results).toEqual([null]);
+      expect(event.defaultPrevented).toBe(false);
+    });
+
     it('leaves the other direction to its attribute', () => {
       render(LOOP, { tabNext: () => null });
       focus('first');
@@ -258,6 +321,21 @@ describe('keyRove — Tab redirects', () => {
     it('reads the redirect from the root of the roving group around the item', () => {
       render(ROVING);
       focus('a');
+
+      pressKey('Tab', document.activeElement!, { shiftKey: true });
+
+      expect(activeId()).toBe('search');
+    });
+
+    it('reads it for an item nested in an item too', () => {
+      render(`
+        <button id="search">Search</button>
+        <ul id="filters" ${KEYROVE_ATTR_TAB_PREV}="#search">
+          <li ${KEYROVE_ATTR_ITEM} ${KEYROVE_ATTR_ROVING_TABINDEX} tabindex="-1">
+            <button id="nested" ${KEYROVE_ATTR_ITEM} ${KEYROVE_ATTR_ROVING_TABINDEX} tabindex="0"></button>
+          </li>
+        </ul>`);
+      focus('nested');
 
       pressKey('Tab', document.activeElement!, { shiftKey: true });
 

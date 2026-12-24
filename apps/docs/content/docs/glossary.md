@@ -26,6 +26,12 @@ A consumed key with nowhere to go, such as next at the end of a list that does
 not loop. The result's `to` is `null`. See [return
 value](/docs/api#return-value).
 
+## Current item
+
+The item the next move starts from. It is the focused item unless you keep your
+own and pass it as `from`, such as the highlighted result in a command palette.
+See [focused, current and selected items](/docs/focused-current-selected).
+
 ## Editable target
 
 A `textarea`, `select` or `[contenteditable]` element, or an `input` whose type
@@ -54,6 +60,12 @@ A combo that focuses one element from anywhere under the listener, across roots,
 set with `data-keyrove-focus-key` or the `focusKeys` option. The element need
 not be an item. See [focus keys](/docs/examples/focus-keys).
 
+## Focused item
+
+The item that has browser focus, on itself or on an element inside it. keyrove
+moves focus from it, and never changes the selected item with it. See [focused,
+current and selected items](/docs/focused-current-selected).
+
 ## Grid
 
 A group whose column count, `cols`, is above 1. Its items fill rows of that many
@@ -66,11 +78,21 @@ The items one root governs, together with the settings read off that root or
 passed as options. A group is a list, or a grid when it has columns. See [how it
 works](/docs/introduction#how-it-works).
 
+## Group entry
+
+A move into a group while none of its items has focus. An arrow lands on the
+item holding the roving tab stop, and
+[`rove`](/docs/api#rove-element-action-options) starts from it. Without one,
+<kbd class="kbd">↓</kbd> enters a vertical list at the first navigable item and
+<kbd class="kbd">↑</kbd> at the last. See [consumed and untouched
+keys](/docs/api#consumed-and-untouched-keys).
+
 ## Item
 
 An element keyrove can move focus to: one marked `data-keyrove-item`, or one the
 `items` option selects. Elements carrying `disabled` or matching `:disabled` are
-never navigable. See [how it works](/docs/introduction#how-it-works).
+never navigable, though in a grid they keep their cell. See [how it
+works](/docs/introduction#how-it-works).
 
 ## Listener
 
@@ -129,6 +151,13 @@ item `-1`, so Tab enters and leaves the group in one press, landing on the stop:
 the last focused item, or the preferred item. With every item skipped, the first
 skipped item holds the stop, so Tab still reaches the group. See [roving
 tabindex](/docs/examples/roving-tabindex).
+
+## Selected item
+
+The item the user chose, such as a listbox's value or the active tab. Your
+widget keeps it, usually in `aria-selected`; keyrove never changes it. It can
+differ from the focused and current items. See [focused, current and selected
+items](/docs/focused-current-selected).
 
 ## Skipped item
 

@@ -5,7 +5,14 @@ import {
   KEYROVE_ATTR_ROVING_TABINDEX,
   KEYROVE_ATTR_SKIP,
 } from './attributes.js';
-import { innerRoot, outerRoot, ownerRoot, rootAt } from './nesting.js';
+import {
+  innerRoot,
+  isAround,
+  itemAround,
+  outerRoot,
+  ownerRoot,
+  rootAt,
+} from './nesting.js';
 import { hasCaret, hasEnabledAttribute } from './utils.js';
 import type {
   ActionResult,
@@ -38,8 +45,16 @@ const attributePreferred: IsPreferred = (item) =>
   hasEnabledAttribute(item, KEYROVE_ATTR_PREFERRED);
 
 // A shadow root handed to `rove` is asked too, and has no `matches`.
-const rootTest = ({ root }: RovingTabindexOptions): IsRoot =>
-  root ? (element) => !!element.matches?.(root) : attributeRoot;
+export const elementTest = (
+  given: string | ((element: Element) => boolean) | undefined,
+  fallback: (element: Element) => boolean,
+): ((element: Element) => boolean) => {
+  if (!given) return fallback;
+
+  return typeof given === 'string'
+    ? (element) => !!element.matches?.(given)
+    : given;
+};
 
 const itemsReader = ({ items }: RovingTabindexOptions): ReadItems => {
   if (!items) return attributeItems;
@@ -49,20 +64,6 @@ const itemsReader = ({ items }: RovingTabindexOptions): ReadItems => {
   }
 
   return items;
-};
-
-const skipTest = ({ skip }: RovingTabindexOptions): IsSkipped => {
-  if (!skip) return attributeSkip;
-
-  return typeof skip === 'string' ? (element) => element.matches(skip) : skip;
-};
-
-const preferredTest = ({ preferred }: RovingTabindexOptions): IsPreferred => {
-  if (!preferred) return attributePreferred;
-
-  return typeof preferred === 'string'
-    ? (item) => item.matches(preferred)
-    : preferred;
 };
 
 const rovingTest = ({ rovingTabindex }: RovingTabindexOptions): IsRoving =>
@@ -77,11 +78,8 @@ export const activeElementOf = (element: Element): Element | null =>
  * `:focus-within`, asked of the tree: focus moves without mutating the DOM,
  * so a cached selector result can go stale where a walk cannot.
  */
-export const holdsFocus = (element: Element): boolean => {
-  const active = activeElementOf(element);
-
-  return !!active && element.contains(active);
-};
+export const holdsFocus = (element: Element): boolean =>
+  element.contains(activeElementOf(element));
 
 /**
  * `:disabled` covers controls in a `<fieldset disabled>`; the attribute
@@ -102,7 +100,8 @@ const placeStop = (items: Element[], stop: Element | null) => {
   }
 };
 
-// Returns an undo that restores both `tabindex` values, absent included.
+// Returns an undo that restores both `tabindex` values, absent included, unless
+// `followFocus` has since moved the stop on from `to`.
 const carryStop = (from: Element, to: Element) => {
   const before = [from, to].map(
     (element) => [element, element.getAttribute('tabindex')] as const,
@@ -112,6 +111,8 @@ const carryStop = (from: Element, to: Element) => {
   to.setAttribute('tabindex', '0');
 
   return () => {
+    if (to.getAttribute('tabindex') !== '0') return;
+
     for (const [element, value] of before) {
       if (value === null) element.removeAttribute('tabindex');
       else element.setAttribute('tabindex', value);
@@ -119,10 +120,19 @@ const carryStop = (from: Element, to: Element) => {
   };
 };
 
+// A shadow host is its tree's active element while `from` inside it has focus.
+const activeAround = (to: Element, from: Element | null) => {
+  const active = activeElementOf(to);
+
+  return active === to && from && isAround(to, from) && holdsFocus(from)
+    ? from
+    : active;
+};
+
 /**
- * Call only once the press is the handler's own: `preventDefault` is
- * unconditional. A `to` refusing focus (inert, hidden) gets its stop put back
- * and the walk goes on via `retarget`.
+ * Call only once the press is ours: `preventDefault` is unconditional. A `to`
+ * that refuses or drops focus gets its stop put back and the move goes on to the
+ * next of `rest`; one that sends focus on to another element ends the move.
  */
 const land = <Action extends string, Fields extends object>(
   {
@@ -130,37 +140,35 @@ const land = <Action extends string, Fields extends object>(
     action,
     from,
     to,
-    retarget,
+    rest,
     caret,
     fields,
     onMove,
   }: MoveArgs<Action, Fields>,
-  isRoving: IsRoving,
-  isNavigable: (item: Element) => boolean,
-  stopSource: (to: Element) => Element | null,
+  groupOf: (to: Element) => Group | null,
 ): ActionResult<Action> & Fields => {
   // Left out only where `Fields` is its default, so nothing is missing.
   const extra = fields as Fields;
 
   e?.preventDefault();
 
-  let refused: Set<Element> | undefined;
+  for (; to; to = rest?.next().value) {
+    const before = activeAround(to, from);
+    if (before === to || (to === from && to.contains(before))) break;
 
-  // A `retarget` handing back a refused item would loop forever.
-  while (to && to !== from && !refused?.has(to)) {
     // Stop before focus: `tabindex="0"` is what makes a bare item focusable.
-    const stopFrom = stopSource(to);
-    const putBack =
-      stopFrom && stopFrom !== to && isRoving(stopFrom)
-        ? carryStop(stopFrom, to)
-        : undefined;
+    const stop = groupOf(to)?.stopFor(to, from);
+    const putBack = stop && stop !== to ? carryStop(stop, to) : undefined;
+    const { ownerDocument } = to;
+    const pageBefore = ownerDocument.activeElement;
 
     (to as HTMLElement).focus();
 
-    // `focus()` fails silently.
-    if (holdsFocus(to)) {
+    // `focus()` fails silently, and `to` may already have been around focus.
+    const after = activeAround(to, from);
+    if (after !== before && to.contains(after)) {
       if (caret && hasCaret(to)) {
-        const offset = caret === 'end' ? to.value.length : 0;
+        const offset = caret(to) === 'end' ? to.value.length : 0;
         to.setSelectionRange(offset, offset);
       }
 
@@ -172,11 +180,11 @@ const land = <Action extends string, Fields extends object>(
 
     putBack?.();
 
-    if (!retarget) break;
+    const { activeElement, body } = ownerDocument;
+    const moved = after !== before || activeElement !== pageBefore;
 
-    const passed = (refused ??= new Set());
-    passed.add(to);
-    to = retarget((item) => !passed.has(item) && isNavigable(item));
+    // On `<body>`, focus was dropped, not sent on.
+    if (moved && activeElement !== body) break;
   }
 
   return { action, from, to: null, ...extra };
@@ -200,13 +208,12 @@ class ResolvedGroup implements Group {
   readonly holdsStop: (item: Element) => boolean;
   private readonly readings: Readings;
   // `undefined` until first asked for.
-  private read: Element[] | undefined = undefined;
-  private sequence: Element[] | undefined = undefined;
-  private focus: Element | null | undefined = undefined;
-  private owned: Element[] | undefined = undefined;
-  private shared: Element[] | undefined = undefined;
-  private holder: Element | null | undefined = undefined;
-  private preference: Element | null | undefined = undefined;
+  private read?: Element[];
+  private sequence?: Element[];
+  private focus?: Element | null;
+  private owned?: Element[];
+  private shared?: Element[];
+  private holder?: Element | null;
 
   constructor(root: Element | ShadowRoot, readings: Readings) {
     // A shadow root is read as a root with no attributes.
@@ -216,8 +223,12 @@ class ResolvedGroup implements Group {
     this.holdsStop = readings.holdsStop;
   }
 
-  private get all() {
+  get all() {
     return (this.read ??= this.readings.readItems(this.root));
+  }
+
+  private isOwn(item: Element) {
+    return ownerRoot(item, this.root, this.readings.isRoot) === this.root;
   }
 
   get items() {
@@ -228,17 +239,19 @@ class ResolvedGroup implements Group {
     if (this.focus === undefined) {
       const { root } = this;
       const active = activeElementOf(root);
-      const tree = root.getRootNode();
+      const tree = root.getRootNode() as Partial<ShadowRoot>;
+      const target = root.contains(active) ? active : null;
 
-      // An item in another tree, such as a nested shadow root, holds focus by
-      // that tree's own active element.
+      // An item in another tree, such as a nested shadow root or the light DOM
+      // of a slot, holds focus by that tree's own active element.
       this.focus =
-        active && root.contains(active)
-          ? (this.items.find(
-              (item) =>
-                item.contains(active) ||
-                (item.getRootNode() !== tree && holdsFocus(item)),
-            ) ?? null)
+        target || tree.host
+          ? itemAround(
+              this.items,
+              target,
+              (item) => this.isOwn(item),
+              (item) => item.getRootNode() !== tree && holdsFocus(item),
+            )
           : null;
     }
 
@@ -247,12 +260,7 @@ class ResolvedGroup implements Group {
 
   get own() {
     // Not `items`, which keep a nested root's items; a nested stop is its own.
-    const { root } = this;
-    const { isRoot } = this.readings;
-
-    return (this.owned ??= this.all.filter(
-      (item) => ownerRoot(item, root, isRoot) === root,
-    ));
+    return (this.owned ??= this.all.filter((item) => this.isOwn(item)));
   }
 
   get roving() {
@@ -260,9 +268,11 @@ class ResolvedGroup implements Group {
   }
 
   get stop() {
+    // Asked again at each refusal, so a scan every time would be quadratic.
     if (this.holder === undefined) {
+      // Not `own`, which looks for the root around every item.
       this.holder =
-        this.own.find((item) => !isDisabled(item) && this.holdsStop(item)) ??
+        this.items.find((item) => this.holdsStop(item) && this.isOwn(item)) ??
         null;
     }
 
@@ -270,52 +280,39 @@ class ResolvedGroup implements Group {
   }
 
   get preferred() {
-    if (this.preference === undefined) {
-      const { isPreferred } = this.readings;
+    const { isPreferred } = this.readings;
 
-      this.preference =
-        this.roving.find(
-          (item) => this.isNavigable(item) && isPreferred(item),
-        ) ?? null;
-    }
-
-    return this.preference;
+    return (
+      this.roving.find((item) => this.isNavigable(item) && isPreferred(item)) ??
+      null
+    );
   }
 
   placeStop(stop: Element | null) {
     placeStop(this.roving, stop);
   }
 
+  stopFor(to: Element, from: Element | null) {
+    if (!this.readings.isRoving(to) || !this.items.includes(to)) return null;
+
+    // `stop` passes over a disabled item, but one still gives its stop up.
+    const holder = this.stop ?? this.roving.find(this.holdsStop);
+
+    if (holder) return holder;
+
+    return from && this.roving.includes(from) ? from : null;
+  }
+
   move<Action extends string, Fields extends object = object>(
     move: MoveArgs<Action, Fields>,
   ): ActionResult<Action> & Fields {
-    const { isRoving, isNavigable } = this.readings;
+    const { root, readings } = this;
 
-    return land(move, isRoving, isNavigable, (to) =>
-      this.stopSource(move.from, to),
-    );
-  }
+    return land(move, (to) => {
+      const owner = ownerRoot(to, root, readings.isRoot);
 
-  cross<Action extends string, Fields extends object = object>(
-    move: MoveArgs<Action, Fields>,
-  ): ActionResult<Action> & Fields {
-    const { isRoving, isNavigable } = this.readings;
-
-    return land(move, isRoving, isNavigable, () => this.stop);
-  }
-
-  // Within one group the stop comes from `from`; into another, from that
-  // group's own stop.
-  private stopSource(from: Element | null, to: Element): Element | null {
-    if (!from) return null;
-
-    const { root } = this;
-    const { isRoot } = this.readings;
-    const owner = ownerRoot(to, root, isRoot);
-
-    if (ownerRoot(from, root, isRoot) === owner) return from;
-
-    return owner === root ? this.stop : this.readings.of(owner).stop;
+      return owner === root ? this : readings.of(owner);
+    });
   }
 }
 
@@ -333,7 +330,7 @@ const createReader = (
     isPreferred,
     isNavigable: (item) => !isDisabled(item) && !isSkipped(item),
     holdsStop: (item) =>
-      isRoving(item) && item.getAttribute('tabindex') === '0',
+      item.getAttribute('tabindex') === '0' && isRoving(item),
     of: (root) => new ResolvedGroup(root, readings),
   };
 
@@ -347,16 +344,12 @@ const createReader = (
     around: (element, reach) => ofFound(outerRoot(element, reach, isRoot)),
     inside: (item) => ofFound(innerRoot(item, isRoot)),
     land: (move, listener) =>
-      land(move, isRoving, readings.isNavigable, (to) => {
-        const group = at(to.parentElement, listener);
-
-        return group?.roving.includes(to) ? group.stop : null;
-      }),
+      land(move, (to) => at(to.parentElement, listener)),
   };
 };
 
 // Shared by every call that names none of the five readings.
-const attributeReader = createReader(
+const attributeReader = /* @__PURE__ */ createReader(
   attributeRoot,
   attributeItems,
   attributeSkip,
@@ -372,9 +365,9 @@ export const readGroups = (options: RovingTabindexOptions): GroupReader =>
   options.rovingTabindex === undefined
     ? attributeReader
     : createReader(
-        rootTest(options),
+        elementTest(options.root, attributeRoot),
         itemsReader(options),
-        skipTest(options),
+        elementTest(options.skip, attributeSkip),
         rovingTest(options),
-        preferredTest(options),
+        elementTest(options.preferred, attributePreferred),
       );

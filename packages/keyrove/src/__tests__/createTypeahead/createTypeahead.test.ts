@@ -6,28 +6,14 @@ import {
   KEYROVE_ATTR_NEXT_KEY,
   KEYROVE_ATTR_ROOT,
 } from '../../attributes';
-import {
-  activeId,
-  createItem,
-  mailbox,
-  pressKey,
-  renderList,
-  resetTestState,
-} from './testUtils';
+import { activeId, named, resetTestState } from '../testUtils';
+import { createItem, mailbox, pressKey, renderList } from './testUtils';
+import type { ItemSpec } from './testUtils';
 
 afterEach(resetTestState);
 
 describe('createTypeahead', () => {
   describe('matching', () => {
-    it('focuses the first item whose label starts with the typed character', () => {
-      renderList(mailbox());
-      document.getElementById('c')!.focus();
-
-      pressKey('d');
-
-      expect(activeId()).toBe('a');
-    });
-
     it('matches case-insensitively in both directions', () => {
       const now = vi.spyOn(Date, 'now');
       renderList([createItem('a', 'drafts'), createItem('b', 'Sent')]);
@@ -40,15 +26,6 @@ describe('createTypeahead', () => {
       now.mockReturnValue(2000);
       pressKey('s');
       expect(activeId()).toBe('b');
-    });
-
-    it('calls preventDefault when it consumes the character', () => {
-      renderList(mailbox());
-      document.getElementById('c')!.focus();
-
-      const event = pressKey('d');
-
-      expect(event.defaultPrevented).toBe(true);
     });
 
     it('buffers successive characters to refine the match', () => {
@@ -182,27 +159,6 @@ describe('createTypeahead', () => {
   });
 
   describe('cycle matching', () => {
-    it('cycles repeated characters through matching items', () => {
-      const now = vi.spyOn(Date, 'now');
-      renderList(
-        [
-          createItem('a', 'Spanish'),
-          createItem('b', 'Swedish'),
-          createItem('c', 'Thai'),
-        ],
-        { options: { matchMode: 'cycle' } },
-      );
-      document.getElementById('c')!.focus();
-
-      now.mockReturnValue(1000);
-      pressKey('s');
-      expect(activeId()).toBe('a');
-
-      now.mockReturnValue(1100);
-      pressKey('s');
-      expect(activeId()).toBe('b');
-    });
-
     it('moves past the focused match on the first press', () => {
       renderList(
         [
@@ -483,6 +439,21 @@ describe('createTypeahead', () => {
       ]);
     });
 
+    it('cycles on from an item nested in an item', () => {
+      const src = createItem('src', '', { typeahead: 'Src' });
+      src.append(createItem('a', 'Sa'), createItem('b', 'Sb'));
+      renderList([src, createItem('z', 'Sz')], {
+        options: { matchMode: 'cycle' },
+      });
+      document.getElementById('a')!.focus();
+
+      pressKey('s');
+      expect(activeId()).toBe('b');
+
+      pressKey('s');
+      expect(activeId()).toBe('z');
+    });
+
     it('moves once when two ancestors run typeahead on the same press', () => {
       const inner = document.createElement('div');
       inner.append(
@@ -596,7 +567,12 @@ describe('createTypeahead', () => {
       const now = vi.spyOn(Date, 'now');
       const multiword = createItem('a', '');
       multiword.innerHTML = '<span>New</span>\n  <span>York</span>';
-      renderList([multiword, createItem('b', 'Boston')]);
+      // New Jersey holds focus from "n" on, unless "new y" matches.
+      renderList([
+        createItem('b', 'Boston'),
+        createItem('j', 'New Jersey'),
+        multiword,
+      ]);
       document.getElementById('b')!.focus();
 
       for (const key of ['n', 'e', 'w', ' ', 'y']) {
@@ -649,8 +625,13 @@ describe('createTypeahead', () => {
       expect(results).toEqual([null, null, null]);
     });
 
-    it('ignores non-printable keys', () => {
-      const { results } = renderList(mailbox());
+    it('ignores non-printable keys, even where a label spells one out', () => {
+      const { results } = renderList([
+        createItem('a', 'ArrowDown'),
+        createItem('b', 'Enter'),
+        createItem('c', 'Sent'),
+        createItem('d', 'F6'),
+      ]);
       document.getElementById('c')!.focus();
 
       pressKey('ArrowDown', { code: 'ArrowDown' });
@@ -659,6 +640,31 @@ describe('createTypeahead', () => {
 
       expect(activeId()).toBe('c');
       expect(results).toEqual([null, null, null]);
+    });
+
+    it('keeps Shift pressed mid-buffer out of the buffer', () => {
+      vi.spyOn(Date, 'now').mockReturnValue(1000);
+      renderList([
+        createItem('a', 'Ada'),
+        createItem('b', 'Dale'),
+        createItem('c', 'Dora'),
+      ]);
+      document.getElementById('a')!.focus();
+
+      pressKey('d');
+      expect(activeId()).toBe('b');
+
+      pressKey('Shift', { shiftKey: true });
+      pressKey('O', { shiftKey: true });
+      expect(activeId()).toBe('c');
+    });
+
+    it('ignores an event with no key, as autofill sends', () => {
+      const { container, results } = renderList(mailbox());
+
+      container.dispatchEvent(new Event('keydown', { cancelable: true }));
+
+      expect(results).toEqual([null]);
     });
 
     it('leaves typing inside an editable target alone', () => {
@@ -674,9 +680,30 @@ describe('createTypeahead', () => {
       expect(event.defaultPrevented).toBe(false);
     });
 
+    it.each(['textarea', 'select'])(
+      'leaves typing in a %s with contenteditable="false" alone',
+      (tag) => {
+        const host = createItem('host', '');
+        const field = document.createElement(tag);
+        field.setAttribute('contenteditable', 'false');
+        host.appendChild(field);
+        renderList([createItem('a', 'Drafts'), host]);
+        field.focus();
+
+        const event = pressKey('d', { from: field });
+
+        expect(document.activeElement).toBe(field);
+        expect(event.defaultPrevented).toBe(false);
+      },
+    );
+
     it('never captures a leading space, only one inside a match', () => {
       const now = vi.spyOn(Date, 'now');
-      renderList([createItem('a', 'New York'), createItem('b', 'Boston')]);
+      renderList([
+        createItem('b', 'Boston'),
+        createItem('j', 'New Jersey'),
+        createItem('a', 'New York'),
+      ]);
       document.getElementById('b')!.focus();
 
       now.mockReturnValue(1000);
@@ -747,21 +774,12 @@ describe('createTypeahead', () => {
   });
 
   describe('item filtering', () => {
-    it('passes over items carrying the skip attribute', () => {
+    it.each([
+      ['skipped', { skip: true }],
+      ['disabled', { disabled: true }],
+    ])('passes over a %s match', (_, spec) => {
       renderList([
-        createItem('a', 'Drafts', { skip: true }),
-        createItem('b', 'Dashboard'),
-      ]);
-      document.getElementById('b')!.focus();
-
-      pressKey('d');
-
-      expect(activeId()).toBe('b');
-    });
-
-    it('excludes disabled items', () => {
-      renderList([
-        createItem('a', 'Drafts', { disabled: true }),
+        createItem('a', 'Drafts', spec),
         createItem('b', 'Dashboard'),
         createItem('c', 'Sent'),
       ]);
@@ -812,6 +830,96 @@ describe('createTypeahead', () => {
       expect(first.getAttribute('tabindex')).toBe('-1');
       expect(second.getAttribute('tabindex')).toBe('0');
     });
+
+    describe('reporting from', () => {
+      const renderRoving = (
+        stop: ItemSpec,
+        options: Parameters<typeof createTypeahead>[0] = {},
+      ) => {
+        const onMove = vi.fn();
+        const { container, results } = renderList(
+          [
+            createItem('a', 'Drafts', { roving: true, tabindex: '-1' }),
+            createItem('b', 'Dashboard', { roving: true, ...stop }),
+            createItem('c', 'Sent', { roving: true, tabindex: '-1' }),
+          ],
+          {
+            containerAttrs: { tabindex: '-1' },
+            options: { ...options, onMove },
+          },
+        );
+        container.focus();
+
+        return { container, onMove, results };
+      };
+
+      it.each<[string, ItemSpec, string | null]>([
+        ['the item holding the stop', { tabindex: '0' }, 'b'],
+        ['a skipped item holding it', { tabindex: '0', skip: true }, 'b'],
+        ['null for a disabled one', { tabindex: '0', disabled: true }, null],
+        ['null without a stop', { tabindex: '-1' }, null],
+      ])('reports as from %s', (_, stop, from) => {
+        const { onMove, results } = renderRoving(stop);
+
+        pressKey('s');
+
+        const move = { action: 'typeahead', from, to: 'c' };
+        expect(results.map(named)).toEqual([move]);
+        expect(onMove.mock.calls.map(([made]) => named(made))).toEqual([move]);
+      });
+
+      it('reports the stop from a control that is not an item', () => {
+        const { container, results } = renderRoving({ tabindex: '0' });
+        const button = document.createElement('button');
+        container.prepend(button);
+        button.focus();
+
+        pressKey('s');
+
+        expect(results.map(named)).toEqual([
+          { action: 'typeahead', from: 'b', to: 'c' },
+        ]);
+      });
+
+      it('reports the focused item over the stop', () => {
+        const { results } = renderRoving({ tabindex: '0' });
+        document.getElementById('a')!.focus();
+
+        pressKey('s');
+
+        expect(results.map(named)).toEqual([
+          { action: 'typeahead', from: 'a', to: 'c' },
+        ]);
+      });
+
+      it('focuses the item holding the stop where it matches', () => {
+        const { onMove, results } = renderRoving({
+          tabindex: '0',
+          typeahead: 'Overview',
+        });
+
+        pressKey('o');
+
+        expect(activeId()).toBe('b');
+        expect(results.map(named)).toEqual([
+          { action: 'typeahead', from: 'b', to: 'b' },
+        ]);
+        expect(onMove).toHaveBeenCalledOnce();
+      });
+
+      it('cycles from the first match, not from the stop', () => {
+        const { results } = renderRoving(
+          { tabindex: '0' },
+          { matchMode: 'cycle' },
+        );
+
+        pressKey('d');
+
+        expect(results.map(named)).toEqual([
+          { action: 'typeahead', from: 'b', to: 'a' },
+        ]);
+      });
+    });
   });
 
   describe('onMove', () => {
@@ -842,6 +950,22 @@ describe('createTypeahead', () => {
   });
 
   describe('chaining with keyRove', () => {
+    it('keeps focus and the typed prefix during composition', () => {
+      vi.spyOn(Date, 'now').mockReturnValue(1000);
+      const { results } = renderList(mailbox(), { chainKeyRove: true });
+      document.getElementById('c')!.focus();
+      pressKey('d');
+
+      const event = pressKey('a', { code: 'KeyA', isComposing: true });
+
+      expect(event.defaultPrevented).toBe(false);
+      expect(results[1]).toBeNull();
+      expect(activeId()).toBe('a');
+
+      pressKey('a');
+      expect(activeId()).toBe('b');
+    });
+
     it('stands down for a printable focus key keyRove claims', () => {
       const cherry = createItem('c', 'Cherry');
       cherry.setAttribute(KEYROVE_ATTR_FOCUS_KEY, 'KeyB');

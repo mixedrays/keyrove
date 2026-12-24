@@ -5,7 +5,7 @@ description: Name where Tab and Shift+Tab go from an element, to keep Tab inside
 keywords:
   [tab order, tab loop, keep focus inside, focus trap, dialog, tab redirect]
 titleTag: Redirect Tab and Shift+Tab from an element — keyrove
-group: Examples
+group: Focus examples
 order: 19.5
 ---
 
@@ -47,9 +47,9 @@ describes.
 ```ts
 import { keyRove } from '@mixedrays/keyrove';
 
-const open = document.querySelector('#rename-open');
-const dialog = document.querySelector('#rename');
-const cancel = document.querySelector('#rename-cancel');
+const open = document.querySelector<HTMLElement>('#rename-open')!;
+const dialog = document.querySelector<HTMLDialogElement>('#rename')!;
+const cancel = document.querySelector<HTMLElement>('#rename-cancel')!;
 
 dialog.addEventListener('keydown', (e) => keyRove(e));
 
@@ -64,6 +64,9 @@ The redirects stay on the closed dialog. Its elements are hidden then, so none
 of them takes focus, and keyrove reads a redirect only from the focused
 element: <kbd class="kbd">Tab</kbd> from _Rename…_ follows the page's order,
 with nothing to take off.
+
+See [dialogs and overlays](/docs/examples/dialogs) for choosing which element
+gets focus first, and for overlays that don't use `<dialog>`.
 
 A selector that matches nothing leaves the key to the browser, so a typo never
 stops <kbd class="kbd">Tab</kbd>. The move reports `action: 'tabNext'` or
@@ -118,7 +121,7 @@ opens the dialog calls `showModal()`, as in the first section:
 ```ts
 import { followFocus, keyRove } from '@mixedrays/keyrove';
 
-const filters = document.querySelector('#filters');
+const filters = document.querySelector<HTMLElement>('#filters')!;
 
 filters.addEventListener('keydown', (e) => keyRove(e));
 filters.addEventListener('focusin', (e) => followFocus(e));
@@ -226,7 +229,7 @@ import {
   keyRove,
 } from '@mixedrays/keyrove';
 
-const tags = document.querySelector('#tags');
+const tags = document.querySelector<HTMLElement>('#tags')!;
 
 const markEnds = () => {
   const buttons = tags.querySelectorAll('button');
@@ -289,9 +292,8 @@ link:
 ```
 
 ```ts
-document
-  .querySelector('#sign-in')
-  .addEventListener('keydown', (e) => keyRove(e));
+const form = document.querySelector<HTMLElement>('#sign-in')!;
+form.addEventListener('keydown', (e) => keyRove(e));
 ```
 
 <kbd class="kbd">Shift</kbd>+<kbd class="kbd">Tab</kbd> still follows the
@@ -315,10 +317,10 @@ them off when it ends, then return focus to the button that opened it:
 ```ts
 import { keyRove, matchesCombo } from '@mixedrays/keyrove';
 
-const edit = document.querySelector('#edit-address');
-const address = document.querySelector('#address');
-const street = document.querySelector('#street');
-const save = document.querySelector('#save');
+const edit = document.querySelector<HTMLElement>('#edit-address')!;
+const address = document.querySelector<HTMLElement>('#address')!;
+const street = document.querySelector<HTMLElement>('#street')!;
+const save = document.querySelector<HTMLElement>('#save')!;
 
 const setEditing = (editing: boolean) => {
   if (editing) {

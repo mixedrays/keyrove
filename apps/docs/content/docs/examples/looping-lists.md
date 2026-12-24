@@ -4,7 +4,7 @@ title: Looping lists
 description: Make keyboard navigation wrap from the last item to the first and back again, and decide when a list should loop and when it should stop at its ends.
 keywords: [looping, wrap around, list ends]
 titleTag: Wrapping list navigation at the ends — keyrove
-group: Examples
+group: List and grid examples
 order: 11
 ---
 
@@ -54,6 +54,11 @@ This matches the optional arrow-key entry behavior in the
 [APG menu button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/)
 pattern.
 
+In a [roving group](/docs/examples/roving-tabindex), both keys land on the item
+holding the tab stop instead. To open a roving menu at its last item, call
+[`rove(menu, 'end')`](/docs/api#rove-element-action-options), as the
+[menu button](/docs/examples/menu-button) example does.
+
 <kbd class="kbd">Home</kbd>, <kbd class="kbd">End</kbd>, and the page keys still require focus inside an item.
 
 ## Only next and prev wrap
@@ -94,8 +99,8 @@ navigation guidance.
 
 ## When a list should wrap
 
-Wrapping works well for short menus, pickers, and tab lists where both ends
-are visible.
+Wrapping works well for short [menus](/docs/examples/menu-button), pickers, and
+[tab lists](/docs/examples/tabs) where both ends are visible.
 
 For long, scrolling lists, keeping the ends helps users track their position.
 Wrapping can unexpectedly jump the viewport back to the top and may be hard to

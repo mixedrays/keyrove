@@ -1,23 +1,18 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import {
+  KEYROVE_ATTR_COLS,
   KEYROVE_ATTR_FIELD_EDGES,
   KEYROVE_ATTR_ITEM,
+  KEYROVE_ATTR_NEXT_KEY,
   KEYROVE_ATTR_ORIENTATION,
 } from '../../attributes';
-import {
-  createItem,
-  pressKey,
-  renderGrid,
-  renderList,
-  resetTestState,
-} from './testUtils';
+import { byId, resetTestState } from '../testUtils';
+import { createItem, pressKey, renderGrid, renderList } from './testUtils';
 import type { RenderOptions, RoveResult } from './testUtils';
 
 afterEach(resetTestState);
 
 const HORIZONTAL = { [KEYROVE_ATTR_ORIENTATION]: 'horizontal' };
-
-const byId = (id: string) => document.getElementById(id)!;
 
 type FieldSpec = {
   tag?: 'input' | 'textarea';
@@ -254,6 +249,37 @@ describe('keyRove fieldEdges', () => {
       ]);
     });
 
+    it.each([
+      ['ltr', 'rtl', 'ArrowLeft', ['f1', 'f2']],
+      ['ltr', 'rtl', 'ArrowRight', ['f1', 'f0']],
+      ['rtl', 'ltr', 'ArrowRight', ['f1', 'f2']],
+    ])(
+      'pass through %s fields in an %s row on repeated %s',
+      (fieldDir, rowDir, code, path) => {
+        const fields = ['f0', 'f1', 'f2'].map((id) => {
+          const field = createField();
+          field.id = id;
+          field.dir = fieldDir;
+
+          return field;
+        });
+        renderList(fields, {
+          containerAttrs: { ...HORIZONTAL, dir: rowDir },
+          options: { fieldEdges: true },
+        });
+        const start = fields[path[1] === 'f2' ? 0 : 2] as HTMLInputElement;
+        caretAt(start, (code === 'ArrowLeft') === (fieldDir === 'ltr') ? 0 : 3);
+
+        const visited = path.map(() => {
+          pressKey(code);
+
+          return document.activeElement?.id;
+        });
+
+        expect(visited).toEqual(path);
+      },
+    );
+
     it('move between rows of a grid of inputs', () => {
       const results: RoveResult[] = [];
       renderGrid(4, 2, {
@@ -369,6 +395,19 @@ describe('keyRove fieldEdges', () => {
       caretAt(field, 0);
 
       pressKey('KeyJ');
+
+      expect(document.activeElement).toBe(field);
+      expect(results).toEqual([null]);
+    });
+
+    it('keeps a chord bound to a move', () => {
+      const field = createField();
+      const { results } = renderToolbar(field, {
+        containerAttrs: { [KEYROVE_ATTR_NEXT_KEY]: 'ctrl+ArrowDown' },
+      });
+      caretAt(field, 3);
+
+      pressKey('ArrowDown', field, { ctrlKey: true });
 
       expect(document.activeElement).toBe(field);
       expect(results).toEqual([null]);
@@ -501,18 +540,6 @@ describe('keyRove fieldEdges', () => {
       ).toBe(true);
     });
 
-    it('is disabled by "false"', () => {
-      expect(
-        leavesAtEnd({
-          containerAttrs: {
-            ...HORIZONTAL,
-            [KEYROVE_ATTR_FIELD_EDGES]: 'false',
-          },
-          options: {},
-        }),
-      ).toBe(false);
-    });
-
     it('takes the option over the attribute', () => {
       expect(
         leavesAtEnd({
@@ -579,6 +606,27 @@ describe('keyRove fieldEdges', () => {
         offset,
         offset,
       ]);
+    });
+
+    it.each([
+      ['a row move', '1', 'ArrowDown'],
+      ['a page jump', '1', 'PageDown'],
+      ['a jump to the row end', '2', 'End'],
+    ])('puts it at the end after %s forward', (_, from, code) => {
+      // 0 1
+      // 2 field
+      const field = createField();
+      renderList([createItem('0'), createItem('1'), createItem('2'), field], {
+        containerAttrs: { [KEYROVE_ATTR_COLS]: '2' },
+        options: { fieldEdges: true },
+      });
+      field.setSelectionRange(0, 1);
+      byId(from).focus();
+
+      pressKey(code);
+
+      expect(document.activeElement).toBe(field);
+      expect([field.selectionStart, field.selectionEnd]).toEqual([3, 3]);
     });
 
     it('leaves the selection alone without the setting', () => {

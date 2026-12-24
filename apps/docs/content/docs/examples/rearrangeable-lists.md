@@ -5,7 +5,7 @@ description: Reorder items and move them between lists, while focus and the rovi
 keywords:
   [rearrangeable listbox, reorder, dual list, transfer list, captureFocus]
 titleTag: Rearrangeable lists that keep focus — keyrove
-group: Examples
+group: Widget examples
 order: 24
 ---
 
@@ -33,21 +33,21 @@ import {
   matchesCombo,
 } from '@mixedrays/keyrove';
 
-const editor = document.querySelector('#customize-toolbar');
+const editor = document.querySelector<HTMLElement>('#customize-toolbar')!;
 const lists = editor.querySelectorAll('ul');
 
-const move = (place) => {
+const move = (place: () => void) => {
   const restore = captureFocus(editor);
   place();
   for (const list of lists) initRovingTabindex(list);
   restore();
 };
 
-const reorder = (e) => {
+const reorder = (e: KeyboardEvent) => {
   const up = matchesCombo(e, 'alt+ArrowUp');
   if (!up && !matchesCombo(e, 'alt+ArrowDown')) return null;
 
-  const row = e.target.closest('li');
+  const row = (e.target as Element).closest('li');
   const sibling = up ? row?.previousElementSibling : row?.nextElementSibling;
   if (!row || !sibling) return null;
 
@@ -61,7 +61,7 @@ editor.addEventListener('keydown', (e) => keyRove(e) || reorder(e));
 editor.addEventListener('focusin', (e) => followFocus(e));
 
 editor.addEventListener('click', (e) => {
-  const row = e.target.closest('li');
+  const row = (e.target as Element).closest('li');
   const other = [...lists].find((list) => list !== row?.parentElement);
   if (row && other) move(() => other.append(row));
 });
@@ -96,12 +96,14 @@ looks for an element with the old item's `id`. Pass a `find` function to
 match on something else, such as a key in a data attribute:
 
 ```ts
-restore((old) => editor.querySelector(`[data-tool="${old.dataset.tool}"]`));
+restore((old) =>
+  editor.querySelector(`[data-tool="${old.getAttribute('data-tool')}"]`),
+);
 ```
 
 `find` receives the item that held focus, and returns its element now or an
 element inside it to focus. The
-[installation guide](/docs/installation#after-moving-the-focused-item) shows
+[roving setup](/docs/roving-setup#after-removing-the-focused-item) shows
 where to call `restore` in React, Vue and Svelte.
 
 ## When focus moved on

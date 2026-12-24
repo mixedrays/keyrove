@@ -23,7 +23,7 @@ Things that cost real debugging time. Read them before you write library or docs
 - **Windows reports AltGr as Ctrl+Alt.** Typing `@` or `€` on a German layout looks like a command; `getModifierState('AltGraph')` tells them apart.
 - **Android's virtual keyboards send an empty `code`.** A combo with no code must match nothing.
 - **An IME owns the arrows mid-composition,** walking its candidate list. Leave `isComposing` presses alone.
-- **Not every input edits.** Checkboxes, buttons, file and color inputs ignore every key keyrove binds, so they aren't editable targets; an unknown type stays guarded. A `contenteditable="false"` island inside an editable region opts back out.
+- **Not every input edits.** Checkboxes, buttons, file and color inputs ignore every key keyrove binds, so they aren't editable targets; an unknown type stays guarded. A `contenteditable="false"` island inside an editable region opts back out, but a `textarea` or `select` with the attribute still edits.
 - **A leading space scrolls the page and activates buttons.** Typeahead treats a space as typing only mid-buffer.
 - **Lower-casing can add a mark:** `İ` lower-cases to `i` plus a combining dot, so lower-case before NFD. Letters with no decomposition (`ø`, `ł`, `ß`) don't fold. A lone combining mark folds to nothing, which would match every label.
 
@@ -38,6 +38,7 @@ Things that cost real debugging time. Read them before you write library or docs
 
 - **`require` needs a `default` condition.** An exports map with only `import` made `require('@mixedrays/keyrove')` fail with `ERR_PACKAGE_PATH_NOT_EXPORTED`, even on Node versions that can require an ES module.
 - **A minifier renames constants but never object keys,** and a bundler drops an unused constant but not an unused key. Attribute names are flat constants for both reasons.
+- **A top-level call survives tree-shaking.** `dist` is one file, so `sideEffects: false` drops it whole or not at all: with one name imported, a bundler keeps every module-level call and what it reaches. Mark the call `/* @__PURE__ */`, on the call itself; a spread around it is not covered. The size check catches a missing mark.
 
 ## The docs site
 

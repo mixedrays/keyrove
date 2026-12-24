@@ -1,7 +1,11 @@
 import { isRtl } from './config.js';
 import { readGroups } from './group.js';
-import { walkOn } from './position.js';
-import { editableField, matchesCombo, parseAttributeInt } from './utils.js';
+import {
+  editableField,
+  matchesCombo,
+  parseAttributeInt,
+  shouldIgnoreKey,
+} from './utils.js';
 import type {
   KeyRoveEvent,
   TreeBranchOptions,
@@ -37,32 +41,36 @@ const depthInside =
     return depth;
   };
 
-const descendants = (after: Element[], level: number, depth: Depth) =>
-  function* (
-    isNavigable: (item: Element) => boolean,
-  ): Generator<Element, undefined> {
-    for (const row of after) {
-      if (depth(row) <= level) return;
-      if (isNavigable(row)) yield row;
-    }
-  };
+function* descendants(
+  after: Element[],
+  level: number,
+  depth: Depth,
+  isNavigable: (item: Element) => boolean,
+): Generator<Element, undefined> {
+  for (const row of after) {
+    if (depth(row) <= level) return;
+    if (isNavigable(row)) yield row;
+  }
+}
 
-const ancestors = (before: Element[], level: number, depth: Depth) =>
-  function* (
-    isNavigable: (item: Element) => boolean,
-  ): Generator<Element, undefined> {
-    let below = level;
+function* ancestors(
+  before: Element[],
+  level: number,
+  depth: Depth,
+  isNavigable: (item: Element) => boolean,
+): Generator<Element, undefined> {
+  let below = level;
 
-    for (const row of before.reverse()) {
-      const rowLevel = depth(row);
+  for (const row of before.reverse()) {
+    const rowLevel = depth(row);
 
-      if (rowLevel >= below) continue;
+    if (rowLevel >= below) continue;
 
-      below = rowLevel;
+    below = rowLevel;
 
-      if (isNavigable(row)) yield row;
-    }
-  };
+    if (isNavigable(row)) yield row;
+  }
+}
 
 /**
  * Handles a tree's ← and →, as the APG tree pattern defines them, for the
@@ -93,7 +101,7 @@ export const treeBranch = (
   e: KeyRoveEvent,
   options: TreeBranchOptions,
 ): TreeBranchResult | null => {
-  if (e.defaultPrevented || e.isComposing || editableField(e)) return null;
+  if (shouldIgnoreKey(e) || editableField(e)) return null;
 
   const right = matchesCombo(e, 'ArrowRight');
 
@@ -123,10 +131,10 @@ export const treeBranch = (
   const rows = group.own;
   const index = rows.indexOf(row);
   const depth = options.level ?? depthInside(group.root);
-  const walk = opens
-    ? descendants(rows.slice(index + 1), depth(row), depth)
-    : ancestors(rows.slice(0, index), depth(row), depth);
-  const { to, retarget } = walkOn(walk, group.isNavigable);
+  const targets = opens
+    ? descendants(rows.slice(index + 1), depth(row), depth, group.isNavigable)
+    : ancestors(rows.slice(0, index), depth(row), depth, group.isNavigable);
+  const to = targets.next().value;
 
   if (!to) return null;
 
@@ -135,7 +143,7 @@ export const treeBranch = (
     action: opens ? 'child' : 'parent',
     from: row,
     to,
-    retarget,
+    rest: targets,
     onMove: options.onMove,
   });
 };

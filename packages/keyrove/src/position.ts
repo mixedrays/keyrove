@@ -1,7 +1,7 @@
 // Pure stride arithmetic. Reading direction never reaches this layer; the
 // binding table resolves it.
 
-import type { GroupConfig, ResolveTargetArgs, StrideAction } from './types.js';
+import type { ResolveTargetArgs, StrideAction } from './types.js';
 
 // A row end has no row to go by, so it never enters.
 const ENTRY: Record<StrideAction, 'first' | 'last' | null> = {
@@ -17,32 +17,10 @@ const ENTRY: Record<StrideAction, 'first' | 'last' | null> = {
   endRow: null,
 };
 
-/**
- * `retarget` resumes the walk with a stricter test. Since the test only
- * grows stricter, resuming lands where restarting would, in one pass.
- */
-export const walkOn = (
-  walk: (
-    isNavigable: (item: Element) => boolean,
-  ) => Iterator<Element, null | undefined>,
-  isNavigable: (item: Element) => boolean,
-) => {
-  let test = isNavigable;
-  const targets = walk((item) => test(item));
+// By key, Home, End and page jumps move only within a group, never into one.
+const KEY_ENTERS = /^(next|prev)/;
 
-  return {
-    to: targets.next().value,
-    retarget: (stricter: (item: Element) => boolean) => {
-      test = stricter;
-
-      return targets.next().value;
-    },
-  };
-};
-
-// Tests each item only when reached, so a test that grows stricter mid-walk
-// is honoured.
-function* scan(
+export function* scan(
   elements: Element[],
   i: number,
   step: number,
@@ -53,11 +31,7 @@ function* scan(
   }
 }
 
-/**
- * Yields the move's destination, then fallbacks for when it refuses focus.
- * Returns `null` for a move stopped at an edge, `undefined` for one that
- * goes by the group's ends and found none.
- */
+/** Yields the move's destination, then fallbacks for when it refuses focus. */
 export function* walkTargets({
   intent,
   elements,
@@ -65,7 +39,7 @@ export function* walkTargets({
   layout: { kind, cols, loop },
   pageLength,
   isNavigable,
-}: ResolveTargetArgs): Generator<Element, null | undefined> {
+}: ResolveTargetArgs): Generator<Element, undefined> {
   const lastIndex = elements.length - 1;
   const walk = (i: number, step: number, sequence = elements) =>
     scan(sequence, i, step, isNavigable);
@@ -75,17 +49,20 @@ export function* walkTargets({
   if (fromIndex < 0) {
     const entry = ENTRY[intent];
 
-    return entry ? yield* entry === 'first' ? first() : last() : null;
+    if (entry) yield* entry === 'first' ? first() : last();
+    return;
   }
 
   switch (intent) {
     // A grid never wraps, per the APG grid pattern.
     case 'next':
       yield* walk(fromIndex + 1, 1);
-      return loop && kind !== 'grid' ? yield* first() : null;
+      if (loop && kind !== 'grid') yield* first();
+      return;
     case 'prev':
       yield* walk(fromIndex - 1, -1);
-      return loop && kind !== 'grid' ? yield* last() : null;
+      if (loop && kind !== 'grid') yield* last();
+      return;
     case 'nextRow': {
       yield* walk(fromIndex + cols, cols);
       const lastRowLacksColumn = fromIndex % cols > lastIndex % cols;
@@ -93,11 +70,11 @@ export function* walkTargets({
         const lastRow = elements.slice(lastIndex - (lastIndex % cols));
         yield* walk(lastRow.length - 1, -1, lastRow);
       }
-      return null;
+      return;
     }
     case 'prevRow':
       yield* walk(fromIndex - cols, -cols);
-      return null;
+      return;
     case 'home':
       return yield* first();
     case 'end':
@@ -111,9 +88,10 @@ export function* walkTargets({
       yield* intent === 'homeRow'
         ? walk(0, 1, row)
         : walk(row.length - 1, -1, row);
-      return null;
+      return;
     }
-    // A page jump travels as far as possible: overshooting clamps to the end.
+    // A page jump travels as far as possible: overshooting clamps to the end,
+    // and never goes back past its start.
     case 'pageUp':
     case 'pageDown': {
       const direction = intent === 'pageUp' ? -1 : 1;
@@ -122,18 +100,48 @@ export function* walkTargets({
       if (landing >= 0 && landing <= lastIndex) {
         yield* walk(landing, cols * direction);
       }
-      return yield* direction < 0 ? first() : last();
+      return yield* walk(
+        0,
+        1,
+        direction < 0
+          ? elements.slice(0, fromIndex + 1)
+          : elements.slice(fromIndex).reverse(),
+      );
     }
   }
 }
 
-/** `walkTargets`, resumed with a stricter test when a target refuses focus. */
-export const walkStride = (
-  move: Pick<ResolveTargetArgs, 'intent' | 'elements' | 'fromIndex'>,
-  { layout, pageLength }: Pick<GroupConfig, 'layout' | 'pageLength'>,
-  isNavigable: (item: Element) => boolean,
-) =>
-  walkOn(
-    (test) => walkTargets({ ...move, layout, pageLength, isNavigable: test }),
-    isNavigable,
-  );
+/**
+ * A key with no item focused. An arrow lands on the stop at `fromIndex`
+ * before stepping on, since a stop without focus isn't visible.
+ */
+export function* walkEntry(
+  move: ResolveTargetArgs,
+): Generator<Element, undefined> {
+  const { intent, elements, fromIndex, isNavigable } = move;
+
+  if (!KEY_ENTERS.test(intent)) return;
+
+  if (fromIndex >= 0) {
+    if (isNavigable(elements[fromIndex])) yield elements[fromIndex];
+    yield* walkTargets(move);
+  }
+
+  yield* walkTargets({ ...move, fromIndex: -1 });
+}
+
+/**
+ * A move from code with no item focused. It steps from the stop, since the
+ * button asking takes focus back each time, and settles for it at an edge.
+ */
+export function* walkFromStop(
+  move: ResolveTargetArgs,
+): Generator<Element, undefined> {
+  const { elements, fromIndex, isNavigable } = move;
+
+  yield* walkTargets(move);
+
+  if (fromIndex >= 0 && isNavigable(elements[fromIndex])) {
+    yield elements[fromIndex];
+  }
+}

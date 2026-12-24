@@ -4,9 +4,24 @@ import type { IconName } from './icons.ts';
 
 // Shared by build and browser, so no filesystem access and type-only imports.
 
-/** Chained after `keyRove` in order, as the pages' `||` chains do. */
+/** Chained in order, as the pages' `||` chains do. */
 export type DemoExtra =
-  'typeahead' | 'selection' | 'folds' | 'branches' | 'rearrange' | 'dialog';
+  | 'typeahead'
+  | 'selection'
+  | 'current-item'
+  | 'multi-select'
+  | 'palette'
+  | 'folds'
+  | 'branches'
+  | 'rearrange'
+  | 'dialog'
+  | 'tabs'
+  | 'menu-button'
+  | 'menubar'
+  | 'date-picker'
+  | 'feed'
+  | 'one-time-code'
+  | 'messages';
 
 /** One icon, or a folder's pair, which `aria-expanded` picks between. */
 export type ItemIcon = IconName | { closed: IconName; open: IconName };
@@ -21,6 +36,12 @@ export type DemoDefinition = {
   /** For a demo described in JavaScript; else attributes configure it. */
   group?: GroupOptions;
   extras?: readonly DemoExtra[];
+  /**
+   * `'page'` puts page keys on the on-screen keypad, for a demo the arrows
+   * don't move. `false` leaves the keypad out, for a demo in a modal dialog,
+   * which makes everything outside it inert.
+   */
+  keypad?: 'page' | false;
   /**
    * Live preview only, and `aria-hidden`, so labels and typeahead are
    * unchanged. Only plain-text items are decorated.
@@ -49,7 +70,38 @@ const TOOLS: Record<string, IconName> = {
 // something would surprise.
 export const DEMO_DEFINITIONS: Readonly<Record<string, DemoDefinition>> = {
   both: {},
+  'command-palette': {
+    group: { fieldEdges: true, loop: true },
+    extras: ['palette'],
+    icons: {
+      'New file': 'file-text',
+      'Open file…': 'folder-open',
+      'Find in files': 'search',
+      'Go to line…': 'type',
+      'Format document': 'file-code',
+      'Toggle sidebar': 'frame',
+      'Toggle terminal': 'code',
+    },
+  },
+  'current-item': { extras: ['current-item'] },
+  'date-picker': {
+    group: {
+      items: 'td',
+      cols: 7,
+      skip: ':not([data-date]), [aria-disabled="true"]',
+      keys: { pageUp: 'none', pageDown: 'none' },
+    },
+    extras: ['date-picker'],
+  },
+  dialog: { extras: ['dialog'], keypad: false },
   editable: {},
+  feed: {
+    group: {
+      keys: { next: 'PageDown', prev: 'PageUp', home: 'none', end: 'none' },
+    },
+    extras: ['feed'],
+    keypad: 'page',
+  },
   'field-edges': {
     icons: { Bold: 'bold', Italic: 'italic' },
   },
@@ -84,6 +136,24 @@ export const DEMO_DEFINITIONS: Readonly<Record<string, DemoDefinition>> = {
       'Open in Figma': 'pen',
     },
   },
+  'menu-button': {
+    group: { items: '[role="menuitem"]', loop: true, rovingTabindex: true },
+    extras: ['menu-button'],
+  },
+  menubar: {
+    group: {
+      root: '[role="menubar"], [role="menu"]',
+      items: ':scope > [role="none"] > [role="menuitem"]',
+      loop: true,
+      rovingTabindex: true,
+    },
+    extras: ['menubar'],
+  },
+  messages: {
+    group: { items: 'li', rovingTabindex: true, preferred: ':last-child' },
+    extras: ['messages'],
+  },
+  'multi-select': { extras: ['multi-select'] },
   // The reaction buttons already have emoji; only the menu rows get icons.
   nested: {
     icons: {
@@ -94,6 +164,7 @@ export const DEMO_DEFINITIONS: Readonly<Record<string, DemoDefinition>> = {
       'Delete message': 'trash',
     },
   },
+  'one-time-code': { extras: ['one-time-code'] },
   orientation: {},
   panes: {},
   rearrange: { extras: ['rearrange'], icons: TOOLS },
@@ -119,7 +190,17 @@ export const DEMO_DEFINITIONS: Readonly<Record<string, DemoDefinition>> = {
       'pension-fund.xls': 'file-spreadsheet',
     },
   },
-  'tab-dialog': { extras: ['dialog'] },
+  'tab-dialog': { extras: ['dialog'], keypad: false },
+  tabs: {
+    group: {
+      items: '[role="tab"]',
+      orientation: 'horizontal',
+      loop: true,
+      rovingTabindex: true,
+      preferred: '[aria-selected="true"]',
+    },
+    extras: ['tabs'],
+  },
   tools: { icons: TOOLS },
   // Rows in a closed folder are still items; `skip` keeps moves off them.
   tree: {

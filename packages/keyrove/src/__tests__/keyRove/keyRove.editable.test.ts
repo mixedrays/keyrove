@@ -1,12 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { keyRove } from '../../keyRove';
-import {
-  activeId,
-  createItem,
-  pressKey,
-  renderList,
-  resetTestState,
-} from './testUtils';
+import { activeId, resetTestState } from '../testUtils';
+import { createItem, pressKey, renderList } from './testUtils';
 import type { RoveResult } from './testUtils';
 
 afterEach(resetTestState);
@@ -45,6 +40,20 @@ describe('keyRove', () => {
       expect(down.defaultPrevented).toBe(false);
       expect(home.defaultPrevented).toBe(false);
     });
+
+    it.each(['textarea', 'select'])(
+      'keeps the keys of a %s with contenteditable="false"',
+      (tag) => {
+        const field = renderWithEditable(document.createElement(tag));
+        field.setAttribute('contenteditable', 'false');
+        field.focus();
+
+        const down = pressKey('ArrowDown');
+
+        expect(document.activeElement).toBe(field);
+        expect(down.defaultPrevented).toBe(false);
+      },
+    );
 
     it('treats a descendant of a contenteditable region as editable', () => {
       const region = document.createElement('div');
@@ -100,7 +109,15 @@ describe('keyRove', () => {
       expect(activeId()).toBe('b');
     });
 
-    it.each([['checkbox'], ['button']])(
+    it.each([
+      ['button'],
+      ['checkbox'],
+      ['color'],
+      ['file'],
+      ['image'],
+      ['reset'],
+      ['submit'],
+    ])(
       'still navigates from a %s input, where the bound keys are inert',
       (type) => {
         const input = document.createElement('input');

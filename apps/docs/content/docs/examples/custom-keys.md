@@ -2,9 +2,10 @@
 # Live page: https://keyrove.pages.dev/docs/examples/custom-keys
 title: Custom keys
 description: Rebind keyboard navigation to any KeyboardEvent.code, add modifier combinations, bind several keys to one move, or switch a move off.
-keywords: [key bindings, KeyboardEvent.code, modifier keys, key combos]
+keywords:
+  [key bindings, KeyboardEvent.code, modifier keys, key combos, feed, PageDown]
 titleTag: Custom key bindings for navigation — keyrove
-group: Examples
+group: List and grid examples
 order: 12
 ---
 
@@ -176,6 +177,73 @@ keyRove(e, {
 
 Every other move keeps its key. An empty attribute is not the same thing: it
 counts as unset, so the move keeps its default.
+
+## Moving by article in a feed
+
+A feed is a list of articles that can keep loading as the user reads. The
+[APG feed pattern](https://www.w3.org/WAI/ARIA/apg/patterns/feed/) recommends
+<kbd class="kbd">PageDown</kbd> and <kbd class="kbd">PageUp</kbd> to move
+between articles, and <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">End</kbd> and
+<kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">Home</kbd> to leave the feed.
+Bind next and prev to the page keys, and leave with
+[focus keys](/docs/examples/focus-keys).
+
+- <kbd class="kbd">PageDown</kbd> and <kbd class="kbd">PageUp</kbd> move by
+  article, also from a _Comment_ button inside one.
+- <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">End</kbd> focuses
+  _Email settings_, and <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">Home</kbd>
+  focuses _Post an update_.
+- The arrows, <kbd class="kbd">Home</kbd> and <kbd class="kbd">End</kbd> still
+  scroll the page.
+
+On a Mac keyboard without page keys,
+[<kbd class="kbd">Fn</kbd>+<kbd class="kbd">↓</kbd> and <kbd class="kbd">Fn</kbd>+<kbd class="kbd">↑</kbd>](https://support.apple.com/en-us/102650)
+are <kbd class="kbd">PageDown</kbd> and <kbd class="kbd">PageUp</kbd>.
+<kbd class="kbd">Home</kbd> and <kbd class="kbd">End</kbd> are
+<kbd class="kbd">Fn</kbd>+<kbd class="kbd">←</kbd> and
+<kbd class="kbd">Fn</kbd>+<kbd class="kbd">→</kbd> there, but with
+<kbd class="kbd">Ctrl</kbd> held macOS
+[uses them to tile windows](https://support.apple.com/guide/mac-help/mchl9674d0b0/mac),
+so list a second combo for each focus key, such as `'ctrl+End, alt+PageDown'`.
+
+<div data-demo="feed" data-demo-label="project updates"></div>
+
+```ts
+import { keyRove } from '@mixedrays/keyrove';
+
+const feed = document.querySelector<HTMLElement>('#updates-feed')!;
+
+const config = {
+  keys: { next: 'PageDown', prev: 'PageUp', home: 'none', end: 'none' },
+  focusKeys: {
+    'ctrl+Home': document.querySelector('#post-update')!,
+    'ctrl+End': document.querySelector('#email-settings')!,
+  },
+};
+
+feed.addEventListener('keydown', (e) => keyRove(e, config));
+```
+
+The listener is on the feed, so all four keys keep their browser behavior
+elsewhere on the page. `focusKeys` names elements here because a selector, like
+`data-keyrove-focus-key`, is looked up only inside the listener's element, and
+both buttons are outside it.
+
+A text field inside an article keeps <kbd class="kbd">PageDown</kbd> and
+<kbd class="kbd">PageUp</kbd>, but not the two <kbd class="kbd">Ctrl</kbd> keys,
+since a [focus key with a modifier](/docs/examples/focus-keys#from-inside-a-text-field)
+also runs in fields. Skip the `keyRove` call for those presses if the field
+needs them.
+
+The widget supplies everything else:
+
+- `role="feed"` with a label, and focusable articles, each with
+  `aria-labelledby`, `aria-posinset` and `aria-setsize`. Set `aria-setsize` to
+  `-1` if the total is unknown.
+- Loading. Add articles before the user reaches the last one, where
+  <kbd class="kbd">PageDown</kbd> moves nowhere. The next press finds the new
+  ones. If adding them takes several DOM changes, set `aria-busy="true"` on the
+  feed first and `false` when done.
 
 ## Grids
 

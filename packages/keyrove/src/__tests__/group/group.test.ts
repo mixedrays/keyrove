@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readGroups } from '../../group';
+import { byId, tabindexes } from '../testUtils';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -10,14 +11,6 @@ afterEach(() => {
 const render = (html: string) => {
   document.body.innerHTML = html;
 };
-
-const byId = (id: string) => document.getElementById(id)!;
-
-/** Every element's `tabindex`, by id, for the ids given. */
-const tabindexes = (...names: string[]) =>
-  Object.fromEntries(
-    names.map((id) => [id, byId(id).getAttribute('tabindex')]),
-  );
 
 const ids = (elements: readonly (Element | null | undefined)[]) =>
   elements.map((element) => element?.id ?? null);
@@ -147,7 +140,7 @@ describe('readGroups', () => {
   });
 
   describe('items and focus', () => {
-    it("keeps skipped items and a nested root's items in the sequence, and leaves disabled ones out", () => {
+    it("keeps skipped items and a nested root's items, and leaves disabled ones out", () => {
       render(`
         <div id="root">
           <button id="a" data-keyrove-item></button>
@@ -199,7 +192,7 @@ describe('readGroups', () => {
       ).toEqual(['a', 'c']);
     });
 
-    it('counts focus anywhere inside an item, the outermost where items nest', () => {
+    it('counts focus anywhere inside an item, the innermost where items nest', () => {
       render(`
         <div id="root">
           <div id="a" data-keyrove-item>
@@ -209,7 +202,63 @@ describe('readGroups', () => {
       `);
       byId('field').focus();
 
+      expect(readGroups({}).of(byId('root')).focused).toBe(byId('b'));
+
+      byId('a').tabIndex = -1;
+      byId('a').focus();
       expect(readGroups({}).of(byId('root')).focused).toBe(byId('a'));
+    });
+
+    it('finds the innermost item whatever order an items function returns', () => {
+      render(`
+        <div id="root">
+          <div id="a">
+            <div id="b"><button id="c"></button></div>
+          </div>
+        </div>
+      `);
+      byId('c').focus();
+      const focusedOf = (...order: string[]) =>
+        readGroups({ items: () => order.map(byId) }).of(byId('root')).focused;
+
+      expect(focusedOf('c', 'b', 'a')).toBe(byId('c'));
+      expect(focusedOf('b', 'a')).toBe(byId('b'));
+      expect(focusedOf('b', 'c', 'a')).toBe(byId('c'));
+    });
+
+    it('counts focus in a nested root as focus on the innermost own item around it', () => {
+      render(`
+        <div id="root" data-keyrove-root>
+          <div id="a" data-keyrove-item>
+            <div id="b" data-keyrove-item>
+              <div id="inner" data-keyrove-root>
+                <button id="c" data-keyrove-item></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `);
+      byId('c').focus();
+      const groups = readGroups({});
+
+      expect(groups.of(byId('root')).focused).toBe(byId('b'));
+      expect(groups.of(byId('inner')).focused).toBe(byId('c'));
+    });
+
+    it("counts a nested root's innermost item as focused where no own item is around it", () => {
+      render(`
+        <div id="root" data-keyrove-root>
+          <button id="a" data-keyrove-item></button>
+          <div data-keyrove-root>
+            <div id="b" data-keyrove-item>
+              <button id="c" data-keyrove-item></button>
+            </div>
+          </div>
+        </div>
+      `);
+      byId('c').focus();
+
+      expect(readGroups({}).of(byId('root')).focused).toBe(byId('c'));
     });
 
     it('has no focused item with focus outside every item, or on a disabled one', () => {
@@ -515,43 +564,26 @@ describe('readGroups', () => {
       expect(onMove).not.toHaveBeenCalled();
     });
 
-    it('walks on by retarget, passing over each item that refused', () => {
+    it('goes on to the next of the rest where an item refuses focus', () => {
       render(list);
       byId('a').focus();
       vi.spyOn(byId('b'), 'focus').mockImplementation(() => {});
-      const retarget = vi.fn((isNavigable: (item: Element) => boolean) =>
-        ['b', 'c'].map(byId).find(isNavigable),
-      );
+      const rest = [byId('c'), byId('a')].values();
 
       const result = readGroups({})
         .of(byId('root'))
-        .move({ action: 'next', from: byId('a'), to: byId('b'), retarget });
+        .move({ action: 'next', from: byId('a'), to: byId('b'), rest });
 
       expect(result).toEqual({
         action: 'next',
         from: byId('a'),
         to: byId('c'),
       });
-      expect(retarget).toHaveBeenCalledTimes(1);
       expect(document.activeElement).toBe(byId('c'));
+      expect(rest.next().value).toBe(byId('a'));
     });
 
-    it('ends the walk where retarget hands back an item that already refused', () => {
-      render(list);
-      byId('a').focus();
-      vi.spyOn(byId('c'), 'focus').mockImplementation(() => {});
-      const retarget = vi.fn(() => byId('c'));
-
-      const result = readGroups({})
-        .of(byId('root'))
-        .move({ action: 'end', from: byId('a'), to: byId('c'), retarget });
-
-      expect(result).toEqual({ action: 'end', from: byId('a'), to: null });
-      expect(retarget).toHaveBeenCalledTimes(1);
-      expect(document.activeElement).toBe(byId('a'));
-    });
-
-    it('carries no stop from an item that does not carry one, or into the group from outside', () => {
+    it('carries no stop between items that carry none, and the one there is into the group from outside', () => {
       render(list);
       byId('a').focus();
 
@@ -567,7 +599,7 @@ describe('readGroups', () => {
         .move({ action: 'end', from: null, to: byId('c') });
 
       expect(document.activeElement).toBe(byId('c'));
-      expect(tabindexes('a', 'b', 'c')).toEqual({ a: '0', b: '-1', c: null });
+      expect(tabindexes('a', 'b', 'c')).toEqual({ a: '-1', b: '-1', c: '0' });
     });
 
     it("carries a nested group's own stop into it, and leaves the outer one", () => {
@@ -641,7 +673,7 @@ describe('readGroups', () => {
       byId('c').focus();
       groups
         .of(byId('root'))
-        .cross({ action: 'exit', from: byId('c'), to: byId('d') });
+        .move({ action: 'exit', from: byId('c'), to: byId('d') });
 
       expect(document.activeElement).toBe(byId('d'));
       expect(tabindexes('a', 'c', 'd')).toEqual({ a: '-1', c: '0', d: '0' });
@@ -651,7 +683,7 @@ describe('readGroups', () => {
       byId('inner').focus();
       groups
         .of(byId('inner'))
-        .cross({ action: 'enter', from: null, to: byId('b') });
+        .move({ action: 'enter', from: null, to: byId('b') });
 
       expect(document.activeElement).toBe(byId('b'));
       expect(tabindexes('b', 'c', 'd')).toEqual({ b: '0', c: '-1', d: '0' });

@@ -1,5 +1,6 @@
 import { KEYROVE_ATTR_TAB_NEXT, KEYROVE_ATTR_TAB_PREV } from './attributes.js';
-import { NOT_EXTENDING } from './group.js';
+import { isDisabled, NOT_EXTENDING } from './group.js';
+import { scan } from './position.js';
 import { originOf, readAttribute } from './utils.js';
 import type {
   GroupReader,
@@ -10,11 +11,6 @@ import type {
 
 type TabAction = 'tabNext' | 'tabPrev';
 
-const ATTRIBUTES = {
-  tabNext: KEYROVE_ATTR_TAB_NEXT,
-  tabPrev: KEYROVE_ATTR_TAB_PREV,
-} as const;
-
 // Not `matchesCombo`: every keypress comes through here.
 const tabAction = (e: KeyRoveEvent): TabAction | null => {
   if (e.code !== 'Tab' || e.ctrlKey || e.altKey || e.metaKey) return null;
@@ -22,14 +18,17 @@ const tabAction = (e: KeyRoveEvent): TabAction | null => {
   return e.shiftKey ? 'tabPrev' : 'tabNext';
 };
 
-// Blank is unset, as for key attributes: `querySelectorAll('')` throws.
-const isSelector = (value: string | null | undefined): value is string =>
-  !!value && /\S/.test(value);
+// `null` where nothing is named, a blank selector included.
+const matches = (
+  target: Element | string | null | undefined,
+  scope: Element,
+): Element[] | null => {
+  if (typeof target !== 'string') return target ? [target] : null;
 
-const matches = (target: Element | string, scope: Element): Element[] =>
-  typeof target === 'string'
+  return target.trim()
     ? Array.from((scope.getRootNode() as ParentNode).querySelectorAll(target))
-    : [target];
+    : null;
+};
 
 /**
  * A roving group is one tab stop, so its root speaks for each item that
@@ -41,29 +40,22 @@ const redirectTargets = (
   action: TabAction,
   options: KeyRoveOptions,
   groups: GroupReader,
-): Element[] => {
+): Element[] | null => {
   const option = options[action];
 
-  if (option) {
-    const target = option(origin);
+  if (option) return matches(option(origin), origin);
 
-    return target && (typeof target !== 'string' || isSelector(target))
-      ? matches(target, origin)
-      : [];
-  }
+  const attribute =
+    action === 'tabNext' ? KEYROVE_ATTR_TAB_NEXT : KEYROVE_ATTR_TAB_PREV;
+  const own = matches(readAttribute(origin, attribute), origin);
 
-  const attribute = ATTRIBUTES[action];
-  const own = readAttribute(origin, attribute);
-
-  if (isSelector(own)) return matches(own, origin);
+  if (own) return own;
 
   const group = groups.at(e.target as Element | null, e.currentTarget);
 
-  if (group?.focused !== origin || !group.roving.includes(origin)) return [];
+  if (group?.focused !== origin || !group.roving.includes(origin)) return null;
 
-  const shared = readAttribute(group.root, attribute);
-
-  return isSelector(shared) ? matches(shared, group.root) : [];
+  return matches(readAttribute(group.root, attribute), group.root);
 };
 
 /**
@@ -85,17 +77,17 @@ export const redirectTab = (
 
   const targets = redirectTargets(e, origin, action, options, groups);
 
-  if (!targets.length) return null;
+  if (!targets?.length) return null;
 
-  let index = 0;
+  const enabled = scan(targets, 0, 1, (target) => !isDisabled(target));
 
   return groups.land(
     {
       e,
       action,
       from: origin,
-      to: targets[0],
-      retarget: () => targets[++index],
+      to: enabled.next().value,
+      rest: enabled,
       fields: NOT_EXTENDING,
       onMove: options.onMove,
     },

@@ -7,11 +7,11 @@ import {
   KEYROVE_ATTR_ITEM,
   KEYROVE_ATTR_NEXT_KEY,
   KEYROVE_ATTR_PAGE_LENGTH,
-  KEYROVE_ATTR_ROOT,
   KEYROVE_ATTR_ROVING_TABINDEX,
   KEYROVE_ATTR_SKIP,
 } from '../../index';
 import type { Move, MoveResult, Options, StrideAction } from '../../index';
+import { activeId, byId, named, nestedRoot } from '../testUtils';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -51,14 +51,6 @@ const group = (children: Element[], attrs: Record<string, string> = {}) => {
   return root;
 };
 
-const nestedRoot = (...children: Element[]) => {
-  const root = document.createElement('div');
-  root.setAttribute(KEYROVE_ATTR_ROOT, '');
-  root.append(...children);
-
-  return root;
-};
-
 /** A button outside every group, standing for the one that asks for a move. */
 const outsideButton = () => {
   const button = document.createElement('button');
@@ -69,10 +61,6 @@ const outsideButton = () => {
   return button;
 };
 
-const byId = (id: string) => document.getElementById(id)!;
-
-const activeId = () => document.activeElement?.id;
-
 /** Every item's `tabindex`, by id. */
 const tabindexes = (root: Element) =>
   Object.fromEntries(
@@ -81,14 +69,6 @@ const tabindexes = (root: Element) =>
       el.getAttribute('tabindex'),
     ]),
   );
-
-/** A result with its elements named by id, so it reads in a failure. */
-const named = (result: MoveResult | null) =>
-  result && {
-    action: result.action,
-    from: result.from?.id ?? null,
-    to: result.to?.id ?? null,
-  };
 
 type Key = [code: string, modifiers?: KeyboardEventInit];
 
@@ -185,7 +165,7 @@ describe('rove', () => {
     });
 
     it('makes every grid move exactly as the key does, from every cell', () => {
-      const ids = Array.from({ length: 9 }, (_, i) => `c${i}`);
+      const ids = Array.from({ length: 11 }, (_, i) => `c${i}`);
       const { byKey, byRove } = twin(
         ids.map((id) => item(id, { skip: id === 'c4' })),
         { [KEYROVE_ATTR_COLS]: '3', [KEYROVE_ATTR_PAGE_LENGTH]: '1' },
@@ -200,21 +180,27 @@ describe('rove', () => {
       }
     });
 
-    it('lands a next-row move on a short last row exactly as the key does', () => {
-      const ids = Array.from({ length: 11 }, (_, i) => `c${i}`);
+    it('makes every grid move past a disabled cell as past a skipped one', () => {
+      const ids = Array.from({ length: 15 }, (_, i) => `c${i + 1}`);
       const { byKey, byRove } = twin(
-        ids.map((id) => item(id)),
-        { [KEYROVE_ATTR_COLS]: '3' },
+        ids.map((id) => item(id, { skip: id === 'c4' })),
+        { [KEYROVE_ATTR_COLS]: '7', [KEYROVE_ATTR_PAGE_LENGTH]: '1' },
       );
+      const everyMove = () =>
+        ids
+          .filter((id) => id !== 'c4')
+          .flatMap((start) =>
+            GRID_KEYS.flatMap(([action, key]) => [
+              byKey(start, key),
+              byRove(start, action),
+            ]),
+          );
+      const pastSkipped = everyMove();
 
-      const moved = byRove('c8', 'nextRow');
+      byId('c4').removeAttribute(KEYROVE_ATTR_SKIP);
+      byId('c4').setAttribute('disabled', '');
 
-      expect(moved.result).toEqual({
-        action: 'nextRow',
-        from: 'c8',
-        to: 'c10',
-      });
-      expect(moved).toEqual(byKey('c8', ['ArrowDown']));
+      expect(everyMove()).toEqual(pastSkipped);
     });
 
     it('walks every move past items that refuse focus exactly as the key does', () => {
@@ -251,11 +237,19 @@ describe('rove', () => {
       ]);
 
       byId('c').focus();
-      expect(rove(root, 'next')?.to ?? null).toBeNull();
+      expect(named(rove(root, 'next'))).toEqual({
+        action: 'next',
+        from: 'c',
+        to: null,
+      });
       expect(activeId()).toBe('c');
 
       byId('a').focus();
-      expect(rove(root, 'prev')?.to ?? null).toBeNull();
+      expect(named(rove(root, 'prev'))).toEqual({
+        action: 'prev',
+        from: 'a',
+        to: null,
+      });
       expect(activeId()).toBe('a');
     });
 
@@ -454,6 +448,86 @@ describe('rove', () => {
       expect(named(rove(root, 'next'))?.to).toBe('d');
     });
 
+    it('focuses the stop when the move lands on it', () => {
+      const root = group([item('a', { tabindex: '0' }), item('b')]);
+      outsideButton();
+      const onMove = vi.fn();
+
+      const move = rove(root, 'home', { onMove });
+
+      expect(named(move)).toEqual({ action: 'home', from: 'a', to: 'a' });
+      expect(activeId()).toBe('a');
+      expect(tabindexes(root)).toEqual({ a: '0', b: '-1' });
+      expect(onMove).toHaveBeenCalledWith(move);
+
+      expect(named(rove(root, 'home'))?.to).toBeNull();
+    });
+
+    it.each([
+      ['next', 'c'],
+      ['prev', 'a'],
+    ] as const)(
+      'focuses the stop when %s has nowhere to go from it',
+      (action, stop) => {
+        const root = group(
+          ['a', 'b', 'c'].map((id) =>
+            item(id, { tabindex: id === stop ? '0' : '-1' }),
+          ),
+        );
+        outsideButton();
+        const onMove = vi.fn();
+
+        const move = rove(root, action, { onMove });
+
+        expect(named(move)).toEqual({ action, from: stop, to: stop });
+        expect(activeId()).toBe(stop);
+        expect(onMove.mock.calls).toEqual([[move]]);
+      },
+    );
+
+    it('focuses the stop when a row move runs off the grid from it', () => {
+      const root = group(
+        ['a', 'b', 'c', 'd'].map((id) =>
+          item(id, { tabindex: id === 'c' ? '0' : '-1' }),
+        ),
+        { [KEYROVE_ATTR_COLS]: '2' },
+      );
+      outsideButton();
+
+      expect(named(rove(root, 'nextRow'))).toEqual({
+        action: 'nextRow',
+        from: 'c',
+        to: 'c',
+      });
+      expect(activeId()).toBe('c');
+      expect(tabindexes(root)).toEqual({ a: '-1', b: '-1', c: '0', d: '-1' });
+    });
+
+    it('focuses the stop when every item past it refuses focus', () => {
+      const root = group([item('a', { tabindex: '0' }), item('b')]);
+      vi.spyOn(byId('b'), 'focus').mockImplementation(() => {});
+      outsideButton();
+
+      expect(named(rove(root, 'next'))).toEqual({
+        action: 'next',
+        from: 'a',
+        to: 'a',
+      });
+      expect(tabindexes(root)).toEqual({ a: '0', b: '-1' });
+    });
+
+    it('leaves focus where it is with nothing past a skipped stop', () => {
+      const root = group([item('a'), item('b', { tabindex: '0', skip: true })]);
+      outsideButton();
+
+      expect(named(rove(root, 'next'))).toEqual({
+        action: 'next',
+        from: 'b',
+        to: null,
+      });
+      expect(activeId()).toBe('outside');
+    });
+
     it.each([
       ['home', 'a'],
       ['next', 'a'],
@@ -506,6 +580,26 @@ describe('rove', () => {
 
       expect(named(rove(root, 'next'))).toEqual({
         action: 'next',
+        from: null,
+        to: 'a',
+      });
+    });
+
+    it('enters a grid rather than starting from a stop on a disabled cell', () => {
+      const root = group(
+        [
+          item('a'),
+          item('b'),
+          item('c', { tabindex: '0', disabled: true }),
+          item('d'),
+        ],
+        { [KEYROVE_ATTR_COLS]: '2' },
+      );
+      outsideButton();
+
+      expect(rove(root, 'homeRow')).toBeNull();
+      expect(named(rove(root, 'nextRow'))).toEqual({
+        action: 'nextRow',
         from: null,
         to: 'a',
       });

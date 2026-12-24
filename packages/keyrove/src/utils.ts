@@ -8,20 +8,18 @@ const isMacLike = () =>
       ?.platform || navigator.platform,
   );
 
-const MODIFIERS = ['ctrl', 'alt', 'shift', 'meta'] as const;
-
-type Modifier = (typeof MODIFIERS)[number];
-
-// Not `in`, so inherited names like "constructor" can't pass as modifiers.
-const isModifier = (name: string): name is Modifier =>
-  (MODIFIERS as readonly string[]).includes(name);
+const EVENT_KEYS = ['ctrlKey', 'altKey', 'shiftKey', 'metaKey'] as const;
 
 // A `Map` so a lookup can never land on an inherited property name.
-const MODIFIER_ALIASES = new Map<string, Modifier>([
-  ['control', 'ctrl'],
-  ['option', 'alt'],
-  ['cmd', 'meta'],
-  ['command', 'meta'],
+const MODIFIER_KEYS = new Map<string, (typeof EVENT_KEYS)[number]>([
+  ['ctrl', 'ctrlKey'],
+  ['control', 'ctrlKey'],
+  ['alt', 'altKey'],
+  ['option', 'altKey'],
+  ['shift', 'shiftKey'],
+  ['meta', 'metaKey'],
+  ['cmd', 'metaKey'],
+  ['command', 'metaKey'],
 ]);
 
 // An entry with no code matches nothing, not even an event with an empty
@@ -29,29 +27,20 @@ const MODIFIER_ALIASES = new Map<string, Modifier>([
 const matchesEntry = (e: KeyRoveEvent, entry: string): boolean => {
   const parts = entry.split('+');
   const code = parts.pop()?.trim();
-  const declared = { ctrl: false, alt: false, shift: false, meta: false };
 
   if (!code || code !== e.code) return false;
 
-  for (const part of parts) {
+  const declared = parts.map((part) => {
     const name = part.trim().toLowerCase();
-    const modifier =
-      name === 'mod'
-        ? isMacLike()
-          ? 'meta'
-          : 'ctrl'
-        : (MODIFIER_ALIASES.get(name) ?? name);
 
-    if (!isModifier(modifier)) return false;
-
-    declared[modifier] = true;
-  }
+    return MODIFIER_KEYS.get(
+      name === 'mod' ? (isMacLike() ? 'meta' : 'ctrl') : name,
+    );
+  });
 
   return (
-    !!e.ctrlKey === declared.ctrl &&
-    !!e.altKey === declared.alt &&
-    !!e.shiftKey === declared.shift &&
-    !!e.metaKey === declared.meta
+    !declared.includes(undefined) &&
+    EVENT_KEYS.every((key) => !!e[key] === declared.includes(key))
   );
 };
 
@@ -82,6 +71,17 @@ export const matchesCombo = (e: KeyRoveEvent, combo: KeyCombo): boolean =>
 export const isComboSet = (value: string | null | undefined): value is string =>
   !!value && /[^\s,]/.test(value);
 
+/** Blank is unset, as for key attributes: `querySelector('')` throws. */
+export const isSelector = (value: string | null | undefined): value is string =>
+  !!value && /\S/.test(value);
+
+// React exposes composition state only on the native keyboard event.
+export const shouldIgnoreKey = (e: KeyRoveEvent): boolean => {
+  const native: Partial<KeyboardEvent> | undefined = e.nativeEvent;
+
+  return !!(e.defaultPrevented || e.isComposing || native?.isComposing);
+};
+
 /**
  * Shift is typing, so it doesn't count. Nor does AltGr, which Windows reports
  * as Ctrl+Alt yet types "@" or "€" on a German layout.
@@ -92,6 +92,9 @@ export const hasCommandModifier = (e: KeyRoveEvent): boolean =>
 // `closest` so a `contenteditable` region's descendants count, and the nearest
 // attribute decides, so a `contenteditable="false"` island opts back out.
 const EDITABLE_SELECTOR = 'input, textarea, select, [contenteditable]';
+
+// The attribute doesn't make a text field read-only.
+const ISLAND_SELECTOR = '[contenteditable="false" i]:not(textarea):not(select)';
 
 // Types where every key keyrove binds is inert. Unknown types stay guarded.
 const INERT_INPUT_TYPES = new Set([
@@ -115,9 +118,7 @@ const editableAt = (target: EventTarget | null): Element | null => {
       : editable;
   }
 
-  return editable.getAttribute('contenteditable')?.toLowerCase() === 'false'
-    ? null
-    : editable;
+  return editable.matches(ISLAND_SELECTOR) ? null : editable;
 };
 
 // Outside a shadow root `target` is the host; the path starts inside. React's

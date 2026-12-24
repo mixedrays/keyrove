@@ -1,17 +1,16 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import {
   KEYROVE_ATTR_COLS,
+  KEYROVE_ATTR_END_KEY,
+  KEYROVE_ATTR_LOOP,
   KEYROVE_ATTR_NEXT_KEY,
+  KEYROVE_ATTR_ORIENTATION,
+  KEYROVE_ATTR_PAGE_LENGTH,
   KEYROVE_ATTR_SKIP,
 } from '../../attributes';
 import { keyRove } from '../../keyRove';
-import {
-  activeId,
-  createItem,
-  pressKey,
-  renderList,
-  resetTestState,
-} from './testUtils';
+import { activeId, resetTestState } from '../testUtils';
+import { createItem, pressKey, renderList } from './testUtils';
 import type { Options } from '../../index';
 
 afterEach(resetTestState);
@@ -43,6 +42,23 @@ describe('keyRove', () => {
       pressKey('ArrowDown');
 
       expect(activeId()).toBe('b');
+    });
+
+    it('follows the order a function returns them in, not DOM order', () => {
+      renderMenu(menuItems('a', 'b', 'c'), {
+        items: (root) =>
+          Array.from(root.querySelectorAll('[role="menuitem"]')).reverse(),
+      });
+      document.getElementById('c')!.focus();
+
+      pressKey('ArrowDown');
+      expect(activeId()).toBe('b');
+
+      pressKey('End');
+      expect(activeId()).toBe('a');
+
+      pressKey('Home');
+      expect(activeId()).toBe('c');
     });
   });
 
@@ -94,21 +110,88 @@ describe('keyRove', () => {
 
     it('leaves the moves an option does not name to their attributes', () => {
       renderList([createItem('a'), createItem('b'), createItem('c')], {
+        containerAttrs: { [KEYROVE_ATTR_END_KEY]: 'KeyG' },
         options: { keys: { next: 'KeyJ' } },
       });
       document.getElementById('a')!.focus();
 
-      // The rebound move frees its default, as an attribute binding does.
-      pressKey('ArrowDown');
-      expect(activeId()).toBe('a');
-
+      expect(pressKey('ArrowDown').defaultPrevented).toBe(false);
       pressKey('KeyJ');
       expect(activeId()).toBe('b');
 
-      // End was named by neither source, so it keeps its own default.
-      pressKey('End');
+      expect(pressKey('End').defaultPrevented).toBe(false);
+      pressKey('KeyG');
       expect(activeId()).toBe('c');
+
+      pressKey('Home');
+      expect(activeId()).toBe('a');
     });
+
+    it.each<[string, Record<string, string>, Options, string, string, string]>([
+      [
+        'loop: false',
+        { [KEYROVE_ATTR_LOOP]: 'true' },
+        { loop: false },
+        '11',
+        'ArrowDown',
+        '11',
+      ],
+      [
+        "orientation: 'vertical'",
+        { [KEYROVE_ATTR_ORIENTATION]: 'horizontal' },
+        { orientation: 'vertical' },
+        '0',
+        'ArrowDown',
+        '1',
+      ],
+      [
+        'pageLength: 5',
+        { [KEYROVE_ATTR_PAGE_LENGTH]: '2' },
+        { pageLength: 5 },
+        '0',
+        'PageDown',
+        '5',
+      ],
+      [
+        'cols: 1',
+        { [KEYROVE_ATTR_COLS]: '3' },
+        { cols: 1 },
+        '0',
+        'ArrowDown',
+        '1',
+      ],
+    ])(
+      'lets %s win over the opposite attribute',
+      (_, containerAttrs, options, from, code, to) => {
+        renderList(
+          Array.from({ length: 12 }, (_, i) => createItem(`${i}`)),
+          { containerAttrs, options },
+        );
+        document.getElementById(from)!.focus();
+
+        pressKey(code);
+
+        expect(activeId()).toBe(to);
+      },
+    );
+
+    it.each<[string, Record<string, string>, string]>([
+      ['the attribute', { [KEYROVE_ATTR_PAGE_LENGTH]: '2' }, '2'],
+      ['10 without one', {}, '10'],
+    ])(
+      'falls back to %s for a page length below one',
+      (_, containerAttrs, to) => {
+        renderList(
+          Array.from({ length: 12 }, (_, i) => createItem(`${i}`)),
+          { containerAttrs, options: { pageLength: 0 } },
+        );
+        document.getElementById('0')!.focus();
+
+        pressKey('PageDown');
+
+        expect(activeId()).toBe(to);
+      },
+    );
 
     it('falls back to the attribute for a column count below one', () => {
       renderList(
@@ -225,6 +308,22 @@ describe('keyRove', () => {
       expect(activeId()).toBe('panel');
     });
 
+    it('lets a focus key name an item that arrows skip', () => {
+      renderList(
+        [createItem('a'), createItem('b', { skip: true }), createItem('c')],
+        {
+          options: { focusKeys: { KeyB: '#b' } },
+        },
+      );
+      document.getElementById('a')!.focus();
+
+      pressKey('ArrowDown');
+      expect(activeId()).toBe('c');
+
+      pressKey('KeyB');
+      expect(activeId()).toBe('b');
+    });
+
     it('replaces the attribute scan rather than adding to it', () => {
       renderList([createItem('a'), createItem('b', { focusKey: 'KeyB' })], {
         options: { focusKeys: { KeyA: '#a' } },
@@ -237,10 +336,13 @@ describe('keyRove', () => {
       expect(activeId()).toBe('a');
     });
 
-    it('leaves a key whose selector matches nothing to the table below it', () => {
+    it.each([
+      ['matches nothing', '#missing'],
+      ['is blank', ' '],
+    ])('leaves a key whose selector %s to the table below it', (_, target) => {
       renderMenu(menuItems('a', 'b'), {
         items: '[role="menuitem"]',
-        focusKeys: { ArrowDown: '#missing' },
+        focusKeys: { ArrowDown: target },
       });
       document.getElementById('a')!.focus();
 
@@ -284,19 +386,6 @@ describe('keyRove', () => {
       document.getElementById('a')!.focus();
 
       const event = pressKey('');
-
-      expect(event.defaultPrevented).toBe(false);
-      expect(activeId()).toBe('a');
-    });
-
-    it('ignores a selector matching nothing', () => {
-      renderMenu(menuItems('a', 'b'), {
-        items: '[role="menuitem"]',
-        focusKeys: { KeyP: '#missing' },
-      });
-      document.getElementById('a')!.focus();
-
-      const event = pressKey('KeyP');
 
       expect(event.defaultPrevented).toBe(false);
       expect(activeId()).toBe('a');

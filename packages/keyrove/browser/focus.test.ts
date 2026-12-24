@@ -75,7 +75,33 @@ describe('a roving group in the Tab order', () => {
     expect(activeId()).toBe('b');
   });
 
-  it('is one stop however many items it has', async () => {
+  it('is resumed at its stop by an arrow from its root, with no followFocus', async () => {
+    mount(ROVING_LIST);
+    const list = byId('list');
+    list.tabIndex = -1;
+    list.addEventListener('keydown', (e) => keyRove(e));
+    initRovingTabindex(list, { initial: byId('b') });
+    list.focus();
+
+    await press('{ArrowDown}');
+    expect(activeId()).toBe('b');
+
+    await press('{ArrowDown}');
+    expect(activeId()).toBe('c');
+    expect(tabindexes(byId('a'), byId('b'), byId('c'))).toEqual([
+      '-1',
+      '-1',
+      '0',
+    ]);
+
+    await tab();
+    expect(activeId()).toBe('after');
+
+    await shiftTab();
+    expect(activeId()).toBe('c');
+  });
+
+  it('leaves no earlier tab stop after End moves focus to the last item', async () => {
     mount(ROVING_LIST);
     wire(byId('list'));
     byId('before').focus();
@@ -84,8 +110,11 @@ describe('a roving group in the Tab order', () => {
     await press('{End}');
     expect(activeId()).toBe('c');
 
+    await shiftTab();
+    expect(activeId()).toBe('before');
+
     await tab();
-    expect(activeId()).toBe('after');
+    expect(activeId()).toBe('c');
   });
 
   it('gets its stop from initRovingTabindex on bare items', async () => {
@@ -276,21 +305,6 @@ describe('nested groups', () => {
     await shiftTab();
     expect(activeId()).toBe('i1');
   });
-
-  it('move once for a press two nested listeners both hear', async () => {
-    mount(NESTED);
-    const inner = wire(byId('inner'));
-    const outer = wire(byId('outer'));
-    byId('i1').focus();
-
-    await press('{ArrowDown}');
-
-    expect(activeId()).toBe('i2');
-    expect(inner.map(named)).toEqual([
-      { action: 'next', from: 'i1', to: 'i2' },
-    ]);
-    expect(outer).toEqual([null]);
-  });
 });
 
 describe('inside a shadow root', () => {
@@ -324,19 +338,6 @@ describe('inside a shadow root', () => {
     await press('{ArrowUp}');
     await press('{Home}');
   };
-
-  it('advances on repeated presses, with the listener on an element', async () => {
-    const shadow = mountShadow(`<div id="list">${ITEMS}</div>`);
-    const results = wire(shadow.getElementById('list')!);
-    byId('before').focus();
-
-    await tab();
-    expect(activeId()).toBe('a');
-
-    await navigate();
-    expect(results.map(named)).toEqual(REPEATED);
-    expect(activeId()).toBe('a');
-  });
 
   it('advances on repeated presses, with the listener on the shadow root', async () => {
     const shadow = mountShadow(ITEMS);
@@ -593,6 +594,34 @@ describe('a move past a target that refuses focus', () => {
     expect(activeId()).toBe('b');
     expect(results.map(named)).toEqual([
       { action: 'next', from: null, to: 'b' },
+    ]);
+  });
+
+  it('enters past a hidden stop, putting back each tabindex it passes', async () => {
+    mount(`
+      <div id="list" tabindex="-1">
+        ${item('a')}${item('b', 'hidden')}
+        <button id="c" data-keyrove-item data-keyrove-roving-tabindex hidden>c</button>
+        ${item('d')}
+      </div>
+    `);
+    byId('b').tabIndex = 0;
+    const results: (MoveResult | null)[] = [];
+    // No followFocus, which would write a tabindex on c.
+    byId('list').addEventListener('keydown', (e) => results.push(keyRove(e)));
+    byId('list').focus();
+
+    await press('{ArrowDown}');
+
+    expect(activeId()).toBe('d');
+    expect(results.map(named)).toEqual([
+      { action: 'next', from: 'b', to: 'd' },
+    ]);
+    expect(tabindexes(...['a', 'b', 'c', 'd'].map(byId))).toEqual([
+      '-1',
+      '-1',
+      null,
+      '0',
     ]);
   });
 

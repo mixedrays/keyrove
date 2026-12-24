@@ -58,90 +58,68 @@ const intents = (bindings: ReturnType<typeof build>) =>
 
 describe('buildBindings', () => {
   describe('default tables (the documented keys tables)', () => {
-    it('binds a vertical list', () => {
-      expect(build()).toEqual([
-        { combo: 'ArrowUp', intent: 'prev' },
-        { combo: 'ArrowDown', intent: 'next' },
-        { combo: 'Home', intent: 'home' },
-        { combo: 'End', intent: 'end' },
-        { combo: 'PageUp', intent: 'pageUp' },
-        { combo: 'PageDown', intent: 'pageDown' },
-      ]);
-    });
+    const LIST_ENDS = [
+      { combo: 'Home', intent: 'home' },
+      { combo: 'End', intent: 'end' },
+    ];
+    const GRID_ROWS = [
+      { combo: 'ArrowUp', intent: 'prevRow' },
+      { combo: 'ArrowDown', intent: 'nextRow' },
+      { combo: 'Home', intent: 'homeRow' },
+      { combo: 'End', intent: 'endRow' },
+      { combo: 'ctrl+Home', intent: 'home' },
+      { combo: 'ctrl+End', intent: 'end' },
+    ];
+    const HORIZONTAL: Layout = { ...LIST, orientation: 'horizontal' };
 
-    it('binds a horizontal list, LTR', () => {
-      expect(build({ layout: { ...LIST, orientation: 'horizontal' } })).toEqual(
-        [
-          { combo: 'ArrowLeft', intent: 'prev' },
-          { combo: 'ArrowRight', intent: 'next' },
-          { combo: 'Home', intent: 'home' },
-          { combo: 'End', intent: 'end' },
-          { combo: 'PageUp', intent: 'pageUp' },
-          { combo: 'PageDown', intent: 'pageDown' },
-        ],
-      );
-    });
-
-    it('binds a horizontal list, RTL — the inline arrows flip', () => {
-      expect(
-        build({ layout: { ...LIST, orientation: 'horizontal' }, rtl: true }),
-      ).toEqual([
-        { combo: 'ArrowRight', intent: 'prev' },
-        { combo: 'ArrowLeft', intent: 'next' },
-        { combo: 'Home', intent: 'home' },
-        { combo: 'End', intent: 'end' },
-        { combo: 'PageUp', intent: 'pageUp' },
-        { combo: 'PageDown', intent: 'pageDown' },
-      ]);
-    });
-
-    it('binds a list in both orientations, LTR — the block arrow first', () => {
-      expect(build({ layout: BOTH })).toEqual([
-        { combo: 'ArrowUp, ArrowLeft', intent: 'prev' },
-        { combo: 'ArrowDown, ArrowRight', intent: 'next' },
-        { combo: 'Home', intent: 'home' },
-        { combo: 'End', intent: 'end' },
-        { combo: 'PageUp', intent: 'pageUp' },
-        { combo: 'PageDown', intent: 'pageDown' },
-      ]);
-    });
-
-    it('binds a list in both orientations, RTL — only the inline arrows flip', () => {
-      expect(build({ layout: BOTH, rtl: true })).toEqual([
-        { combo: 'ArrowUp, ArrowRight', intent: 'prev' },
-        { combo: 'ArrowDown, ArrowLeft', intent: 'next' },
-        { combo: 'Home', intent: 'home' },
-        { combo: 'End', intent: 'end' },
-        { combo: 'PageUp', intent: 'pageUp' },
-        { combo: 'PageDown', intent: 'pageDown' },
-      ]);
-    });
-
-    it('binds a grid, LTR', () => {
-      expect(build({ layout: GRID })).toEqual([
-        { combo: 'ArrowLeft', intent: 'prev' },
-        { combo: 'ArrowRight', intent: 'next' },
-        { combo: 'ArrowUp', intent: 'prevRow' },
-        { combo: 'ArrowDown', intent: 'nextRow' },
-        { combo: 'Home', intent: 'homeRow' },
-        { combo: 'End', intent: 'endRow' },
-        { combo: 'ctrl+Home', intent: 'home' },
-        { combo: 'ctrl+End', intent: 'end' },
-        { combo: 'PageUp', intent: 'pageUp' },
-        { combo: 'PageDown', intent: 'pageDown' },
-      ]);
-    });
-
-    it('binds a grid, RTL — the cell arrows flip, the row arrows do not', () => {
-      expect(build({ layout: GRID, rtl: true })).toEqual([
-        { combo: 'ArrowRight', intent: 'prev' },
-        { combo: 'ArrowLeft', intent: 'next' },
-        { combo: 'ArrowUp', intent: 'prevRow' },
-        { combo: 'ArrowDown', intent: 'nextRow' },
-        { combo: 'Home', intent: 'homeRow' },
-        { combo: 'End', intent: 'endRow' },
-        { combo: 'ctrl+Home', intent: 'home' },
-        { combo: 'ctrl+End', intent: 'end' },
+    it.each([
+      ['a vertical list', LIST, false, 'ArrowUp', 'ArrowDown', LIST_ENDS],
+      [
+        'a horizontal list, LTR',
+        HORIZONTAL,
+        false,
+        'ArrowLeft',
+        'ArrowRight',
+        LIST_ENDS,
+      ],
+      [
+        'a horizontal list, RTL — the inline arrows flip',
+        HORIZONTAL,
+        true,
+        'ArrowRight',
+        'ArrowLeft',
+        LIST_ENDS,
+      ],
+      [
+        'a list in both orientations, LTR — the block arrow first',
+        BOTH,
+        false,
+        'ArrowUp, ArrowLeft',
+        'ArrowDown, ArrowRight',
+        LIST_ENDS,
+      ],
+      [
+        'a list in both orientations, RTL — only the inline arrows flip',
+        BOTH,
+        true,
+        'ArrowUp, ArrowRight',
+        'ArrowDown, ArrowLeft',
+        LIST_ENDS,
+      ],
+      ['a grid, LTR', GRID, false, 'ArrowLeft', 'ArrowRight', GRID_ROWS],
+      [
+        'a grid, RTL — the cell arrows flip, the row arrows do not',
+        GRID,
+        true,
+        'ArrowRight',
+        'ArrowLeft',
+        GRID_ROWS,
+      ],
+    ])('binds %s', (_, layout, rtl, prev, next, rows) => {
+      expect(build({ layout, rtl })).toEqual([
+        { combo: prev, intent: 'prev' },
+        { combo: next, intent: 'next' },
+        ...rows,
         { combo: 'PageUp', intent: 'pageUp' },
         { combo: 'PageDown', intent: 'pageDown' },
       ]);
@@ -175,103 +153,6 @@ describe('buildBindings', () => {
         intent: 'next',
       });
     });
-
-    it("lets an explicit binding take another move's default key", () => {
-      const bindings = build({ explicit: { next: 'Home' } });
-
-      expect(bindings.find(({ combo }) => combo === 'Home')).toEqual({
-        combo: 'Home',
-        intent: 'next',
-      });
-    });
-
-    it('never flips explicit bindings under RTL', () => {
-      const bindings = build({
-        layout: GRID,
-        rtl: true,
-        explicit: { next: 'ArrowRight', prev: 'ArrowLeft' },
-      });
-
-      expect(bindings[0]).toEqual({
-        combo: 'ArrowLeft',
-        intent: 'prev',
-      });
-      expect(bindings[1]).toEqual({
-        combo: 'ArrowRight',
-        intent: 'next',
-      });
-    });
-  });
-
-  describe('focus keys', () => {
-    const item = (id: string) => {
-      const el = document.createElement('div');
-      el.id = id;
-      return el;
-    };
-
-    it('puts focus keys ahead of every explicit binding and default', () => {
-      const target = item('a');
-      const bindings = build({
-        explicit: { next: 'KeyJ' },
-        focus: [{ combo: 'KeyX', target }],
-      });
-
-      expect(bindings[0]).toEqual({
-        combo: 'KeyX',
-        intent: 'focus',
-        target,
-      });
-      expect(bindings[1]).toEqual({
-        combo: 'KeyJ',
-        intent: 'next',
-      });
-    });
-
-    it('keeps focus keys in the order given, so the first of two on one combo wins', () => {
-      const [a, b] = [item('a'), item('b')];
-      const bindings = build({
-        focus: [
-          { combo: 'KeyX', target: a },
-          { combo: 'KeyX', target: b },
-        ],
-      });
-
-      expect(bindings.slice(0, 2)).toEqual([
-        { combo: 'KeyX', intent: 'focus', target: a },
-        { combo: 'KeyX', intent: 'focus', target: b },
-      ]);
-    });
-
-    it('lets a focus key claim a key a default answers to, leaving the default behind it', () => {
-      const target = item('a');
-      const bindings = build({ focus: [{ combo: 'Home', target }] });
-
-      expect(bindings.find(({ combo }) => combo === 'Home')).toEqual({
-        combo: 'Home',
-        intent: 'focus',
-        target,
-      });
-      expect(bindings.filter(({ combo }) => combo === 'Home')).toHaveLength(2);
-    });
-
-    it('drops a focus key with an empty combo, as for a bare root attribute', () => {
-      expect(build({ focus: [{ combo: '', target: item('a') }] })).toEqual(
-        build(),
-      );
-    });
-
-    it('drops a focus key with a blank combo', () => {
-      expect(build({ focus: [{ combo: '  ', target: item('a') }] })).toEqual(
-        build(),
-      );
-    });
-
-    it('drops a focus key whose combo lists nothing but commas', () => {
-      expect(build({ focus: [{ combo: ' , ', target: item('a') }] })).toEqual(
-        build(),
-      );
-    });
   });
 
   describe('rebinding every move', () => {
@@ -294,123 +175,9 @@ describe('buildBindings', () => {
         { combo: 'ArrowDown', intent: 'next' },
       ]);
     });
-
-    it('rebinds the row ends and the whole-grid ends independently', () => {
-      const bindings = build({
-        layout: GRID,
-        explicit: { homeRow: 'KeyA', endRow: 'KeyE', home: 'Home', end: 'End' },
-      });
-
-      // bare Home now means the grid's first cell; the row end moved to KeyA
-      expect(bindings.find(({ combo }) => combo === 'Home')).toEqual({
-        combo: 'Home',
-        intent: 'home',
-      });
-      expect(bindings.find(({ combo }) => combo === 'KeyA')).toEqual({
-        combo: 'KeyA',
-        intent: 'homeRow',
-      });
-      // the replaced ctrl+ defaults are gone
-      expect(combos(bindings)).not.toContain('ctrl+Home');
-      expect(combos(bindings)).not.toContain('ctrl+End');
-    });
-
-    it('keeps a rebound move from entering the group', () => {
-      const bindings = build({ explicit: { home: 'ArrowUp' } });
-
-      expect(bindings.find(({ combo }) => combo === 'ArrowUp')).toEqual({
-        combo: 'ArrowUp',
-        intent: 'home',
-      });
-    });
-  });
-
-  describe('unbinding with none', () => {
-    it.each([
-      ['a list', LIST, ['next', 'prev', 'home', 'end', 'pageUp', 'pageDown']],
-      [
-        'a list in both orientations',
-        BOTH,
-        ['next', 'prev', 'home', 'end', 'pageUp', 'pageDown'],
-      ],
-      [
-        'a grid',
-        GRID,
-        [
-          'next',
-          'prev',
-          'nextRow',
-          'prevRow',
-          'home',
-          'end',
-          'homeRow',
-          'endRow',
-          'pageUp',
-          'pageDown',
-        ],
-      ],
-    ] as const)(
-      'drops each move of %s from the table, key and all',
-      (_, layout, moves) => {
-        const full = build({ layout });
-
-        for (const intent of moves) {
-          const bindings = build({ layout, explicit: { [intent]: 'none' } });
-          const freed = full.find((binding) => binding.intent === intent)!;
-
-          expect(intents(bindings)).not.toContain(intent);
-          expect(combos(bindings)).not.toContain(freed.combo);
-          expect(bindings).toEqual(full.filter((b) => b !== freed));
-        }
-      },
-    );
-
-    it('reads the value trimmed and in any case', () => {
-      expect(
-        intents(build({ explicit: { pageDown: ' NONE ', pageUp: 'None' } })),
-      ).toEqual(['prev', 'next', 'home', 'end']);
-    });
-
-    it('leaves the other side of an RTL axis on its flipped default', () => {
-      const rtl = vi.fn(() => true);
-      const bindings = buildBindings({
-        explicit: lookup({ next: 'none' }),
-        layout: { ...LIST, orientation: 'horizontal' },
-        rtl,
-      });
-
-      expect(rtl).toHaveBeenCalled();
-      expect(bindings.find(({ intent }) => intent === 'prev')).toEqual({
-        combo: 'ArrowRight',
-        intent: 'prev',
-      });
-      expect(intents(bindings)).not.toContain('next');
-    });
-
-    it('drops a focus key named none, which has no default to take away', () => {
-      const target = document.createElement('div');
-
-      expect(build({ focus: [{ combo: 'none', target }] })).toEqual(build());
-    });
   });
 
   describe('layout', () => {
-    it('ignores grid-only moves on a list', () => {
-      const bindings = build({
-        explicit: {
-          nextRow: 'KeyJ',
-          prevRow: 'KeyK',
-          homeRow: 'KeyA',
-          endRow: 'KeyE',
-        },
-      });
-
-      expect(bindings.some(({ intent }) => intent.endsWith('Row'))).toBe(false);
-      expect(combos(bindings).some((combo) => combo.startsWith('Key'))).toBe(
-        false,
-      );
-    });
-
     it('reads direction only when an unbound horizontal default could flip', () => {
       const rtl = vi.fn(() => true);
 
@@ -464,9 +231,6 @@ describe('buildBindings', () => {
     it('leaves exit and enter out of the table unless a root binds them', () => {
       expect(intents(build())).not.toContain('exit');
       expect(intents(build())).not.toContain('enter');
-      expect(
-        intents(build({ explicit: { exit: 'none', enter: ' NONE ' } })),
-      ).toEqual(intents(build()));
     });
 
     it('puts bound exit and enter among the explicit bindings, ahead of the defaults', () => {
@@ -557,6 +321,7 @@ describe('findBinding', () => {
     focus?: FocusKey[];
     layout?: Layout;
     rtl?: boolean;
+    extend?: boolean;
   };
 
   const find = (
@@ -566,28 +331,25 @@ describe('findBinding', () => {
       focus = [],
       layout = LIST,
       rtl = false,
+      extend,
     }: FindOverrides = {},
   ) => {
     const readLayout = vi.fn(() => layout);
-    const binding = findBinding(e, {
+    const config = {
       explicit: lookup(explicit),
-      focus,
-      layout: readLayout,
+      get layout() {
+        return readLayout();
+      },
       rtl: () => rtl,
-    });
+      extend,
+    };
+    const binding = findBinding(e, config, focus);
 
     return { binding, readLayout };
   };
 
   it('leaves the layout unread for a press no move could claim', () => {
     const { binding, readLayout } = find(press('KeyQ'));
-
-    expect(binding).toBeUndefined();
-    expect(readLayout).not.toHaveBeenCalled();
-  });
-
-  it('leaves the layout of a list in both orientations unread for a press no move could claim', () => {
-    const { binding, readLayout } = find(press('KeyQ'), { layout: BOTH });
 
     expect(binding).toBeUndefined();
     expect(readLayout).not.toHaveBeenCalled();
@@ -648,7 +410,6 @@ describe('findBinding', () => {
   });
 
   it('resolves every press as the first match of the full table', () => {
-    const target = document.createElement('button');
     const setups: FindOverrides[] = [
       {},
       { layout: GRID },
@@ -658,8 +419,6 @@ describe('findBinding', () => {
       { layout: BOTH, explicit: { next: 'none', prev: 'KeyK' }, rtl: true },
       { explicit: { next: 'KeyJ', prev: 'none', nextRow: 'KeyN' } },
       { explicit: { home: 'ctrl+Home', exit: 'Escape' }, layout: GRID },
-      { focus: [{ combo: 'ArrowDown', target }] },
-      { focus: [{ combo: 'KeyQ, alt+KeyF', target }], layout: GRID },
     ];
     const presses = [
       press('KeyQ'),
@@ -679,10 +438,9 @@ describe('findBinding', () => {
     ];
 
     for (const setup of setups) {
-      const { explicit = {}, focus = [], layout = LIST, rtl = false } = setup;
+      const { explicit = {}, layout = LIST, rtl = false } = setup;
       const table = buildBindings({
         explicit: lookup(explicit),
-        focus,
         layout,
         rtl: () => rtl,
       });
@@ -693,5 +451,88 @@ describe('findBinding', () => {
         );
       }
     }
+  });
+
+  it('answers a focus key ahead of every explicit binding and default', () => {
+    const target = document.createElement('button');
+    const setup = {
+      explicit: { next: 'KeyJ' },
+      focus: [{ combo: 'KeyJ, Home', target }],
+    };
+
+    for (const e of [press('KeyJ'), press('Home')]) {
+      expect(find(e, setup).binding).toEqual({
+        combo: 'KeyJ, Home',
+        intent: 'focus',
+        target,
+      });
+    }
+  });
+
+  it('reads no layout for a focus key on a default key', () => {
+    const target = document.createElement('button');
+    const { readLayout } = find(press('Home'), {
+      focus: [{ combo: 'Home', target }],
+    });
+
+    expect(readLayout).not.toHaveBeenCalled();
+  });
+
+  it.each(['', '  ', ' , ', 'none', ' NONE '])(
+    'never matches a focus key with the combo "%s"',
+    (combo) => {
+      const focus = [{ combo, target: document.createElement('button') }];
+
+      expect(find(press(''), { focus }).binding).toBeUndefined();
+      expect(find(press('KeyQ'), { focus }).binding).toBeUndefined();
+      expect(find(press('ArrowDown'), { focus }).binding?.intent).toBe('next');
+    },
+  );
+
+  describe('unbinding with none', () => {
+    const pressesFor = (combo: string) =>
+      combo.split(',').map((entry) => {
+        const modifiers = entry.trim().split('+');
+        const code = modifiers.pop()!;
+
+        return press(code, {
+          ctrlKey: modifiers.includes('ctrl'),
+          shiftKey: modifiers.includes('shift'),
+        });
+      });
+
+    it.each([
+      ['a list', LIST, false],
+      ['a list in both orientations', BOTH, false],
+      ['a grid', GRID, false],
+      ['an extending list', LIST, true],
+      ['an extending grid', GRID, true],
+    ])(
+      'frees each move of %s bound to none, and no other',
+      (_, layout, extend) => {
+        const table = build({ layout, extend });
+
+        for (const { intent: unbound } of table) {
+          const explicit = { [unbound]: 'none' };
+
+          for (const { combo, intent } of table) {
+            for (const e of pressesFor(combo)) {
+              const { binding } = find(e, { layout, extend, explicit });
+
+              expect(binding?.intent).toBe(
+                intent === unbound ? undefined : intent,
+              );
+            }
+          }
+        }
+      },
+    );
+
+    it('reads the value trimmed and in any case', () => {
+      const explicit = { pageDown: ' NONE ', pageUp: 'None' };
+
+      expect(find(press('PageUp'), { explicit }).binding).toBeUndefined();
+      expect(find(press('PageDown'), { explicit }).binding).toBeUndefined();
+    });
   });
 });

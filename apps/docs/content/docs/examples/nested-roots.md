@@ -4,7 +4,7 @@ title: Nested roots
 description: Nest keyboard navigation groups, each with its own keys, columns and page size, and give users a way to enter the inner group and return to the outer one.
 keywords: [nested groups, navigation roots, enter and exit]
 titleTag: Nested keyboard navigation groups — keyrove
-group: Examples
+group: Focus examples
 order: 18
 ---
 
@@ -20,9 +20,8 @@ the menu.
 ```ts
 import { keyRove } from '@mixedrays/keyrove';
 
-document
-  .querySelector('#message-actions')
-  .addEventListener('keydown', (e) => keyRove(e));
+const actions = document.querySelector<HTMLElement>('#message-actions')!;
+actions.addEventListener('keydown', (e) => keyRove(e));
 ```
 
 The outer list has one listener. Events bubble to it, and keyrove finds the
@@ -94,9 +93,9 @@ Provide a way to leave the inner group:
    </li>
    ```
 
-   Exit focuses the outer item containing the root, or the nearest eligible
-   item after it, then before it. Here, the reaction row has no containing
-   item, so <kbd class="kbd">Escape</kbd> focuses _Reply_. Each root finds its destination from the
+   Exit focuses the innermost outer item containing the root, or the nearest
+   eligible item after it, then before it. Here, the reaction row has no
+   containing item, so <kbd class="kbd">Escape</kbd> focuses _Reply_. Each root finds its destination from the
    DOM, so several reaction rows can use the same binding. If there is no
    destination, <kbd class="kbd">Escape</kbd> remains unhandled.
 
@@ -131,6 +130,10 @@ To remember the last focused button, set up
 [roving tabindex](/docs/examples/roving-tabindex) in each group. Enter and exit
 preserve the stop in the group being left. The markup above uses ordinary tab
 stops, so <kbd class="kbd">Enter</kbd> starts at _Retry_ each time.
+
+A submenu that follows the item it belongs to isn't inside that item, so these
+two keys don't pair them. The [menubar](/docs/examples/menubar) moves between them
+another way.
 
 Neither action has a default binding. You can also use
 `keys: { enter: 'Enter', exit: 'Escape' }`. When no destination is found, the

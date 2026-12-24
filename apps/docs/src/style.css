@@ -1,8 +1,10 @@
 @import 'tailwindcss';
+@import './prose.css';
 @import './demo-panel.css';
+@import './landing.css';
 
 /* No `data-theme` follows the system. Redefining `dark:` keeps every `dark:`
-   utility, and .shiki below, working off one definition. */
+   utility, and the tokens below, working off one definition. */
 @custom-variant dark {
   &:where([data-theme='dark'], [data-theme='dark'] *) {
     @slot;
@@ -15,14 +17,112 @@
   }
 }
 
-@layer base {
-  html {
-    scroll-behavior: smooth;
+@font-face {
+  font-family: 'Keyrove Sans';
+  src: url('./fonts/keyrove-sans.woff2') format('woff2');
+  font-weight: 300 600;
+  font-stretch: 100% 115%;
+  font-display: swap;
+}
 
+@theme {
+  --font-sans: 'Keyrove Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* `inline`, so a utility reads the token where it's used: the graphite
+   below redeclares them. */
+@theme inline {
+  --color-page: var(--page);
+  --color-raised: var(--raised);
+  --color-sunk: var(--sunk);
+  --color-wash: var(--wash);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-tint: var(--tint);
+  --color-trim: var(--trim);
+  --color-warn: var(--warn);
+}
+
+@utility type-display {
+  font-stretch: 113%;
+  font-weight: 350;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+@layer base {
+  :root {
+    --page: #fcfcfd;
+    --raised: #ffffff;
+    --sunk: #f4f4f6;
+    --wash: rgb(24 24 27 / 0.055);
+    --rule: #e4e4e8;
+    --rule-strong: #c9c9d1;
+    --ink: #18181b;
+    --body: #3f3f46;
+    --muted: #63636d;
+    --accent: #4f46e5;
+    --on-accent: #ffffff;
+    --tint: #eef2ff;
+    --trim: #818cf8;
+    --warn: #b45309;
+
+    @variant dark {
+      --page: #09090b;
+      --raised: #18181b;
+      --sunk: #0f0f12;
+      --wash: rgb(255 255 255 / 0.07);
+      --rule: #232327;
+      --rule-strong: #3f3f46;
+      --ink: #f4f4f5;
+      --body: #c6c6cd;
+      --muted: #a1a1aa;
+      --accent: #818cf8;
+      --on-accent: #09090b;
+      --tint: rgb(129 140 248 / 0.12);
+      --trim: #a5b4fc;
+      --warn: #fbbf24;
+    }
+  }
+
+  /* Graphite, the same in both themes. */
+  .demo-panel,
+  .code-tabs,
+  .code-copyable,
+  .code-block,
+  .closing {
+    color-scheme: dark;
+
+    --page: #18181b;
+    --raised: #2b2b31;
+    --sunk: #121215;
+    --wash: rgb(255 255 255 / 0.07);
+    --rule: #323238;
+    --rule-strong: #4c4c55;
+    --ink: #fafafa;
+    --body: #d4d4d8;
+    --muted: #a1a1aa;
+    --accent: #818cf8;
+    --on-accent: #09090b;
+    --tint: rgb(129 140 248 / 0.14);
+    --trim: #a5b4fc;
+    --warn: #fbbf24;
+  }
+
+  html {
     /* Puts the browser's own surfaces — scrollbars, the canvas behind the page
        — on the same side as the theme. `light dark` defers to the system, so
        the default here tracks the variant's fallback above. */
     color-scheme: light dark;
+
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
   }
 
   html[data-theme='light'] {
@@ -34,17 +134,21 @@
   }
 
   body {
-    @apply bg-white text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
+    @apply bg-page text-body antialiased;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--accent) 24%, transparent);
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-indigo-600 dark:outline-indigo-400;
+    @apply outline-2 outline-offset-2 outline-accent;
   }
 }
 
 @layer components {
   .search-trigger {
-    @apply inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-zinc-200 bg-white px-2 text-sm text-zinc-500 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100;
+    @apply inline-flex size-9 shrink-0 cursor-pointer items-center justify-center gap-2.5 rounded-lg text-sm text-muted transition-colors hover:text-ink sm:w-auto sm:border sm:border-rule sm:px-3 sm:hover:border-rule-strong lg:w-52 lg:justify-start;
   }
 
   .search-trigger[hidden],
@@ -53,19 +157,19 @@
   }
 
   .search-trigger kbd {
-    @apply rounded border border-zinc-200 px-1 font-sans text-xs dark:border-zinc-700;
+    @apply ml-auto font-sans text-xs text-muted;
   }
 
   /* Base UI's dialog popup and backdrop, portalled to the end of <body>. The
      header is z-30; both sit above it, the popup over the backdrop by being
      later in the document. */
   .search-dialog {
-    @apply fixed inset-x-0 top-[10dvh] z-50 mx-auto w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-xl border border-zinc-200 bg-white p-0 text-zinc-900 shadow-2xl dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100;
+    @apply fixed inset-x-0 top-[10dvh] z-50 mx-auto w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-2xl border border-rule bg-raised p-0 text-ink shadow-2xl;
     max-height: 80dvh;
   }
 
   .search-backdrop {
-    @apply fixed inset-0 z-50 bg-zinc-950/50 backdrop-blur-sm;
+    @apply fixed inset-0 z-50 bg-zinc-950/45 backdrop-blur-sm;
   }
 
   .search-panel {
@@ -73,11 +177,11 @@
   }
 
   .search-input-row {
-    @apply flex shrink-0 items-center gap-3 border-b border-zinc-200 px-4 py-3 text-zinc-500 dark:border-zinc-700 dark:text-zinc-400;
+    @apply flex shrink-0 items-center gap-3 border-b border-rule px-5 py-3 text-muted;
   }
 
   .search-input-row input {
-    @apply min-w-0 flex-1 bg-transparent py-1 text-base text-zinc-900 outline-none placeholder:text-zinc-500 dark:text-zinc-100;
+    @apply min-w-0 flex-1 bg-transparent py-1 text-base text-ink outline-none placeholder:text-muted;
   }
 
   .search-results {
@@ -94,12 +198,12 @@
   }
 
   .search-result:hover {
-    @apply bg-zinc-100 dark:bg-zinc-800;
+    @apply bg-wash;
   }
 
   /* Focus stays in the input; the arrows move Base UI's highlight instead. */
   .search-result[data-highlighted] {
-    @apply bg-indigo-50 ring-1 ring-inset ring-indigo-200 outline-none dark:bg-indigo-950 dark:ring-indigo-800;
+    @apply bg-tint ring-1 ring-inset ring-accent/30 outline-none;
   }
 
   .search-result-title {
@@ -107,32 +211,32 @@
   }
 
   .search-result-page {
-    @apply text-xs text-indigo-600 dark:text-indigo-400;
+    @apply text-xs text-accent;
   }
 
   .search-result-snippet {
-    @apply line-clamp-2 text-sm text-zinc-500 dark:text-zinc-400;
+    @apply line-clamp-2 text-sm text-muted;
   }
 
   .search-status {
-    @apply shrink-0 px-5 py-3 text-sm text-zinc-500 dark:text-zinc-400;
+    @apply shrink-0 px-5 py-3 text-sm text-muted;
   }
 
   .search-retry {
-    @apply mx-5 mb-3 self-start cursor-pointer rounded text-sm text-indigo-600 underline dark:text-indigo-400;
+    @apply mx-5 mb-3 cursor-pointer self-start rounded text-sm text-accent underline;
   }
 
   .search-help {
-    @apply flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-zinc-200 px-5 py-2.5 text-xs text-zinc-500 dark:border-zinc-700 dark:text-zinc-400;
+    @apply flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-rule px-5 py-2.5 text-xs text-muted;
   }
 
   /* Off screen until focused: the first Tab stop on every page. */
   .skip-link {
-    @apply absolute top-2 left-2 z-40 -translate-y-16 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white focus:translate-y-0 dark:bg-indigo-500 dark:text-zinc-950;
+    @apply absolute top-2 left-2 z-40 -translate-y-16 rounded-lg bg-accent px-3 py-2 text-sm font-medium text-on-accent focus:translate-y-0;
   }
 
   .site-header {
-    @apply sticky top-0 z-30 border-b border-zinc-200 bg-white/80 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/80;
+    @apply sticky top-0 z-30 border-b border-rule bg-page/85 backdrop-blur-lg;
   }
 
   .header-row {
@@ -142,43 +246,47 @@
   /* The logo (src/brand.ts): its letters take the text colour, and the focus
      ring round the k takes the accent. */
   .wordmark {
-    @apply inline-flex items-center;
+    @apply inline-flex items-center text-ink;
   }
 
   .wordmark-ring {
-    @apply text-indigo-600 dark:text-indigo-400;
+    @apply text-accent;
   }
 
   .header-link {
-    @apply inline-flex items-center gap-1.5 text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100;
+    @apply inline-flex items-center gap-1.5 text-muted transition-colors hover:text-ink;
+  }
+
+  .header-link[aria-current='page'] {
+    @apply text-ink;
   }
 
   .icon-button {
-    @apply inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100;
+    @apply inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-wash hover:text-ink;
   }
 
   .link {
-    @apply text-indigo-600 underline underline-offset-2 dark:text-indigo-400;
+    @apply text-accent underline underline-offset-2;
   }
 
   .site-footer {
-    @apply border-t border-zinc-200 text-sm text-zinc-600 dark:border-zinc-800 dark:text-zinc-400;
+    @apply border-t border-rule text-sm text-muted;
   }
 
   .footer-row {
-    @apply mx-auto flex max-w-[90rem] flex-col items-center gap-4 px-6 py-8 sm:flex-row sm:justify-between;
+    @apply mx-auto flex max-w-[90rem] flex-col items-center gap-5 px-6 py-10 sm:flex-row sm:justify-between;
   }
 
   .footer-meta {
-    @apply flex items-center gap-3;
+    @apply flex items-center gap-4;
   }
 
   .footer-links {
-    @apply flex flex-wrap justify-center gap-x-5 gap-y-2;
+    @apply flex flex-wrap justify-center gap-x-6 gap-y-2;
   }
 
   .footer-link {
-    @apply hover:text-zinc-900 dark:hover:text-zinc-100;
+    @apply transition-colors hover:text-ink;
   }
 
   /* The landing page's content is narrower than the docs grid; the header and
@@ -190,20 +298,23 @@
 
   /* `minmax(0, 1fr)`, so wide blocks scroll rather than stretch the grid. */
   .docs-shell {
-    @apply mx-auto grid max-w-[90rem] gap-x-10 px-6;
+    @apply mx-auto grid max-w-[90rem] gap-x-12 px-6;
     @apply lg:grid-cols-[15rem_minmax(0,1fr)];
     @apply xl:grid-cols-[15rem_minmax(0,1fr)_15rem];
   }
 
   /* A sticky column from `lg` up. Below it the drawer stands in. */
   .sidebar {
-    @apply hidden overflow-y-auto py-8 lg:sticky lg:top-14 lg:block lg:h-[calc(100vh-3.5rem)] lg:pr-4;
+    @apply hidden overflow-y-auto py-10 lg:sticky lg:top-16 lg:block lg:h-[calc(100dvh-4rem)] lg:pr-4;
   }
 
   /* Base UI keeps it mounted until the slide out finishes. */
   .sidebar-drawer {
-    @apply fixed inset-y-0 left-0 z-50 w-72 overflow-y-auto border-r border-zinc-200 bg-white px-6 py-8 lg:hidden dark:border-zinc-800 dark:bg-zinc-950;
-    transition: translate 200ms var(--default-transition-timing-function);
+    @apply fixed inset-y-0 left-0 z-50 w-72 overflow-y-auto border-r border-rule bg-page px-6 py-8 lg:hidden;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: translate 200ms var(--default-transition-timing-function);
+    }
   }
 
   .sidebar-drawer[data-starting-style],
@@ -216,34 +327,46 @@
   }
 
   .sidebar-group + .sidebar-group {
-    @apply mt-6;
+    @apply mt-9;
   }
 
-  .sidebar-heading {
-    @apply mb-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100;
+  .sidebar-heading,
+  .toc-heading {
+    @apply mb-3 text-[0.8125rem] font-semibold text-ink;
   }
 
-  .sidebar-link {
-    @apply -ml-px block border-l border-transparent py-1.5 pl-4 text-sm text-zinc-600 hover:border-zinc-300 hover:text-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-100;
+  .sidebar-nav ul,
+  .toc-list {
+    @apply border-l border-rule;
   }
 
-  .sidebar-nav ul {
-    @apply border-l border-zinc-200 dark:border-zinc-800;
+  .sidebar-link,
+  .toc-link {
+    @apply -ml-px block border-l border-transparent py-1.5 pl-4 text-sm text-muted transition-colors hover:text-ink;
   }
 
   /* The current page, marked in the markup rather than matched in script, so it
      is right in the HTML that arrives. */
-  .sidebar-link[aria-current='page'] {
-    @apply border-indigo-600 bg-indigo-100 text-indigo-600 dark:border-indigo-400 dark:bg-zinc-800 dark:text-indigo-400;
+  .sidebar-link[aria-current='page'],
+  .toc-link[data-active] {
+    @apply border-accent font-medium text-ink;
   }
 
   .docs-main {
-    @apply min-w-0 py-10;
+    @apply mx-auto w-full max-w-[47rem] min-w-0 py-10 sm:py-14;
+  }
+
+  .page-heading {
+    @apply mb-8 border-b border-rule pb-6;
+  }
+
+  .page-group {
+    @apply mt-0 mb-3 text-sm text-accent;
   }
 
   /* A row that wraps: the rail is hidden below `xl`. */
   .page-actions {
-    @apply my-4 flex flex-wrap items-center gap-x-4 gap-y-1.5;
+    @apply mt-6 flex flex-wrap items-center gap-x-5 gap-y-1.5;
   }
 
   /* Rendered inside the prose, so the link half has to out-specify the generic
@@ -251,17 +374,7 @@
      is dressed as its neighbours so the three read as one set. */
   .page-action,
   .markdown a.page-action {
-    @apply inline-flex cursor-pointer items-center gap-1.5 text-sm text-zinc-500 no-underline hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100;
-  }
-
-  /* The rule the labels are wrapped for: underlining the control itself would
-     draw the line under its icon too. */
-  .page-action span {
-    @apply underline decoration-zinc-300 underline-offset-4 dark:decoration-zinc-600;
-  }
-
-  .page-action:hover span {
-    @apply decoration-zinc-500 dark:decoration-zinc-400;
+    @apply inline-flex cursor-pointer items-center gap-1.5 text-[0.8125rem] text-muted no-underline transition-colors hover:text-ink;
   }
 
   .toc {
@@ -269,31 +382,17 @@
   }
 
   .toc-inner {
-    @apply sticky top-14 max-h-[calc(100vh-3.5rem)] overflow-y-auto py-10 pl-4;
-  }
-
-  .toc-heading {
-    @apply mb-3 text-sm font-semibold text-zinc-900 dark:text-zinc-100;
-  }
-
-  /* Padded clear of the inset focus ring below, and pulled left into the rail's
-     own padding by as much, so the text stays aligned with the heading. */
-  .toc-link {
-    @apply -ml-2 block px-2 py-1 text-sm text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100;
+    @apply sticky top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto py-14;
   }
 
   /* h3 entries sit under their h2 without needing a nested list in the markup. */
   .toc-link[data-level='3'] {
-    @apply pl-6;
-  }
-
-  .toc-link[data-active] {
-    @apply font-medium text-indigo-600 dark:text-indigo-400;
+    @apply pl-7;
   }
 
   /* Both sidebars scroll, and a scroller clips what overflows it. Their links
-     run flush to its edge — the nav's on the left, the rail's on the right — so
-     the focus ring is drawn inside, as the code tabs' is. */
+     run flush to its edge, so the focus ring is drawn inside, as the code
+     tabs' is. */
   .sidebar-link:focus-visible,
   .toc-link:focus-visible {
     @apply -outline-offset-2;
@@ -306,7 +405,7 @@
   }
 
   .sidebar-keys kbd {
-    @apply rounded border border-zinc-200 px-1 font-sans text-xs text-zinc-500 dark:border-zinc-700 dark:text-zinc-400;
+    @apply rounded border border-rule-strong px-1 font-sans text-xs text-muted;
   }
 
   .sidebar-keys-move {
@@ -349,539 +448,23 @@
   }
 
   .pager {
-    @apply mt-16 flex justify-between gap-4 border-t border-zinc-200 pt-6 dark:border-zinc-800;
+    @apply mt-20 grid grid-cols-2 border-t border-rule;
   }
 
   .pager-link {
-    @apply flex flex-col gap-1 rounded-lg px-3 py-2 no-underline hover:bg-zinc-50 dark:hover:bg-zinc-900;
+    @apply flex flex-col gap-1 rounded-lg py-6 no-underline;
   }
 
   .pager-label {
-    @apply text-xs text-zinc-500;
+    @apply text-[0.8125rem] text-muted;
   }
 
   .pager-title {
-    @apply text-sm font-medium text-indigo-600 dark:text-indigo-400;
+    @apply text-lg text-ink transition-colors;
+    font-stretch: 108%;
   }
 
-  /* `:where()` keeps specificity at `.markdown`, so landing and demo classes
-     override without escalating. Demo `<ul>`s are excluded from list styling. */
-  .markdown {
-    @apply text-zinc-700 dark:text-zinc-300;
-  }
-
-  .markdown :where(h1) {
-    @apply scroll-mt-20 text-3xl font-semibold tracking-tight text-balance text-zinc-900 sm:text-4xl dark:text-zinc-100;
-  }
-
-  .markdown :where(h2) {
-    @apply mt-12 scroll-mt-20 border-b border-zinc-200 pb-2 text-xl font-semibold tracking-tight text-zinc-900 dark:border-zinc-800 dark:text-zinc-100;
-  }
-
-  .markdown :where(h3) {
-    @apply mt-8 scroll-mt-20 text-base font-semibold text-zinc-900 dark:text-zinc-100;
-  }
-
-  .markdown :where(p) {
-    @apply mt-4 leading-7;
-  }
-
-  .markdown :where(.lead) {
-    @apply mt-3 text-lg text-zinc-600 dark:text-zinc-400;
-  }
-
-  .markdown :where(a) {
-    @apply text-indigo-600 underline underline-offset-2 hover:text-indigo-500 dark:text-indigo-400;
-  }
-
-  /* The anchor must not repaint the heading it wraps, so it beats the generic
-     prose link rule on specificity rather than on source order. */
-  .markdown a.heading-anchor {
-    @apply text-inherit no-underline;
-  }
-
-  .heading-anchor-mark {
-    @apply ml-2 text-indigo-600 opacity-0 transition-opacity dark:text-indigo-400;
-  }
-
-  .heading-anchor:hover .heading-anchor-mark,
-  .heading-anchor:focus-visible .heading-anchor-mark {
-    @apply opacity-100;
-  }
-
-  .markdown :where(strong) {
-    @apply font-semibold text-zinc-900 dark:text-zinc-100;
-  }
-
-  .markdown
-    :where(
-      ul:not(.demo-surface, .demo-surface ul, .hero-facts, .hero-folders)
-    ) {
-    @apply mt-4 list-disc space-y-2 pl-6;
-  }
-
-  .markdown :where(ol) {
-    @apply mt-4 list-decimal space-y-2 pl-6;
-  }
-
-  .markdown :where(li:not([data-keyrove-item]))::marker {
-    @apply text-zinc-400;
-  }
-
-  .markdown
-    :where(li:not([data-keyrove-item], .demo-surface li))
-    :where(ul, ol) {
-    @apply mt-2;
-  }
-
-  .markdown :where(pre) {
-    @apply mt-4;
-  }
-
-  .markdown :where(blockquote) {
-    @apply mt-4 border-l-2 border-zinc-300 pl-4 text-zinc-600 italic dark:border-zinc-700 dark:text-zinc-400;
-  }
-
-  .markdown :where(hr) {
-    @apply mt-10 border-zinc-200 dark:border-zinc-800;
-  }
-
-  /* markdown-it emits a bare <table>; the plugin wraps it so a wide one scrolls
-     in its own box rather than widening the page. */
-  .table-wrap {
-    @apply mt-4 overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800;
-  }
-
-  .markdown :where(table) {
-    @apply w-full min-w-[36rem] border-collapse text-sm;
-  }
-
-  .markdown :where(th) {
-    @apply border-b border-zinc-200 bg-zinc-50 px-4 py-2.5 text-left font-semibold text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100;
-  }
-
-  .markdown :where(td) {
-    @apply border-b border-zinc-200 px-4 py-2.5 align-top text-zinc-600 dark:border-zinc-800 dark:text-zinc-400;
-  }
-
-  .markdown :where(tr:last-child td) {
-    @apply border-b-0;
-  }
-
-  /* Wider than a docs column, so the hero fits copy beside a demo. */
-  .landing {
-    @apply mx-auto max-w-6xl px-6 pb-24;
-  }
-
-  .landing :where(p) {
-    @apply max-w-3xl;
-  }
-
-  /* Side by side from `lg`, so the focused demo is in the first screen.
-     Top-aligned: centring would move the headline as code tabs switch. */
-  .hero {
-    @apply grid gap-12 pt-12 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_30rem] lg:items-start lg:pt-24;
-  }
-
-  /* The headline is display type: heavier and tighter than a docs title, with
-     the lines set close enough to read as one block. It steps down a size
-     beside the demo, where its column is narrower than the page. */
-  .landing :where(h1) {
-    @apply text-5xl leading-[1.05] font-bold tracking-tight sm:text-6xl lg:text-5xl;
-  }
-
-  .landing :where(h2) {
-    @apply mt-24 border-b-0 text-2xl sm:text-3xl;
-  }
-
-  /* Not `p:first-of-type`, which outranks `:where()` and would pick the wrong
-     paragraph once one is added above. */
-  .landing :where(h1 + p) {
-    @apply mt-6 text-lg leading-7 text-zinc-600 dark:text-zinc-400;
-  }
-
-  /* The two links and the install command are one markdown paragraph; the row
-     is the paragraph itself. */
-  .hero-actions p {
-    @apply mt-8 flex flex-wrap items-center gap-3;
-  }
-
-  .hero-actions a {
-    @apply rounded-lg border border-zinc-200 bg-white px-5 py-2.5 text-sm font-medium text-zinc-900 no-underline hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800;
-  }
-
-  /* First link is the primary call to action — the markdown cannot carry a
-     class, and the order in the source is the order of importance. */
-  .hero-actions a:first-child {
-    @apply border-transparent bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-indigo-500 dark:text-zinc-950 dark:hover:bg-indigo-400;
-  }
-
-  /* Scrolls inside its box on a narrow screen. */
-  .hero-install {
-    @apply inline-flex max-w-full items-center gap-3 rounded-lg border border-zinc-200 bg-zinc-100 py-2.5 pr-3 pl-4 font-mono text-sm text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100;
-  }
-
-  .hero-install code {
-    @apply min-w-0 overflow-x-auto whitespace-nowrap;
-  }
-
-  /* The prompt is drawn, not written, so a selection of the command leaves it
-     behind. The empty alt text keeps it from being read aloud. */
-  .hero-install code::before {
-    @apply mr-2 text-zinc-400 dark:text-zinc-500;
-    content: '$';
-    content: '$' / '';
-  }
-
-  /* The same copy glyph and tick as the code blocks' button, so the page has
-     one way of saying "copied" (see src/copy-command.ts). */
-  .hero-install button {
-    @apply inline-flex shrink-0 cursor-pointer items-center self-stretch border-l border-zinc-300 pl-3 text-zinc-500 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-100;
-  }
-
-  /* What the package is, at a glance: the three facts that decide whether it
-     is worth a look, under the actions rather than competing with the
-     headline above them. */
-  .hero-facts {
-    @apply mt-6 flex flex-wrap gap-x-4 gap-y-2 text-sm text-zinc-600 dark:text-zinc-400;
-  }
-
-  .hero-facts li {
-    @apply inline-flex items-center gap-1.5;
-  }
-
-  /* Each fact links to its source; it reads as a fact, not as a link. */
-  .markdown .hero-facts a {
-    @apply text-inherit no-underline hover:underline;
-  }
-
-  .hero-facts svg {
-    @apply text-emerald-600 dark:text-emerald-400;
-  }
-
-  /* The wash colour is a variable: a `dark:` utility ends in `:where()`, which
-     can't follow `::before`. Capped while stacked: at tablet width a full-width
-     list reads as a table. */
-  .hero-demo {
-    @apply relative isolate max-w-xl min-w-0;
-    --wash: var(--color-indigo-500);
-
-    @variant dark {
-      --wash: var(--color-indigo-400);
-    }
-  }
-
-  .hero-demo::before {
-    content: '';
-    @apply absolute -inset-x-4 -inset-y-8 -z-10 rounded-[3rem] opacity-15 blur-3xl;
-    background-color: var(--wash);
-  }
-
-  /* Set close, the way a mail app's sidebar is: rows a line and a little
-     high, so the list reads as one control rather than five buttons. */
-  .hero-folders {
-    @apply grid gap-1 px-4 pb-4 pt-2;
-  }
-
-  .hero-folders li {
-    @apply flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm text-(--demo-text) outline-transparent outline-offset-2 transition-colors duration-120 hover:bg-(--demo-hover);
-  }
-
-  /* `:focus` rather than `:focus-visible`, as on every demo: keyrove moves
-     focus in script, and the demo is about showing where it went. The fill
-     and the ring round it are one colour, with the panel showing between. */
-  .hero-folders li:focus {
-    @apply bg-(--demo-accent) text-(--demo-on-accent) outline-2 outline-(--demo-accent);
-  }
-
-  .hero-folder-icon {
-    @apply size-4 opacity-70;
-  }
-
-  .hero-folders li:focus .hero-folder-icon {
-    @apply opacity-100;
-  }
-
-  /* A folder's count, drawn rather than written, so it stays out of the
-     item's accessible name and out of the name the header reports a move
-     to. The alternative text is empty for the same reason. */
-  .hero-folders li[data-count]::after {
-    @apply ml-auto font-mono text-[0.6875rem] text-(--demo-muted) tabular-nums;
-    content: attr(data-count);
-    content: attr(data-count) / '';
-  }
-
-  .hero-folders li[data-count]:focus::after {
-    @apply text-(--demo-on-accent);
-  }
-
-  /* A segmented control, not a code strip: each tab switches a whole demo. */
-  .pattern-tabs {
-    @apply mt-6;
-  }
-
-  .pattern-tabs-bar {
-    @apply inline-flex max-w-full gap-1 rounded-xl border border-zinc-200 bg-zinc-50 p-1 dark:border-zinc-800 dark:bg-zinc-900;
-  }
-
-  .pattern-tab {
-    @apply shrink-0 cursor-pointer rounded-lg px-4 py-1.5 text-sm font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100;
-  }
-
-  .pattern-tab[aria-selected='true'] {
-    @apply bg-white text-zinc-900 shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-800 dark:text-zinc-100 dark:ring-zinc-700;
-  }
-
-  /* The link out to each layout's full example, closing its panel. */
-  .markdown .pattern-panel > p:last-child a {
-    @apply font-medium no-underline hover:underline;
-  }
-
-  .pattern-panel > p:last-child a::after {
-    content: ' →';
-    content: ' →' / '';
-  }
-
-  /* Each step gives the description and demo equal column space. */
-  .landing-section {
-    @apply mt-24 grid items-start gap-8 lg:grid-cols-2 lg:gap-6;
-  }
-
-  /* Side by side, the demo usually outruns its copy; the copy stays in view
-     beside it rather than leaving a blank column. */
-  .landing-section-copy {
-    @apply lg:sticky lg:top-24;
-  }
-
-  .landing-section-copy h2,
-  .landing-wide h2 {
-    @apply mt-3;
-  }
-
-  /* A step without a demo beside it: the copy takes the whole measure. */
-  .landing-wide {
-    @apply mt-24;
-  }
-
-  /* A step's "read more" links: the closing paragraph when it opens on a
-     link. Drawn as the demo panels' own links are, so the page has one style
-     for leaving to the docs. */
-  .markdown
-    :where(.landing-section-copy, .landing-wide)
-    > p:last-child:has(> a:first-child)
-    a {
-    @apply font-medium no-underline hover:underline;
-  }
-
-  :where(.landing-section-copy, .landing-wide)
-    > p:last-child:has(> a:first-child)
-    a::after {
-    content: ' →';
-    content: ' →' / '';
-  }
-
-  .landing-step {
-    @apply font-mono text-xs font-medium tracking-widest text-indigo-600 uppercase dark:text-indigo-400;
-  }
-
-  /* Beside the copy the demo starts level with the heading; stacked, it
-     follows the copy at the grid's gap. Capped while stacked for the hero's
-     reason. */
-  .landing-section-demo {
-    @apply w-full max-w-2xl min-w-0 lg:mt-22 lg:max-w-none;
-  }
-
-  .landing-section-demo > .pattern-tabs {
-    @apply mt-0;
-  }
-
-  .landing-section-demo .pattern-tabs-bar {
-    @apply flex w-fit gap-0.5 lg:-mt-16;
-  }
-
-  .landing-section-demo .pattern-tab {
-    @apply px-2.5 text-xs sm:px-3 sm:text-sm;
-  }
-
-  .landing-section-demo .pattern-panel {
-    @apply pt-4;
-  }
-
-  .landing-section-demo .pattern-panel > p {
-    @apply mx-1 text-[0.8125rem] leading-7 text-zinc-500 dark:text-zinc-400;
-  }
-
-  /* The title link's `::after` covers the card, so the link's name is the
-     title and the whole card takes the click and the ring. */
-  .next-steps {
-    @apply mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4;
-  }
-
-  .next-step {
-    @apply relative rounded-xl border border-zinc-200 bg-white p-5 transition-colors hover:border-indigo-300 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:border-indigo-700;
-  }
-
-  .next-step:has(a:focus-visible) {
-    @apply outline-2 outline-offset-2 outline-indigo-600 dark:outline-indigo-400;
-  }
-
-  .next-step-icon {
-    @apply size-9 rounded-lg bg-indigo-50 p-2 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400;
-  }
-
-  .next-step :where(h3) {
-    @apply mt-4 text-base;
-  }
-
-  .markdown .next-step h3 a {
-    @apply text-zinc-900 no-underline outline-none dark:text-zinc-100;
-  }
-
-  .markdown .next-step:hover h3 a {
-    @apply text-indigo-600 dark:text-indigo-400;
-  }
-
-  .next-step h3 a::after {
-    content: '';
-    @apply absolute inset-0 rounded-xl;
-  }
-
-  .next-step :where(p) {
-    @apply mt-2 text-sm leading-6 text-zinc-600 dark:text-zinc-400;
-  }
-
-  /* The mark colour is a variable, for the same reason as the hero's wash. */
-  .split {
-    @apply mt-6 grid gap-4 sm:grid-cols-2;
-  }
-
-  .split-col {
-    @apply rounded-xl border border-zinc-200 p-5 dark:border-zinc-800;
-    --mark: var(--color-zinc-400);
-
-    @variant dark {
-      --mark: var(--color-zinc-500);
-    }
-  }
-
-  .split-col[data-split='keyrove'] {
-    @apply border-indigo-200 bg-indigo-50/60 dark:border-indigo-900 dark:bg-indigo-500/5;
-    --mark: var(--color-emerald-600);
-
-    @variant dark {
-      --mark: var(--color-emerald-400);
-    }
-  }
-
-  .split-col :where(h3) {
-    @apply mt-0 text-base;
-  }
-
-  .split-col ul {
-    @apply mt-3 list-none space-y-2 pl-0;
-  }
-
-  .split-col li {
-    @apply relative pl-6 text-sm leading-6;
-  }
-
-  .split-col li::before {
-    @apply absolute top-0 left-0 font-semibold;
-    color: var(--mark);
-  }
-
-  .split-col[data-split='keyrove'] li::before {
-    content: '✓';
-    content: '✓' / '';
-  }
-
-  .split-col[data-split='you'] li::before {
-    content: '→';
-    content: '→' / '';
-  }
-
-  /* The page's last word: the install line again, and the four places to go
-     from here, on a tinted panel so the page ends on a call rather than
-     trailing off into the footer. */
-  .closing {
-    @apply mt-24 rounded-2xl border border-zinc-200 bg-zinc-50 px-6 py-10 sm:px-10 dark:border-zinc-800 dark:bg-zinc-900/60;
-  }
-
-  .closing :where(h2) {
-    @apply mt-0;
-  }
-
-  .closing .hero-actions p {
-    @apply mt-6;
-  }
-
-  /* Inline and block code. Preflight strips the browser defaults, so size and
-     background are set here rather than inherited. */
-  .code-inline {
-    @apply rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[0.86em] text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200;
-  }
-
-  .code-block {
-    @apply overflow-auto rounded-xl border border-zinc-200 bg-zinc-50 p-4 font-mono text-[0.84rem] leading-relaxed text-zinc-800 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200;
-    max-height: min(20rem, 60dvh);
-  }
-
-  /* The panel takes over each block's own frame. */
-  .code-tabs {
-    @apply mt-4 overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900;
-  }
-
-  .code-tabs-bar {
-    @apply flex h-10 items-center gap-1 overflow-x-auto border-b border-zinc-200 px-2 dark:border-zinc-800;
-  }
-
-  .code-tab {
-    @apply shrink-0 cursor-pointer rounded-md border border-transparent p-1 text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100;
-  }
-
-  .code-tab[aria-selected='true'] {
-    @apply bg-zinc-200 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100;
-  }
-
-  .code-tabs .code-block {
-    @apply mt-0 rounded-none border-0;
-  }
-
-  /* The block is the panel's tab stop — Shiki makes it focusable — and the
-     panel clips what overflows it, so its focus ring is drawn inside. */
-  .code-tabs .code-block:focus-visible {
-    @apply -outline-offset-2;
-  }
-
-  /* The container takes the block's margin, so the button aligns with the
-     block's top edge, not the gap above. */
-  .code-copyable {
-    @apply relative mt-4;
-  }
-
-  .code-copyable > .code-block {
-    @apply mt-0 pr-14;
-  }
-
-  .code-copyable > .code-tabs-bar {
-    @apply pr-14;
-  }
-
-  .code-copy {
-    @apply absolute top-1.5 right-1.5 z-10 inline-flex cursor-pointer items-center rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-500 transition-colors dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400;
-    @apply hover:text-zinc-900 dark:hover:text-zinc-100;
-  }
-
-  /* Through `dark`, not a media query, so the toggle moves code samples too. */
-  .shiki span {
-    color: var(--shiki-light);
-
-    @variant dark {
-      color: var(--shiki-dark);
-    }
-  }
-
-  .kbd {
-    @apply inline-block min-w-[2em] leading-[1.5em] rounded border border-b-2 border-zinc-300 bg-white px-1.5 py-0.5 text-center font-mono text-[0.75rem] text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300;
+  .pager-link:hover .pager-title {
+    @apply text-accent;
   }
 }

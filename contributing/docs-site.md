@@ -12,7 +12,7 @@
 
 - `apps/docs/content/`: every page as one Markdown file. `index.md` is the landing page, `404.md` the not-found page, `docs/` the guide and reference, `docs/examples/` the examples, and `_demos/` the demo fragments.
 - `apps/docs/build/`: the content pipeline, which runs in dev and in the build: pages and navigation (`content.ts`), Markdown (`markdown.ts`, `page-render.ts`), demos (`demos.ts`, `demo-definitions.ts`), placeholders (`placeholders.ts`), the search index (`search.ts`), `llms.txt` (`plaintext.ts`), URLs (`addresses.ts`), the head and structured data, and page dates from git (`git.ts`).
-- `apps/docs/src/`: the app: routes, components, `style.css`, and the browser side of the demos (`demos.ts`, `readout.ts`).
+- `apps/docs/src/`: the app: routes, components, stylesheets, and the browser side of the demos (`demos.ts`, `readout.ts`).
 - `apps/docs/vite-plugin-content.ts`: hands the content to the app (see [Build](#build)).
 
 ## Pages
@@ -31,7 +31,7 @@ Frontmatter carries the little that cannot be inferred:
 title: Basic list
 description: One sentence, used as the page lead and in llms.txt.
 keywords: [list, arrow keys] # JSON-LD keywords; optional
-group: Examples # sidebar section; omit to keep a page out of the nav
+group: List and grid examples # sidebar section; omit to keep a page out of the nav
 order: 10 # sorts within the group, and sorts the groups by their lowest
 ---
 ```
@@ -62,8 +62,8 @@ A demo is two things, both named after it: its markup, one file under
 [apps/docs/content/_demos](../apps/docs/content/_demos), and its entry in
 [apps/docs/build/demo-definitions.ts](../apps/docs/build/demo-definitions.ts),
 which declares what it adds to navigation — group options, extra handlers
-such as typeahead, and decorative icons. A fragment without an entry, or an
-entry without a fragment, fails the docs tests.
+such as typeahead, decorative icons and the on-screen keys (`keypad`). A
+fragment without an entry, or an entry without a fragment, fails the docs tests.
 
 [apps/docs/build/demos.ts](../apps/docs/build/demos.ts) stamps the
 fragment into the page twice, once as live elements and once as the source
@@ -73,8 +73,8 @@ source block, which keeps a 24-item list from costing 24 lines of a page that
 is also served as markdown.
 
 The panel includes a live preview, a single-line readout, and tabs for the
-fragment's HTML and the adjacent code blocks. It uses the opposite theme to
-the page and keeps long code blocks scrollable. Layout the demo needs but the
+fragment's HTML and the adjacent code blocks. It is graphite in both themes
+(see [Look](#look)) and keeps long code blocks scrollable. Layout the demo needs but the
 library does not teach — the grid's columns, the long list's scroll box — goes
 in `data-demo-class` on the placeholder rather than in the fragment, so what a
 reader copies is markup they can paste as-is. The attributes go in any order;
@@ -94,7 +94,17 @@ are required. Code-only examples can use a
 `<div class="demo-panel demo-panel--code">` around adjacent fenced blocks,
 with blank lines between the wrapper and the fences.
 
-Demos render in the page, not in an iframe, so focus and Tab behave as they do in an app. Code renders through Shiki at build time, with both themes as CSS variables that `style.css` picks between. How to style a demo is in [examples.md](examples.md).
+Demos render in the page, not in an iframe, so focus and Tab behave as they do in an app. Code renders through Shiki at build time, in one theme. How to style a demo is in [examples.md](examples.md).
+
+## Look
+
+- **Demos and code blocks are graphite** in both themes, with an indigo focus. Inline code follows the page's theme. The landing page's closing panel is the only other graphite surface.
+- **Colors are tokens** in [style.css](../apps/docs/src/style.css): `--page`, `--raised`, `--sunk`, `--ink`, `--body`, `--muted`, `--rule`, `--accent` and a few more, each with a utility such as `text-muted`. They have a light, a dark and a graphite value, so a rule needs no `dark:` pair. The benchmark's stylesheet uses them too.
+- **Text colors keep a contrast of at least 4.5:1** on `--page`, `--raised` and `--sunk`. Check it when you change a token.
+- **One typeface,** a trimmed Mona Sans in [src/fonts](../apps/docs/src/fonts). Its license reserves the name "Mona", so the file is called Keyrove Sans. Large headings use the `type-display` utility, which is wider and lighter. Code uses the reader's own monospace font.
+- **Code colors** are Shiki's `github-dark`, in both page themes.
+- **Lines separate things, not boxes.** Prefer a `border-rule` line to another card, and no color beyond the tokens.
+- **Styles are split by area:** `style.css` for tokens and the page frame, `prose.css` for Markdown and code, `demo-panel.css` for demos and `landing.css` for the landing page.
 
 ## Documentation search
 

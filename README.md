@@ -30,16 +30,15 @@ pass the container's keydown event to `keyRove`:
 ```ts
 import { keyRove } from '@mixedrays/keyrove';
 
-document.querySelector('#menu').addEventListener('keydown', (e) => keyRove(e));
+const menu = document.querySelector<HTMLElement>('#menu')!;
+menu.addEventListener('keydown', (e) => keyRove(e));
 ```
 
 Use an `items` option when you cannot add attributes to the markup. This
 selects the same list items without `data-keyrove-item`; keep their tabindex:
 
 ```ts
-document
-  .querySelector('#menu')
-  .addEventListener('keydown', (e) => keyRove(e, { items: 'li' }));
+menu.addEventListener('keydown', (e) => keyRove(e, { items: 'li' }));
 ```
 
 Options override attributes one setting at a time, with
@@ -54,12 +53,17 @@ for vanilla JavaScript, React, Vue and Svelte.
 
 - [Introduction](https://keyrove.pages.dev/docs/introduction) — how it works,
   which keys move focus, and what it leaves to you.
+- [Focused, current and selected items](https://keyrove.pages.dev/docs/focused-current-selected)
+  — three separate states, and how a widget combines them.
 - [Attributes and options](https://keyrove.pages.dev/docs/attributes-and-options)
   — the two places a group can be described, and which to reach for.
 - [Examples](https://keyrove.pages.dev/docs/examples) — live demos of
   lists, grids, trees, custom keys, roving tabindex, nested roots and more.
 - [API reference](https://keyrove.pages.dev/docs/api) — every attribute,
   option and export.
+- [Testing](https://keyrove.pages.dev/docs/testing) and
+  [troubleshooting](https://keyrove.pages.dev/docs/troubleshooting) — how to
+  test a group, and what to check when a key does nothing.
 
 ## Contributing
 

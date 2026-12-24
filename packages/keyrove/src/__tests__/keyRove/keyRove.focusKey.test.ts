@@ -8,13 +8,8 @@ import {
   KEYROVE_ATTR_SKIP,
 } from '../../attributes';
 import { keyRove } from '../../keyRove';
-import {
-  activeId,
-  createItem,
-  pressKey,
-  renderList,
-  resetTestState,
-} from './testUtils';
+import { activeId, byId, resetTestState } from '../testUtils';
+import { createItem, pressKey, renderList } from './testUtils';
 import type { RoveResult } from './testUtils';
 
 const CHORD = { ctrlKey: true, shiftKey: true };
@@ -94,8 +89,6 @@ const renderPanelRoots = (options?: Parameters<typeof keyRove>[1]) => {
   return results;
 };
 
-const byId = (id: string) => document.getElementById(id)!;
-
 describe('keyRove', () => {
   describe('focus keys', () => {
     it('focuses the item carrying the pressed combo and claims the key', () => {
@@ -110,15 +103,6 @@ describe('keyRove', () => {
 
       expect(activeId()).toBe('b');
       expect(event.defaultPrevented).toBe(true);
-    });
-
-    it('works with a bare code, not only a chord', () => {
-      renderList([createItem('a'), createItem('b', { focusKey: 'KeyB' })]);
-      byId('a').focus();
-
-      pressKey('KeyB');
-
-      expect(activeId()).toBe('b');
     });
 
     it('matches the combo exactly, modifiers included', () => {
@@ -205,6 +189,21 @@ describe('keyRove', () => {
       expect(event.defaultPrevented).toBe(true);
       expect(results).toEqual([
         { action: 'focus', from: byId('right'), to: null, extend: false },
+      ]);
+    });
+
+    it('moves out to the item from one nested in it', () => {
+      const results: RoveResult[] = [];
+      const src = createItem('src', { focusKey: 'KeyS' });
+      src.append(createItem('nested'));
+      renderList([src], { onResult: (result) => results.push(result) });
+      byId('nested').focus();
+
+      pressKey('KeyS');
+
+      expect(activeId()).toBe('src');
+      expect(results).toEqual([
+        { action: 'focus', from: byId('nested'), to: src, extend: false },
       ]);
     });
   });
@@ -414,12 +413,17 @@ describe('keyRove', () => {
       const panel = document.createElement('div');
       panel.append(first, second);
       document.body.appendChild(panel);
-      panel.addEventListener('keydown', (e) => keyRove(e));
+      const results: RoveResult[] = [];
+      panel.addEventListener('keydown', (e) => results.push(keyRove(e)));
       byId('a').focus();
 
       pressKey('KeyD');
 
       expect(activeId()).toBe('d');
+      // No item of the target's own group held focus.
+      expect(results).toEqual([
+        { action: 'focus', from: null, to: byId('d'), extend: false },
+      ]);
     });
 
     it('works with the listener on the document and no root above the target', () => {

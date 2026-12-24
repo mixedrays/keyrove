@@ -4,10 +4,6 @@ import MarkdownIt, { type Token } from 'markdown-it';
 // Parse and render in two steps, walking the tokens between, so the ids the
 // rail and search link to are the ids the page renders.
 
-// Both themes as CSS variables; style.css picks one under `dark`, so there is
-// no theme state to sync.
-const THEMES = { light: 'github-light', dark: 'github-dark' } as const;
-
 export type Heading = {
   id: string;
   text: string;
@@ -159,8 +155,7 @@ let highlighter: Promise<void> | undefined;
 
 const loadHighlighter = () =>
   (highlighter ??= Shiki({
-    themes: THEMES,
-    defaultColor: false,
+    theme: 'github-dark',
     transformers: [
       {
         pre(node) {

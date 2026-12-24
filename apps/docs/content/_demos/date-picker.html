@@ -1,0 +1,25 @@
+<div id="invoice-date" role="group" aria-label="Invoice date">
+  <div>
+    <button type="button" id="previous-month" aria-label="Previous month">
+      ‹
+    </button>
+    <p id="invoice-month" aria-live="polite"></p>
+    <button type="button" id="next-month" aria-label="Next month">›</button>
+  </div>
+  <table id="invoice-days" role="grid" aria-labelledby="invoice-month">
+    <thead>
+      <tr>
+        <th scope="col" abbr="Sunday">Su</th>
+        <th scope="col" abbr="Monday">Mo</th>
+        <!-- fold -->
+        <th scope="col" abbr="Tuesday">Tu</th>
+        <th scope="col" abbr="Wednesday">We</th>
+        <th scope="col" abbr="Thursday">Th</th>
+        <th scope="col" abbr="Friday">Fr</th>
+        <th scope="col" abbr="Saturday">Sa</th>
+        <!-- /fold -->
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>

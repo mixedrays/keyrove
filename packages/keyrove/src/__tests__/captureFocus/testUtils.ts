@@ -1,3 +1,4 @@
+import { byId } from '../testUtils';
 export const config = { items: 'button', rovingTabindex: true };
 
 export const button = (id: string, tabindex = '-1') => {
@@ -16,13 +17,19 @@ export const render = (ids: string[], stop: string) => {
   return root;
 };
 
-export const byId = (id: string) => document.getElementById(id)!;
-
 export const list = (ids: string[], focused: string) => {
   const root = render(ids, focused);
   byId(focused).focus();
 
   return root;
+};
+
+export const lists = () => {
+  const from = list(['a', 'b', 'c'], 'b');
+  const to = render(['x', 'y'], 'x');
+  for (const root of [from, to]) root.setAttribute('data-keyrove-root', '');
+
+  return { from, to };
 };
 
 export const outside = (id: string) =>

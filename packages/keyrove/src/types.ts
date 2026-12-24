@@ -89,9 +89,12 @@ export type MoveAction =
   StrideAction | BoundaryAction | 'focus' | 'tabNext' | 'tabPrev';
 
 /**
- * `from` is null when the group was entered from outside; `to` is null for a
- * consumed no-op: nowhere to go, no target takes focus, or the target is
- * already focused.
+ * `from` is the group's focused item, else the item holding its roving stop,
+ * else null (for a focus key, the target's group). Three moves differ: a stride
+ * action given the `from` option reports that item, or null if it is not one of
+ * the group's, a focus key that jumps to a non-item reports null, and a Tab
+ * redirect reports the focused element. `to` is null for a consumed no-op:
+ * nowhere to go, no target takes focus, or the target is already focused.
  */
 export type ActionResult<Action extends string> = {
   action: Action;
@@ -184,9 +187,27 @@ export type GroupOptions = {
   rovingTabindex?: boolean;
 };
 
-/** What `keyRove` and `rove` take: the group's settings, and `onMove`. */
+/**
+ * What `keyRove` and `rove` take: the group's settings, where a move starts,
+ * whether it moves focus, and `onMove`.
+ */
 export type KeyRoveOptions = GroupOptions & {
-  /** Fired only when focus actually moved. */
+  /**
+   * The item a stride action starts from, such as a current item the app keeps
+   * itself. `null`, or an element that isn't one of the group's items, enters
+   * the group. Defaults to the focused item, then the item holding the stop.
+   */
+  from?: Element | null;
+  /**
+   * `false` makes a stride action report its item without focusing it or
+   * writing `tabindex`, passing over inert and hidden items as focus would.
+   * Every other action still moves focus. Defaults to `true`.
+   */
+  focus?: boolean;
+  /**
+   * Fired only when focus actually moved or, with `focus: false`, when there is
+   * an item to move to.
+   */
   onMove?: (move: Move) => void;
 };
 
@@ -396,8 +417,6 @@ export type IsRoving = (from: Element) => boolean;
 
 export type BuildBindingsArgs = {
   explicit: ExplicitBinding;
-  /** In DOM order. */
-  focus?: readonly FocusKey[];
   layout: Layout;
   /** Called only when an unbound inline-axis `next`/`prev` default could flip. */
   rtl: () => boolean;
@@ -405,15 +424,10 @@ export type BuildBindingsArgs = {
   extend?: boolean;
 };
 
-export type FindBindingArgs = Omit<BuildBindingsArgs, 'layout'> & {
-  /** Lazy: with `auto`, reading it reads the page's layout. */
-  layout: () => Layout;
-};
-
 export type ResolveTargetArgs = {
   intent: StrideAction;
   elements: Element[];
-  /** Index of the focused item, or -1 when the group is entered from outside. */
+  /** Index of the focused item, else of the stop, or -1 with neither. */
   fromIndex: number;
   layout: Layout;
   pageLength: number;
@@ -433,11 +447,13 @@ export type ToggleTabIndexArgs = {
 export type Group = {
   /** A root, the listener's element, or a shadow root (no attributes). */
   readonly root: Element;
-  /** In DOM order, disabled excluded. Nested and skipped items keep their place. */
+  /** In DOM order. Nested, skipped and disabled items keep their place. */
+  readonly all: Element[];
+  /** `all` less the disabled ones. */
   readonly items: Element[];
-  /** The outermost item matching `:focus-within`. */
+  /** The innermost own item around focus, else a nested root's. */
   readonly focused: Element | null;
-  /** All items less a nested root's, disabled included. */
+  /** `all` less a nested root's. */
   readonly own: Element[];
   /** The own items one stop is shared across. */
   readonly roving: Element[];
@@ -452,14 +468,12 @@ export type Group = {
   /** Writes only changed attributes; a nested group's stop is left alone. */
   placeStop(stop: Element | null): void;
   /**
-   * Within one group the stop comes from `from`; into a nested group, from
-   * that group's own stop. With no `from` nothing is carried.
+   * The item a move onto `to` takes the stop from: the one holding it, else
+   * `from` where it is roving too. `null` where `to` carries no stop.
    */
+  stopFor(to: Element, from: Element | null): Element | null;
+  /** Takes the stop of the group `to` is in; any other group keeps its own. */
   move<Action extends string, Fields extends object = object>(
-    move: MoveArgs<Action, Fields>,
-  ): ActionResult<Action> & Fields;
-  /** Across a boundary: carries this group's own stop; the left group keeps its. */
-  cross<Action extends string, Fields extends object = object>(
     move: MoveArgs<Action, Fields>,
   ): ActionResult<Action> & Fields;
 };
@@ -493,12 +507,10 @@ export type MoveArgs<Action extends string, Fields extends object = object> = {
   action: Action;
   from: Element | null;
   to: Element | null | undefined;
-  /** Resumes the walk after `to` refuses focus. Without it a refusal ends the move. */
-  retarget?: (
-    isNavigable: (item: Element) => boolean,
-  ) => Element | null | undefined;
+  /** Where to go in turn when `to` refuses focus. Without it a refusal ends the move. */
+  rest?: Iterator<Element, undefined>;
   /** Where to collapse the caret of a text field `to`, once it holds focus. */
-  caret?: 'start' | 'end';
+  caret?: (field: Element) => 'start' | 'end';
   /** Added to the result, such as `keyRove`'s `extend`. */
   fields?: Fields;
   onMove?: (

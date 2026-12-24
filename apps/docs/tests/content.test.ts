@@ -63,7 +63,7 @@ test('the examples overview links to every example', async () => {
   assert.ok(overview, 'content/docs/examples/index.md is missing');
 
   for (const page of pages) {
-    if (page.group !== 'Examples' || page === overview) continue;
+    if (!page.route.startsWith('docs/examples/')) continue;
 
     assert.ok(
       overview.body.includes(`](/${page.route})`),

@@ -6,6 +6,7 @@ import type { AnyMove, MoveResult } from '@mixedrays/keyrove';
 const BLURRED = 'click to focus';
 /** The same, where the only pointer is a finger and the keypad shows. */
 const BLURRED_TOUCH = 'tap a key below';
+const BLURRED_TOUCH_NO_KEYPAD = 'tap to focus';
 const LISTENING = 'listening…';
 
 export const READOUT_HTML = `<output class="demo-readout" data-demo-readout data-state="blurred"><span aria-hidden="true">${BLURRED}</span></output>`;
@@ -46,11 +47,16 @@ export const keyLabel = (e: KeyboardEvent) => {
   return [...held, key].join('+');
 };
 
-// A checkbox has no text of its own; its label names it.
-const nameOf = (item: Element) =>
-  ((item as HTMLInputElement).labels?.[0] ?? item).textContent
-    ?.replace(/\s+/g, ' ')
-    .trim() || '—';
+// A field has no text of its own, and an article too much; the label names it.
+const nameOf = (item: Element) => {
+  const label =
+    document.getElementById(item.getAttribute('aria-labelledby') ?? '') ??
+    (item as HTMLInputElement).labels?.[0] ??
+    item;
+  const text = label.textContent?.replace(/\s+/g, ' ').trim();
+
+  return text || item.getAttribute('aria-label') || '—';
+};
 
 const isMoveResult = (value: unknown): value is MoveResult =>
   typeof value === 'object' && value !== null && 'action' in value;
@@ -112,11 +118,15 @@ export const createReadout = (
     line.classList.add('demo-readout-fresh');
   };
 
+  const touchPrompt = root.querySelector('.demo-keypad')
+    ? BLURRED_TOUCH
+    : BLURRED_TOUCH_NO_KEYPAD;
+
   const blurred = () =>
     show(
       'blurred',
       '',
-      matchMedia('(any-pointer: fine)').matches ? BLURRED : BLURRED_TOUCH,
+      matchMedia('(any-pointer: fine)').matches ? BLURRED : touchPrompt,
     );
 
   // Only focus crossing the demo's edge changes the line.

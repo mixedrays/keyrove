@@ -32,13 +32,13 @@ pnpm lint           # Formatting, with Prettier.
 
 ## CI
 
-[ci.yml](../.github/workflows/ci.yml) runs on every pull request into `main`, on Node 24: `pnpm install --frozen-lockfile`, then `pnpm lint`, `pnpm typecheck`, `pnpm test`, the Chromium install (`--with-deps --only-shell`), `pnpm test:browser` and `pnpm build`. A newer push to the same branch cancels the run in progress.
+[ci.yml](../.github/workflows/ci.yml) runs on every pull request into `main`, on Node 24: `pnpm install --frozen-lockfile`, then `pnpm lint`, `pnpm typecheck`, `pnpm test`, the Chromium install (`--with-deps --only-shell`), `pnpm test:browser`, `pnpm build` and the [size check](#bundle-size). A newer push to the same branch cancels the run in progress.
 
 Pull requests into `develop` run no CI, so run the same commands yourself before merging. Before cutting a release, release-it type-checks and tests the library again; see [releasing.md](releasing.md).
 
 ## Unit tests
 
-`packages/keyrove/src/__tests__/<module>/`, run by Vitest in jsdom, with no browser. One folder per module, split by topic as `<module>.<topic>.test.ts` (`keyRove.loop.test.ts`), with the folder's helpers in `testUtils.ts`: `renderList` and `renderGrid` build a fixture, `pressKey` dispatches a keydown, `activeId` reads the focused item, and `resetTestState` runs after each test.
+`packages/keyrove/src/__tests__/<module>/`, run by Vitest in jsdom, with no browser. One folder per module, split by topic as `<module>.<topic>.test.ts` (`keyRove.loop.test.ts`), with the folder's helpers in its `testUtils.ts`: `renderList` and `renderGrid` build a fixture, and `pressKey` dispatches a keydown. Helpers that several folders use are in `src/__tests__/testUtils.ts`: `activeId` reads the focused item, `named` gives a result's items by id, and `resetTestState` runs after each test.
 
 jsdom has no layout, no Tab order and no element that refuses focus, so a test that needs one goes in the [browser suite](#browser-tests).
 
@@ -63,7 +63,7 @@ CI runs the suite on every pull request into `main`. Put a test there only when 
 
 ## React tests
 
-`tests/react`, the private package `@mixedrays/keyrove-react-tests`, checks what the docs promise React users, in a real browser: that `onFocus` and `onFocusCapture` both pass focus to `followFocus`, and that the docs' React `Choices` recipe enters on Tab, moves with arrow keys and typeahead, keeps the stop through a re-render and repairs a removed one. The library itself has no React dependency; this package has React 18 and React 19 under the aliases `react18`, `react-dom18`, `react19` and `react-dom19`.
+`tests/react`, the private package `@mixedrays/keyrove-react-tests`, checks what the docs promise React users, in a real browser: that `onFocus` and `onFocusCapture` both pass focus to `followFocus`; that the docs' React `Choices` recipe enters on Tab, moves with arrow keys and typeahead, keeps the stop through a re-render and repairs a removed one; and that a typeahead given options per call uses the latest render's. The library itself has no React dependency; this package has React 18 and React 19 under the aliases `react18`, `react-dom18`, `react19` and `react-dom19`.
 
 Its `vitest.config.ts` runs every file in two projects, `react18` and `react19`, each aliasing `react` and `react-dom` to its version, and a test checks that each project runs the React it names. Like the docs site, it imports `@mixedrays/keyrove` from the library's source, not `dist`, so it needs no build. `testUtils.ts` renders each component after a `#before` button inside `act`, and unmounts it after each test.
 
@@ -83,7 +83,7 @@ Put a test here only when it needs React; a behavior of the library alone belong
 
 - every site address and `.md` twin sits under the deploy base, and every link in `llms.txt` is absolute;
 - every indexed page opens with its `# Live page:` comment, the landing hero shows the markup its list runs, and the examples overview links to every example;
-- a demo placeholder expands whatever the order of its attributes, a malformed one fails the build, each demo has one definition, and its live items wear the icons the definition names;
+- a demo placeholder expands whatever the order of its attributes, a malformed one fails the build, each demo has one definition, its live items wear the icons the definition names, and its panel has on-screen keys unless the definition leaves them out;
 - every placeholder in the registry is used, and every `data-*` hook a page carries is one;
 - code groups and copy buttons carry only what their components read, and a `.md` twin shows each demo as its source, without icons;
 - the HTML tree keeps every child of an element as its own node, so a heading that ends in inline code renders;
@@ -109,6 +109,10 @@ The benchmark itself, `pnpm bench` and `pnpm bench:headless`, measures rather th
 ## Types and formatting
 
 `pnpm typecheck` runs `tsc --noEmit` in every workspace. The library's config includes `browser/` and its Vite configs as well as `src/`, so every test is type-checked. `pnpm lint` runs `prettier --check` on the whole repo, and `pnpm format` rewrites what it flags.
+
+## Bundle size
+
+`pnpm --filter @mixedrays/keyrove size` bundles and minifies a few imports from the built `dist`, as an app would, and fails when one is over its limit in `packages/keyrove/scripts/check-size.mjs`. Run `pnpm build` first. When a change is worth its bytes, raise the limit in the same commit. When only the small imports grow, a top-level call is keeping code nobody imported; see [pitfalls.md](pitfalls.md).
 
 ## Reading a failure
 

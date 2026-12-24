@@ -1,21 +1,19 @@
 import { findBinding } from './bindings.js';
 import { crossBoundary } from './boundary.js';
 import { readConfig, readFocusKeys } from './config.js';
-import { leavesField } from './field.js';
+import { landingEdge, leavesField } from './field.js';
 import { holdsFocus, NOT_EXTENDING, readGroups } from './group.js';
 import { listenerElement } from './nesting.js';
-import { walkStride } from './position.js';
+import { walkEntry } from './position.js';
+import { makeStride } from './stride.js';
 import { redirectTab } from './tabRedirect.js';
-import { editableField, hasCommandModifier } from './utils.js';
+import { editableField, hasCommandModifier, shouldIgnoreKey } from './utils.js';
 import type {
   KeyRoveEvent,
   KeyRoveOptions,
   MoveResult,
   StrideAction,
 } from './types.js';
-
-// Home, End and page jumps move only within a group, never into one.
-const ENTERING = new Set<StrideAction>(['next', 'prev', 'nextRow', 'prevRow']);
 
 const FORWARD = new Set<StrideAction>([
   'next',
@@ -31,7 +29,8 @@ const FORWARD = new Set<StrideAction>([
  * @param options - The group's settings, where you would rather name them here
  * than in markup, and `onMove`. Every setting falls back on its own to the
  * `data-keyrove-*` attribute it stands for, so passing none navigates a
- * marked-up group exactly as before; see {@link KeyRoveOptions}.
+ * marked-up group exactly as before. `from` and `focus: false` move a current
+ * item you keep yourself, leaving focus alone; see {@link KeyRoveOptions}.
  * @returns `null` when the key was left untouched, which includes a press an
  * earlier handler already claimed with `preventDefault()` and an arrow from
  * outside the group where no item takes focus; `{ action, from, to }` when
@@ -43,13 +42,7 @@ export const keyRove = (
   e: KeyRoveEvent,
   options: KeyRoveOptions = {},
 ): MoveResult | null => {
-  // Otherwise a keyRove further up would read the focus just moved, and move
-  // again. Propagation is left alone for listeners that only observe.
-  if (e.defaultPrevented) return null;
-
-  // Mid-composition, arrows walk the IME's candidate list, and a chorded focus
-  // key must not tear focus out of a half-converted word.
-  if (e.isComposing) return null;
+  if (shouldIgnoreKey(e)) return null;
 
   const groups = readGroups(options);
   // Before the field guard: Tab edits no text, so a redirect works from fields.
@@ -76,13 +69,7 @@ export const keyRove = (
 
   if (leaving && !config.fieldEdges) return null;
 
-  const binding = findBinding(e, {
-    explicit: config.explicit,
-    focus: readFocusKeys(scope, options, e.code),
-    layout: () => config.layout,
-    rtl: config.rtl,
-    extend: config.extend,
-  });
+  const binding = findBinding(e, config, readFocusKeys(scope, options, e.code));
 
   if (!binding) return null;
 
@@ -97,7 +84,7 @@ export const keyRove = (
     // A non-item target has no sibling to report as `from` or take the stop
     // from. Focus already inside it makes the move a consumed no-op.
     const from = group.items.includes(target)
-      ? group.focused
+      ? (group.focused ?? group.stop)
       : holdsFocus(target)
         ? target
         : null;
@@ -113,8 +100,6 @@ export const keyRove = (
     });
   }
 
-  const { items: elements, focused } = pressed;
-
   // Claims its key only where there is somewhere to go: Escape and Enter are
   // otherwise the page's.
   if (binding.intent === 'exit' || binding.intent === 'enter') {
@@ -122,10 +107,10 @@ export const keyRove = (
 
     if (!crossing) return null;
 
-    return crossing.group.cross({
+    return crossing.group.move({
       e,
       action: binding.intent,
-      from: focused,
+      from: pressed.focused ?? pressed.stop,
       to: crossing.to,
       fields: NOT_EXTENDING,
       onMove,
@@ -134,33 +119,11 @@ export const keyRove = (
 
   const { intent } = binding;
 
-  if (!focused && !ENTERING.has(intent)) return null;
-
-  const fromIndex = focused ? elements.indexOf(focused) : -1;
-  const { to: target, retarget } = walkStride(
-    { intent, elements, fromIndex },
-    config,
-    pressed.isNavigable,
-  );
-
-  const caret = FORWARD.has(intent) ? 'end' : 'start';
-  // From an item the press is ours, even at an edge: the group owns its bound
-  // keys up to its boundary. An entry is ours only once an item takes focus.
-  const move = pressed.move({
-    e: focused ? e : undefined,
-    action: intent,
-    from: focused,
-    to: target,
-    retarget,
-    caret: config.fieldEdges ? caret : undefined,
-    fields: { extend: config.extend && !!e.shiftKey },
-    onMove,
+  return makeStride(intent, pressed, config, options, walkEntry, {
+    e,
+    caret: config.fieldEdges
+      ? (field) => landingEdge(e, field, FORWARD.has(intent))
+      : undefined,
+    extend: config.extend && !!e.shiftKey,
   });
-
-  if (focused) return move;
-  if (!move.to) return null;
-
-  e.preventDefault();
-
-  return move;
 };

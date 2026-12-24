@@ -4,7 +4,7 @@ title: Responsive grid
 description: Keyboard navigation for a responsive CSS grid or wrapping flex layout, with the column count read from the layout on each keypress so breakpoints stay in CSS.
 keywords: [responsive grid, css grid, flex-wrap, breakpoints, column count]
 titleTag: Keyboard navigation for a responsive grid — keyrove
-group: Examples
+group: List and grid examples
 order: 15
 ---
 
@@ -25,9 +25,8 @@ With six columns, <kbd class="kbd">↓</kbd> moves from January to July; with tw
 import { keyRove } from '@mixedrays/keyrove';
 
 // <div id="months" data-keyrove-cols="auto">
-document
-  .querySelector('#months')
-  .addEventListener('keydown', (e) => keyRove(e));
+const months = document.querySelector<HTMLElement>('#months')!;
+months.addEventListener('keydown', (e) => keyRove(e));
 ```
 
 Or, where the markup is not yours, as an option:
@@ -116,8 +115,8 @@ follow from it:
   takes no place on screen but keeps one in the sequence. Leave hidden items
   out of a wrapping group's items, with `items` or by removing the item
   attribute.
-- The first line is counted from the first item, skipped items included, as
-  skipped items keep their place in the fold.
+- The first line is counted from the first item, skipped and disabled items
+  included, as both keep their place in the fold.
 
 ## When the first line is not representative
 

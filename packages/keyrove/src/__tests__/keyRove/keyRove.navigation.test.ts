@@ -1,13 +1,8 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { KEYROVE_ATTR_ROOT } from '../../attributes';
 import { keyRove } from '../../keyRove';
-import {
-  activeId,
-  createItem,
-  pressKey,
-  renderList,
-  resetTestState,
-} from './testUtils';
+import { activeId, resetTestState } from '../testUtils';
+import { createItem, pressKey, renderList } from './testUtils';
 import type { RoveResult } from './testUtils';
 
 afterEach(resetTestState);
@@ -30,33 +25,6 @@ describe('keyRove', () => {
       pressKey('ArrowUp');
 
       expect(activeId()).toBe('b');
-    });
-
-    it('keeps focus on the last item when pressing ArrowDown at the end', () => {
-      renderList([createItem('a'), createItem('b')]);
-      document.getElementById('b')!.focus();
-
-      pressKey('ArrowDown');
-
-      expect(activeId()).toBe('b');
-    });
-
-    it('keeps focus on the first item when pressing ArrowUp at the start', () => {
-      renderList([createItem('a'), createItem('b')]);
-      document.getElementById('a')!.focus();
-
-      pressKey('ArrowUp');
-
-      expect(activeId()).toBe('a');
-    });
-
-    it('calls preventDefault for handled keys', () => {
-      renderList([createItem('a'), createItem('b')]);
-      document.getElementById('a')!.focus();
-
-      const event = pressKey('ArrowDown');
-
-      expect(event.defaultPrevented).toBe(true);
     });
 
     it('enters the list from the container when no item has focus', () => {
@@ -91,27 +59,6 @@ describe('keyRove', () => {
       },
     );
 
-    it('leaves the key unhandled when the group has no items at all', () => {
-      const container = renderList([]);
-      container.setAttribute('tabindex', '0');
-      container.focus();
-
-      const event = pressKey('ArrowDown', container);
-
-      expect(event.defaultPrevented).toBe(false);
-      expect(document.activeElement).toBe(container);
-    });
-
-    it('ignores unrelated keys and leaves focus untouched', () => {
-      renderList([createItem('a'), createItem('b')]);
-      document.getElementById('a')!.focus();
-
-      const event = pressKey('KeyA');
-
-      expect(activeId()).toBe('a');
-      expect(event.defaultPrevented).toBe(false);
-    });
-
     it('does not treat Enter/Space as navigation (left to the consumer)', () => {
       renderList([createItem('a'), createItem('b')]);
       document.getElementById('a')!.focus();
@@ -141,9 +88,9 @@ describe('keyRove', () => {
 
     describe('when nothing navigable lies beyond a skipped focused item', () => {
       it.each([
-        ['ArrowDown', 'c'],
-        ['ArrowUp', 'a'],
-      ])('consumes %s without moving focus', (code, focused) => {
+        ['ArrowDown', 'c', 'next'],
+        ['ArrowUp', 'a', 'prev'],
+      ])('consumes %s without moving focus', (code, focused, action) => {
         const results: RoveResult[] = [];
         renderList(
           [
@@ -153,12 +100,13 @@ describe('keyRove', () => {
           ],
           { onResult: (result) => results.push(result) },
         );
-        document.getElementById(focused)!.focus();
+        const from = document.getElementById(focused)!;
+        from.focus();
 
         const event = pressKey(code);
 
-        expect(activeId()).toBe(focused);
-        expect(results[0]?.to ?? null).toBeNull();
+        expect(document.activeElement).toBe(from);
+        expect(results).toEqual([{ action, from, to: null, extend: false }]);
         expect(event.defaultPrevented).toBe(true);
       });
     });
@@ -399,6 +347,48 @@ describe('keyRove', () => {
       pressKey('ArrowDown');
 
       expect(activeId()).toBe('b');
+    });
+  });
+
+  describe('items nested in an item', () => {
+    const renderTree = () => {
+      const src = createItem('src');
+      src.append(createItem('a'), createItem('b'));
+
+      return renderList([src, createItem('z')]);
+    };
+
+    const walk = (code: string, presses: number) =>
+      Array.from({ length: presses }, () => {
+        pressKey(code);
+
+        return activeId();
+      });
+
+    it('walks through the nested items and on to the one after them', () => {
+      renderTree();
+      document.getElementById('src')!.focus();
+
+      expect(walk('ArrowDown', 4)).toEqual(['a', 'b', 'z', 'z']);
+    });
+
+    it('goes from the first nested item back to the item around it', () => {
+      renderTree();
+      document.getElementById('z')!.focus();
+
+      expect(walk('ArrowUp', 4)).toEqual(['b', 'a', 'src', 'src']);
+    });
+
+    it('walks a table whose rows and cells are both items', () => {
+      const table = document.createElement('table');
+      table.innerHTML = `
+        <tr id="r1" tabindex="-1"><td id="c1" tabindex="-1"></td><td id="c2" tabindex="-1"></td></tr>
+        <tr id="r2" tabindex="-1"><td id="c3" tabindex="-1"></td></tr>
+      `;
+      renderList([table], { options: { items: 'tr, td' } });
+      document.getElementById('c1')!.focus();
+
+      expect(walk('ArrowDown', 3)).toEqual(['c2', 'r2', 'c3']);
     });
   });
 

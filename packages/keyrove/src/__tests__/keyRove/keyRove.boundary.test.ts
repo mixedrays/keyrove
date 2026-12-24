@@ -1,7 +1,14 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { keyRove } from '../../keyRove';
-import type { Move, MoveResult, Options } from '../../types';
-import { activeId, pressKey, resetTestState } from './testUtils';
+import type { Move, Options } from '../../types';
+import {
+  activeId,
+  byId,
+  named,
+  resetTestState,
+  tabindexes,
+} from '../testUtils';
+import { pressKey } from './testUtils';
 
 afterEach(resetTestState);
 
@@ -30,19 +37,7 @@ const render = (html: string, options: Options = {}) => {
   return { listener, results, moves };
 };
 
-const named = (result: MoveResult | null) =>
-  result && {
-    action: result.action,
-    from: result.from?.id ?? null,
-    to: result.to?.id ?? null,
-  };
-
-const byId = (id: string) => document.getElementById(id)!;
-
 const focus = (id: string) => byId(id).focus();
-
-const tabindexes = (...ids: string[]) =>
-  Object.fromEntries(ids.map((id) => [id, byId(id).getAttribute('tabindex')]));
 
 /** Presses a key on the focused element and says whether it was claimed. */
 const press = (code: string) => pressKey(code).defaultPrevented;
@@ -94,6 +89,42 @@ describe('keyRove', () => {
       press('Escape');
 
       expect(activeId()).toBe('m0');
+    });
+
+    it('lands on the innermost navigable outer item containing the root', () => {
+      render(`
+        <div id="o0" data-keyrove-item tabindex="0">
+          <div id="o1" data-keyrove-item tabindex="0">
+            <div id="o2" data-keyrove-item data-keyrove-skip tabindex="0">
+              <div data-keyrove-root data-keyrove-exit-key="Escape">
+                <button id="i0" data-keyrove-item>i0</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `);
+      focus('i0');
+
+      press('Escape');
+
+      expect(activeId()).toBe('o1');
+    });
+
+    it('reports no move when the outer item around the root refuses focus', () => {
+      const { results, moves } = render(`
+        <div id="o0" data-keyrove-item>
+          <div data-keyrove-root data-keyrove-exit-key="Escape">
+            <button id="i0" data-keyrove-item>i0</button>
+          </div>
+        </div>
+      `);
+      focus('i0');
+
+      press('Escape');
+
+      expect(activeId()).toBe('i0');
+      expect(results).toEqual([{ action: 'exit', from: 'i0', to: null }]);
+      expect(moves).toEqual([]);
     });
 
     it('falls back to the nearest outer item before the root', () => {
@@ -162,6 +193,51 @@ describe('keyRove', () => {
       expect(results).toEqual([{ action: 'exit', from: null, to: 'reply' }]);
     });
 
+    describe('with focus on a roving root', () => {
+      const ROVING = (stop: string) => `
+        <div id="o0" data-keyrove-item data-keyrove-roving-tabindex tabindex="0">o0</div>
+        <div id="row" data-keyrove-root data-keyrove-exit-key="Escape" tabindex="-1">
+          <button id="filter">filter</button>
+          <button id="i0" data-keyrove-item data-keyrove-roving-tabindex tabindex="-1">i0</button>
+          <button id="i1" data-keyrove-item data-keyrove-roving-tabindex ${stop}>i1</button>
+        </div>
+        <div id="o1" data-keyrove-item data-keyrove-roving-tabindex tabindex="-1">o1</div>
+      `;
+
+      it.each([
+        ["the nested group's stop", 'tabindex="0"', 'i1'],
+        ['a stop on a skipped item', 'tabindex="0" data-keyrove-skip', 'i1'],
+        ['null for a stop on a disabled item', 'tabindex="0" disabled', null],
+        ['null without a stop', 'tabindex="-1"', null],
+      ])('reports as from %s', (_, stop, from) => {
+        const { results, moves } = render(ROVING(stop));
+        focus('row');
+
+        press('Escape');
+
+        expect(results).toEqual([{ action: 'exit', from, to: 'o1' }]);
+        expect(moves).toEqual(results);
+      });
+
+      it('reports the stop from a control that is not an item', () => {
+        const { results } = render(ROVING('tabindex="0"'));
+        focus('filter');
+
+        press('Escape');
+
+        expect(results).toEqual([{ action: 'exit', from: 'i1', to: 'o1' }]);
+      });
+
+      it('reports the stop whatever the from option names', () => {
+        const { results } = render(ROVING('tabindex="0"'), { from: null });
+        focus('row');
+
+        press('Escape');
+
+        expect(results).toEqual([{ action: 'exit', from: 'i1', to: 'o1' }]);
+      });
+    });
+
     it('moves the outer stop and leaves the inner one for the way back', () => {
       render(`
         <div id="o0" data-keyrove-item data-keyrove-roving-tabindex tabindex="-1">o0</div>
@@ -206,6 +282,24 @@ describe('keyRove', () => {
       expect(activeId()).toBe('copy');
     });
 
+    it('never leaves the listener for a root around it', () => {
+      const { listener, results } = render(`
+        <div data-keyrove-root data-keyrove-exit-key="Escape">
+          <button id="i0" data-keyrove-item>i0</button>
+        </div>
+      `);
+      const around = document.createElement('div');
+      around.setAttribute('data-keyrove-root', '');
+      around.innerHTML = '<button id="o0" data-keyrove-item>o0</button>';
+      document.body.append(around);
+      around.append(listener);
+      focus('i0');
+
+      expect(press('Escape')).toBe(false);
+      expect(results).toEqual([null]);
+      expect(activeId()).toBe('i0');
+    });
+
     it('leaves the key alone on a root that is an item of the group around it, focused itself', () => {
       render(`
         <div id="panel" data-keyrove-item data-keyrove-root data-keyrove-exit-key="Escape" tabindex="0">
@@ -220,6 +314,24 @@ describe('keyRove', () => {
       focus('p0');
       press('Escape');
       expect(activeId()).toBe('panel');
+    });
+
+    it('goes on from a root that is an item to the item around it', () => {
+      render(`
+        <div id="row" data-keyrove-item tabindex="0">
+          <div id="cell" data-keyrove-item data-keyrove-root data-keyrove-exit-key="Escape" tabindex="0">
+            <button id="edit" data-keyrove-item>edit</button>
+          </div>
+        </div>
+        <div id="next" data-keyrove-item tabindex="0">next</div>
+      `);
+      focus('edit');
+
+      press('Escape');
+      expect(activeId()).toBe('cell');
+
+      press('Escape');
+      expect(activeId()).toBe('row');
     });
 
     it('is unbound by default', () => {

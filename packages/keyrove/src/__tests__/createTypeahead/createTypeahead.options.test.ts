@@ -2,7 +2,8 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { createTypeahead } from '../../createTypeahead';
 import { KEYROVE_ATTR_TYPEAHEAD } from '../../attributes';
 import { keyRove } from '../../keyRove';
-import { activeId, pressKey, resetTestState } from './testUtils';
+import { activeId, resetTestState } from '../testUtils';
+import { pressKey } from './testUtils';
 import type { TypeaheadOptions } from '../../index';
 
 afterEach(resetTestState);
@@ -122,27 +123,37 @@ describe('createTypeahead', () => {
       expect(activeId()).toBe('p1');
     });
 
-    it('folds what the label option returns', () => {
-      renderPeople(['Anna', 'Nobody'], {
-        label: (item) => (item.id === 'p1' ? 'Ōsaka' : ''),
-      });
-      document.getElementById('p0')!.focus();
-
-      pressKey('o');
-
-      expect(activeId()).toBe('p1');
-    });
-
-    it('folds the typeahead attribute', () => {
-      const container = renderPeople(['Anna', 'Nobody']);
+    it.each<[string, Omit<TypeaheadOptions, 'items'>, string]>([
+      [
+        'what the label option returns',
+        { label: (item) => (item.id === 'p1' ? 'Çelik' : '') },
+        '',
+      ],
+      ['the typeahead attribute', {}, 'Çelik'],
+    ])('folds %s', (_, options, attribute) => {
+      const container = renderPeople(['Anna', 'Nobody'], options);
       container
         .querySelector('#p1')!
-        .setAttribute(KEYROVE_ATTR_TYPEAHEAD, 'Çelik');
+        .setAttribute(KEYROVE_ATTR_TYPEAHEAD, attribute);
       document.getElementById('p0')!.focus();
 
       pressKey('c');
 
       expect(activeId()).toBe('p1');
+    });
+
+    it('cycles on a character that folds to two', () => {
+      renderPeople(['İpek', 'İlker', 'İnci'], {
+        matchMode: 'cycle',
+        foldDiacritics: false,
+      });
+      document.getElementById('p0')!.focus();
+
+      pressKey('İ');
+      expect(activeId()).toBe('p1');
+
+      pressKey('İ');
+      expect(activeId()).toBe('p2');
     });
 
     it('cycles on an accented letter and its bare form alike', () => {
