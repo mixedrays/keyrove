@@ -110,7 +110,7 @@ export const keyRove = (
     return crossing.group.move({
       e,
       action: binding.intent,
-      from: pressed.focused,
+      from: pressed.focused ?? pressed.stop,
       to: crossing.to,
       fields: NOT_EXTENDING,
       onMove,

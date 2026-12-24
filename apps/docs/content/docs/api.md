@@ -660,14 +660,20 @@ keyRove(e, {
 `action` is `'next'`, `'prev'`, `'home'`, `'end'`, `'pageUp'` or `'pageDown'`;
 `'nextRow'`, `'prevRow'`, `'homeRow'` or `'endRow'` in a grid; `'exit'` or
 `'enter'` between nested groups; `'focus'` for a shortcut; or `'tabNext'` or
-`'tabPrev'` for a [Tab redirect](#tab-redirects). `from` is the item
-focus left, or the one passed as [`from`](#from-and-focus). When an arrow or a focus key enters a roving group from outside, it
-is the item holding the tab stop, so a move that lands on the stop has the same
-item in `from` and `to`. Otherwise it is `null` when no item was focused or the
-destination is a non-item. For a Tab redirect, `from` is the element focus left.
-`to` is the element that received focus. `extend` is `true` when
-<kbd class="kbd">Shift</kbd> was held on a move in a group with
-[extend](#extending-with-shift) set, and `false` otherwise.
+`'tabPrev'` for a [Tab redirect](#tab-redirects). `to` is the element that
+received focus. `extend` is `true` when <kbd class="kbd">Shift</kbd> was held on
+a move in a group with [extend](#extending-with-shift) set, and `false` otherwise.
+
+`from` is the group's item holding focus. When focus is on none of its items, it
+is the item holding the group's roving tab stop, or `null` without one, so a
+move that lands on the stop has the same item in `from` and `to`. For a focus
+key, the group is the target's; on exit, it is the group being left. Three moves
+differ:
+
+- A stride action given the [`from`](#from-and-focus) option reports that item,
+  or `null` if it is not one of the group's.
+- A [focus key](#focus-keys) that jumps to a non-item reports `null`.
+- A [Tab redirect](#tab-redirects) reports the element focus left.
 
 ### Return value
 
@@ -850,7 +856,9 @@ untouched or [already consumed](#return-value), which leaves the buffer
 unchanged, and `{ action: 'typeahead', from, to }` when it was consumed, with
 `to: null` when the match is already focused, no match can receive focus, or a
 space typed mid-buffer matches nothing. A match that cannot receive focus is
-passed over for the next one.
+passed over for the next one. `from` follows [`keyRove`'s rule](#options-onmove):
+the group's focused item, else the item holding its roving tab stop, else
+`null`.
 `onMove` fires after focus has moved and only when it actually moved, so both
 handlers can feed the same follow-focus logic. The roving tab stop moves with
 the match, as for an arrow move.

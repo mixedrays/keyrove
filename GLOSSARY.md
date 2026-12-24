@@ -121,7 +121,7 @@ An action through a group's item sequence: next or previous item, next or previo
 _Avoid_: Arrow action, step
 
 **Group entry**:
-A move into a group while none of its items holds focus. By keypress, only next and previous item or row actions and focus keys can make one. A keypress's item or row action lands on the roving tab stop, while a programmatic action starts from it. In a group without a stop, a forward action enters at the first navigable item, a backward one at the last, whether or not the list loops.
+A move into a group while none of its items holds focus. By keypress, next and previous item or row actions, focus keys, typeahead matches, exit and Tab redirects can make one; the ends and page jumps cannot. A keypress's item or row action lands on the roving tab stop, while a programmatic action starts from it. In a group without a stop, a forward action enters at the first navigable item, a backward one at the last, whether or not the list loops.
 In keyrove, group entry is distinct from enter, the boundary action into a nested root.
 _Avoid_: Enter, focus-in
 

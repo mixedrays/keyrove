@@ -6,8 +6,9 @@ import {
   KEYROVE_ATTR_NEXT_KEY,
   KEYROVE_ATTR_ROOT,
 } from '../../attributes';
-import { activeId, resetTestState } from '../testUtils';
+import { activeId, named, resetTestState } from '../testUtils';
 import { createItem, mailbox, pressKey, renderList } from './testUtils';
+import type { ItemSpec } from './testUtils';
 
 afterEach(resetTestState);
 
@@ -828,6 +829,96 @@ describe('createTypeahead', () => {
       expect(activeId()).toBe('b');
       expect(first.getAttribute('tabindex')).toBe('-1');
       expect(second.getAttribute('tabindex')).toBe('0');
+    });
+
+    describe('reporting from', () => {
+      const renderRoving = (
+        stop: ItemSpec,
+        options: Parameters<typeof createTypeahead>[0] = {},
+      ) => {
+        const onMove = vi.fn();
+        const { container, results } = renderList(
+          [
+            createItem('a', 'Drafts', { roving: true, tabindex: '-1' }),
+            createItem('b', 'Dashboard', { roving: true, ...stop }),
+            createItem('c', 'Sent', { roving: true, tabindex: '-1' }),
+          ],
+          {
+            containerAttrs: { tabindex: '-1' },
+            options: { ...options, onMove },
+          },
+        );
+        container.focus();
+
+        return { container, onMove, results };
+      };
+
+      it.each<[string, ItemSpec, string | null]>([
+        ['the item holding the stop', { tabindex: '0' }, 'b'],
+        ['a skipped item holding it', { tabindex: '0', skip: true }, 'b'],
+        ['null for a disabled one', { tabindex: '0', disabled: true }, null],
+        ['null without a stop', { tabindex: '-1' }, null],
+      ])('reports as from %s', (_, stop, from) => {
+        const { onMove, results } = renderRoving(stop);
+
+        pressKey('s');
+
+        const move = { action: 'typeahead', from, to: 'c' };
+        expect(results.map(named)).toEqual([move]);
+        expect(onMove.mock.calls.map(([made]) => named(made))).toEqual([move]);
+      });
+
+      it('reports the stop from a control that is not an item', () => {
+        const { container, results } = renderRoving({ tabindex: '0' });
+        const button = document.createElement('button');
+        container.prepend(button);
+        button.focus();
+
+        pressKey('s');
+
+        expect(results.map(named)).toEqual([
+          { action: 'typeahead', from: 'b', to: 'c' },
+        ]);
+      });
+
+      it('reports the focused item over the stop', () => {
+        const { results } = renderRoving({ tabindex: '0' });
+        document.getElementById('a')!.focus();
+
+        pressKey('s');
+
+        expect(results.map(named)).toEqual([
+          { action: 'typeahead', from: 'a', to: 'c' },
+        ]);
+      });
+
+      it('focuses the item holding the stop where it matches', () => {
+        const { onMove, results } = renderRoving({
+          tabindex: '0',
+          typeahead: 'Overview',
+        });
+
+        pressKey('o');
+
+        expect(activeId()).toBe('b');
+        expect(results.map(named)).toEqual([
+          { action: 'typeahead', from: 'b', to: 'b' },
+        ]);
+        expect(onMove).toHaveBeenCalledOnce();
+      });
+
+      it('cycles from the first match, not from the stop', () => {
+        const { results } = renderRoving(
+          { tabindex: '0' },
+          { matchMode: 'cycle' },
+        );
+
+        pressKey('d');
+
+        expect(results.map(named)).toEqual([
+          { action: 'typeahead', from: 'b', to: 'a' },
+        ]);
+      });
     });
   });
 

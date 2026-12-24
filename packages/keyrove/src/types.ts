@@ -89,11 +89,12 @@ export type MoveAction =
   StrideAction | BoundaryAction | 'focus' | 'tabNext' | 'tabPrev';
 
 /**
- * `from` is the `from` option's item, else the focused item, else, for an
- * arrow, an item's focus key or `rove`, the item holding the roving stop, else
- * null. A jump to a non-item has a null `from`. `to` is null for a consumed
- * no-op: nowhere to go, no target takes focus, or the target is already
- * focused.
+ * `from` is the group's focused item, else the item holding its roving stop,
+ * else null (for a focus key, the target's group). Three moves differ: a stride
+ * action given the `from` option reports that item, or null if it is not one of
+ * the group's, a focus key that jumps to a non-item reports null, and a Tab
+ * redirect reports the focused element. `to` is null for a consumed no-op:
+ * nowhere to go, no target takes focus, or the target is already focused.
  */
 export type ActionResult<Action extends string> = {
   action: Action;
