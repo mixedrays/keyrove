@@ -39,6 +39,10 @@ pause that clears the prefix:
 const typeahead = createTypeahead({ resetMs: 800 });
 ```
 
+To change an option later, pass it on the call, as in
+`typeahead(e, { onMove })`. It overrides the creation one for that press and
+keeps the prefix; see [options per call](/docs/api#options-per-call).
+
 ## Cycling repeated characters
 
 Prefix matching is the default: pressing <kbd class="kbd">S</kbd> twice looks

@@ -20,6 +20,7 @@ import type {
   RovingTabindexOptions,
   TreeBranchOptions,
   TypeaheadOptions,
+  TypeaheadResult,
 } from '../../index';
 
 // Checked by the typecheck; the runtime assertions only keep vitest honest.
@@ -112,5 +113,16 @@ describe('public type names', () => {
     expectTypeOf<
       Pick<TypeaheadOptions, keyof RovingTabindexOptions>
     >().toEqualTypeOf<RovingTabindexOptions>();
+  });
+
+  it('takes typeahead options per call, and still fits a listener passing only the event', () => {
+    type Typeahead = ReturnType<typeof createTypeahead>;
+
+    expectTypeOf<Typeahead>()
+      .parameter(1)
+      .toEqualTypeOf<TypeaheadOptions | undefined>();
+    expectTypeOf<Typeahead>().toExtend<
+      (e: KeyRoveEvent) => TypeaheadResult | null
+    >();
   });
 });
