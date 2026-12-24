@@ -9,9 +9,10 @@ order: 23.2
 ---
 
 The current item is where the next arrow starts, and the selected item is the
-one the user chose. keyrove moves focus and tells you where it went. This theme
-picker keeps both items as its own state: it previews the current theme and
-applies the selected one.
+one the user chose. They are [separate from each other and from
+focus](/docs/introduction#focused-current-and-selected-items), so a widget can
+combine them as it needs. This theme picker keeps both as its own state: it
+previews the current theme and applies the selected one.
 
 - <kbd class="kbd">↑</kbd> and <kbd class="kbd">↓</kbd> change the theme being
   previewed. The one in use stays.

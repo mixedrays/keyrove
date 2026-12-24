@@ -129,6 +129,11 @@ and keys. keyrove does not write roles or aria-* states, and it leaves
 selection, expanding and activation to you: add those handlers and chain
 them after keyRove with ||, as the listbox example does.
 
+Decide which states the widget needs, as "Focused, current and selected items"
+in https://keyrove.pages.dev/docs/introduction.md describes, and keep them
+separate: moving focus never changes the selection unless the pattern asks for
+it.
+
 Choose the focus model appropriate to the widget. Use roving tabindex for
 groups that move DOM focus between items. Where focus must stay in an input, as
 in a combobox or a command palette, keep the current item yourself, pass it to

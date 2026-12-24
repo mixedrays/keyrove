@@ -92,7 +92,7 @@ See [custom keys](/docs/examples/custom-keys).
 ### Exit and enter
 
 Bind `exit` on an inner root to leave it, or `enter` on the outer root to
-focus a group inside the current item. Neither action has a default key.
+focus a group inside the focused item. Neither action has a default key.
 
 | Bound by                 | `keys` field | Moves                                                |
 | ------------------------ | ------------ | ---------------------------------------------------- |
@@ -592,8 +592,8 @@ them too.
 | `from`  | `Element \| null` | The focused item, else the roving stop's item | The item the move starts from.                                                                          |
 | `focus` | `boolean`         | `true`                                        | `false` reports the move to `onMove` and in the result, without moving focus or writing any `tabindex`. |
 
-Together they move a current item you keep yourself, while focus stays in a
-search field or on the list:
+Together they move a [current item](/docs/introduction#focused-current-and-selected-items)
+you keep yourself, while focus stays in a search field or on the list:
 
 ```ts
 palette.addEventListener('keydown', (e) =>

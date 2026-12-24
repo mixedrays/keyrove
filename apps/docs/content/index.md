@@ -404,7 +404,10 @@ Use <kbd class="kbd">→</kbd> to open a folder or enter it, and <kbd class="kbd
 ## What it leaves to you
 
 keyrove moves focus and nothing else, so it fits whatever widget you are
-building.
+building. The [focused, current and selected items](/docs/introduction#focused-current-and-selected-items)
+are separate states: tabs can select as you arrow, a listbox can wait for
+<kbd class="kbd">Enter</kbd>, and a command palette can keep focus in its
+search field.
 
 <div class="split">
 <div class="split-col" data-split="keyrove">
@@ -430,7 +433,7 @@ building.
 The listbox example shows both halves working together: keyrove moves focus,
 and the page handles selection and ARIA states.
 
-[Listbox example](/docs/examples/listbox)
+[Listbox example](/docs/examples/listbox) · [Command palette](/docs/examples/command-palette)
 
 </section>
 
@@ -460,6 +463,7 @@ as they are.
 | [Trees](/docs/examples/tree-view), [nested groups](/docs/examples/nested-roots) and right-to-left text         | Included |
 | [Roving tabindex](/docs/examples/roving-tabindex) and [focus shortcuts](/docs/examples/focus-keys)             | Included |
 | [Typeahead](/docs/examples/typeahead) with case and accent handling                                            | Included |
+| [Current and selected items](/docs/examples/current-item) kept apart from focus                                | Included |
 | Total                                                                                                          | $0       |
 
 </div>

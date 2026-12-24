@@ -3,7 +3,15 @@
 title: Introduction
 description: Add keyboard navigation to lists, grids and trees with one keydown handler, then choose keys and options while native Tab behavior keeps working.
 keywords:
-  [keyboard navigation, getting started, focus management, tab order, stateless]
+  [
+    keyboard navigation,
+    getting started,
+    focus management,
+    tab order,
+    stateless,
+    current item,
+    selection,
+  ]
 titleTag: Introduction to keyboard navigation — keyrove
 group: Guide
 order: 1
@@ -64,6 +72,34 @@ keeps the typed characters until a pause, and
 [roving tabindex](/docs/examples/roving-tabindex) writes `tabindex` to the
 items.
 
+## Focused, current and selected items
+
+An item can be focused, current or selected. These are three separate states,
+and they can be on three different items:
+
+| State    | What it means                                  | Who keeps it                                                                  |
+| -------- | ---------------------------------------------- | ----------------------------------------------------------------------------- |
+| Focused  | It has browser focus, so it receives the keys. | The browser. keyrove moves it.                                                |
+| Current  | The next move starts from it.                  | The focused item is the current one, unless you keep your own and pass it in. |
+| Selected | The user chose it, such as a listbox's value.  | You, in `aria-selected` or your own state. keyrove never changes it.          |
+
+In a plain list, focus is the only state you need. Keep the others apart when
+the widget calls for it:
+
+- **A menu or a toolbar** needs focus only. Start with the
+  [basic list](/docs/examples/basic).
+- **[Tabs](/docs/examples/tabs)** select each tab as focus reaches it.
+- **[A listbox](/docs/examples/listbox)** moves focus with the arrows and selects
+  on <kbd class="kbd">Enter</kbd>.
+- **[A picker with a preview](/docs/examples/current-item)** shows the current
+  item and keeps the selected one until the user chooses.
+- **[A command palette](/docs/examples/command-palette)** or a combobox keeps
+  focus in its field while the current item moves through the results. Pass that
+  item as [`from` with `focus: false`](/docs/api#from-and-focus).
+
+See [which states you need](/docs/examples/current-item#which-states-you-need)
+for the code behind each choice.
+
 ## What it handles
 
 | Feature              | Behavior                                                                                                                                                                                        | Example                                             |
@@ -80,6 +116,7 @@ items.
 | Focus shortcuts      | Focus an item or panel from anywhere under the listener                                                                                                                                         | [Focus keys](/docs/examples/focus-keys)             |
 | Typeahead            | Add `createTypeahead()` to focus items by typing their labels                                                                                                                                   | [Typeahead](/docs/examples/typeahead)               |
 | Trees                | Navigate visible rows; `treeBranch` handles <kbd class="kbd">←</kbd>/<kbd class="kbd">→</kbd>, and your code opens and closes branches                                                          | [Tree view](/docs/examples/tree-view)               |
+| Current item         | Move an item you track while focus stays in a field                                                                                                                                             | [Command palette](/docs/examples/command-palette)   |
 | Moves from code      | Call `rove(list, 'next')` from a button, gamepad or remote                                                                                                                                      | [`rove`](/docs/api#rove-element-action-options)     |
 
 Text fields, selects and editable content keep their editing keys. See
@@ -143,9 +180,8 @@ group, while the bound keys move between its items.
 
 - **Roles and ARIA.** Set the roles, labels and states your widget needs.
   keyrove does not write `role`, `aria-selected` or `aria-activedescendant`.
-- **The current and selected items.** keyrove reports each move, and you keep
-  [the state you need](/docs/examples/current-item#which-states-you-need).
-- **Selection and activation.** Decide what clicks, <kbd class="kbd">Enter</kbd> and <kbd class="kbd">Space</kbd> do, and
+- **Selection and activation.** Keep the [selected item](#focused-current-and-selected-items), decide what clicks,
+  <kbd class="kbd">Enter</kbd> and <kbd class="kbd">Space</kbd> do, and
   add your own handlers. They are unbound by default.
 - **Initial tab stops.** Make items focusable in your markup. For a roving
   group, give one item `tabindex="0"` and the others `-1`, or call

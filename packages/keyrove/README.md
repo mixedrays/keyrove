@@ -60,9 +60,9 @@ pnpm add @mixedrays/keyrove
   content their native keys. Checkbox and button inputs still navigate.
 - **Typeahead:** find items by label with case and accent handling, prefix
   matching or repeated-character cycling.
-- **Your own current item:** move an item you track while focus stays in a
-  search field, for comboboxes and command palettes; see
-  [Moves without focus](#moves-without-focus).
+- **Separate states:** the focused, current and selected items are independent,
+  so selection can follow focus or wait for Enter, and focus can stay in a search
+  field; see [Focused, current and selected items](#focused-current-and-selected-items).
 - **Moves from code:** run any move from a button, gamepad or remote with
   `rove(list, 'next')`; see [Moves without a keypress](#moves-without-a-keypress).
 
@@ -643,6 +643,21 @@ button, a roving group starts from its tab stop, and focuses it when there is
 nowhere to go from there. Otherwise, `next` enters at the first item and `prev`
 at the last, as their keys do.
 
+## Focused, current and selected items
+
+These are three separate states, and they can be on three different items:
+
+| State    | What it means                                  | Who keeps it                                                                   |
+| -------- | ---------------------------------------------- | ------------------------------------------------------------------------------ |
+| Focused  | It has browser focus, so it receives the keys. | The browser. keyrove moves it.                                                 |
+| Current  | The next move starts from it.                  | The focused item is the current one, unless you keep your own and pass `from`. |
+| Selected | The user chose it.                             | You, in `aria-selected` or your own state. keyrove never changes it.           |
+
+A menu needs focus only. Tabs select in `onMove`, as focus moves. A listbox
+selects on Enter. A command palette keeps focus in its field and moves only the
+current item, as below. See
+[which states you need](https://keyrove.pages.dev/docs/examples/current-item#which-states-you-need).
+
 ## Moves without focus
 
 In a combobox or a command palette, focus stays in the field while a current
@@ -671,8 +686,7 @@ Skipped, disabled, inert and hidden items are passed over. With `from: null`,
 the arrows enter the group. Both options apply to moves through the items only:
 focus keys, `exit`, `enter`, Tab redirects, typeahead and `treeBranch` still
 move focus. See the
-[command palette example](https://keyrove.pages.dev/docs/examples/command-palette)
-and the [states a widget can keep](https://keyrove.pages.dev/docs/examples/current-item#which-states-you-need).
+[command palette example](https://keyrove.pages.dev/docs/examples/command-palette).
 
 ## License
 
