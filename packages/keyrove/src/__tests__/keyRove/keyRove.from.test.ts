@@ -117,6 +117,19 @@ describe('keyRove with from and focus: false', () => {
     expect(passed.result()?.to).toBe('d');
   });
 
+  it('keeps the column when the current grid cell becomes disabled', () => {
+    const { result } = listbox(
+      'b',
+      { a: {}, b: {}, c: {}, d: {} },
+      { [KEYROVE_ATTR_COLS]: '2' },
+    );
+    byId('b').setAttribute('disabled', '');
+
+    press('ArrowDown');
+
+    expect(result()).toEqual({ action: 'nextRow', from: 'b', to: 'd' });
+  });
+
   it('passes over an inert item', () => {
     const { result } = listbox('a');
     byId('b').setAttribute('inert', '');
@@ -244,6 +257,18 @@ describe('keyRove with one of from and focus', () => {
     });
 
     expect(move).toEqual({ action: 'next', from: 'nested', to: 'd' });
+  });
+
+  it('reports entry at the roving stop while focus stays on the root', () => {
+    const { list, options, onMove, result } = listbox(null);
+    delete options.from;
+    options.rovingTabindex = true;
+    byId('b').tabIndex = 0;
+
+    expect(press('ArrowDown').defaultPrevented).toBe(true);
+    expect(result()).toEqual({ action: 'next', from: 'b', to: 'b' });
+    expect(onMove).toHaveBeenCalledOnce();
+    expect(document.activeElement).toBe(list);
   });
 
   it('reports the move from the focused item without making it', () => {

@@ -79,6 +79,20 @@ describe('a current item while focus stays in a field', () => {
     expect(currentId()).toBe('find');
   });
 
+  it('passes over items inside an inert shadow host', () => {
+    mount('<div id="host" inert></div>');
+    const shadow = byId('host').attachShadow({ mode: 'open' });
+    shadow.innerHTML = '<button data-keyrove-item>Open</button>';
+
+    const options = { focus: false };
+    expect(rove(shadow, 'home', options)?.to).toBeNull();
+
+    byId('host').inert = false;
+    expect(rove(shadow, 'home', options)?.to).toBe(
+      shadow.querySelector('button'),
+    );
+  });
+
   it('finds the first item left by a filter', () => {
     mountPalette();
     byId('new').hidden = true;
