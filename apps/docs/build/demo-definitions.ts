@@ -9,6 +9,7 @@ export type DemoExtra =
   | 'typeahead'
   | 'selection'
   | 'current-item'
+  | 'multi-select'
   | 'palette'
   | 'folds'
   | 'branches'
@@ -152,6 +153,7 @@ export const DEMO_DEFINITIONS: Readonly<Record<string, DemoDefinition>> = {
     group: { items: 'li', rovingTabindex: true, preferred: ':last-child' },
     extras: ['messages'],
   },
+  'multi-select': { extras: ['multi-select'] },
   // The reaction buttons already have emoji; only the menu rows get icons.
   nested: {
     icons: {

@@ -234,7 +234,8 @@ they belong in `pick` too. See
 - **Multi-select.** Add `aria-multiselectable="true"` to the list and make
   `pick` toggle the focused option's `aria-selected` instead of moving a single
   selection. Nothing about navigation changes, and the stop returns to the
-  first selected option.
+  first selected option. Try the
+  [issue label picker](/docs/examples/current-item#multiple-selected-items).
 - **A grid of options.** `data-keyrove-cols` adds
   [grid navigation](/docs/examples/grid). For an ARIA grid, use `role="grid"`
   with rows and cells (`role="row"` and `role="gridcell"`) and implement

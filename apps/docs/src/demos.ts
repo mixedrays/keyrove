@@ -83,6 +83,65 @@ const wireSelection = (
   };
 };
 
+const wireMultiSelect = (
+  surface: HTMLElement,
+  readout: Readout,
+  group: GroupOptions,
+  signal: AbortSignal,
+): Handler => {
+  const OPTION = '[role="option"]';
+  const SELECTED = '[aria-selected="true"]';
+  let anchor: Element | null = null;
+
+  const pick = (option: Element, extend: boolean, key = '') => {
+    if (extend) {
+      anchor ??= surface.querySelector(SELECTED) ?? option;
+      const options = [...surface.querySelectorAll(OPTION)];
+      const [first, last] = [
+        options.indexOf(anchor),
+        options.indexOf(option),
+      ].sort((a, b) => a - b);
+      options.forEach((each, i) => {
+        each.setAttribute('aria-selected', String(i >= first && i <= last));
+      });
+      readout.widget(option, key, 'selected range');
+    } else {
+      anchor = option;
+      const selected = !option.matches(SELECTED);
+      option.setAttribute('aria-selected', String(selected));
+      readout.widget(option, key, selected ? 'selected' : 'deselected');
+    }
+  };
+
+  const follow = (e: FocusEvent) => followFocus(e, { preferred: SELECTED });
+  surface.addEventListener('focusin', follow, { signal });
+  surface.addEventListener('focusout', follow, { signal });
+  surface.addEventListener(
+    'click',
+    (e) => {
+      const option = (e.target as Element).closest(OPTION);
+      if (option) pick(option, e.shiftKey);
+    },
+    { signal },
+  );
+
+  return (e) => {
+    const move = keyRove(e, { ...group, onMove: readout.move });
+    if (move?.extend && move.to) {
+      anchor ??= move.from;
+      pick(move.to, true, keyLabel(e));
+    }
+    if (move || !matchesCombo(e, 'Space, Enter, Shift+Space')) return move;
+
+    const option = (e.target as Element).closest(OPTION);
+    if (!option) return null;
+
+    e.preventDefault();
+    if (!e.repeat) pick(option, e.shiftKey, keyLabel(e));
+    return option;
+  };
+};
+
 const wireCurrentItem = (
   surface: HTMLElement,
   readout: Readout,
@@ -998,6 +1057,7 @@ const EXTRAS: Record<
     wireSelection(surface, readout, signal),
   'current-item': (surface, readout, _group, signal) =>
     wireCurrentItem(surface, readout, signal),
+  'multi-select': wireMultiSelect,
   palette: wirePalette,
   folds: (surface, readout, _group, signal) =>
     wireFolds(surface, readout, signal),
@@ -1023,6 +1083,7 @@ const NAVIGATES = new Set<DemoExtra>([
   'menu-button',
   'menubar',
   'messages',
+  'multi-select',
   'palette',
   'tabs',
 ]);
