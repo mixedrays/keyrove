@@ -99,7 +99,8 @@ const placeStop = (items: Element[], stop: Element | null) => {
   }
 };
 
-// Returns an undo that restores both `tabindex` values, absent included.
+// Returns an undo that restores both `tabindex` values, absent included, unless
+// `followFocus` has since moved the stop on from `to`.
 const carryStop = (from: Element, to: Element) => {
   const before = [from, to].map(
     (element) => [element, element.getAttribute('tabindex')] as const,
@@ -109,6 +110,8 @@ const carryStop = (from: Element, to: Element) => {
   to.setAttribute('tabindex', '0');
 
   return () => {
+    if (to.getAttribute('tabindex') !== '0') return;
+
     for (const [element, value] of before) {
       if (value === null) element.removeAttribute('tabindex');
       else element.setAttribute('tabindex', value);
@@ -117,9 +120,9 @@ const carryStop = (from: Element, to: Element) => {
 };
 
 /**
- * Call only once the press is the handler's own: `preventDefault` is
- * unconditional. A `to` refusing focus (inert, hidden) gets its stop put back
- * and the move goes on to the next of `rest`.
+ * Call only once the press is ours: `preventDefault` is unconditional. A `to`
+ * that refuses or drops focus gets its stop put back and the move goes on to the
+ * next of `rest`; one that sends focus on to another element ends the move.
  */
 const land = <Action extends string, Fields extends object>(
   {
@@ -146,6 +149,8 @@ const land = <Action extends string, Fields extends object>(
     // Stop before focus: `tabindex="0"` is what makes a bare item focusable.
     const stop = groupOf(to)?.stopFor(to, from);
     const putBack = stop && stop !== to ? carryStop(stop, to) : undefined;
+    const { ownerDocument } = to;
+    const pageBefore = ownerDocument.activeElement;
 
     (to as HTMLElement).focus();
 
@@ -164,6 +169,12 @@ const land = <Action extends string, Fields extends object>(
     }
 
     putBack?.();
+
+    const { activeElement, body } = ownerDocument;
+    const moved = after !== before || activeElement !== pageBefore;
+
+    // On `<body>`, focus was dropped, not sent on.
+    if (moved && activeElement !== body) break;
   }
 
   return { action, from, to: null, ...extra };

@@ -148,6 +148,6 @@ Choices that come up often, with the reason for each.
 - **Page jumps clamp.** A jump past the end lands on the first or last item.
 - **keyrove moves a stop but never creates one.** The markup, or `initRovingTabindex` called after every render, gives a roving group its first stop.
 - **An arrow resumes on the stop, and `rove` steps from it.** A stop without focus isn't visible, so an arrow that stepped past it would seem to skip an item. A button takes focus on every click, so a `rove` that resumed would never advance.
-- **A target that refuses focus is passed over,** with its stop put back, and the walk goes on.
+- **A target that refuses focus is passed over,** with its stop put back, and the walk goes on. So is one whose focus handler drops focus. One whose handler sends focus on to another element ends the move, with `to: null`.
 - **Keep the public API small.** Anything only the library uses, or that's a second way to do something, stays unexported. It can be exposed later; it can't be taken back. A type is public only when `index.ts` names it.
 - **Removals wait for a major version,** behind `@deprecated`: `toggleTabIndex` and the `Options` type.
