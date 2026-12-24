@@ -101,7 +101,7 @@ export const itemAround = (
     if (comesFirst(item)) first = inner(item, first);
     else other = inner(item, other);
 
-    if (first === target) break;
+    if (first && first === target) break;
   }
 
   return first ?? other;
