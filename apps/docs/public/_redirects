@@ -7,3 +7,7 @@
 # Pages matches a trailing slash.
 /docs /docs/introduction 301
 /docs/ /docs/introduction 301
+
+# Merged into the guide. A `#fragment` survives the redirect.
+/docs/examples/javascript-options /docs/attributes-and-options 301
+/docs/examples/javascript-options.md /docs/attributes-and-options.md 301

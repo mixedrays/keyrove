@@ -115,7 +115,7 @@ initRovingTabindex(menu, config);
   [APG menu button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/)
   asks. `aria-controls` is optional there. keyrove writes none of these, and
   positioning the menu is up to your styles.
-- **Navigation.** The [options](/docs/examples/javascript-options) find the
+- **Navigation.** The [options](/docs/attributes-and-options#which-to-reach-for) find the
   items by role, and `loop` [wraps](/docs/examples/looping-lists) at the ends.
   To reach an item by typing its label, chain
   [`createTypeahead(config)`](/docs/examples/typeahead) after `keyRove`.

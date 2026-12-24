@@ -82,7 +82,7 @@ below shows.
 
 The file explorer adds `role="tree"`, roving tabindex, typeahead and branch
 navigation from the [APG tree pattern](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/).
-It uses [options](/docs/examples/javascript-options) to select rows and skip
+It uses [options](/docs/attributes-and-options#which-to-reach-for) to select rows and skip
 hidden descendants directly from the DOM.
 
 - <kbd class="kbd">↑</kbd>/<kbd class="kbd">↓</kbd> move between visible rows; <kbd class="kbd">Home</kbd>/<kbd class="kbd">End</kbd> move to the first/last.

@@ -8,9 +8,6 @@ group: Guide
 order: 4
 ---
 
-To find a function by the job it does, see
-[which function?](/docs/introduction#which-function) in the introduction.
-
 | Export                                                                   | Purpose                                           |
 | ------------------------------------------------------------------------ | ------------------------------------------------- |
 | [`keyRove(event, options?)`](#keyrove-event-options)                     | Handles a keydown and reports the focus move.     |
@@ -26,6 +23,17 @@ To find a function by the job it does, see
 | [`data-keyrove-*`](#attributes)                                          | Configures items and roots in markup.             |
 | [`KEYROVE_ATTR_*`](#constants)                                           | Constants for attribute names.                    |
 | [Types](#types)                                                          | Event, configuration and result types.            |
+
+## Which function?
+
+- **Arrows, <kbd class="kbd">Home</kbd>, <kbd class="kbd">End</kbd> and page keys in a group**: [`keyRove`](#keyrove-event-options) on `keydown`.
+- **A move without a keypress**, from an on-screen button or a gamepad: [`rove`](#rove-element-action-options), which takes an action name such as `'next'` where `keyRove` takes the event.
+- **A current item that moves while focus stays elsewhere**, as in a combobox or a [command palette](/docs/examples/command-palette): `keyRove` or `rove` with [`from` and `focus: false`](#from-and-focus).
+- **Typing a label to focus an item**: [`createTypeahead`](#createtypeahead-options), called when `keyRove` returns `null`.
+- **One tab stop for the group**: [`initRovingTabindex`](#initrovingtabindex-root-options) after rendering and [`followFocus`](#followfocus-event-options) on `focusin`. See [roving setup](/docs/roving-setup) for vanilla JavaScript, React, Vue and Svelte.
+- **Focus after the focused item moves or is removed**: [`captureFocus`](#capturefocus-root-options) before the change, and the function it returns after the render. See [after removing the focused item](/docs/roving-setup#after-removing-the-focused-item), [after moving it](/docs/roving-setup#after-moving-the-focused-item) and [rearrangeable lists](/docs/examples/rearrangeable-lists).
+- **<kbd class="kbd">←</kbd>/<kbd class="kbd">→</kbd> in a tree**: [`treeBranch`](#treebranch-event-options), called when `keyRove` returns `null`, with your code to open and close branches.
+- **Your own keys**, such as <kbd class="kbd">Enter</kbd> or <kbd class="kbd">Space</kbd>: [`matchesCombo`](#matchescombo-event-combo) in your handler.
 
 ## keyRove(event, options?)
 
@@ -577,8 +585,8 @@ per page.
 
 Supply computed values in the call, for example
 `keyRove(e, { cols: columnsNow() })`. See
-[options in JavaScript](/docs/examples/javascript-options) and the shared
-settings accepted by [`createTypeahead`](#createtypeahead-options).
+[when to use options](/docs/attributes-and-options#which-to-reach-for) and the
+shared settings accepted by [`createTypeahead`](#createtypeahead-options).
 
 ### from and focus
 

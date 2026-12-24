@@ -53,8 +53,6 @@ with it.
 - [Typeahead](/docs/examples/typeahead) — focus an item by typing its label.
 - [Tree view](/docs/examples/tree-view) — navigate visible rows while your
   code opens and closes branches.
-- [Options in JavaScript](/docs/examples/javascript-options) — a menu
-  configured without changing its markup.
 - [Listbox](/docs/examples/listbox) — navigation, typeahead, roving tabindex
   and selection in one widget.
 - [Current and selected items](/docs/examples/current-item) — preview the

@@ -334,7 +334,7 @@ menu.addEventListener('keydown', (e) => keyRove(e, config) || typeahead(e));
 
 Type <kbd class="kbd">E</kbd> to focus Email a copy. Arrows skip the disabled item and wrap at the ends.
 
-[JavaScript options](/docs/examples/javascript-options) · [Typeahead](/docs/examples/typeahead)
+[JavaScript options](/docs/attributes-and-options#which-to-reach-for) · [Typeahead](/docs/examples/typeahead)
 
 </div>
 <div class="pattern-panel" role="tabpanel">

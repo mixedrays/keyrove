@@ -142,8 +142,8 @@ Options override attributes one setting at a time. For example,
 `keyRove(e, { loop: true })` enables looping while reading items and key bindings
 from the markup.
 
-See [attributes and options](/docs/attributes-and-options) for the full mapping,
-or [options in JavaScript](/docs/examples/javascript-options) for a complete demo.
+See [attributes and options](/docs/attributes-and-options) for the full mapping
+and a complete demo.
 
 ## Which keys move focus
 
@@ -194,14 +194,9 @@ selection and tab stops.
 
 ## Which function?
 
-- **Arrows, <kbd class="kbd">Home</kbd>, <kbd class="kbd">End</kbd> and page keys in a group**: [`keyRove`](/docs/api#keyrove-event-options) on `keydown`.
-- **A move without a keypress**, from an on-screen button or a gamepad: [`rove`](/docs/api#rove-element-action-options), which takes an action name such as `'next'` where `keyRove` takes the event.
-- **A current item that moves while focus stays elsewhere**, as in a combobox or a [command palette](/docs/examples/command-palette): `keyRove` or `rove` with [`from` and `focus: false`](/docs/api#from-and-focus).
-- **Typing a label to focus an item**: [`createTypeahead`](/docs/api#createtypeahead-options), called when `keyRove` returns `null`.
-- **One tab stop for the group**: [`initRovingTabindex`](/docs/api#initrovingtabindex-root-options) after rendering and [`followFocus`](/docs/api#followfocus-event-options) on `focusin`. See [roving setup](/docs/roving-setup) for vanilla JavaScript, React, Vue and Svelte.
-- **Focus after the focused item moves or is removed**: [`captureFocus`](/docs/api#capturefocus-root-options) before the change, and the function it returns after the render. See [after removing the focused item](/docs/roving-setup#after-removing-the-focused-item), [after moving it](/docs/roving-setup#after-moving-the-focused-item) and [rearrangeable lists](/docs/examples/rearrangeable-lists).
-- **<kbd class="kbd">←</kbd>/<kbd class="kbd">→</kbd> in a tree**: [`treeBranch`](/docs/api#treebranch-event-options), called when `keyRove` returns `null`, with your code to open and close branches.
-- **Your own keys**, such as <kbd class="kbd">Enter</kbd> or <kbd class="kbd">Space</kbd>: [`matchesCombo`](/docs/api#matchescombo-event-combo) in your handler.
+`keyRove` handles the keys. The API reference lists
+[a function for each other job](/docs/api#which-function), such as typeahead,
+roving tab stops and trees.
 
 ## Framework support
 
