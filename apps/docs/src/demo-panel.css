@@ -317,11 +317,13 @@
     @apply w-full;
   }
 
-  .demo-panel[data-demo='tab-dialog'] .demo-panel-preview button {
+  .demo-panel:is([data-demo='dialog'], [data-demo='tab-dialog'])
+    .demo-panel-preview
+    button:not([data-keyrove-item]) {
     @apply cursor-pointer rounded-lg border border-rule-strong px-3 py-1.5 text-sm text-body outline-transparent outline-offset-2 transition-colors duration-120 hover:bg-wash focus:outline-2 focus:outline-accent;
   }
 
-  .demo-panel[data-demo='tab-dialog']
+  .demo-panel:is([data-demo='dialog'], [data-demo='tab-dialog'])
     .demo-panel-preview
     .demo-surface
     > button {
@@ -336,19 +338,28 @@
   }
 
   /* Preflight's margin reset would pin the modal to the corner. */
-  .demo-panel[data-demo='tab-dialog'] .demo-panel-preview dialog {
+  .demo-panel:is([data-demo='dialog'], [data-demo='tab-dialog'])
+    .demo-panel-preview
+    dialog {
     @apply m-auto w-80 max-w-[calc(100vw-2rem)] rounded-[1.25rem] border border-rule bg-page p-5 text-body shadow-xl;
   }
 
-  .demo-panel[data-demo='tab-dialog'] .demo-panel-preview dialog::backdrop {
+  .demo-panel:is([data-demo='dialog'], [data-demo='tab-dialog'])
+    .demo-panel-preview
+    dialog::backdrop {
     @apply bg-black/40;
   }
 
-  .demo-panel[data-demo='tab-dialog'] .demo-panel-preview dialog > p {
+  .demo-panel:is([data-demo='dialog'], [data-demo='tab-dialog'])
+    .demo-panel-preview
+    dialog
+    > p {
     @apply mb-4 font-semibold;
   }
 
-  .demo-panel[data-demo='tab-dialog'] .demo-panel-preview form {
+  .demo-panel:is([data-demo='dialog'], [data-demo='tab-dialog'])
+    .demo-panel-preview
+    form {
     @apply flex flex-wrap justify-end gap-2;
   }
 
@@ -358,6 +369,14 @@
 
   .demo-panel[data-demo='tab-dialog'] .demo-panel-preview input[type='text'] {
     @apply w-auto flex-1;
+  }
+
+  .demo-panel[data-demo='dialog'] .demo-panel-preview ul {
+    @apply mb-2 grid w-full gap-1;
+  }
+
+  .demo-panel[data-demo='dialog'] .demo-panel-preview [data-keyrove-item] {
+    @apply w-full;
   }
 
   /* A row without a caret keeps its room, so names at one depth line up. */

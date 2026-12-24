@@ -43,6 +43,8 @@ with it.
 - [Tab redirects](/docs/examples/tab-redirects) — keep
   <kbd class="kbd">Tab</kbd> inside a modal dialog, or send it somewhere
   else.
+- [Dialogs and overlays](/docs/examples/dialogs) — a group in a modal dialog
+  or an overlay, with focus returning to the button that opened it.
 - [Editable targets](/docs/examples/editable-targets) — text fields and
   sliders keep their own keys.
 

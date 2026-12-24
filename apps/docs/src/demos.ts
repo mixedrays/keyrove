@@ -15,6 +15,7 @@ import {
 
 import { demoDefinition, type DemoExtra } from '../build/demo-definitions.ts';
 import { wireKeypad } from './keypad.ts';
+import { isShown } from './lib/utils.ts';
 import { createReadout, keyLabel, type Readout } from './readout.ts';
 
 // Builds no DOM: markup is stamped at build time (build/demos.ts), so this
@@ -226,15 +227,17 @@ const wireRearrange = (
   };
 };
 
-/** The Tab redirects page's snippet made live. Claims no key. */
+/** The dialog snippets made live, one dialog to a demo. Claims no key. */
 const wireDialog = (surface: HTMLElement, signal: AbortSignal): Handler => {
   const dialog = surface.querySelector('dialog');
 
+  surface.addEventListener('focusin', (e) => followFocus(e), { signal });
+
   surface
-    .querySelector('#rename-open')
+    .querySelector('[id$="-open"]')
     ?.addEventListener('click', () => dialog?.showModal(), { signal });
   surface
-    .querySelector('#rename-cancel')
+    .querySelector('[id$="-cancel"]')
     ?.addEventListener('click', () => dialog?.close(), { signal });
 
   return () => null;
@@ -305,6 +308,9 @@ const ARRIVAL_KEYS = new Set([
 
 /** Whether all of `element` is on screen. */
 const inView = (element: HTMLElement) => {
+  // In a closed dialog it has an empty box, which reads as on screen.
+  if (!isShown(element)) return false;
+
   const { top, bottom } = element.getBoundingClientRect();
 
   return top >= 0 && bottom <= window.innerHeight;

@@ -65,6 +65,9 @@ of them takes focus, and keyrove reads a redirect only from the focused
 element: <kbd class="kbd">Tab</kbd> from _Rename…_ follows the page's order,
 with nothing to take off.
 
+See [dialogs and overlays](/docs/examples/dialogs) for choosing which element
+gets focus first, and for overlays that don't use `<dialog>`.
+
 A selector that matches nothing leaves the key to the browser, so a typo never
 stops <kbd class="kbd">Tab</kbd>. The move reports `action: 'tabNext'` or
 `'tabPrev'` to `onMove` and in the [return value](/docs/api#return-value).

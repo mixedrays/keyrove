@@ -367,6 +367,9 @@ for items moved within and between lists, and the
 [complete roving setup](https://keyrove.pages.dev/docs/installation#complete-roving-setup)
 for navigation, a tab stop, focus tracking and typeahead in one example.
 
+For a group in a modal dialog or an overlay, see
+[dialogs and overlays](https://keyrove.pages.dev/docs/examples/dialogs).
+
 ### Tab redirects
 
 To keep Tab inside a modal dialog, or send it somewhere other than the next
