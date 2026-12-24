@@ -83,17 +83,17 @@ When changing demos, follow [the example styling guide](examples.md).
 
 Update the pages a change affects, without copying every detail onto every page:
 
-| Change                                                             | Pages to review                                                                                     |
-| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| Export, signature, public type, return value, callback, or default | `docs/api.md`, `packages/keyrove/README.md`, and the JSDoc                                          |
-| Attribute, option, scope, precedence, or replacement rule          | `docs/attributes-and-options.md`, the API reference, and the package README's configuration section |
-| Setup or framework integration                                     | `docs/installation.md`, `docs/roving-setup.md` and the README setup examples                        |
-| Navigation or widget behavior                                      | The page in `docs/examples/` and its live demo                                                      |
-| Broad capability or basic usage                                    | `docs/introduction.md`, the landing page (`index.md`) and the root `README.md`                      |
+| Change                                                             | Pages to review                                                                                |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| Export, signature, public type, return value, callback, or default | `docs/api.md`, `packages/keyrove/README.md`, and the JSDoc                                     |
+| Attribute, option, scope, precedence, or replacement rule          | `docs/attributes-and-options.md`, the API reference, and the package README's attributes table |
+| Setup or framework integration                                     | `docs/installation.md`, `docs/roving-setup.md` and the README setup examples                   |
+| Navigation or widget behavior                                      | The page in `docs/examples/` and its live demo                                                 |
+| Broad capability or basic usage                                    | `docs/introduction.md`, the landing page (`index.md`) and the root `README.md`                 |
 
 Paths are under `apps/docs/content/`.
 
-- **The root README** is a short entry point that links to the docs. **The package README** is published to npm and carries more detail. Keep the full explanation on its guide or reference page, and link to it from the shorter overviews.
+- **The root README** is a short entry point that links to the docs. **The package README** is published to npm and adds the features, the exports and the attributes table. Keep the full explanation on its guide or reference page, and link to it from both.
 - **A new export** gets an entry in the API reference's overview as well as its own section. Search the docs and both READMEs for old names and claims.
 - **The product description** stays the same in the landing page's `description`, both READMEs and `packages/keyrove/package.json`.
 - **Extend an existing page** when the feature belongs there. Add a page when readers need a distinct guide or worked example, with neighboring pages' `group` and `order`, and link to it from an overview such as `docs/examples/index.md`.

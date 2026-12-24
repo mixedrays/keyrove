@@ -60,6 +60,9 @@ for vanilla JavaScript, React, Vue and Svelte.
   lists, grids, trees, custom keys, roving tabindex, nested roots and more.
 - [API reference](https://keyrove.pages.dev/docs/api) — every attribute,
   option and export.
+- [Testing](https://keyrove.pages.dev/docs/testing) and
+  [troubleshooting](https://keyrove.pages.dev/docs/troubleshooting) — how to
+  test a group, and what to check when a key does nothing.
 
 ## Contributing
 

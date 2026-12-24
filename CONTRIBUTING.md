@@ -49,10 +49,10 @@ pnpm build
 `pnpm format` fixes formatting.
 
 There are two READMEs. The root `README.md` is a short entry point that links to
-the docs site; `packages/keyrove/README.md` is the detailed one published to
-npm. A change to the public API usually touches the package README and the docs
-under `apps/docs/content`, and the root README only if the basic example
-changes. Docs pages follow
+the docs site; `packages/keyrove/README.md`, published to npm, adds the
+features, the exports and the attributes table. A change to the public API
+usually touches the package README and the docs under `apps/docs/content`, and
+the root README only if the basic example changes. Docs pages follow
 [contributing/docs-writing.md](contributing/docs-writing.md), and demos
 [contributing/examples.md](contributing/examples.md).
 
