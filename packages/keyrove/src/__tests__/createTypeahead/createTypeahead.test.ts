@@ -13,15 +13,6 @@ afterEach(resetTestState);
 
 describe('createTypeahead', () => {
   describe('matching', () => {
-    it('focuses the first item whose label starts with the typed character', () => {
-      renderList(mailbox());
-      document.getElementById('c')!.focus();
-
-      pressKey('d');
-
-      expect(activeId()).toBe('a');
-    });
-
     it('matches case-insensitively in both directions', () => {
       const now = vi.spyOn(Date, 'now');
       renderList([createItem('a', 'drafts'), createItem('b', 'Sent')]);
@@ -868,6 +859,22 @@ describe('createTypeahead', () => {
   });
 
   describe('chaining with keyRove', () => {
+    it('keeps focus and the typed prefix during composition', () => {
+      vi.spyOn(Date, 'now').mockReturnValue(1000);
+      const { results } = renderList(mailbox(), { chainKeyRove: true });
+      document.getElementById('c')!.focus();
+      pressKey('d');
+
+      const event = pressKey('a', { code: 'KeyA', isComposing: true });
+
+      expect(event.defaultPrevented).toBe(false);
+      expect(results[1]).toBeNull();
+      expect(activeId()).toBe('a');
+
+      pressKey('a');
+      expect(activeId()).toBe('b');
+    });
+
     it('stands down for a printable focus key keyRove claims', () => {
       const cherry = createItem('c', 'Cherry');
       cherry.setAttribute(KEYROVE_ATTR_FOCUS_KEY, 'KeyB');

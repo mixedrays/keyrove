@@ -4,7 +4,7 @@
 import { KEYROVE_ATTR_TYPEAHEAD } from './attributes.js';
 import { readGroups } from './group.js';
 import { scan } from './position.js';
-import { editableField, hasCommandModifier } from './utils.js';
+import { editableField, hasCommandModifier, shouldIgnoreKey } from './utils.js';
 import type {
   KeyRoveEvent,
   TypeaheadOptions,
@@ -77,7 +77,7 @@ export const createTypeahead = (options: TypeaheadOptions = {}) => {
     e: KeyRoveEvent,
     callOptions?: TypeaheadOptions,
   ): TypeaheadResult | null => {
-    if (e.defaultPrevented) return null;
+    if (shouldIgnoreKey(e)) return null;
 
     // Printable keys have a one-character `key`; "ArrowDown", "F6" don't.
     if (e.key?.length !== 1 || hasCommandModifier(e)) return null;

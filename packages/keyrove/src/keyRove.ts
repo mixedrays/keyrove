@@ -7,7 +7,7 @@ import { listenerElement } from './nesting.js';
 import { walkEntry } from './position.js';
 import { makeStride } from './stride.js';
 import { redirectTab } from './tabRedirect.js';
-import { editableField, hasCommandModifier } from './utils.js';
+import { editableField, hasCommandModifier, shouldIgnoreKey } from './utils.js';
 import type {
   KeyRoveEvent,
   KeyRoveOptions,
@@ -42,13 +42,7 @@ export const keyRove = (
   e: KeyRoveEvent,
   options: KeyRoveOptions = {},
 ): MoveResult | null => {
-  // Otherwise a keyRove further up would read the focus just moved, and move
-  // again. Propagation is left alone for listeners that only observe.
-  if (e.defaultPrevented) return null;
-
-  // Mid-composition, arrows walk the IME's candidate list, and a chorded focus
-  // key must not tear focus out of a half-converted word.
-  if (e.isComposing) return null;
+  if (shouldIgnoreKey(e)) return null;
 
   const groups = readGroups(options);
   // Before the field guard: Tab edits no text, so a redirect works from fields.
