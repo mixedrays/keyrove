@@ -79,8 +79,14 @@ export const outerRoot = (
 export const innerRoot = (item: Element, isRoot: IsRoot): Element | null =>
   Array.from(item.querySelectorAll('*')).find(isRoot) ?? null;
 
+// `contains` stops at a shadow root.
+export const isAround = (outer: Element, item: Element | undefined): boolean =>
+  !!item &&
+  (outer.contains(item) ||
+    isAround(outer, (item.getRootNode() as Partial<ShadowRoot>).host));
+
 const inner = (item: Element, current: Element | null) =>
-  !current || current.contains(item) ? item : current;
+  !current || isAround(current, item) ? item : current;
 
 /**
  * The innermost item around `target`, one that `comesFirst` before any other.
@@ -100,8 +106,6 @@ export const itemAround = (
 
     if (comesFirst(item)) first = inner(item, first);
     else other = inner(item, other);
-
-    if (first && first === target) break;
   }
 
   return first ?? other;

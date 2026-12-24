@@ -7,6 +7,7 @@ import {
 } from './attributes.js';
 import {
   innerRoot,
+  isAround,
   itemAround,
   outerRoot,
   ownerRoot,
@@ -119,6 +120,15 @@ const carryStop = (from: Element, to: Element) => {
   };
 };
 
+// A shadow host is its tree's active element while `from` inside it has focus.
+const activeAround = (to: Element, from: Element | null) => {
+  const active = activeElementOf(to);
+
+  return active === to && from && isAround(to, from) && holdsFocus(from)
+    ? from
+    : active;
+};
+
 /**
  * Call only once the press is ours: `preventDefault` is unconditional. A `to`
  * that refuses or drops focus gets its stop put back and the move goes on to the
@@ -143,7 +153,7 @@ const land = <Action extends string, Fields extends object>(
   e?.preventDefault();
 
   for (; to; to = rest?.next().value) {
-    const before = activeElementOf(to);
+    const before = activeAround(to, from);
     if (before === to || (to === from && to.contains(before))) break;
 
     // Stop before focus: `tabindex="0"` is what makes a bare item focusable.
@@ -155,7 +165,7 @@ const land = <Action extends string, Fields extends object>(
     (to as HTMLElement).focus();
 
     // `focus()` fails silently, and `to` may already have been around focus.
-    const after = activeElementOf(to);
+    const after = activeAround(to, from);
     if (after !== before && to.contains(after)) {
       if (caret && hasCaret(to)) {
         const offset = caret(to) === 'end' ? to.value.length : 0;
