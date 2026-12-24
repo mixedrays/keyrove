@@ -406,7 +406,8 @@
     @apply flex w-full items-center gap-2.5;
   }
 
-  .demo-panel-preview :is([role='group'], [data-keyrove-item] + ul) {
+  .demo-panel-preview
+    :is([role='tree'] [role='group'], [data-keyrove-item] + ul) {
     @apply mt-1 ml-4 grid gap-1 border-l border-rule pl-2;
   }
 
