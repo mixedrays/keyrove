@@ -219,6 +219,16 @@
     @apply text-current;
   }
 
+  .demo-panel[data-demo='current-item'] .demo-panel-preview [role='listbox'] {
+    @apply grid gap-1;
+  }
+
+  .demo-panel:is([data-demo='current-item'], [data-demo='multi-select'])
+    .demo-panel-preview
+    [aria-selected='true'] {
+    @apply font-semibold ring-1 ring-inset ring-accent/50 not-focus:bg-tint not-focus:text-ink;
+  }
+
   .demo-panel[data-demo='current-item'] dl {
     @apply mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-t border-rule px-3 pt-3 text-sm;
   }

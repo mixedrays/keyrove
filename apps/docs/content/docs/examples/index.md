@@ -50,8 +50,8 @@ with it.
 
 - [Listbox](/docs/examples/listbox) — navigation, typeahead, roving tabindex
   and selection in one widget.
-- [Current and selected items](/docs/examples/current-item) — preview the
-  current item and keep the selected one separately.
+- [Current and selected items](/docs/examples/current-item) — preview a theme
+  before applying it, or select several labels on an issue.
 - [Menu button](/docs/examples/menu-button) — open a menu at its first or last
   item, and return focus to the button when it closes.
 - [Menubar](/docs/examples/menubar) — arrows that cross from one submenu to the
