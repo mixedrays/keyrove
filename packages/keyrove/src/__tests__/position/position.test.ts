@@ -434,22 +434,25 @@ describe('walkTargets, over refusals', () => {
     return { elements, tests, refused };
   };
 
-  it.each<[string, ResolveArgs]>([
-    ['next, looping', { intent: 'next', fromIndex: 10, layout: LOOP }],
-    ['pageDown', { intent: 'pageDown', fromIndex: 10, pageLength: 5 }],
-    ['end', { intent: 'end', fromIndex: 10 }],
-  ])('tests each item at most twice over a run of refusals: %s', (_, args) => {
-    const { elements, tests, refused } = walkRefusingAll({
-      elements: buildElements(50),
-      ...args,
-    });
+  it.each<[string, number, ResolveArgs]>([
+    ['next, looping', 50, { intent: 'next', fromIndex: 10, layout: LOOP }],
+    ['pageDown', 40, { intent: 'pageDown', fromIndex: 10, pageLength: 5 }],
+    ['end', 50, { intent: 'end', fromIndex: 10 }],
+  ])(
+    'tests each item at most twice over a run of refusals: %s',
+    (_, reached, args) => {
+      const { elements, tests, refused } = walkRefusingAll({
+        elements: buildElements(50),
+        ...args,
+      });
 
-    // The walk reached every item, and tested none more than twice.
-    expect(refused.size).toBe(50);
-    expect(
-      Math.max(...elements.map((item) => tests.get(item) ?? 0)),
-    ).toBeLessThanOrEqual(2);
-  });
+      // The page jump stops at its start.
+      expect(refused.size).toBe(reached);
+      expect(
+        Math.max(...elements.map((item) => tests.get(item) ?? 0)),
+      ).toBeLessThanOrEqual(2);
+    },
+  );
 
   it('hands out, one by one, what resolving again past each one would', () => {
     const elements = buildElements(11, [2, 7]);

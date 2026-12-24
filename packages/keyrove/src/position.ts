@@ -90,7 +90,8 @@ export function* walkTargets({
         : walk(row.length - 1, -1, row);
       return;
     }
-    // A page jump travels as far as possible: overshooting clamps to the end.
+    // A page jump travels as far as possible: overshooting clamps to the end,
+    // and never goes back past its start.
     case 'pageUp':
     case 'pageDown': {
       const direction = intent === 'pageUp' ? -1 : 1;
@@ -99,7 +100,13 @@ export function* walkTargets({
       if (landing >= 0 && landing <= lastIndex) {
         yield* walk(landing, cols * direction);
       }
-      return yield* direction < 0 ? first() : last();
+      return yield* walk(
+        0,
+        1,
+        direction < 0
+          ? elements.slice(0, fromIndex + 1)
+          : elements.slice(fromIndex).reverse(),
+      );
     }
   }
 }

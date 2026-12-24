@@ -309,9 +309,10 @@ moving.
 
 A page jump that would overshoot lands on the last (or first) navigable item
 rather than doing nothing; in a grid that is the grid's last (or first)
-navigable cell, whatever column the jump started in. The row ends are
-stricter: `Home` and `End` in a grid look only at the focused row, so a row of
-nothing but skipped or disabled cells is a consumed no-op.
+navigable cell, whatever column the jump started in. A page jump never goes
+back past its start, so one from a skipped item at the end is a consumed no-op.
+The row ends are stricter: `Home` and `End` in a grid look only at the focused
+row, so a row of nothing but skipped or disabled cells is a consumed no-op.
 
 A skipped item is never a move's destination, including when every item is
 skipped. Then no move has anywhere to land. From outside the group, the
