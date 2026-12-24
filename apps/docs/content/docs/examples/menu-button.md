@@ -5,7 +5,7 @@ description: Open a dropdown menu from a button at its first or last item, move 
 keywords:
   [menu button, dropdown menu, actions menu, aria-haspopup, aria-expanded]
 titleTag: Accessible menu button with keyboard navigation — keyrove
-group: Examples
+group: Widget examples
 order: 23.3
 ---
 

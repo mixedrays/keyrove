@@ -4,7 +4,7 @@ title: Listbox
 description: Build a single-select listbox with keyboard navigation, typeahead, roving tabindex and explicit selection, while your widget supplies the ARIA roles.
 keywords: [listbox, single select, aria-selected, typeahead, roving tabindex]
 titleTag: Accessible listbox with keyboard navigation — keyrove
-group: Examples
+group: Widget examples
 order: 23
 ---
 

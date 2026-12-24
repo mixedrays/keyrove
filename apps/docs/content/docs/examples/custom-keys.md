@@ -5,7 +5,7 @@ description: Rebind keyboard navigation to any KeyboardEvent.code, add modifier 
 keywords:
   [key bindings, KeyboardEvent.code, modifier keys, key combos, feed, PageDown]
 titleTag: Custom key bindings for navigation — keyrove
-group: Examples
+group: List and grid examples
 order: 12
 ---
 

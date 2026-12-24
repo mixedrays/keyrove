@@ -4,7 +4,7 @@ title: Tabs
 description: Build a tab list where the arrow keys wrap and select, Tab returns to the selected tab, and your widget supplies the ARIA roles and panels.
 keywords: [tabs, tab list, tabpanel, aria-selected, roving tabindex]
 titleTag: Accessible tabs with keyboard navigation — keyrove
-group: Examples
+group: Widget examples
 order: 23.5
 ---
 

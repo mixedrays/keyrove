@@ -4,7 +4,7 @@ title: Nested roots
 description: Nest keyboard navigation groups, each with its own keys, columns and page size, and give users a way to enter the inner group and return to the outer one.
 keywords: [nested groups, navigation roots, enter and exit]
 titleTag: Nested keyboard navigation groups — keyrove
-group: Examples
+group: Focus examples
 order: 18
 ---
 

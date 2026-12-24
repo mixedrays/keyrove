@@ -4,8 +4,8 @@ title: Typeahead
 description: Add typeahead to a list or menu so typing a label focuses its item, with prefix matching, repeated-character cycling and accent handling.
 keywords: [typeahead, type to select, prefix matching, accented labels]
 titleTag: Type-to-focus typeahead for lists — keyrove
-group: Examples
-order: 20
+group: List and grid examples
+order: 13.5
 ---
 
 Create a typeahead handler to focus items by typing their labels. In this

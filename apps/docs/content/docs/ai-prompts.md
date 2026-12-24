@@ -5,7 +5,7 @@ description: Copy-ready prompts that point a coding assistant at these docs, fro
 keywords: [ai prompts, coding assistant, llms.txt]
 titleTag: Prompts for AI coding assistants — keyrove
 group: Guide
-order: 2.5
+order: 4.7
 ---
 
 An assistant may not know keyrove's current API. Each prompt below first

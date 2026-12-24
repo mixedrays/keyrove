@@ -4,7 +4,7 @@ title: Horizontal lists
 description: Navigate a horizontal list or toolbar with the Left and Right arrow keys, with defaults that follow the text direction in right-to-left layouts.
 keywords: [horizontal list, toolbar, orientation, right-to-left, radio group]
 titleTag: Horizontal list keyboard navigation — keyrove
-group: Examples
+group: List and grid examples
 order: 13
 ---
 

@@ -12,7 +12,7 @@ keywords:
     otp input,
   ]
 titleTag: Keyboard navigation with input fields — keyrove
-group: Examples
+group: Focus examples
 order: 21
 ---
 

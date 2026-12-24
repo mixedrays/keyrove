@@ -4,7 +4,7 @@ title: Responsive grid
 description: Keyboard navigation for a responsive CSS grid or wrapping flex layout, with the column count read from the layout on each keypress so breakpoints stay in CSS.
 keywords: [responsive grid, css grid, flex-wrap, breakpoints, column count]
 titleTag: Keyboard navigation for a responsive grid — keyrove
-group: Examples
+group: List and grid examples
 order: 15
 ---
 

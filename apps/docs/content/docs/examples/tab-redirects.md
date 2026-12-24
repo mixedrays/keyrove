@@ -5,7 +5,7 @@ description: Name where Tab and Shift+Tab go from an element, to keep Tab inside
 keywords:
   [tab order, tab loop, keep focus inside, focus trap, dialog, tab redirect]
 titleTag: Redirect Tab and Shift+Tab from an element — keyrove
-group: Examples
+group: Focus examples
 order: 19.5
 ---
 

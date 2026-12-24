@@ -5,7 +5,7 @@ description: Reorder items and move them between lists, while focus and the rovi
 keywords:
   [rearrangeable listbox, reorder, dual list, transfer list, captureFocus]
 titleTag: Rearrangeable lists that keep focus — keyrove
-group: Examples
+group: Widget examples
 order: 24
 ---
 

@@ -4,7 +4,7 @@ title: Skipped items
 description: Skip headings and unavailable items during keyboard navigation, and keep a grid's cells in their columns around skipped and disabled ones.
 keywords: [skipped items, disabled elements, headings]
 titleTag: Skipping disabled items and headings — keyrove
-group: Examples
+group: Focus examples
 order: 17
 ---
 

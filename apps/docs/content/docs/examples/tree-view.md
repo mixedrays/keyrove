@@ -4,8 +4,8 @@ title: Tree view
 description: Build a tree view with keyboard navigation. The arrow keys move through visible rows, your code opens and closes branches, and typeahead finds items by name.
 keywords: [tree view, aria tree, expand and collapse, typeahead]
 titleTag: Accessible tree view with keyboard navigation — keyrove
-group: Examples
-order: 15.5
+group: Widget examples
+order: 23.8
 ---
 
 Use keyrove to navigate a tree's visible rows. Your widget handles opening

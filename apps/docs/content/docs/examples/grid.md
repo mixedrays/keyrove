@@ -4,7 +4,7 @@ title: Grid
 description: Add arrow-key navigation to a grid. Set the column count, then move by cell, row, row ends, grid ends or pages, with arrows that flip in right-to-left text.
 keywords: [grid, rows and columns, arrow keys, right-to-left]
 titleTag: Arrow key navigation for grids — keyrove
-group: Examples
+group: List and grid examples
 order: 14
 ---
 

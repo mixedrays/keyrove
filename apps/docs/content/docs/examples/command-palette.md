@@ -11,7 +11,7 @@ keywords:
     virtual focus,
   ]
 titleTag: Command palette keyboard navigation — keyrove
-group: Examples
+group: Widget examples
 order: 23.7
 ---
 
