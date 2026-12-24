@@ -79,7 +79,17 @@
   }
 
   .markdown :where(blockquote) {
-    @apply mt-6 border-l border-trim pl-5 text-muted;
+    @apply mt-6 rounded-r-lg border-l-4 border-warn py-3 pr-5 pl-4;
+    /* A stronger tint takes the light theme's label below 4.5:1. */
+    background-color: color-mix(in oklab, var(--warn) 6%, transparent);
+  }
+
+  .markdown :where(blockquote > p:first-child) {
+    @apply mt-0;
+  }
+
+  .markdown :where(blockquote > p:first-child > strong:first-child) {
+    @apply text-warn;
   }
 
   .markdown :where(hr) {
