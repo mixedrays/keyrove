@@ -52,8 +52,9 @@ for vanilla JavaScript, React, Vue and Svelte.
 ## Documentation
 
 - [Introduction](https://keyrove.pages.dev/docs/introduction) — how it works,
-  how the focused, current and selected items differ, which keys move focus,
-  and what it leaves to you.
+  which keys move focus, and what it leaves to you.
+- [Focused, current and selected items](https://keyrove.pages.dev/docs/focused-current-selected)
+  — three separate states, and how a widget combines them.
 - [Attributes and options](https://keyrove.pages.dev/docs/attributes-and-options)
   — the two places a group can be described, and which to reach for.
 - [Examples](https://keyrove.pages.dev/docs/examples) — live demos of

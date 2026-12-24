@@ -403,7 +403,7 @@ Use <kbd class="kbd">→</kbd> to open a folder or enter it, and <kbd class="kbd
 ## What it leaves to you
 
 keyrove moves focus and nothing else, so it fits whatever widget you are
-building. The [focused, current and selected items](/docs/introduction#focused-current-and-selected-items)
+building. The [focused, current and selected items](/docs/focused-current-selected)
 are separate states: tabs can select as you arrow, a listbox can wait for
 <kbd class="kbd">Enter</kbd>, and a command palette can keep focus in its
 search field.

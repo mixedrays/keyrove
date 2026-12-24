@@ -74,30 +74,13 @@ items.
 
 ## Focused, current and selected items
 
-An item can be focused, current or selected. These are three separate states,
-and they can be on three different items:
+An item can be focused, current or selected, and a widget can keep the three
+apart. A plain list needs focus only. Tabs can select as focus moves, a listbox
+can wait for <kbd class="kbd">Enter</kbd>, and a command palette can move its
+current item while focus stays in the search field.
 
-| State    | What it means                                  | Who keeps it                                                                  |
-| -------- | ---------------------------------------------- | ----------------------------------------------------------------------------- |
-| Focused  | It has browser focus, so it receives the keys. | The browser. keyrove moves it.                                                |
-| Current  | The next move starts from it.                  | The focused item is the current one, unless you keep your own and pass it in. |
-| Selected | The user chose it, such as a listbox's value.  | You, in `aria-selected` or your own state. keyrove never changes it.          |
-
-In a plain list, focus is the only state you need. Keep the others apart when
-the widget calls for it:
-
-- **[A menu](/docs/examples/menu-button)** or a toolbar needs focus only.
-- **[Tabs](/docs/examples/tabs)** select each tab as focus reaches it.
-- **[A listbox](/docs/examples/listbox)** moves focus with the arrows and selects
-  on <kbd class="kbd">Enter</kbd>.
-- **[A picker with a preview](/docs/examples/current-item)** shows the current
-  item and keeps the selected one until the user chooses.
-- **[A command palette](/docs/examples/command-palette)** or a combobox keeps
-  focus in its field while the current item moves through the results. Pass that
-  item as [`from` with `focus: false`](/docs/api#from-and-focus).
-
-See [which states you need](/docs/examples/current-item#which-states-you-need)
-for the code behind each choice.
+See [focused, current and selected items](/docs/focused-current-selected) for what each
+state means and the code behind each choice.
 
 ## What it handles
 
@@ -182,7 +165,7 @@ group, while the bound keys move between its items.
 
 - **Roles and ARIA.** Set the roles, labels and states your widget needs.
   keyrove does not write `role`, `aria-selected` or `aria-activedescendant`.
-- **Selection and activation.** Keep the [selected item](#focused-current-and-selected-items), decide what clicks,
+- **Selection and activation.** Keep the [selected item](/docs/focused-current-selected), decide what clicks,
   <kbd class="kbd">Enter</kbd> and <kbd class="kbd">Space</kbd> do, and
   add your own handlers. They are unbound by default.
 - **Initial tab stops.** Make items focusable in your markup. For a roving

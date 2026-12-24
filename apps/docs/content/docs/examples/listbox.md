@@ -11,7 +11,7 @@ order: 23
 This single-select listbox combines navigation, roving tabindex and typeahead.
 The widget supplies ARIA roles, selection and click handling. The arrows move
 focus and leave the selection alone, since
-[the two are separate states](/docs/introduction#focused-current-and-selected-items).
+[the two are separate states](/docs/focused-current-selected).
 
 <kbd class="kbd">Tab</kbd> into it and arrow around, type a first letter to
 jump, then press <kbd class="kbd">Enter</kbd> to pick. <kbd class="kbd">Space</kbd> also selects

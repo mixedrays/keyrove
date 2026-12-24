@@ -10,7 +10,7 @@ order: 23.2
 
 The current item is where the next arrow starts, and the selected item is the
 one the user chose. They are [separate from each other and from
-focus](/docs/introduction#focused-current-and-selected-items), so a widget can
+focus](/docs/focused-current-selected), so a widget can
 combine them as it needs. This theme picker keeps both as its own state: it
 previews the current theme and applies the selected one.
 
@@ -94,15 +94,3 @@ themes.addEventListener('keydown', (e) =>
 `onMove` also says how the move was made (`action`) and where it started
 (`from`). `keyRove` returns the same object, so `keyRove(e)?.to` works too; it
 is `null` when a key had nowhere to go.
-
-## Which states you need
-
-Start with focus and add a state when the widget needs it.
-
-| The widget needs                                  | Do this                                                                                               |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Focus that moves                                  | Call [`keyRove`](/docs/examples/basic). There is no other state to keep.                              |
-| A current item, to preview it or show its details | Save what `followFocus` returns, or `to` from `onMove`.                                               |
-| A selection that follows the current item         | [Select in `onMove`](/docs/examples/listbox#selection-that-follows-focus).                            |
-| A selection made separately                       | Set it from <kbd class="kbd">Enter</kbd>, <kbd class="kbd">Space</kbd> and clicks, as here.           |
-| A current item while focus stays somewhere else   | Pass it as `from` with `focus: false`, as the [command palette](/docs/examples/command-palette) does. |
