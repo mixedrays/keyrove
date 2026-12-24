@@ -57,6 +57,8 @@ with it.
   configured without changing its markup.
 - [Listbox](/docs/examples/listbox) — navigation, typeahead, roving tabindex
   and selection in one widget.
+- [Menu button](/docs/examples/menu-button) — open a menu at its first or last
+  item, and return focus to the button when it closes.
 - [Tabs](/docs/examples/tabs) — arrows that wrap and select, and one tab stop
   that returns to the selected tab.
 - [Rearrangeable lists](/docs/examples/rearrangeable-lists) — reorder items

@@ -37,7 +37,10 @@ test('a malformed placeholder fails the build', () => {
 });
 
 test('each demo under content/_demos has one definition', () => {
-  assert.deepEqual(Object.keys(DEMO_DEFINITIONS).sort(), [...demos.keys()]);
+  assert.deepEqual(
+    Object.keys(DEMO_DEFINITIONS).sort(),
+    [...demos.keys()].sort(),
+  );
 });
 
 test('a demo’s live items wear the icons its definition names', () => {

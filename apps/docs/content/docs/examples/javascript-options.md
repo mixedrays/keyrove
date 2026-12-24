@@ -34,6 +34,9 @@ document
 <kbd class="kbd">Tab</kbd> leaves the menu. The options configure navigation; the markup supplies
 roles, an initial tab stop and the `disabled` attribute on _Export as PDF_.
 
+This menu is always open. See [menu button](/docs/examples/menu-button) for one
+that opens and closes.
+
 ## What is coming from where
 
 Options override attributes one setting at a time. For example,

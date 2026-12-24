@@ -10,6 +10,7 @@ import {
   initRovingTabindex,
   keyRove,
   matchesCombo,
+  rove,
   treeBranch,
 } from '@mixedrays/keyrove';
 
@@ -301,6 +302,127 @@ const wireTabs = (
   };
 };
 
+/**
+ * The menu button page's snippet made live. The arrows open the menu from its
+ * button, so it calls `keyRove` itself. Returns the keydown half to chain.
+ */
+const wireMenuButton = (
+  surface: HTMLElement,
+  readout: Readout,
+  group: GroupOptions,
+  signal: AbortSignal,
+): Handler => {
+  const button = surface.querySelector<HTMLElement>('[aria-haspopup]')!;
+  const menu = surface.querySelector<HTMLElement>('[role="menu"]')!;
+
+  const setOpen = (isOpen: boolean) => {
+    menu.hidden = !isOpen;
+    button.setAttribute('aria-expanded', String(isOpen));
+  };
+
+  const open = (end: 'home' | 'end') => {
+    setOpen(true);
+    rove(menu, end, group);
+  };
+
+  const close = (options?: FocusOptions) => {
+    button.focus(options);
+    setOpen(false);
+  };
+
+  button.addEventListener(
+    'click',
+    () => {
+      const opening = menu.hidden;
+      if (opening) open('home');
+      else close();
+
+      // No key to name: the click did this, whatever set it off.
+      readout.widget(button, '', opening ? 'opened' : 'closed');
+    },
+    { signal },
+  );
+
+  menu.addEventListener(
+    'click',
+    (e) => {
+      const item = (e.target as Element).closest('[role="menuitem"]');
+      if (!item) return;
+
+      close();
+      readout.widget(item, '', 'picked');
+    },
+    { signal },
+  );
+
+  surface.addEventListener(
+    'focusout',
+    (e) => {
+      const next = e.relatedTarget as Node | null;
+      if (next && !surface.contains(next)) setOpen(false);
+    },
+    { signal },
+  );
+
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      const target = e.target as Element;
+      // The on-screen keys stand in for a keyboard, so they aren't outside.
+      if (target.closest('.demo-keypad')) return;
+      if (menu.hidden || button.contains(target) || menu.contains(target)) {
+        return;
+      }
+
+      close({ preventScroll: true });
+    },
+    { signal },
+  );
+
+  surface.addEventListener('mousedown', (e) => e.preventDefault(), { signal });
+
+  initRovingTabindex(menu, group);
+
+  return (e) => {
+    if (e.repeat && e.key === 'Enter') {
+      e.preventDefault();
+      readout.widget(button, keyLabel(e), menu.hidden ? 'closed' : 'opened');
+
+      return button;
+    }
+
+    if (menu.contains(e.target as Element)) {
+      const move = keyRove(e, { ...group, onMove: readout.move });
+      if (move) return move;
+    } else {
+      const down = matchesCombo(e, 'ArrowDown');
+
+      if (down || matchesCombo(e, 'ArrowUp')) {
+        e.preventDefault();
+        open(down ? 'home' : 'end');
+        readout.widget(button, keyLabel(e), 'opened');
+
+        return button;
+      }
+    }
+
+    if (menu.hidden) return null;
+
+    if (matchesCombo(e, 'Escape')) {
+      e.preventDefault();
+      close();
+      readout.widget(button, keyLabel(e), 'closed');
+
+      return button;
+    }
+
+    // Left to the browser, which moves on from the button.
+    if (matchesCombo(e, 'Tab, shift+Tab')) close();
+
+    return null;
+  };
+};
+
 const EXTRAS: Record<
   DemoExtra,
   (
@@ -323,6 +445,7 @@ const EXTRAS: Record<
     wireRearrange(surface, readout, signal),
   dialog: (surface, _readout, _group, signal) => wireDialog(surface, signal),
   tabs: wireTabs,
+  'menu-button': wireMenuButton,
 };
 
 /**
@@ -330,6 +453,10 @@ const EXTRAS: Record<
  * demo opens on the menu: the inner group's keys aren't introduced yet.
  */
 const firstItem = (surface: HTMLElement, { items: named }: GroupOptions) => {
+  // A closed menu's items can't take focus; its button can.
+  const opener = surface.querySelector<HTMLElement>('[aria-haspopup]');
+  if (opener) return opener;
+
   // A group described in JavaScript has no attribute to look for.
   const selector =
     typeof named === 'string'
@@ -427,7 +554,7 @@ export const mountDemo = (demo: HTMLElement, signal: AbortSignal) => {
   const handlers: Handler[] = extras.map((extra) =>
     EXTRAS[extra](surface, readout, group, signal),
   );
-  if (!extras.includes('tabs')) {
+  if (!extras.some((extra) => extra === 'tabs' || extra === 'menu-button')) {
     handlers.unshift((e) => keyRove(e, { ...group, onMove: readout.move }));
   }
 
