@@ -14,7 +14,8 @@ attributes or JavaScript options, in any framework.
 [Installation](https://keyrove.pages.dev/docs/installation) ·
 [Examples](https://keyrove.pages.dev/docs/examples) ·
 [API reference](https://keyrove.pages.dev/docs/api) ·
-[Troubleshooting](https://keyrove.pages.dev/docs/troubleshooting)
+[Troubleshooting](https://keyrove.pages.dev/docs/troubleshooting) ·
+[Changelog](https://github.com/mixedrays/keyrove/blob/main/packages/keyrove/CHANGELOG.md)
 
 ```sh
 pnpm add @mixedrays/keyrove

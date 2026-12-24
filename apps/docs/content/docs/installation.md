@@ -25,6 +25,9 @@ yarn add @mixedrays/keyrove
 The package is ESM-only, ships its own types, and has no runtime dependencies.
 On Node ≥ 20.19 or ≥ 22.12 it can also be loaded with `require()`.
 
+The build targets Chrome and Edge 111, Firefox 114 and Safari 16.4, or newer. To
+support older browsers, have your bundler transpile the package.
+
 ## Vanilla
 
 Attach one listener to the container. The container is the navigation root, so

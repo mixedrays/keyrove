@@ -1,7 +1,7 @@
 ---
 # Live page: https://keyrove.pages.dev/docs/ai-prompts
 title: AI prompts
-description: Copy-ready prompts that point a coding assistant at these docs, from adding keyrove to a project to building a playground.
+description: Copy-ready prompts that point a coding assistant at these docs, from adding keyrove to a project to auditing its keyboard access.
 keywords: [ai prompts, coding assistant, llms.txt]
 titleTag: Prompts for AI coding assistants — keyrove
 group: Guide
@@ -45,60 +45,6 @@ for API names and behavior.
    ARIA attributes and click behavior. keyrove only moves focus; roles,
    selection and activation stay with the component.
 5. Tell me which keys now work and how to try them.
-```
-
-### Build a playground
-
-A throwaway app with one demo per feature and a log of every move. The React
-version is a Vite project; the single-file version runs straight from disk
-with no install and needs an internet connection to load keyrove from a CDN.
-
-```text title="React" copy
-Build me a playground for trying keyrove (@mixedrays/keyrove), a keyboard
-navigation library. Read https://keyrove.pages.dev/llms.txt first, then
-https://keyrove.pages.dev/docs/installation.md and
-https://keyrove.pages.dev/docs/api.md. Use only APIs those pages document.
-
-Make it a Vite + React + TypeScript app: one page, with a section per demo,
-each captioned with the keys to press.
-
-- A vertical list with the arrows, Home and End
-- A looping list
-- A horizontal toolbar
-- A grid with a fixed column count, and a CSS grid using cols "auto"
-- A list with skipped and disabled items
-- A roving-tabindex list with typeahead, using initRovingTabindex,
-  followFocus and createTypeahead
-- A nested group with enter and exit keys
-
-Add a settings panel for loop, orientation, columns and custom next/prev
-keys, applied to the demos with rootAttributes so a change takes effect on
-the next keypress. Log every move from onMove (action, from, to) in a panel
-at the bottom. Keep the styling plain, with a clearly visible focus ring.
-
-Finish with the commands to install and run it.
-```
-
-```text title="One HTML file" copy
-Build a single HTML file for trying keyrove (@mixedrays/keyrove), a keyboard
-navigation library, with a CDN dependency and no build step.
-Read https://keyrove.pages.dev/llms.txt first, then
-https://keyrove.pages.dev/docs/introduction.md and
-https://keyrove.pages.dev/docs/api.md. Use only APIs those pages document.
-
-Import the package as an ES module from a CDN such as
-https://esm.sh/@mixedrays/keyrove, in a <script type="module">. Put one
-demo per section, each captioned with the keys to press:
-
-- A vertical list with the arrows, Home and End
-- A looping list
-- A grid with a fixed column count
-- A roving-tabindex list with typeahead
-- A nested group with enter and exit keys
-
-Configure the demos with data-keyrove-* attributes, and log every move from
-onMove (action, from, to) in a panel at the bottom. Keep the styling plain,
-with a clearly visible focus ring.
 ```
 
 ## Build something
