@@ -176,10 +176,16 @@ describe('keyRove — Tab redirects', () => {
     expect(activeId()).toBe('result');
   });
 
-  it('passes over a match that refuses focus to the next one', () => {
-    render(`
+  it.each([
+    ['a match that refuses focus', ''],
+    [
+      'a focusable disabled item',
+      `${KEYROVE_ATTR_ITEM} disabled tabindex="-1"`,
+    ],
+  ])('passes over %s to the next match', (_, attributes) => {
+    const results = render(`
       <div id="filters">
-        <div class="target">Not focusable</div>
+        <div class="target" ${attributes}>Archived</div>
         <button id="first" class="target">Open</button>
         <button id="last" ${KEYROVE_ATTR_TAB_NEXT}=".target">Merged</button>
       </div>`);
@@ -188,12 +194,18 @@ describe('keyRove — Tab redirects', () => {
     pressKey('Tab');
 
     expect(activeId()).toBe('first');
+    expect(results.map(named)).toEqual([
+      { action: 'tabNext', from: 'last', to: 'first' },
+    ]);
   });
 
-  it('claims Tab and keeps focus when every match refuses it', () => {
+  it.each([
+    ['refuses focus', ''],
+    ['is disabled', 'disabled tabindex="-1"'],
+  ])('claims Tab and keeps focus when every match %s', (_, attributes) => {
     const results = render(`
       <div id="filters">
-        <div id="note">Not focusable</div>
+        <div id="note" ${attributes}>Archived</div>
         <button id="last" ${KEYROVE_ATTR_TAB_NEXT}="#note">Merged</button>
       </div>`);
     focus('last');
@@ -202,7 +214,9 @@ describe('keyRove — Tab redirects', () => {
 
     expect(event.defaultPrevented).toBe(true);
     expect(activeId()).toBe('last');
-    expect(results[0]).toMatchObject({ action: 'tabNext', to: null });
+    expect(results.map(named)).toEqual([
+      { action: 'tabNext', from: 'last', to: null },
+    ]);
   });
 
   it('reports the move and fires onMove', () => {

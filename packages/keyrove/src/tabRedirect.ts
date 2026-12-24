@@ -1,5 +1,6 @@
 import { KEYROVE_ATTR_TAB_NEXT, KEYROVE_ATTR_TAB_PREV } from './attributes.js';
-import { NOT_EXTENDING } from './group.js';
+import { isDisabled, NOT_EXTENDING } from './group.js';
+import { scan } from './position.js';
 import { originOf, readAttribute } from './utils.js';
 import type {
   GroupReader,
@@ -9,11 +10,6 @@ import type {
 } from './types.js';
 
 type TabAction = 'tabNext' | 'tabPrev';
-
-const ATTRIBUTES = {
-  tabNext: KEYROVE_ATTR_TAB_NEXT,
-  tabPrev: KEYROVE_ATTR_TAB_PREV,
-} as const;
 
 // Not `matchesCombo`: every keypress comes through here.
 const tabAction = (e: KeyRoveEvent): TabAction | null => {
@@ -49,7 +45,8 @@ const redirectTargets = (
 
   if (option) return matches(option(origin), origin);
 
-  const attribute = ATTRIBUTES[action];
+  const attribute =
+    action === 'tabNext' ? KEYROVE_ATTR_TAB_NEXT : KEYROVE_ATTR_TAB_PREV;
   const own = matches(readAttribute(origin, attribute), origin);
 
   if (own) return own;
@@ -78,18 +75,19 @@ export const redirectTab = (
 
   if (!origin) return null;
 
-  const targets = redirectTargets(e, origin, action, options, groups)?.values();
-  const to = targets?.next().value;
+  const targets = redirectTargets(e, origin, action, options, groups);
 
-  if (!to) return null;
+  if (!targets?.length) return null;
+
+  const enabled = scan(targets, 0, 1, (target) => !isDisabled(target));
 
   return groups.land(
     {
       e,
       action,
       from: origin,
-      to,
-      rest: targets,
+      to: enabled.next().value,
+      rest: enabled,
       fields: NOT_EXTENDING,
       onMove: options.onMove,
     },
