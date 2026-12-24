@@ -78,19 +78,18 @@ export const redirectTab = (
 
   if (!origin) return null;
 
-  const targets = redirectTargets(e, origin, action, options, groups);
+  const targets = redirectTargets(e, origin, action, options, groups)?.values();
+  const to = targets?.next().value;
 
-  if (!targets?.length) return null;
-
-  let index = 0;
+  if (!to) return null;
 
   return groups.land(
     {
       e,
       action,
       from: origin,
-      to: targets[0],
-      retarget: () => targets[++index],
+      to,
+      rest: targets,
       fields: NOT_EXTENDING,
       onMove: options.onMove,
     },

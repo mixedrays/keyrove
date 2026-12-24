@@ -122,7 +122,7 @@ const carryStop = (from: Element, to: Element) => {
 /**
  * Call only once the press is the handler's own: `preventDefault` is
  * unconditional. A `to` refusing focus (inert, hidden) gets its stop put back
- * and the walk goes on via `retarget`.
+ * and the move goes on to the next of `rest`.
  */
 const land = <Action extends string, Fields extends object>(
   {
@@ -130,12 +130,11 @@ const land = <Action extends string, Fields extends object>(
     action,
     from,
     to,
-    retarget,
+    rest,
     caret,
     fields,
     onMove,
   }: MoveArgs<Action, Fields>,
-  isNavigable: (item: Element) => boolean,
   groupOf: (to: Element) => Group | null,
 ): ActionResult<Action> & Fields => {
   // Left out only where `Fields` is its default, so nothing is missing.
@@ -143,10 +142,7 @@ const land = <Action extends string, Fields extends object>(
 
   e?.preventDefault();
 
-  let refused: Set<Element> | undefined;
-
-  // A `retarget` handing back a refused item would loop forever.
-  while (to && !(to === from && holdsFocus(to)) && !refused?.has(to)) {
+  for (; to && !(to === from && holdsFocus(to)); to = rest?.next().value) {
     // Stop before focus: `tabindex="0"` is what makes a bare item focusable.
     const stop = groupOf(to)?.stopFor(to, from);
     const putBack = stop && stop !== to ? carryStop(stop, to) : undefined;
@@ -168,12 +164,6 @@ const land = <Action extends string, Fields extends object>(
     }
 
     putBack?.();
-
-    if (!retarget) break;
-
-    const passed = (refused ??= new Set());
-    passed.add(to);
-    to = retarget((item) => !passed.has(item) && isNavigable(item));
   }
 
   return { action, from, to: null, ...extra };
@@ -296,7 +286,7 @@ class ResolvedGroup implements Group {
   ): ActionResult<Action> & Fields {
     const { root, readings } = this;
 
-    return land(move, readings.isNavigable, (to) => {
+    return land(move, (to) => {
       const owner = ownerRoot(to, root, readings.isRoot);
 
       return owner === root ? this : readings.of(owner);
@@ -332,7 +322,7 @@ const createReader = (
     around: (element, reach) => ofFound(outerRoot(element, reach, isRoot)),
     inside: (item) => ofFound(innerRoot(item, isRoot)),
     land: (move, listener) =>
-      land(move, readings.isNavigable, (to) => at(to.parentElement, listener)),
+      land(move, (to) => at(to.parentElement, listener)),
   };
 };
 

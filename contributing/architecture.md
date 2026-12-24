@@ -26,7 +26,7 @@ The library imports downward only: names, helpers, roots and strides, groups, th
 ## Shared engines
 
 - **Group reader.** `readGroups` (`group.ts`) is how every entry point finds roots and items, so all of them read `items`, `root`, `skip`, `rovingTabindex` and `preferred` the same way, and one options object configures `keyRove`, `createTypeahead`, `initRovingTabindex` and `followFocus` alike. Calls that name none of those five share one attribute reader.
-- **Walk and landing.** `walkOn` with `walkTargets` (`position.ts`) yields a destination and its fallbacks, and `group.move` lands on it. `keyRove`, `rove` and `createTypeahead` all move through them, so a target that refuses focus is passed over the same way everywhere.
+- **Walk and landing.** A walk is a generator that yields a destination, then its fallbacks (`walkTargets` in `position.ts`). `group.move` takes the destination and the generator, and asks it for the next one when an item refuses focus. `keyRove`, `rove` and `createTypeahead` all move through them, so a target that refuses focus is passed over the same way everywhere.
 - **Stop placement.** `group.placeStop` is the one writer of a roving group's `tabindex` values, for `initRovingTabindex`, `followFocus` and `captureFocus`; `group.move` carries the stop as focus moves.
 - **Key attribute spelling.** `keyAttributes` gives `config.ts`, which reads key attributes, and `attributeBuilders.ts`, which writes them, the same names.
 

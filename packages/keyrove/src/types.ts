@@ -494,10 +494,8 @@ export type MoveArgs<Action extends string, Fields extends object = object> = {
   action: Action;
   from: Element | null;
   to: Element | null | undefined;
-  /** Resumes the walk after `to` refuses focus. Without it a refusal ends the move. */
-  retarget?: (
-    isNavigable: (item: Element) => boolean,
-  ) => Element | null | undefined;
+  /** Where to go in turn when `to` refuses focus. Without it a refusal ends the move. */
+  rest?: Iterator<Element, undefined>;
   /** Where to collapse the caret of a text field `to`, once it holds focus. */
   caret?: (field: Element) => 'start' | 'end';
   /** Added to the result, such as `keyRove`'s `extend`. */
