@@ -24,6 +24,14 @@ export const list = (ids: string[], focused: string) => {
   return root;
 };
 
+export const lists = () => {
+  const from = list(['a', 'b', 'c'], 'b');
+  const to = render(['x', 'y'], 'x');
+  for (const root of [from, to]) root.setAttribute('data-keyrove-root', '');
+
+  return { from, to };
+};
+
 export const outside = (id: string) =>
   document.body.appendChild(button(id, '0'));
 

@@ -6,6 +6,7 @@ import {
   button,
   config,
   list,
+  lists,
   outside,
   render,
   tabindexes,
@@ -14,15 +15,6 @@ import {
 afterEach(() => {
   document.body.innerHTML = '';
 });
-
-const lists = () => {
-  const from = list(['a', 'b', 'c'], 'b');
-  const to = render(['x', 'y'], 'x');
-  from.setAttribute('data-keyrove-root', '');
-  to.setAttribute('data-keyrove-root', '');
-
-  return { from, to };
-};
 
 describe('captureFocus after a move', () => {
   it('refocuses an item moved down one place, which keeps the only stop', () => {
@@ -83,6 +75,22 @@ describe('captureFocus after a move', () => {
     expect(tabindexes(to)).toEqual({ x: '-1', y: '-1', b: '0' });
     expect(initRovingTabindex(from, config)).toBe(byId('a'));
     expect(tabindexes(from)).toEqual({ a: '0', c: '-1' });
+  });
+
+  it('follows an item out of a list inside a link that is then removed', () => {
+    const { from, to } = lists();
+    const link = document.createElement('a');
+    link.href = 'http://x.com/';
+    from.replaceWith(link);
+    link.append(from);
+    byId('b').focus();
+
+    const restore = captureFocus(from, config);
+    to.append(byId('b'));
+    link.remove();
+
+    expect(restore()).toBe(byId('b'));
+    expect(activeId()).toBe('b');
   });
 
   it('gives the same result when initRovingTabindex ran on the new group first', () => {
