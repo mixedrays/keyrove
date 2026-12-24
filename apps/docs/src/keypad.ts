@@ -46,13 +46,13 @@ const moveCaret = (field: HTMLInputElement, key: string) => {
 };
 
 /**
- * A tap with focus outside the demo only focuses `first`, as a first key does.
- * Listeners come off when `signal` aborts.
+ * A tap with focus outside the demo only focuses the `entry` element, as a
+ * first key does. Listeners come off when `signal` aborts.
  */
 export const wireKeypad = (
   root: HTMLElement,
   surface: HTMLElement,
-  first: () => HTMLElement | null,
+  entry: () => HTMLElement | null,
   signal: AbortSignal,
 ) => {
   const pad = root.querySelector<HTMLElement>('.demo-keypad');
@@ -84,7 +84,7 @@ export const wireKeypad = (
 
       const active = document.activeElement;
       if (!(active instanceof HTMLElement) || !surface.contains(active)) {
-        first()?.focus();
+        entry()?.focus();
         return;
       }
 

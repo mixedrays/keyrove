@@ -33,8 +33,12 @@ export type DemoDefinition = {
   /** For a demo described in JavaScript; else attributes configure it. */
   group?: GroupOptions;
   extras?: readonly DemoExtra[];
-  /** Page keys on the on-screen keypad, for a demo the arrows don't move. */
-  pageKeys?: boolean;
+  /**
+   * `'page'` puts page keys on the on-screen keypad, for a demo the arrows
+   * don't move. `false` leaves the keypad out, for a demo in a modal dialog,
+   * which makes everything outside it inert.
+   */
+  keypad?: 'page' | false;
   /**
    * Live preview only, and `aria-hidden`, so labels and typeahead are
    * unchanged. Only plain-text items are decorated.
@@ -77,14 +81,14 @@ export const DEMO_DEFINITIONS: Readonly<Record<string, DemoDefinition>> = {
     },
   },
   'current-item': { extras: ['current-item'] },
-  dialog: { extras: ['dialog'] },
+  dialog: { extras: ['dialog'], keypad: false },
   editable: {},
   feed: {
     group: {
       keys: { next: 'PageDown', prev: 'PageUp', home: 'none', end: 'none' },
     },
     extras: ['feed'],
-    pageKeys: true,
+    keypad: 'page',
   },
   'field-edges': {
     icons: { Bold: 'bold', Italic: 'italic' },
@@ -164,7 +168,7 @@ export const DEMO_DEFINITIONS: Readonly<Record<string, DemoDefinition>> = {
       'pension-fund.xls': 'file-spreadsheet',
     },
   },
-  'tab-dialog': { extras: ['dialog'] },
+  'tab-dialog': { extras: ['dialog'], keypad: false },
   tabs: {
     group: {
       items: '[role="tab"]',

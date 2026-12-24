@@ -95,7 +95,7 @@ const renderPanel = (
   markup: string,
   files: string,
 ) => {
-  const { icons, pageKeys } = demoDefinition(name);
+  const { icons, keypad } = demoDefinition(name);
   const live = withClass(
     toLive(markup),
     ['demo-surface', surfaceClass].filter(Boolean).join(' '),
@@ -107,7 +107,7 @@ const renderPanel = (
 ${READOUT_HTML}
 </div>
 <div class="demo-panel-preview">${decorateDemo(live, icons)}</div>
-${pageKeys ? PAGE_KEYPAD_HTML : KEYPAD_HTML}
+${keypad === false ? '' : keypad === 'page' ? PAGE_KEYPAD_HTML : KEYPAD_HTML}
 
 ${FENCE}html copy
 ${toExcerpt(markup)}

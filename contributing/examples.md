@@ -16,7 +16,7 @@ The result is that a demo shows only what it teaches. Someone copying the HTML t
 - **Real content.** Labels read like a real product, such as countries, languages, time slots or assignees, never placeholder items, and the data sits in the fragment.
 - **Stable layout.** Keep items in place as focus moves. A demo grows the panel instead of scrolling inside it, unless scrolling is what it shows, like a long list with page keys.
 - **No motion unless it's the demo.** Color transitions on hover and focus are fine.
-- **Touch readers get keys.** Where there is no fine pointer, the panel shows on-screen keys ([keypad.ts](../apps/docs/src/keypad.ts)), each sending a real keydown, so a demo must work from arrows, Home and End alone, or set `pageKeys` in its entry to show PageUp and PageDown instead. The landing page's hero shows them to everyone, and they go down with the reader's own keys.
+- **Touch readers get keys.** Where there is no fine pointer, the panel shows on-screen keys ([keypad.ts](../apps/docs/src/keypad.ts)), each sending a real keydown, so a demo must work from arrows, Home and End alone, or set `keypad: 'page'` in its entry to show PageUp and PageDown instead. The landing page's hero shows them to everyone, and they go down with the reader's own keys. A demo in a modal dialog sets `keypad: false` and has none: an open dialog makes the keys inert.
 - **Keep what the demo teaches.** Restyling never removes an attribute or a behavior.
 
 ## The stylesheet
@@ -24,7 +24,7 @@ The result is that a demo shows only what it teaches. Someone copying the HTML t
 ```text
 apps/docs/
   content/_demos/<name>.html     one fragment per demo
-  build/demo-definitions.ts      its entry: group options, extras, icons
+  build/demo-definitions.ts      its entry: group options, extras, icons, keypad
   src/demo-panel.css             the panel, its readout, code tabs and every demo's look
   src/style.css                  the site's colors, including the ones live panels take
 ```
@@ -36,5 +36,5 @@ apps/docs/
 ## Checks
 
 - `grep -nE 'class=|style=' apps/docs/content/_demos/<name>.html` finds nothing.
-- `pnpm --filter @mixedrays/keyrove-docs test`: every fragment has one definition, and every definition a fragment, and live items wear the icons their definition names.
+- `pnpm --filter @mixedrays/keyrove-docs test`: every fragment has one definition, and every definition a fragment, live items wear the icons their definition names, and each panel has on-screen keys unless its definition leaves them out.
 - `pnpm format` and `pnpm lint`, then `pnpm dev`: try the demo with the keys its page lists, and check the panel in the light and dark page themes, and in right to left where the demo has an RTL version.

@@ -62,8 +62,8 @@ A demo is two things, both named after it: its markup, one file under
 [apps/docs/content/_demos](../apps/docs/content/_demos), and its entry in
 [apps/docs/build/demo-definitions.ts](../apps/docs/build/demo-definitions.ts),
 which declares what it adds to navigation — group options, extra handlers
-such as typeahead, and decorative icons. A fragment without an entry, or an
-entry without a fragment, fails the docs tests.
+such as typeahead, decorative icons and the on-screen keys (`keypad`). A
+fragment without an entry, or an entry without a fragment, fails the docs tests.
 
 [apps/docs/build/demos.ts](../apps/docs/build/demos.ts) stamps the
 fragment into the page twice, once as live elements and once as the source
