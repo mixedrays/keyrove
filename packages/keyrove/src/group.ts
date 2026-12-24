@@ -7,6 +7,7 @@ import {
 } from './attributes.js';
 import {
   innerRoot,
+  isAround,
   itemAround,
   outerRoot,
   ownerRoot,
@@ -99,7 +100,8 @@ const placeStop = (items: Element[], stop: Element | null) => {
   }
 };
 
-// Returns an undo that restores both `tabindex` values, absent included.
+// Returns an undo that restores both `tabindex` values, absent included, unless
+// `followFocus` has since moved the stop on from `to`.
 const carryStop = (from: Element, to: Element) => {
   const before = [from, to].map(
     (element) => [element, element.getAttribute('tabindex')] as const,
@@ -109,6 +111,8 @@ const carryStop = (from: Element, to: Element) => {
   to.setAttribute('tabindex', '0');
 
   return () => {
+    if (to.getAttribute('tabindex') !== '0') return;
+
     for (const [element, value] of before) {
       if (value === null) element.removeAttribute('tabindex');
       else element.setAttribute('tabindex', value);
@@ -116,10 +120,19 @@ const carryStop = (from: Element, to: Element) => {
   };
 };
 
+// A shadow host is its tree's active element while `from` inside it has focus.
+const activeAround = (to: Element, from: Element | null) => {
+  const active = activeElementOf(to);
+
+  return active === to && from && isAround(to, from) && holdsFocus(from)
+    ? from
+    : active;
+};
+
 /**
- * Call only once the press is the handler's own: `preventDefault` is
- * unconditional. A `to` refusing focus (inert, hidden) gets its stop put back
- * and the move goes on to the next of `rest`.
+ * Call only once the press is ours: `preventDefault` is unconditional. A `to`
+ * that refuses or drops focus gets its stop put back and the move goes on to the
+ * next of `rest`; one that sends focus on to another element ends the move.
  */
 const land = <Action extends string, Fields extends object>(
   {
@@ -140,17 +153,19 @@ const land = <Action extends string, Fields extends object>(
   e?.preventDefault();
 
   for (; to; to = rest?.next().value) {
-    const before = activeElementOf(to);
+    const before = activeAround(to, from);
     if (before === to || (to === from && to.contains(before))) break;
 
     // Stop before focus: `tabindex="0"` is what makes a bare item focusable.
     const stop = groupOf(to)?.stopFor(to, from);
     const putBack = stop && stop !== to ? carryStop(stop, to) : undefined;
+    const { ownerDocument } = to;
+    const pageBefore = ownerDocument.activeElement;
 
     (to as HTMLElement).focus();
 
     // `focus()` fails silently, and `to` may already have been around focus.
-    const after = activeElementOf(to);
+    const after = activeAround(to, from);
     if (after !== before && to.contains(after)) {
       if (caret && hasCaret(to)) {
         const offset = caret(to) === 'end' ? to.value.length : 0;
@@ -164,6 +179,12 @@ const land = <Action extends string, Fields extends object>(
     }
 
     putBack?.();
+
+    const { activeElement, body } = ownerDocument;
+    const moved = after !== before || activeElement !== pageBefore;
+
+    // On `<body>`, focus was dropped, not sent on.
+    if (moved && activeElement !== body) break;
   }
 
   return { action, from, to: null, ...extra };
@@ -218,15 +239,16 @@ class ResolvedGroup implements Group {
     if (this.focus === undefined) {
       const { root } = this;
       const active = activeElementOf(root);
-      const tree = root.getRootNode();
+      const tree = root.getRootNode() as Partial<ShadowRoot>;
+      const target = root.contains(active) ? active : null;
 
-      // An item in another tree, such as a nested shadow root, holds focus by
-      // that tree's own active element.
+      // An item in another tree, such as a nested shadow root or the light DOM
+      // of a slot, holds focus by that tree's own active element.
       this.focus =
-        active && root.contains(active)
+        target || tree.host
           ? itemAround(
               this.items,
-              active,
+              target,
               (item) => this.isOwn(item),
               (item) => item.getRootNode() !== tree && holdsFocus(item),
             )

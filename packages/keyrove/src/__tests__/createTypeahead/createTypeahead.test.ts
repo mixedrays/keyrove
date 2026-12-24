@@ -688,6 +688,23 @@ describe('createTypeahead', () => {
       expect(event.defaultPrevented).toBe(false);
     });
 
+    it.each(['textarea', 'select'])(
+      'leaves typing in a %s with contenteditable="false" alone',
+      (tag) => {
+        const host = createItem('host', '');
+        const field = document.createElement(tag);
+        field.setAttribute('contenteditable', 'false');
+        host.appendChild(field);
+        renderList([createItem('a', 'Drafts'), host]);
+        field.focus();
+
+        const event = pressKey('d', { from: field });
+
+        expect(document.activeElement).toBe(field);
+        expect(event.defaultPrevented).toBe(false);
+      },
+    );
+
     it('never captures a leading space, only one inside a match', () => {
       const now = vi.spyOn(Date, 'now');
       renderList([

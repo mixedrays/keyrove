@@ -86,6 +86,9 @@ export const hasCommandModifier = (e: KeyRoveEvent): boolean =>
 // attribute decides, so a `contenteditable="false"` island opts back out.
 const EDITABLE_SELECTOR = 'input, textarea, select, [contenteditable]';
 
+// The attribute doesn't make a text field read-only.
+const ISLAND_SELECTOR = '[contenteditable="false" i]:not(textarea):not(select)';
+
 // Types where every key keyrove binds is inert. Unknown types stay guarded.
 const INERT_INPUT_TYPES = new Set([
   'button',
@@ -108,9 +111,7 @@ const editableAt = (target: EventTarget | null): Element | null => {
       : editable;
   }
 
-  return editable.getAttribute('contenteditable')?.toLowerCase() === 'false'
-    ? null
-    : editable;
+  return editable.matches(ISLAND_SELECTOR) ? null : editable;
 };
 
 // Outside a shadow root `target` is the host; the path starts inside. React's

@@ -281,7 +281,10 @@ for the item that took focus. When no target can take focus, the key is
 consumed without moving if focus is in an item, and unhandled if it is outside
 the group. A [focus key](#focus-keys) and
 [exit and enter](#exit-and-enter) name a single destination, so they are
-consumed without moving if it cannot take focus.
+consumed without moving if it cannot take focus. An item whose own focus
+handler sends focus on to an element outside it ends the move there, with
+`to: null` (a `null` result for a directional key from outside the group) and
+no `onMove`.
 
 Unbound keys keep their browser behavior and remain available to your
 handlers. <kbd class="kbd">Tab</kbd>, <kbd class="kbd">Shift</kbd>+<kbd class="kbd">Tab</kbd>, <kbd class="kbd">Enter</kbd>, <kbd class="kbd">Space</kbd> and <kbd class="kbd">Escape</kbd> are unbound by default.
@@ -306,9 +309,10 @@ moving.
 
 A page jump that would overshoot lands on the last (or first) navigable item
 rather than doing nothing; in a grid that is the grid's last (or first)
-navigable cell, whatever column the jump started in. The row ends are
-stricter: `Home` and `End` in a grid look only at the focused row, so a row of
-nothing but skipped or disabled cells is a consumed no-op.
+navigable cell, whatever column the jump started in. A page jump never goes
+back past its start, so one from a skipped item at the end is a consumed no-op.
+The row ends are stricter: `Home` and `End` in a grid look only at the focused
+row, so a row of nothing but skipped or disabled cells is a consumed no-op.
 
 A skipped item is never a move's destination, including when every item is
 skipped. Then no move has anywhere to land. From outside the group, the

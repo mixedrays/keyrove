@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { KEYROVE_ATTR_PAGE_LENGTH } from '../../attributes';
+import { KEYROVE_ATTR_COLS, KEYROVE_ATTR_PAGE_LENGTH } from '../../attributes';
+import { rove } from '../../rove';
 import { activeId, byId, resetTestState } from '../testUtils';
 import {
   createItem,
@@ -8,6 +9,7 @@ import {
   renderList,
   stops,
 } from './testUtils';
+import type { RoveResult } from './testUtils';
 
 afterEach(resetTestState);
 
@@ -110,6 +112,46 @@ describe('keyRove', () => {
 
       expect(activeId()).toBe('b');
       expect(stops(root)).toEqual(['b']);
+    });
+
+    it.each([
+      ['list', 1, 'PageDown', 'f'],
+      ['list', 1, 'PageUp', 'a'],
+      ['grid', 2, 'PageDown', 'f'],
+      ['grid', 2, 'PageUp', 'a'],
+    ])(
+      'never goes back past a skipped end, in a %s of %i columns: %s',
+      (_, columns, code, id) => {
+        const results: RoveResult[] = [];
+        renderList(
+          ['a', 'b', 'c', 'd', 'e', 'f'].map((each) =>
+            createItem(each, { skip: each === id }),
+          ),
+          {
+            containerAttrs: { [KEYROVE_ATTR_COLS]: String(columns) },
+            onResult: (result) => results.push(result),
+          },
+        );
+        byId(id).focus();
+
+        const press = pressKey(code);
+
+        expect(activeId()).toBe(id);
+        expect(results[0]?.to).toBeNull();
+        expect(press.defaultPrevented).toBe(true);
+      },
+    );
+
+    it('names no item behind a skipped one it moves from without focus', () => {
+      const root = renderList([
+        createItem('a'),
+        createItem('b'),
+        createItem('c', { skip: true }),
+      ]);
+
+      const move = rove(root, 'pageDown', { from: byId('c'), focus: false });
+
+      expect(move?.to).toBeNull();
     });
 
     it('leaves the key unhandled when no item has focus', () => {
