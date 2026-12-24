@@ -33,7 +33,7 @@ the item query is scoped to it automatically.
 ```ts
 import { keyRove } from '@mixedrays/keyrove';
 
-const list = document.querySelector('#menu');
+const list = document.querySelector<HTMLElement>('#menu')!;
 list.addEventListener('keydown', (e) => keyRove(e));
 ```
 
@@ -68,7 +68,9 @@ booleans into `"true"` or `"false"`. Hand-written attributes work too.
 ```tsx title="Typed builders"
 import { itemAttributes, keyRove, rootAttributes } from '@mixedrays/keyrove';
 
-export const Menu = ({ items, loop = false }) => (
+type MenuProps = { items: { id: string; label: string }[]; loop?: boolean };
+
+export const Menu = ({ items, loop = false }: MenuProps) => (
   <ul {...rootAttributes({ loop })} onKeyDown={keyRove}>
     {items.map((item) => (
       <li key={item.id} {...itemAttributes()} tabIndex={0}>
@@ -82,7 +84,9 @@ export const Menu = ({ items, loop = false }) => (
 ```tsx title="Hand-written attributes"
 import { keyRove } from '@mixedrays/keyrove';
 
-export const Menu = ({ items, loop = false }) => (
+type MenuProps = { items: { id: string; label: string }[]; loop?: boolean };
+
+export const Menu = ({ items, loop = false }: MenuProps) => (
   <ul
     data-keyrove-root
     data-keyrove-loop={loop ? 'true' : 'false'}
@@ -211,7 +215,8 @@ keep their items and settings separate.
 ```
 
 ```ts
-document.querySelector('#panel').addEventListener('keydown', (e) => keyRove(e));
+const panel = document.querySelector<HTMLElement>('#panel')!;
+panel.addEventListener('keydown', (e) => keyRove(e));
 ```
 
 Roots can also nest. Each inner group uses its own keys and settings; see

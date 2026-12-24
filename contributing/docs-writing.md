@@ -62,6 +62,7 @@ Each example should teach one behavior or a useful composition. Start with the s
 
 - Complete examples include their imports, their markup and the `tabindex` that makes items focusable, with the package's public imports and final names. For a partial snippet, say in the lead-in where it belongs, which values it reuses, and what it leaves out, especially roles, selection and activation handlers.
 - Make selectors match the markup shown, and attribute values valid.
+- Make every `ts` block type-check in strict mode: `document.querySelector<HTMLElement>('#menu')!`, since a plain `Element` gives its listeners an `Event` that `keyRove` rejects.
 - Create a stateful helper once, during setup: `createTypeahead()` outside the listener, not on every keypress.
 - Show framework syntax when it matters, without implying that every framework passes synthetic events.
 - Explain the code in the surrounding prose rather than in comments inside examples.

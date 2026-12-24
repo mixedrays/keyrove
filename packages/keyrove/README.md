@@ -82,16 +82,15 @@ the container's keydown event to `keyRove`.
 ```ts
 import { keyRove } from '@mixedrays/keyrove';
 
-document.querySelector('#menu').addEventListener('keydown', (e) => keyRove(e));
+const menu = document.querySelector<HTMLElement>('#menu')!;
+menu.addEventListener('keydown', (e) => keyRove(e));
 ```
 
 To configure the same list without item attributes, pass an `items` selector.
 Keep `tabindex="0"` on the list items:
 
 ```ts
-document
-  .querySelector('#menu')
-  .addEventListener('keydown', (e) => keyRove(e, { items: 'li' }));
+menu.addEventListener('keydown', (e) => keyRove(e, { items: 'li' }));
 ```
 
 See [Attributes and options](#attributes-and-options) for fallback rules.
@@ -575,8 +574,8 @@ read `preferred`.
 
 The boolean attributes — `data-keyrove-item`, `data-keyrove-skip`,
 `data-keyrove-preferred`, `data-keyrove-roving-tabindex`, `data-keyrove-root`,
-and `data-keyrove-loop` — are enabled when bare or set to `"true"`; set one to
-`"false"` to disable it.
+`data-keyrove-loop`, `data-keyrove-extend` and `data-keyrove-field-edges` — are
+enabled when bare or set to `"true"`; set one to `"false"` to disable it.
 
 A skipped item is never a move's destination. When every item is skipped or
 none takes focus, arrows from outside the group stay unhandled, and keys pressed from a focused

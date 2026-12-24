@@ -25,9 +25,8 @@ const config = {
 
 const typeahead = createTypeahead(config);
 
-document
-  .querySelector('#share')
-  .addEventListener('keydown', (e) => keyRove(e, config) || typeahead(e));
+const menu = document.querySelector<HTMLElement>('#share')!;
+menu.addEventListener('keydown', (e) => keyRove(e, config) || typeahead(e));
 ```
 
 <kbd class="kbd">↑</kbd>/<kbd class="kbd">↓</kbd> move between items and wrap at the ends. Typing finds an entry, and

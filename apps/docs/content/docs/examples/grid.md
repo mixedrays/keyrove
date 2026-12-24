@@ -16,9 +16,8 @@ the same column, except on a short last row; <kbd class="kbd">←</kbd>/<kbd cla
 ```ts
 import { keyRove } from '@mixedrays/keyrove';
 
-document
-  .querySelector('#time-slots')
-  .addEventListener('keydown', (e) => keyRove(e));
+const slots = document.querySelector<HTMLElement>('#time-slots')!;
+slots.addEventListener('keydown', (e) => keyRove(e));
 ```
 
 The demo sets `data-keyrove-cols="6"` and `data-keyrove-page-length="2"`, so a

@@ -25,9 +25,8 @@ With six columns, <kbd class="kbd">↓</kbd> moves from January to July; with tw
 import { keyRove } from '@mixedrays/keyrove';
 
 // <div id="months" data-keyrove-cols="auto">
-document
-  .querySelector('#months')
-  .addEventListener('keydown', (e) => keyRove(e));
+const months = document.querySelector<HTMLElement>('#months')!;
+months.addEventListener('keydown', (e) => keyRove(e));
 ```
 
 Or, where the markup is not yours, as an option:

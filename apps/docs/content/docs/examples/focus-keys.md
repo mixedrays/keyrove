@@ -19,9 +19,8 @@ area: focus keys with <kbd class="kbd">Ctrl</kbd>, <kbd class="kbd">Alt</kbd> or
 ```ts
 import { keyRove } from '@mixedrays/keyrove';
 
-document
-  .querySelector('#editor-panes')
-  .addEventListener('keydown', (e) => keyRove(e));
+const panes = document.querySelector<HTMLElement>('#editor-panes')!;
+panes.addEventListener('keydown', (e) => keyRove(e));
 ```
 
 The panels are not navigation items, so arrows do not move between them.
@@ -42,7 +41,8 @@ scope control:
 - On `document`, they work page-wide.
 - From inside a [nested root](/docs/examples/nested-roots), a focus key
   outside it still fires. Focus keys are the third way out of a nested group,
-  after <kbd class="kbd">Tab</kbd> and a key of your own.
+  after <kbd class="kbd">Tab</kbd> and an
+  [exit key](/docs/examples/nested-roots#getting-back-out).
 
 ## A key and an order
 
@@ -52,7 +52,8 @@ supports arrow navigation and direct shortcuts to tools.
 <div data-demo="tools" data-demo-label="drawing tools"></div>
 
 ```ts
-document.querySelector('#tools').addEventListener('keydown', (e) => keyRove(e));
+const tools = document.querySelector<HTMLElement>('#tools')!;
+tools.addEventListener('keydown', (e) => keyRove(e));
 ```
 
 Press <kbd class="kbd">P</kbd> for the pen, then <kbd class="kbd">↓</kbd>: the

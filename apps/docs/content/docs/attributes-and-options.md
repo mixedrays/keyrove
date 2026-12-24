@@ -125,10 +125,11 @@ const config = {
 // The same settings can instead be supplied as options: keyRove(e, config).
 ```
 
-`rootAttributes` covers columns, looping, orientation, page length and move
-bindings, and always marks the root. `itemAttributes` always marks the item;
-its `skip`, `rovingTabindex`, `focusKey`, `typeahead`, `tabNext` and `tabPrev`
-fields describe that item. The builders emit explicit `"false"` values and omit `undefined` fields.
+`rootAttributes` always marks the root, and takes `cols`, `loop`, `orientation`,
+`pageLength`, `extend`, `fieldEdges` and `keys`. `itemAttributes` always marks
+the item; its `skip`, `preferred`, `rovingTabindex`, `focusKey`, `typeahead`,
+`tabNext` and `tabPrev` fields describe that item. The builders emit explicit
+`"false"` values and omit `undefined` fields.
 
 **Use options when you cannot change the HTML.** Select items by existing roles
 or classes in a component library or CMS:
@@ -136,9 +137,8 @@ or classes in a component library or CMS:
 ```ts
 const config = { items: '[role="menuitem"]', loop: true };
 
-document
-  .querySelector('#share')
-  .addEventListener('keydown', (e) => keyRove(e, config));
+const menu = document.querySelector<HTMLElement>('#share')!;
+menu.addEventListener('keydown', (e) => keyRove(e, config));
 ```
 
 **Use options for computed settings.** Build the options object in the handler
@@ -181,9 +181,8 @@ group options, and the first two read `preferred` as well. Use them to
 initialize the tab stop, keep it with focus and restore it after a removal.
 
 [`rove`](/docs/api#rove-element-action-options) accepts the same options as
-`keyRove` and ignores `keys`, `focusKeys`, `tabNext`, `tabPrev` and
-`fieldEdges`. Pass the
-same configuration to move from code: `rove(el, 'next', config)`.
+`keyRove` and ignores `keys`, `focusKeys`, `tabNext`, `tabPrev`, `extend` and
+`fieldEdges`. Pass the same configuration to move from code: `rove(el, 'next', config)`.
 
 [Options in JavaScript](/docs/examples/javascript-options) shows a complete
 menu configured this way.

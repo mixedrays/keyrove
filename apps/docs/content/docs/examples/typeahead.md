@@ -19,9 +19,8 @@ import { createTypeahead, keyRove } from '@mixedrays/keyrove';
 
 const typeahead = createTypeahead();
 
-document
-  .querySelector('#languages')
-  .addEventListener('keydown', (e) => keyRove(e) || typeahead(e));
+const languages = document.querySelector<HTMLElement>('#languages')!;
+languages.addEventListener('keydown', (e) => keyRove(e) || typeahead(e));
 ```
 
 Call `keyRove` first so navigation bindings take precedence. It returns `null`
@@ -140,7 +139,7 @@ The unmatched character stays in the buffer. Pause for 500 ms to start again.
 Both handlers can feed one follow-focus callback, a preview pane for one:
 
 ```ts
-const onMove = ({ to }) => showPreview(to);
+const onMove = ({ to }: { to: Element }) => showPreview(to);
 
 const typeahead = createTypeahead({ onMove });
 

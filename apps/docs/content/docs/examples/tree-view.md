@@ -20,32 +20,34 @@ also toggle them.
 ```ts
 import { keyRove, matchesCombo } from '@mixedrays/keyrove';
 
-const nav = document.querySelector('#docs-nav');
+const nav = document.querySelector<HTMLElement>('#docs-nav')!;
 
-const setOpen = (folder, open) => {
+const setOpen = (folder: Element, open: boolean) => {
   folder.setAttribute('aria-expanded', String(open));
-  folder.nextElementSibling.hidden = !open;
+  (folder.nextElementSibling as HTMLElement).hidden = !open;
 
   for (const item of nav.querySelectorAll('[data-keyrove-item]')) {
     item.toggleAttribute('data-keyrove-skip', !!item.closest('[hidden]'));
   }
 };
 
-const fold = (e) => {
+const fold = (e: KeyboardEvent) => {
   const open = matchesCombo(e, 'ArrowRight');
   if (!open && !matchesCombo(e, 'ArrowLeft')) return null;
-  if (e.target.getAttribute('aria-expanded') !== String(!open)) return null;
+
+  const folder = e.target as Element;
+  if (folder.getAttribute('aria-expanded') !== String(!open)) return null;
 
   e.preventDefault();
-  setOpen(e.target, open);
+  setOpen(folder, open);
 
-  return e.target;
+  return folder;
 };
 
 nav.addEventListener('keydown', (e) => keyRove(e) || fold(e));
 
 nav.addEventListener('click', (e) => {
-  const folder = e.target.closest('[aria-expanded]');
+  const folder = (e.target as Element).closest('[aria-expanded]');
   if (folder) setOpen(folder, folder.getAttribute('aria-expanded') === 'false');
 });
 ```
@@ -98,7 +100,7 @@ import {
   treeBranch,
 } from '@mixedrays/keyrove';
 
-const tree = document.querySelector('#files');
+const tree = document.querySelector<HTMLElement>('#files')!;
 
 const config = {
   items: '[role="treeitem"]',
@@ -108,9 +110,9 @@ const config = {
 
 const typeahead = createTypeahead(config);
 
-const toggle = (item, open) => {
+const toggle = (item: Element, open: boolean) => {
   item.setAttribute('aria-expanded', String(open));
-  document.getElementById(item.getAttribute('aria-owns')).hidden = !open;
+  document.getElementById(item.getAttribute('aria-owns')!)!.hidden = !open;
 };
 
 tree.addEventListener('keydown', (e) => {
@@ -122,7 +124,7 @@ tree.addEventListener('keydown', (e) => {
 tree.addEventListener('focusin', (e) => followFocus(e, config));
 
 tree.addEventListener('click', (e) => {
-  const folder = e.target.closest('[aria-expanded]');
+  const folder = (e.target as Element).closest('[aria-expanded]');
   if (folder) toggle(folder, folder.getAttribute('aria-expanded') === 'false');
 });
 ```

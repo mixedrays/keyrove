@@ -20,9 +20,8 @@ the menu.
 ```ts
 import { keyRove } from '@mixedrays/keyrove';
 
-document
-  .querySelector('#message-actions')
-  .addEventListener('keydown', (e) => keyRove(e));
+const actions = document.querySelector<HTMLElement>('#message-actions')!;
+actions.addEventListener('keydown', (e) => keyRove(e));
 ```
 
 The outer list has one listener. Events bubble to it, and keyrove finds the

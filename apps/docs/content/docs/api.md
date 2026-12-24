@@ -736,7 +736,8 @@ one. Otherwise it starts from, in this order:
    where their keys do. `homeRow` and `endRow` do nothing.
 
 It accepts the same [options](#options) as `keyRove`, including `onMove`,
-`from` and `focus`, and ignores `keys`, `focusKeys`, `tabNext`, `tabPrev` and `fieldEdges`.
+`from` and `focus`, and ignores `keys`, `focusKeys`, `tabNext`, `tabPrev`,
+`extend` and `fieldEdges`.
 
 It returns `{ action, from, to }`, as a keypress does (see
 [Return value](#return-value)). `from` is the item the move started from, or
@@ -1329,8 +1330,8 @@ On the root, read on every keypress:
 
 The boolean attributes — `data-keyrove-item`, `data-keyrove-skip`,
 `data-keyrove-preferred`, `data-keyrove-roving-tabindex`, `data-keyrove-root`,
-and `data-keyrove-loop` — are enabled when bare or set to `"true"`; set one
-to `"false"` to disable it.
+`data-keyrove-loop`, `data-keyrove-extend` and `data-keyrove-field-edges` — are
+enabled when bare or set to `"true"`; set one to `"false"` to disable it.
 
 Every `*-key` attribute takes `none` as well as a combo, which leaves its move
 with no key and its default key to the browser.
@@ -1675,7 +1676,7 @@ has `MoveResult`'s shape with the tree's own actions.
 ```ts
 type TreeBranchOptions = Pick<
   GroupOptions,
-  'items' | 'root' | 'skip' | 'rovingTabindex'
+  'items' | 'root' | 'skip' | 'rovingTabindex' | 'preferred'
 > & {
   onToggle: (item: Element, open: boolean) => void; // opens or closes a folder
   expanded?: (item: Element) => boolean | null; // over aria-expanded

@@ -23,9 +23,8 @@ the browser in gray.
 ```ts
 import { keyRove } from '@mixedrays/keyrove';
 
-document
-  .querySelector('#settings')
-  .addEventListener('keydown', (e) => keyRove(e));
+const settings = document.querySelector<HTMLElement>('#settings')!;
+settings.addEventListener('keydown', (e) => keyRove(e));
 ```
 
 No extra configuration is needed. A row remains the current item while focus
@@ -90,9 +89,8 @@ the caret reaches the edge of its text.
 ```ts
 import { keyRove } from '@mixedrays/keyrove';
 
-document
-  .querySelector('#formatting')
-  .addEventListener('keydown', (e) => keyRove(e));
+const formatting = document.querySelector<HTMLElement>('#formatting')!;
+formatting.addEventListener('keydown', (e) => keyRove(e));
 ```
 
 - <kbd class="kbd">←</kbd> and <kbd class="kbd">→</kbd> leave a text input or
