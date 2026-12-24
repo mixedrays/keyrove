@@ -115,8 +115,10 @@ describe('keyRove', () => {
       container.setAttribute('tabindex', '0');
       container.focus();
 
-      pressKey('ArrowDown', container);
+      const event = pressKey('ArrowDown', container);
 
+      expect(event.defaultPrevented).toBe(false);
+      expect(document.activeElement).toBe(container);
       expect(results).toEqual([null]);
     });
 

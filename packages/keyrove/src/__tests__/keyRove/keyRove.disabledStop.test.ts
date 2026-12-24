@@ -43,7 +43,6 @@ const type = (key: string) =>
 describe('a move in a group whose stop is on a disabled item', () => {
   it.each<[string, string, (root: Element) => void, string]>([
     ['rove from outside', 'out', (root) => rove(root, 'next'), 'a'],
-    ['an arrow on the root', 'root', () => pressKey('ArrowDown'), 'a'],
     ['an arrow from an item', 'c', () => pressKey('ArrowDown'), 'd'],
     [
       'a focus key',
@@ -96,12 +95,14 @@ describe('a move in a group whose stop is on a disabled item', () => {
     expect(stops(root)).toEqual(['b']);
   });
 
-  it('reports no item the move came from', () => {
-    const { results } = render(LIST);
+  it('enters at the first item with no origin and moves the stop', () => {
+    const { root, results } = render(LIST);
     byId('root').focus();
 
     pressKey('ArrowDown');
 
+    expect(activeId()).toBe('a');
+    expect(stops(root)).toEqual(['a']);
     expect(results.map(named)).toEqual([
       { action: 'next', from: null, to: 'a' },
     ]);
