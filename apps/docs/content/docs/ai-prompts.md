@@ -252,24 +252,18 @@ Tests that press real keys and check where focus lands.
 
 ```text copy
 Write tests for the keyboard navigation in [component or file]. It uses
-keyrove (@mixedrays/keyrove); read https://keyrove.pages.dev/llms.txt and
+keyrove (@mixedrays/keyrove). Read https://keyrove.pages.dev/docs/testing.md
+for how to press keys and what to check, and
 https://keyrove.pages.dev/docs/api.md for the behavior to expect.
 
-Use the test tools this project already has, such as Testing Library's
-user-event or Playwright. Cover:
-- each bound key produces the expected movement or no-op, including at
-  boundaries
-- looping, skipped and disabled items, where the group uses them
-- Tab enters and leaves the group, with one tab stop if it roves
-- text fields inside the group keep their editing keys
-- unbound keys remain unhandled by keyrove, and events an earlier handler
-  already prevented cause no navigation
-- onMove fires only when focus actually changes, with the expected side
-  effects, such as selection that follows focus
+Use the test tools this project already has. Cover every bound key,
+including at the ends, and looping, skipped items, text fields and the
+single tab stop where the group uses them. Check that keys keyrove doesn't
+bind are left alone.
 
 Assert on document.activeElement and tabindex attributes, not on internal
-state. A grid with cols "auto" reads CSS layout, so test it in a real
-browser rather than jsdom.
+state. Put anything the testing page says jsdom can't show in a real
+browser test.
 ```
 
 ### Debug a group that does not move
@@ -279,20 +273,13 @@ Walks the assistant through the usual causes before it changes any code.
 ```text copy
 Keyboard navigation with keyrove (@mixedrays/keyrove) is not working in
 [component or file]: [what happens, e.g. "ArrowDown does nothing" or "focus
-jumps to the wrong list"]. Read https://keyrove.pages.dev/llms.txt and
-https://keyrove.pages.dev/docs/api.md, especially the sections on roots,
-precedence, consumed and untouched keys, and editable targets.
+jumps to the wrong list"].
 
-Check, in this order:
-- the keydown listener is on an element that contains the items
-- the items match data-keyrove-item or the items option, and can take focus
-- the nearest data-keyrove-root above the target is the intended one
-- another handler calls preventDefault first, or a binding overrides the key
-- focus is in a text field, select or contenteditable element
-- the items are hidden, skipped or disabled
+Read https://keyrove.pages.dev/docs/troubleshooting.md, log what keyRove
+returns for the key, and go through the causes listed for that result. Use
+https://keyrove.pages.dev/docs/api.md for the exact rules.
 
-Log keyRove's return value to see whether it consumed the key, and explain
-the cause before changing any code.
+Explain the cause before changing any code.
 ```
 
 ## Writing your own
