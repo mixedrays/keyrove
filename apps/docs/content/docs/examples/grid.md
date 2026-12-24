@@ -28,42 +28,34 @@ on screen.
 
 ## Moves in a grid
 
-| Move             | Default key                                                                                                      | Attribute                                                 | At the edge                                                                                   |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Next cell        | <kbd class="kbd">→</kbd>                                                                                         | `data-keyrove-next-key`                                   | Flows on to the next row's first cell; stops at the grid's last cell                          |
-| Previous cell    | <kbd class="kbd">←</kbd>                                                                                         | `data-keyrove-prev-key`                                   | Flows back to the previous row's last cell; stops at the first cell                           |
-| Next row         | <kbd class="kbd">↓</kbd>                                                                                         | `data-keyrove-next-row-key`                               | Usually the same column; stops at the bottom                                                  |
-| Previous row     | <kbd class="kbd">↑</kbd>                                                                                         | `data-keyrove-prev-row-key`                               | Same column; stops at the top                                                                 |
-| Row start / end  | <kbd class="kbd">Home</kbd> / <kbd class="kbd">End</kbd>                                                         | `data-keyrove-home-row-key` / `data-keyrove-end-row-key`  | First / last navigable cell of the focused row                                                |
-| Grid start / end | <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">Home</kbd> / <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">End</kbd> | `data-keyrove-home-key` / `data-keyrove-end-key`          | First / last navigable cell of the grid                                                       |
-| Page             | <kbd class="kbd">PageDown</kbd> / <kbd class="kbd">PageUp</kbd>                                                  | `data-keyrove-page-down-key` / `data-keyrove-page-up-key` | `page-length` rows, same column; an overshoot lands on the grid's last / first navigable cell |
+| Key                                                                                                              | Moves to                                        |
+| ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| <kbd class="kbd">→</kbd> / <kbd class="kbd">←</kbd>                                                              | Next / previous cell, flowing across row ends   |
+| <kbd class="kbd">↓</kbd> / <kbd class="kbd">↑</kbd>                                                              | Next / previous row, usually in the same column |
+| <kbd class="kbd">Home</kbd> / <kbd class="kbd">End</kbd>                                                         | First / last cell of the row                    |
+| <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">Home</kbd> / <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">End</kbd> | First / last cell of the grid                   |
+| <kbd class="kbd">PageDown</kbd> / <kbd class="kbd">PageUp</kbd>                                                  | A page of rows on / back, in the same column    |
 
-- A cell move follows DOM order, like a caret in text, so the cell pair reaches
-  every cell in the grid.
-- If a next-row move runs out of cells in its column above a short last row, it
-  tries that row's items from last to first, passing over skipped and disabled
-  items and those that refuse focus.
+- Each move has [a key attribute](/docs/api#keys) that
+  [rebinds it](/docs/examples/custom-keys#grids).
+- Above a short last row, <kbd class="kbd">↓</kbd> lands on that row's last cell when its own
+  column is missing.
 - A [skipped or disabled](/docs/examples/skipped-items) cell is passed over and
   keeps its place, so the cells after it stay in their columns.
 - Grids never wrap; [`data-keyrove-loop`](/docs/examples/looping-lists) is
-  ignored.
-- A grid is entered from outside by any of its four arrows. Next and next
-  row land on the first navigable cell, prev and prev row on the last. With
-  [roving tabindex](/docs/examples/roving-tabindex), all four land on the cell
-  holding the tab stop.
-- Rebind any move and the replaced default goes back to its browser behavior;
-  see [custom keys](/docs/examples/custom-keys#grids).
+  ignored. At an edge the key is still consumed, and the readout shows an amber
+  no-op, so holding <kbd class="kbd">↓</kbd> at the bottom does not scroll the page.
 
-At an edge, the key is still consumed and the readout shows an amber no-op.
-Holding <kbd class="kbd">↓</kbd> at the bottom of the grid therefore does not scroll the page.
+See [edges and looping](/docs/api#edges-and-looping) for the exact rules, and
+[consumed and untouched keys](/docs/api#consumed-and-untouched-keys) for how the
+arrows enter a grid from outside.
 
 ## Right-to-left grids
 
-Under `dir="rtl"` the default cell arrows flip: <kbd class="kbd">←</kbd> is the
-next cell and <kbd class="kbd">→</kbd> the previous, each still moving the way
-it points on screen. The row arrows and any explicit binding stay put. See
-[horizontal groups and RTL](/docs/api#horizontal-groups-and-rtl) for how the
-direction is resolved.
+Under `dir="rtl"` the default cell arrows flip: <kbd class="kbd">←</kbd> is the next cell and
+<kbd class="kbd">→</kbd> the previous, each still moving the way it points on screen. The row
+arrows and your own bindings stay put. See
+[horizontal groups and RTL](/docs/api#horizontal-groups-and-rtl).
 
 ## Responsive grids
 

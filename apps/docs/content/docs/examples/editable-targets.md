@@ -32,24 +32,16 @@ is inside one of its controls. When navigation resumes, it starts from that row.
 
 ## Which elements are editable
 
-The test is on the event's target and its ancestors:
+Text inputs, `textarea`, `select`, sliders, radio buttons and editable content
+count as editable, including a field inside an open shadow root. Checkboxes and
+buttons do not.
 
-- a `textarea` or a `select`;
-- a `[contenteditable]` element and everything inside it, except a
-  `contenteditable="false"` island, which opts back out;
-- an `input` of any type other than `button`, `checkbox`, `color`, `file`,
-  `image`, `reset` and `submit`.
+The line is drawn by what the arrows do natively. They move a caret in a text
+field, step a `number` and slide a `range`; on a checkbox or a button they do
+nothing, so navigating from one takes nothing away. That is why <kbd class="kbd">↓</kbd> on
+_Email notifications_ moves rows while <kbd class="kbd">↓</kbd> on _Font size_ nudges the slider.
 
-A field inside an open shadow root, such as a web component's input, counts
-too: the test also starts from the element the press began on, before the
-event was retargeted to the shadow host. A closed shadow root hides its field.
-
-The input list is drawn by what the bound keys do natively. Arrows move a
-caret in a text field, step a `number`, slide a `range` and move between
-`radio` buttons; on a checkbox or a button they do nothing, so navigating from
-one takes nothing away. That is why <kbd class="kbd">↓</kbd> on
-_Email notifications_ moves rows while <kbd class="kbd">↓</kbd> on _Font size_
-nudges the slider.
+The [API reference](/docs/api#editable-targets) has the full list.
 
 ## By target, not by key
 
@@ -60,11 +52,10 @@ chained after it also receives the event.
 
 ## The one exception
 
-A [focus key](/docs/examples/focus-keys) with <kbd class="kbd">Ctrl</kbd>, <kbd class="kbd">Alt</kbd> or <kbd class="kbd">Meta</kbd> can move focus
-from an editable field. Bare keys and <kbd class="kbd">Shift</kbd>-only combinations remain available
-for typing. A press with <kbd class="kbd">AltGr</kbd> held counts as typing too, even where Windows
-reports it as <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">Alt</kbd>. Choose shortcuts carefully: <kbd class="kbd">Alt</kbd>+letter can still type
-accented characters on macOS.
+A [focus key](/docs/examples/focus-keys) with <kbd class="kbd">Ctrl</kbd>, <kbd class="kbd">Alt</kbd> or <kbd class="kbd">Meta</kbd> can
+move focus from an editable field. Bare keys, <kbd class="kbd">Shift</kbd>-only combinations and
+<kbd class="kbd">AltGr</kbd> presses remain available for typing. Choose shortcuts carefully:
+<kbd class="kbd">Alt</kbd>+letter can still type accented characters on macOS.
 
 [Typeahead](/docs/examples/typeahead) never captures typing inside a field.
 
@@ -93,24 +84,11 @@ const formatting = document.querySelector<HTMLElement>('#formatting')!;
 formatting.addEventListener('keydown', (e) => keyRove(e));
 ```
 
-- <kbd class="kbd">←</kbd> and <kbd class="kbd">→</kbd> leave a text input or
-  a `textarea` only when nothing is selected and the caret is at the end they
-  point to. The ends follow the field's own direction, so in a right-to-left
-  field <kbd class="kbd">←</kbd> leaves from the end of the text.
-- <kbd class="kbd">↑</kbd> and <kbd class="kbd">↓</kbd> leave a single-line
-  input from anywhere, as in a grid of inputs, and stay in a `textarea`.
-- An arrow the group doesn't bind stays: <kbd class="kbd">↑</kbd> in this
-  horizontal toolbar still moves the caret.
-- An arrow with a modifier stays, so <kbd class="kbd">Shift</kbd>+arrows still
-  select text. So do <kbd class="kbd">Home</kbd>, <kbd class="kbd">End</kbd>,
-  <kbd class="kbd">PageUp</kbd>, <kbd class="kbd">PageDown</kbd> and letter
-  bindings.
-- `email`, `number` and `date` inputs, selects, sliders, radio buttons and
-  editable content keep every arrow.
-- A move onto a text field puts its caret at the end the move pointed to, so
-  passing the field takes one extra press.
-
-The [API reference](/docs/api#editable-targets) has the full table.
+Only plain text inputs and a `textarea` let go of an arrow, and only one with no
+modifier. <kbd class="kbd">Home</kbd>, <kbd class="kbd">End</kbd> and letter keys stay in the field, and so does an
+arrow the group doesn't bind: <kbd class="kbd">↑</kbd> in this horizontal toolbar still moves the
+caret. The [API reference](/docs/api#editable-targets) lists what each kind of
+field does.
 
 ## While an input method composes
 
