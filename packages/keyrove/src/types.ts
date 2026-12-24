@@ -397,18 +397,11 @@ export type IsRoving = (from: Element) => boolean;
 
 export type BuildBindingsArgs = {
   explicit: ExplicitBinding;
-  /** In DOM order. */
-  focus?: readonly FocusKey[];
   layout: Layout;
   /** Called only when an unbound inline-axis `next`/`prev` default could flip. */
   rtl: () => boolean;
   /** Adds a Shift variant to each default. */
   extend?: boolean;
-};
-
-export type FindBindingArgs = Omit<BuildBindingsArgs, 'layout'> & {
-  /** Lazy: with `auto`, reading it reads the page's layout. */
-  layout: () => Layout;
 };
 
 export type ResolveTargetArgs = {

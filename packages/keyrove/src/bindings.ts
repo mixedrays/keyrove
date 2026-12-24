@@ -2,13 +2,12 @@
 // an unset inline-axis move. Explicit bindings are never flipped.
 
 import { keyAttributes } from './keyAttributes.js';
-import { isComboSet, matchesCombo } from './utils.js';
+import { matchesCombo } from './utils.js';
 import type {
   Binding,
   BoundaryAction,
   BuildBindingsArgs,
   ExplicitBinding,
-  FindBindingArgs,
   FocusKey,
   KeyRoveEvent,
   KnownCode,
@@ -26,9 +25,6 @@ type StrideArrows = [prev: DefaultRow[1], next: DefaultRow[1]];
 
 // No default key: in the table only where a root binds them.
 const BOUNDARY: BoundaryAction[] = ['exit', 'enter'];
-
-// No `KeyboardEvent.code` is "none", so it never shadows a real key.
-const isNone = (combo: string) => combo.trim().toLowerCase() === 'none';
 
 const GRID_ROWS: DefaultRow[] = [
   ['prevRow', 'ArrowUp'],
@@ -105,24 +101,13 @@ const withShift = (
   return `${combo}, ${shiftable.replace(/(^|, )/g, '$1shift+')}`;
 };
 
-// `none` is unset here: an element has no default key to take away.
-const focusBindings = (focus: readonly FocusKey[]): Binding[] =>
-  focus
-    .filter(({ combo }) => isComboSet(combo) && !isNone(combo))
-    .map(({ combo, target }) => ({
-      combo,
-      intent: 'focus',
-      target,
-    }));
-
 /**
- * The first entry matching a press claims it, so order is precedence: focus
- * keys, then explicit root bindings, then defaults of unbound moves. A
- * replaced default is not re-added, so its key keeps its browser behaviour.
+ * The first entry matching a press claims it, so order is precedence: explicit
+ * root bindings, then defaults of unbound moves. `none` matches no press, yet
+ * still replaces its default, leaving that key to the browser.
  */
 export const buildBindings = ({
   explicit,
-  focus = [],
   layout,
   rtl,
   extend,
@@ -143,7 +128,7 @@ export const buildBindings = ({
         combo: extend ? withShift(intent, fallback, layout.kind) : fallback,
         intent,
       });
-    } else if (!isNone(combo)) {
+    } else {
       rebound.push({ combo, intent });
     }
   }
@@ -151,27 +136,27 @@ export const buildBindings = ({
   for (const intent of BOUNDARY) {
     const combo = explicit(intent);
 
-    if (combo && !isNone(combo)) {
+    if (combo) {
       rebound.push({ combo, intent });
     }
   }
 
-  // An element's own key is the most specific declaration, so it wins any
-  // collision; two elements naming one combo resolve in DOM order.
-  return [...focusBindings(focus), ...rebound, ...defaults];
+  return [...rebound, ...defaults];
 };
 
-// The layout, which `auto` reads off the page, is asked for only when the
-// press could be a move; any other press can match only a focus key.
+// An element's own key is the most specific declaration. `config.layout`,
+// which `auto` reads off the page, is read only past `couldMove`.
 export const findBinding = (
   e: KeyRoveEvent,
-  { explicit, focus = [], layout, rtl, extend }: FindBindingArgs,
+  config: BuildBindingsArgs,
+  focus: readonly FocusKey[],
 ): Binding | undefined => {
-  const matches = ({ combo }: Binding) => matchesCombo(e, combo);
+  const matches = ({ combo }: { combo: string }) => matchesCombo(e, combo);
+  const focusKey = focus.find(matches);
 
-  if (!couldMove(e, explicit)) return focusBindings(focus).find(matches);
+  if (focusKey) return { intent: 'focus', ...focusKey };
 
-  return buildBindings({ explicit, focus, layout: layout(), rtl, extend }).find(
-    matches,
-  );
+  return couldMove(e, config.explicit)
+    ? buildBindings(config).find(matches)
+    : undefined;
 };

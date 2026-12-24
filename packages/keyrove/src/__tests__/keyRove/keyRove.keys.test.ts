@@ -243,23 +243,29 @@ describe('keyRove', () => {
       expect(activeId()).toBe('d');
     });
 
-    it('leaves the other side of an RTL horizontal list on its flipped arrow', () => {
-      renderList([createItem('a'), createItem('b'), createItem('c')], {
-        containerAttrs: {
-          dir: 'rtl',
-          [KEYROVE_ATTR_ORIENTATION]: 'horizontal',
-          [KEYROVE_ATTR_NEXT_KEY]: 'none',
-        },
-      });
-      document.getElementById('b')!.focus();
+    it.each([
+      [KEYROVE_ATTR_NEXT_KEY, 'ArrowLeft', 'ArrowRight', 'a'],
+      [KEYROVE_ATTR_PREV_KEY, 'ArrowRight', 'ArrowLeft', 'c'],
+    ])(
+      'frees %s in an RTL horizontal list, leaving the other side flipped',
+      (attribute, freedCode, keptCode, reached) => {
+        renderList([createItem('a'), createItem('b'), createItem('c')], {
+          containerAttrs: {
+            dir: 'rtl',
+            [KEYROVE_ATTR_ORIENTATION]: 'horizontal',
+            [attribute]: 'none',
+          },
+        });
+        document.getElementById('b')!.focus();
 
-      const freed = pressKey('ArrowLeft');
-      expect(activeId()).toBe('b');
-      expect(freed.defaultPrevented).toBe(false);
+        const freed = pressKey(freedCode);
+        expect(activeId()).toBe('b');
+        expect(freed.defaultPrevented).toBe(false);
 
-      pressKey('ArrowRight');
-      expect(activeId()).toBe('a');
-    });
+        pressKey(keptCode);
+        expect(activeId()).toBe(reached);
+      },
+    );
 
     it('lets the keys option unbind a move the attribute binds', () => {
       renderList(

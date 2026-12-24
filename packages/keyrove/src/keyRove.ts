@@ -76,13 +76,7 @@ export const keyRove = (
 
   if (leaving && !config.fieldEdges) return null;
 
-  const binding = findBinding(e, {
-    explicit: config.explicit,
-    focus: readFocusKeys(scope, options, e.code),
-    layout: () => config.layout,
-    rtl: config.rtl,
-    extend: config.extend,
-  });
+  const binding = findBinding(e, config, readFocusKeys(scope, options, e.code));
 
   if (!binding) return null;
 

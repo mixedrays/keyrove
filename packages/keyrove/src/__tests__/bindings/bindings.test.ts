@@ -155,38 +155,6 @@ describe('buildBindings', () => {
     });
   });
 
-  describe('focus keys', () => {
-    const item = (id: string) => {
-      const el = document.createElement('div');
-      el.id = id;
-      return el;
-    };
-
-    it('puts focus keys ahead of every explicit binding and default', () => {
-      const target = item('a');
-      const bindings = build({
-        explicit: { next: 'KeyJ' },
-        focus: [{ combo: 'KeyX', target }],
-      });
-
-      expect(bindings[0]).toEqual({
-        combo: 'KeyX',
-        intent: 'focus',
-        target,
-      });
-      expect(bindings[1]).toEqual({
-        combo: 'KeyJ',
-        intent: 'next',
-      });
-    });
-
-    it('drops a focus key whose combo lists nothing but commas', () => {
-      expect(build({ focus: [{ combo: ' , ', target: item('a') }] })).toEqual(
-        build(),
-      );
-    });
-  });
-
   describe('rebinding every move', () => {
     it('rebinds Home, End and the page keys on a list', () => {
       const bindings = build({
@@ -206,59 +174,6 @@ describe('buildBindings', () => {
         { combo: 'ArrowUp', intent: 'prev' },
         { combo: 'ArrowDown', intent: 'next' },
       ]);
-    });
-  });
-
-  describe('unbinding with none', () => {
-    it.each([
-      ['a list', LIST, ['next', 'prev', 'home', 'end', 'pageUp', 'pageDown']],
-      [
-        'a list in both orientations',
-        BOTH,
-        ['next', 'prev', 'home', 'end', 'pageUp', 'pageDown'],
-      ],
-      [
-        'a grid',
-        GRID,
-        [
-          'next',
-          'prev',
-          'nextRow',
-          'prevRow',
-          'home',
-          'end',
-          'homeRow',
-          'endRow',
-          'pageUp',
-          'pageDown',
-        ],
-      ],
-    ] as const)(
-      'drops each move of %s from the table, key and all',
-      (_, layout, moves) => {
-        const full = build({ layout });
-
-        for (const intent of moves) {
-          const bindings = build({ layout, explicit: { [intent]: 'none' } });
-          const freed = full.find((binding) => binding.intent === intent)!;
-
-          expect(intents(bindings)).not.toContain(intent);
-          expect(combos(bindings)).not.toContain(freed.combo);
-          expect(bindings).toEqual(full.filter((b) => b !== freed));
-        }
-      },
-    );
-
-    it('reads the value trimmed and in any case', () => {
-      expect(
-        intents(build({ explicit: { pageDown: ' NONE ', pageUp: 'None' } })),
-      ).toEqual(['prev', 'next', 'home', 'end']);
-    });
-
-    it('drops a focus key named none, which has no default to take away', () => {
-      const target = document.createElement('div');
-
-      expect(build({ focus: [{ combo: 'none', target }] })).toEqual(build());
     });
   });
 
@@ -316,9 +231,6 @@ describe('buildBindings', () => {
     it('leaves exit and enter out of the table unless a root binds them', () => {
       expect(intents(build())).not.toContain('exit');
       expect(intents(build())).not.toContain('enter');
-      expect(
-        intents(build({ explicit: { exit: 'none', enter: ' NONE ' } })),
-      ).toEqual(intents(build()));
     });
 
     it('puts bound exit and enter among the explicit bindings, ahead of the defaults', () => {
@@ -409,6 +321,7 @@ describe('findBinding', () => {
     focus?: FocusKey[];
     layout?: Layout;
     rtl?: boolean;
+    extend?: boolean;
   };
 
   const find = (
@@ -418,15 +331,19 @@ describe('findBinding', () => {
       focus = [],
       layout = LIST,
       rtl = false,
+      extend,
     }: FindOverrides = {},
   ) => {
     const readLayout = vi.fn(() => layout);
-    const binding = findBinding(e, {
+    const config = {
       explicit: lookup(explicit),
-      focus,
-      layout: readLayout,
+      get layout() {
+        return readLayout();
+      },
       rtl: () => rtl,
-    });
+      extend,
+    };
+    const binding = findBinding(e, config, focus);
 
     return { binding, readLayout };
   };
@@ -493,7 +410,6 @@ describe('findBinding', () => {
   });
 
   it('resolves every press as the first match of the full table', () => {
-    const target = document.createElement('button');
     const setups: FindOverrides[] = [
       {},
       { layout: GRID },
@@ -503,8 +419,6 @@ describe('findBinding', () => {
       { layout: BOTH, explicit: { next: 'none', prev: 'KeyK' }, rtl: true },
       { explicit: { next: 'KeyJ', prev: 'none', nextRow: 'KeyN' } },
       { explicit: { home: 'ctrl+Home', exit: 'Escape' }, layout: GRID },
-      { focus: [{ combo: 'ArrowDown', target }] },
-      { focus: [{ combo: 'KeyQ, alt+KeyF', target }], layout: GRID },
     ];
     const presses = [
       press('KeyQ'),
@@ -524,10 +438,9 @@ describe('findBinding', () => {
     ];
 
     for (const setup of setups) {
-      const { explicit = {}, focus = [], layout = LIST, rtl = false } = setup;
+      const { explicit = {}, layout = LIST, rtl = false } = setup;
       const table = buildBindings({
         explicit: lookup(explicit),
-        focus,
         layout,
         rtl: () => rtl,
       });
@@ -538,5 +451,88 @@ describe('findBinding', () => {
         );
       }
     }
+  });
+
+  it('answers a focus key ahead of every explicit binding and default', () => {
+    const target = document.createElement('button');
+    const setup = {
+      explicit: { next: 'KeyJ' },
+      focus: [{ combo: 'KeyJ, Home', target }],
+    };
+
+    for (const e of [press('KeyJ'), press('Home')]) {
+      expect(find(e, setup).binding).toEqual({
+        combo: 'KeyJ, Home',
+        intent: 'focus',
+        target,
+      });
+    }
+  });
+
+  it('reads no layout for a focus key on a default key', () => {
+    const target = document.createElement('button');
+    const { readLayout } = find(press('Home'), {
+      focus: [{ combo: 'Home', target }],
+    });
+
+    expect(readLayout).not.toHaveBeenCalled();
+  });
+
+  it.each(['', '  ', ' , ', 'none', ' NONE '])(
+    'never matches a focus key with the combo "%s"',
+    (combo) => {
+      const focus = [{ combo, target: document.createElement('button') }];
+
+      expect(find(press(''), { focus }).binding).toBeUndefined();
+      expect(find(press('KeyQ'), { focus }).binding).toBeUndefined();
+      expect(find(press('ArrowDown'), { focus }).binding?.intent).toBe('next');
+    },
+  );
+
+  describe('unbinding with none', () => {
+    const pressesFor = (combo: string) =>
+      combo.split(',').map((entry) => {
+        const modifiers = entry.trim().split('+');
+        const code = modifiers.pop()!;
+
+        return press(code, {
+          ctrlKey: modifiers.includes('ctrl'),
+          shiftKey: modifiers.includes('shift'),
+        });
+      });
+
+    it.each([
+      ['a list', LIST, false],
+      ['a list in both orientations', BOTH, false],
+      ['a grid', GRID, false],
+      ['an extending list', LIST, true],
+      ['an extending grid', GRID, true],
+    ])(
+      'frees each move of %s bound to none, and no other',
+      (_, layout, extend) => {
+        const table = build({ layout, extend });
+
+        for (const { intent: unbound } of table) {
+          const explicit = { [unbound]: 'none' };
+
+          for (const { combo, intent } of table) {
+            for (const e of pressesFor(combo)) {
+              const { binding } = find(e, { layout, extend, explicit });
+
+              expect(binding?.intent).toBe(
+                intent === unbound ? undefined : intent,
+              );
+            }
+          }
+        }
+      },
+    );
+
+    it('reads the value trimmed and in any case', () => {
+      const explicit = { pageDown: ' NONE ', pageUp: 'None' };
+
+      expect(find(press('PageUp'), { explicit }).binding).toBeUndefined();
+      expect(find(press('PageDown'), { explicit }).binding).toBeUndefined();
+    });
   });
 });
