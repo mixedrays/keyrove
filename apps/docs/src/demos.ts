@@ -523,6 +523,151 @@ const wireMenuButton = (
   };
 };
 
+/**
+ * The custom keys page's feed snippet made live. Its focus keys name elements,
+ * so it calls `keyRove` itself. Returns the keydown half to chain.
+ */
+const wireFeed = (
+  surface: HTMLElement,
+  readout: Readout,
+  group: GroupOptions,
+): Handler => {
+  const feed = surface.querySelector('[role="feed"]')!;
+  const focusKeys = {
+    'ctrl+Home': surface.querySelector('#post-update')!,
+    'ctrl+End': surface.querySelector('#email-settings')!,
+  };
+
+  return (e) => {
+    // The page listens on the feed, so the buttons around it keep their keys.
+    if (!feed.contains(e.target as Element)) return null;
+
+    return keyRove(e, { ...group, focusKeys, onMove: readout.move });
+  };
+};
+
+/**
+ * The editable targets page's one-time code snippet made live. Returns the
+ * keydown half to chain.
+ */
+const wireOneTimeCode = (
+  surface: HTMLElement,
+  readout: Readout,
+  signal: AbortSignal,
+): Handler => {
+  const fields = Array.from(surface.querySelectorAll('input'));
+  const digitsIn = (text: string) =>
+    text.normalize('NFKC').replace(/\D/g, '').slice(0, fields.length);
+
+  const enter = (field: HTMLInputElement, text: string) => {
+    const digits = digitsIn(text);
+    const start = digits.length < fields.length ? fields.indexOf(field) : 0;
+    const filled = fields.slice(start, start + digits.length);
+
+    field.value = digitsIn(field.value).charAt(0);
+    if (!filled.length) return;
+
+    filled.forEach((each, i) => (each.value = digits[i]));
+    const last = filled.at(-1)!;
+    last.focus();
+    const next = rove(surface, 'next')?.to;
+
+    // No key to name: the text did this, typed, pasted or filled in.
+    readout.widget(next ?? last, '', next ? 'next' : 'filled');
+  };
+
+  const onInput = (e: Event) => {
+    const field = e.target as HTMLInputElement;
+    const { isComposing, data } = e as InputEvent;
+    if (!isComposing) enter(field, data ?? field.value);
+  };
+
+  surface.addEventListener('input', onInput, { signal });
+  surface.addEventListener('compositionend', onInput, { signal });
+
+  surface.addEventListener(
+    'paste',
+    (e) => {
+      e.preventDefault();
+      enter(
+        e.target as HTMLInputElement,
+        e.clipboardData?.getData('text') ?? '',
+      );
+    },
+    { signal },
+  );
+
+  return (e) => {
+    if (e.isComposing) return null;
+
+    const field = e.target as HTMLInputElement;
+    if (e.key !== 'Backspace' || field.selectionEnd !== 0) return null;
+
+    e.preventDefault();
+
+    return rove(surface, 'prev', {
+      onMove: (move) => {
+        (move.to as HTMLInputElement).value = '';
+        readout.move(move);
+      },
+    });
+  };
+};
+
+/**
+ * The roving tabindex page's message list snippet made live. Returns the
+ * keydown half to chain.
+ */
+const wireMessages = (
+  surface: HTMLElement,
+  readout: Readout,
+  group: GroupOptions,
+  signal: AbortSignal,
+): Handler => {
+  const messages = surface.querySelector('ul')!;
+  const form = surface.querySelector('form')!;
+  const field = form.querySelector('input')!;
+
+  messages.addEventListener('focusin', (e) => followFocus(e, group), {
+    signal,
+  });
+  messages.addEventListener('focusout', (e) => followFocus(e, group), {
+    signal,
+  });
+
+  form.addEventListener(
+    'submit',
+    (e) => {
+      e.preventDefault();
+      field.focus();
+
+      const text = field.value.trim();
+      if (!text) return;
+
+      const message = document.createElement('li');
+      const author = document.createElement('strong');
+      author.textContent = 'You';
+      message.append(author, ` ${text}`);
+      messages.append(message);
+      initRovingTabindex(messages, group);
+      field.value = '';
+
+      // No key to name: a press on the button sends too.
+      readout.widget(message, '', 'sent');
+    },
+    { signal },
+  );
+
+  initRovingTabindex(messages, group);
+
+  return (e) => {
+    // The page listens on the list, so an arrow on the button stays its own.
+    if (!messages.contains(e.target as Element)) return null;
+
+    return keyRove(e, { ...group, onMove: readout.move });
+  };
+};
+
 const EXTRAS: Record<
   DemoExtra,
   (
@@ -549,16 +694,29 @@ const EXTRAS: Record<
   dialog: (surface, _readout, _group, signal) => wireDialog(surface, signal),
   tabs: wireTabs,
   'menu-button': wireMenuButton,
+  feed: wireFeed,
+  'one-time-code': (surface, readout, _group, signal) =>
+    wireOneTimeCode(surface, readout, signal),
+  messages: wireMessages,
 };
 
 /** Extras that call `keyRove` themselves. */
-const NAVIGATES = new Set<DemoExtra>(['menu-button', 'palette', 'tabs']);
+const NAVIGATES = new Set<DemoExtra>([
+  'feed',
+  'menu-button',
+  'messages',
+  'palette',
+  'tabs',
+]);
 
 /**
  * Nested items are passed over while the surface has its own, so the nested
  * demo opens on the menu: the inner group's keys aren't introduced yet.
  */
-const firstItem = (surface: HTMLElement, { items: named }: GroupOptions) => {
+const firstItem = (
+  surface: HTMLElement,
+  { items: named, preferred }: GroupOptions,
+) => {
   // A closed menu's items can't take focus; its button can.
   const opener = surface.querySelector<HTMLElement>('[aria-haspopup]');
   if (opener) return opener;
@@ -582,6 +740,10 @@ const firstItem = (surface: HTMLElement, { items: named }: GroupOptions) => {
   return (
     // Its items never take focus: they are the field's active descendants.
     surface.querySelector<HTMLElement>('[role="combobox"]') ??
+    // Where Tab lands.
+    items.find(
+      (item) => typeof preferred === 'string' && item.matches(preferred),
+    ) ??
     items.find((item) => !isNested(item)) ??
     items[0] ??
     surface.querySelector<HTMLElement>(`[${KEYROVE_ATTR_FOCUS_KEY}]`)

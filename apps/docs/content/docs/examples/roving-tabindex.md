@@ -2,7 +2,8 @@
 # Live page: https://keyrove.pages.dev/docs/examples/roving-tabindex
 title: Roving tabindex
 description: Give a group one tab stop, initialize it after rendering, and keep it with keyboard, pointer and programmatic focus.
-keywords: [roving tabindex, tab stop, tabindex, focus management]
+keywords:
+  [roving tabindex, tab stop, tabindex, focus management, chat, message list]
 group: Examples
 order: 16
 ---
@@ -142,6 +143,75 @@ In React, pass `onBlur` to the same call: it is built on `focusout`.
 after `initial` while focus is outside the group. The
 [listbox](/docs/examples/listbox) and [tabs](/docs/examples/tabs) examples
 return to the selected item this way.
+
+## Starting at the newest message
+
+A new group's stop goes to its first item, which in a chat is the oldest
+message. Pass `preferred: ':last-child'` to keep the stop on the newest one
+whenever focus is outside the list.
+
+- <kbd class="kbd">Tab</kbd> into the list, or
+  <kbd class="kbd">Shift</kbd>+<kbd class="kbd">Tab</kbd> from the field below
+  it, lands on the newest message. <kbd class="kbd">↑</kbd> moves to older ones.
+- Leave from an older message and come back: focus is on the newest again.
+- Send a message, then <kbd class="kbd">Shift</kbd>+<kbd class="kbd">Tab</kbd>
+  to it.
+
+<div data-demo="messages" data-demo-label="release chat"></div>
+
+```ts
+import { followFocus, initRovingTabindex, keyRove } from '@mixedrays/keyrove';
+
+const messages = document.querySelector<HTMLElement>('#messages')!;
+const reply = document.querySelector<HTMLFormElement>('#reply')!;
+const field = reply.querySelector('input')!;
+
+const config = {
+  items: 'li',
+  rovingTabindex: true,
+  preferred: ':last-child',
+};
+
+messages.addEventListener('keydown', (e) => keyRove(e, config));
+messages.addEventListener('focusin', (e) => followFocus(e, config));
+messages.addEventListener('focusout', (e) => followFocus(e, config));
+initRovingTabindex(messages, config);
+
+const addMessage = (author: string, text: string) => {
+  const message = document.createElement('li');
+  const name = document.createElement('strong');
+  name.textContent = author;
+  message.append(name, ` ${text}`);
+  messages.append(message);
+  initRovingTabindex(messages, config);
+};
+
+reply.addEventListener('submit', (e) => {
+  e.preventDefault();
+  field.focus();
+
+  const text = field.value.trim();
+  if (!text) return;
+
+  addMessage('You', text);
+  field.value = '';
+});
+```
+
+Call `initRovingTabindex` after adding a message, whoever sent it:
+
+- With focus outside the list, the stop moves to the new message.
+- With focus on a message, focus and the stop stay there, so a reader isn't
+  pulled away. The stop goes to the newest message when focus leaves.
+
+If the list itself can take focus, an arrow pressed there lands on the newest
+message too, since that is where the stop is.
+
+The widget supplies the messages, sending and announcing them. Here
+[`role="log"`](https://www.w3.org/TR/wai-aria-1.2/#log) around the list marks it
+as a live region for messages added in order. Focus goes back to the field after
+a press on _Send_, since
+[Safari doesn't focus a clicked button](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button#clicking_and_focus).
 
 ## Choosing between the two
 
