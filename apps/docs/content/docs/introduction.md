@@ -3,7 +3,15 @@
 title: Introduction
 description: Add keyboard navigation to lists, grids and trees with one keydown handler, then choose keys and options while native Tab behavior keeps working.
 keywords:
-  [keyboard navigation, getting started, focus management, tab order, stateless]
+  [
+    keyboard navigation,
+    getting started,
+    focus management,
+    tab order,
+    stateless,
+    current item,
+    selection,
+  ]
 titleTag: Introduction to keyboard navigation — keyrove
 group: Guide
 order: 1
@@ -64,6 +72,33 @@ keeps the typed characters until a pause, and
 [roving tabindex](/docs/examples/roving-tabindex) writes `tabindex` to the
 items.
 
+## Focused, current and selected items
+
+An item can be focused, current or selected. These are three separate states,
+and they can be on three different items:
+
+| State    | What it means                                  | Who keeps it                                                                  |
+| -------- | ---------------------------------------------- | ----------------------------------------------------------------------------- |
+| Focused  | It has browser focus, so it receives the keys. | The browser. keyrove moves it.                                                |
+| Current  | The next move starts from it.                  | The focused item is the current one, unless you keep your own and pass it in. |
+| Selected | The user chose it, such as a listbox's value.  | You, in `aria-selected` or your own state. keyrove never changes it.          |
+
+In a plain list, focus is the only state you need. Keep the others apart when
+the widget calls for it:
+
+- **[A menu](/docs/examples/menu-button)** or a toolbar needs focus only.
+- **[Tabs](/docs/examples/tabs)** select each tab as focus reaches it.
+- **[A listbox](/docs/examples/listbox)** moves focus with the arrows and selects
+  on <kbd class="kbd">Enter</kbd>.
+- **[A picker with a preview](/docs/examples/current-item)** shows the current
+  item and keeps the selected one until the user chooses.
+- **[A command palette](/docs/examples/command-palette)** or a combobox keeps
+  focus in its field while the current item moves through the results. Pass that
+  item as [`from` with `focus: false`](/docs/api#from-and-focus).
+
+See [which states you need](/docs/examples/current-item#which-states-you-need)
+for the code behind each choice.
+
 ## What it handles
 
 | Feature              | Behavior                                                                                                                                                                                        | Example                                             |
@@ -80,6 +115,7 @@ items.
 | Focus shortcuts      | Focus an item or panel from anywhere under the listener                                                                                                                                         | [Focus keys](/docs/examples/focus-keys)             |
 | Typeahead            | Add `createTypeahead()` to focus items by typing their labels                                                                                                                                   | [Typeahead](/docs/examples/typeahead)               |
 | Trees                | Navigate visible rows; `treeBranch` handles <kbd class="kbd">←</kbd>/<kbd class="kbd">→</kbd>, and your code opens and closes branches                                                          | [Tree view](/docs/examples/tree-view)               |
+| Current item         | Move an item you track while focus stays in a field                                                                                                                                             | [Command palette](/docs/examples/command-palette)   |
 | Moves from code      | Call `rove(list, 'next')` from a button, gamepad or remote                                                                                                                                      | [`rove`](/docs/api#rove-element-action-options)     |
 
 Text fields, selects and editable content keep their editing keys. See
@@ -143,18 +179,21 @@ group, while the bound keys move between its items.
 
 - **Roles and ARIA.** Set the roles, labels and states your widget needs.
   keyrove does not write `role`, `aria-selected` or `aria-activedescendant`.
-- **Selection and activation.** Decide what clicks, <kbd class="kbd">Enter</kbd> and <kbd class="kbd">Space</kbd> do, and
+- **Selection and activation.** Keep the [selected item](#focused-current-and-selected-items), decide what clicks,
+  <kbd class="kbd">Enter</kbd> and <kbd class="kbd">Space</kbd> do, and
   add your own handlers. They are unbound by default.
 - **Initial tab stops.** Make items focusable in your markup. For a roving
   group, give one item `tabindex="0"` and the others `-1`, or call
   [`initRovingTabindex`](/docs/api#initrovingtabindex-root-options) after rendering.
 
-The [listbox example](/docs/examples/listbox) combines navigation with all three.
+The [listbox example](/docs/examples/listbox) combines navigation with roles,
+selection and tab stops.
 
 ## Which function?
 
 - **Arrows, <kbd class="kbd">Home</kbd>, <kbd class="kbd">End</kbd> and page keys in a group**: [`keyRove`](/docs/api#keyrove-event-options) on `keydown`.
 - **A move without a keypress**, from an on-screen button or a gamepad: [`rove`](/docs/api#rove-element-action-options), which takes an action name such as `'next'` where `keyRove` takes the event.
+- **A current item that moves while focus stays elsewhere**, as in a combobox or a [command palette](/docs/examples/command-palette): `keyRove` or `rove` with [`from` and `focus: false`](/docs/api#from-and-focus).
 - **Typing a label to focus an item**: [`createTypeahead`](/docs/api#createtypeahead-options), called when `keyRove` returns `null`.
 - **One tab stop for the group**: [`initRovingTabindex`](/docs/api#initrovingtabindex-root-options) after rendering and [`followFocus`](/docs/api#followfocus-event-options) on `focusin`. See the [complete roving setup](/docs/installation#complete-roving-setup), also [in React, Vue and Svelte](/docs/installation#in-react-vue-and-svelte).
 - **Focus after the focused item moves or is removed**: [`captureFocus`](/docs/api#capturefocus-root-options) before the change, and the function it returns after the render. See [after removing the focused item](/docs/installation#after-removing-the-focused-item), [after moving it](/docs/installation#after-moving-the-focused-item) and [rearrangeable lists](/docs/examples/rearrangeable-lists).

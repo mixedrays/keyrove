@@ -606,7 +606,9 @@ active row, set it in the focus handler instead. `followFocus` returns the item
 that now holds the stop, and it runs after keyboard moves too, since keyrove
 moves focus with `element.focus()`. In the React version,
 `onFocus={(e) => setActive(followFocus(e, config))}` keeps an `active` state on
-the focused item.
+the focused item. See
+[focused, current and selected items](/docs/introduction#focused-current-and-selected-items)
+for when a widget needs more than focus.
 
 ### Choosing the first stop
 

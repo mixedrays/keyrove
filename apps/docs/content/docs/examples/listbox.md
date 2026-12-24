@@ -9,7 +9,9 @@ order: 23
 ---
 
 This single-select listbox combines navigation, roving tabindex and typeahead.
-The widget supplies ARIA roles, selection and click handling.
+The widget supplies ARIA roles, selection and click handling. The arrows move
+focus and leave the selection alone, since
+[the two are separate states](/docs/introduction#focused-current-and-selected-items).
 
 <kbd class="kbd">Tab</kbd> into it and arrow around, type a first letter to
 jump, then press <kbd class="kbd">Enter</kbd> to pick. <kbd class="kbd">Space</kbd> also selects
@@ -237,7 +239,9 @@ they belong in `pick` too. See
   [grid navigation](/docs/examples/grid). For an ARIA grid, use `role="grid"`
   with rows and cells (`role="row"` and `role="gridcell"`) and implement
   selection for those cells. The key handler chain can stay the same.
-- **`aria-activedescendant`.** The other listbox model keeps DOM focus on the
-  container and moves a virtual cursor with `aria-activedescendant`. keyrove
-  moves real focus, so it does not implement that model; the roving stop above
-  is its equivalent.
+- **A preview.** To show the option being arrowed over apart from the selected
+  one, keep [both as your own state](/docs/examples/current-item).
+- **`aria-activedescendant`.** The other listbox model keeps focus on the
+  container and names the current option with `aria-activedescendant`. Pass
+  that option as `from` with `focus: false`; see
+  [a list that holds focus itself](/docs/examples/command-palette#a-list-that-holds-focus-itself).

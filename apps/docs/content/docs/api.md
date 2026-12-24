@@ -38,10 +38,10 @@ import { keyRove } from '@mixedrays/keyrove';
 list.addEventListener('keydown', (e) => keyRove(e));
 ```
 
-| Parameter | Type                                | Required | Description                                            |
-| --------- | ----------------------------------- | -------- | ------------------------------------------------------ |
-| `event`   | [`KeyRoveEvent`](#keyroveevent)     | Yes      | The keydown. Native and framework events both qualify. |
-| `options` | [`KeyRoveOptions`](#keyroveoptions) | No       | Group settings and `onMove`; see [options](#options).  |
+| Parameter | Type                                | Required | Description                                                            |
+| --------- | ----------------------------------- | -------- | ---------------------------------------------------------------------- |
+| `event`   | [`KeyRoveEvent`](#keyroveevent)     | Yes      | The keydown. Native and framework events both qualify.                 |
+| `options` | [`KeyRoveOptions`](#keyroveoptions) | No       | Group settings, `from`, `focus` and `onMove`; see [options](#options). |
 
 Returns a [`MoveResult`](#moveaction-moveresult-move), or `null` when the key
 is not keyrove's; see [return value](#return-value).
@@ -92,7 +92,7 @@ See [custom keys](/docs/examples/custom-keys).
 ### Exit and enter
 
 Bind `exit` on an inner root to leave it, or `enter` on the outer root to
-focus a group inside the current item. Neither action has a default key.
+focus a group inside the focused item. Neither action has a default key.
 
 | Bound by                 | `keys` field | Moves                                                |
 | ------------------------ | ------------ | ---------------------------------------------------- |
@@ -307,7 +307,8 @@ skipped. Then no move has anywhere to land. From outside the group, the
 directional keys are unhandled and keep their browser default. With focus
 already inside an item, such as a skipped item the user clicked, a bound move
 is a consumed no-op. The same holds when no item can take focus, as in a
-focusable root of bare options with `aria-activedescendant`. Typeahead excludes skipped items the same way. In a
+focusable root of bare options with `aria-activedescendant`; navigate those with
+[`from` and `focus: false`](#from-and-focus). Typeahead excludes skipped items the same way. In a
 roving group, [`initRovingTabindex`](#initrovingtabindex-root-options) still
 gives the first skipped item the stop, so <kbd class="kbd">Tab</kbd> reaches the group.
 
@@ -579,11 +580,66 @@ Supply computed values in the call, for example
 [options in JavaScript](/docs/examples/javascript-options) and the shared
 settings accepted by [`createTypeahead`](#createtypeahead-options).
 
+### from and focus
+
+A move starts from the focused item and moves focus. These two options change
+that for a stride action: `next`, `prev`, the ends, the rows and the page
+moves. They describe one call, so they have no attributes, and `rove` takes
+them too.
+
+| Option  | Type              | Default                                       | Meaning                                                                                                 |
+| ------- | ----------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `from`  | `Element \| null` | The focused item, else the roving stop's item | The item the move starts from.                                                                          |
+| `focus` | `boolean`         | `true`                                        | `false` reports the move to `onMove` and in the result, without moving focus or writing any `tabindex`. |
+
+Together they move a [current item](/docs/introduction#focused-current-and-selected-items)
+you keep yourself, while focus stays in a search field or on the list:
+
+```ts
+palette.addEventListener('keydown', (e) =>
+  keyRove(e, {
+    from: current,
+    focus: false,
+    fieldEdges: true,
+    onMove: ({ to }) => setCurrent(to),
+  }),
+);
+```
+
+- With `from: null`, or an element that is not one of the group's items, there
+  is no current item, and the move enters the group: `next` and `nextRow` at
+  the first navigable item, `prev` and `prevRow` at the last.
+  <kbd class="kbd">Home</kbd>, <kbd class="kbd">End</kbd>, the row ends and the
+  page moves then keep their browser defaults, though `rove` can still make
+  `home`, `end` and the page moves. The focused item and the roving stop are
+  not consulted.
+- With a current item, the group's bound keys are consumed at its edges too, as
+  they are from a focused item.
+- `focus: false` passes over skipped, disabled, `inert` and hidden items.
+  Hidden items are found with
+  [`checkVisibility`](https://developer.mozilla.org/en-US/docs/Web/API/Element/checkVisibility);
+  where it is missing, in Safari before 17.4 and in jsdom, `skip` them
+  yourself.
+- `fieldEdges` lets <kbd class="kbd">↑</kbd> and <kbd class="kbd">↓</kbd> out of
+  a single-line input; see [editable targets](#editable-targets).
+- Each option works alone. `from` with focus on moves focus from an item of
+  your choosing. `focus: false` without `from` reports where the focused item's
+  move would go.
+- [Focus keys](#focus-keys), [exit and enter](#exit-and-enter) and
+  [Tab redirects](#tab-redirects) ignore both. So do `createTypeahead` and
+  `treeBranch`.
+
+See the [command palette](/docs/examples/command-palette) for a demo and
+[current and selected items](/docs/examples/current-item) for the states a
+widget can keep.
+
 ### options.onMove
 
 Fired _after_ focus has moved, and only when it actually moved. A consumed key
 with nowhere to go, at the end of a list or the edge of a grid, fires nothing,
-and neither does a move where no target takes focus.
+and neither does a move where no target takes focus. With
+[`focus: false`](#from-and-focus), it fires for a move that has an item to go
+to, and focus stays where it was.
 
 ```ts
 keyRove(e, {
@@ -595,7 +651,7 @@ keyRove(e, {
 `'nextRow'`, `'prevRow'`, `'homeRow'` or `'endRow'` in a grid; `'exit'` or
 `'enter'` between nested groups; `'focus'` for a shortcut; or `'tabNext'` or
 `'tabPrev'` for a [Tab redirect](#tab-redirects). `from` is the item
-focus left. When an arrow or a focus key enters a roving group from outside, it
+focus left, or the one passed as [`from`](#from-and-focus). When an arrow or a focus key enters a roving group from outside, it
 is the item holding the tab stop, so a move that lands on the stop has the same
 item in `from` and `to`. Otherwise it is `null` when no item was focused or the
 destination is a non-item. For a Tab redirect, `from` is the element focus left.
@@ -610,7 +666,8 @@ destination is a non-item. For a Tab redirect, `from` is the element focus left.
 - `null`: the key was not keyrove's and is untouched, browser default included.
   This includes a key another handler already consumed.
 - `{ action, from, to, extend }`: the key was consumed. `to` is the newly
-  focused element, or `null` for a consumed no-op, where the group owns the key
+  focused element (with [`focus: false`](#from-and-focus), the item to make
+  current), or `null` for a consumed no-op, where the group owns the key
   but there is nowhere left to go, or no target could take focus. A
   directional key from outside the group is consumed only when it lands. `extend` is
   as in [`onMove`](#options-onmove).
@@ -663,7 +720,8 @@ The group is found as for a keypress, with `element` as both target and
 listener: the nearest [root](#roots) at or above `element`, else `element`
 itself.
 
-The move starts from, in this order:
+The move starts from the [`from`](#from-and-focus) option's item when you pass
+one. Otherwise it starts from, in this order:
 
 1. The focused item. The move matches its key exactly: same result, roving
    stop and `onMove`.
@@ -677,8 +735,8 @@ The move starts from, in this order:
    `pageUp` go to the last, so `next`, `prev`, `nextRow` and `prevRow` enter
    where their keys do. `homeRow` and `endRow` do nothing.
 
-It accepts the same [options](#options) as `keyRove`, including `onMove`, and
-ignores `keys`, `focusKeys`, `tabNext`, `tabPrev` and `fieldEdges`.
+It accepts the same [options](#options) as `keyRove`, including `onMove`,
+`from` and `focus`, and ignores `keys`, `focusKeys`, `tabNext`, `tabPrev` and `fieldEdges`.
 
 It returns `{ action, from, to }`, as a keypress does (see
 [Return value](#return-value)). `from` is the item the move started from, or
@@ -1520,19 +1578,24 @@ type MoveResult = {
   extend: boolean; // Shift held on a stride action's key, in an extend group
 };
 
-// what onMove receives: a move that actually happened
+// what onMove receives: a move that has somewhere to go
 type Move = MoveResult & { to: Element };
 ```
 
 ### KeyRoveOptions
 
 What [`keyRove`](#options) and [`rove`](#rove-element-action-options) take:
-the group settings and `onMove`. `Options` is its earlier name, still
+the group settings, [`from` and `focus`](#from-and-focus), and `onMove`.
+`Options` is its earlier name, still
 exported as the same type. It is deprecated and will be removed in the next
 major version.
 
 ```ts
-type KeyRoveOptions = GroupOptions & { onMove?: (move: Move) => void };
+type KeyRoveOptions = GroupOptions & {
+  from?: Element | null; // the item a stride starts from
+  focus?: boolean; // false: report the move, leave focus alone
+  onMove?: (move: Move) => void;
+};
 
 /** @deprecated Use KeyRoveOptions. */
 type Options = KeyRoveOptions;

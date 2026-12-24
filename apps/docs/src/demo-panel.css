@@ -219,6 +219,40 @@
     @apply text-current;
   }
 
+  .demo-panel[data-demo='current-item'] dl {
+    @apply mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-t border-rule px-3 pt-3 text-sm;
+  }
+
+  .demo-panel[data-demo='current-item'] dt {
+    @apply text-muted;
+  }
+
+  .demo-panel[data-demo='current-item'] dd {
+    @apply m-0 font-medium text-ink;
+  }
+
+  .demo-panel[data-demo='command-palette'] .demo-panel-preview input {
+    @apply w-full px-3 py-2;
+  }
+
+  /* Seven rows' room, so a filtered list leaves the panel's height alone. */
+  .demo-panel[data-demo='command-palette'] .demo-panel-preview ul {
+    @apply grid min-h-62 content-start gap-1;
+  }
+
+  /* Focus stays in the field, so the current item takes the focused look. */
+  .demo-panel[data-demo='command-palette']
+    .demo-panel-preview
+    [aria-selected='true'] {
+    @apply bg-accent text-on-accent;
+  }
+
+  .demo-panel[data-demo='command-palette']
+    .demo-panel-preview
+    [role='option']::after {
+    @apply hidden;
+  }
+
   .demo-panel-preview :where([role='tablist']) {
     @apply flex flex-wrap gap-1 border-b border-rule pb-2;
   }

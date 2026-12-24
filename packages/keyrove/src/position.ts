@@ -1,12 +1,7 @@
 // Pure stride arithmetic. Reading direction never reaches this layer; the
 // binding table resolves it.
 
-import type {
-  Group,
-  GroupConfig,
-  ResolveTargetArgs,
-  StrideAction,
-} from './types.js';
+import type { ResolveTargetArgs, StrideAction } from './types.js';
 
 // A row end has no row to go by, so it never enters.
 const ENTRY: Record<StrideAction, 'first' | 'last' | null> = {
@@ -21,6 +16,9 @@ const ENTRY: Record<StrideAction, 'first' | 'last' | null> = {
   homeRow: null,
   endRow: null,
 };
+
+// By key, Home, End and page jumps move only within a group, never into one.
+const KEY_ENTERS = /^(next|prev)/;
 
 export function* scan(
   elements: Element[],
@@ -107,13 +105,15 @@ export function* walkTargets({
 }
 
 /**
- * An arrow with no item focused. It lands on the stop at `fromIndex` before
- * stepping on, since a stop without focus isn't visible.
+ * A key with no item focused. An arrow lands on the stop at `fromIndex`
+ * before stepping on, since a stop without focus isn't visible.
  */
 export function* walkEntry(
   move: ResolveTargetArgs,
 ): Generator<Element, undefined> {
-  const { elements, fromIndex, isNavigable } = move;
+  const { intent, elements, fromIndex, isNavigable } = move;
+
+  if (!KEY_ENTERS.test(intent)) return;
 
   if (fromIndex >= 0) {
     if (isNavigable(elements[fromIndex])) yield elements[fromIndex];
@@ -138,17 +138,3 @@ export function* walkFromStop(
     yield elements[fromIndex];
   }
 }
-
-export const walkStride = (
-  intent: StrideAction,
-  from: Element | null,
-  { all, items, isNavigable }: Pick<Group, 'all' | 'items' | 'isNavigable'>,
-  { layout, pageLength }: Pick<GroupConfig, 'layout' | 'pageLength'>,
-  walk: typeof walkTargets,
-) => {
-  // On screen a disabled cell still takes up its column.
-  const elements = layout.kind === 'grid' ? all : items;
-  const fromIndex = from ? elements.indexOf(from) : -1;
-
-  return walk({ intent, elements, fromIndex, layout, pageLength, isNavigable });
-};

@@ -60,6 +60,9 @@ pnpm add @mixedrays/keyrove
   content their native keys. Checkbox and button inputs still navigate.
 - **Typeahead:** find items by label with case and accent handling, prefix
   matching or repeated-character cycling.
+- **Separate states:** the focused, current and selected items are independent,
+  so selection can follow focus or wait for Enter, and focus can stay in a search
+  field; see [Focused, current and selected items](#focused-current-and-selected-items).
 - **Moves from code:** run any move from a button, gamepad or remote with
   `rove(list, 'next')`; see [Moves without a keypress](#moves-without-a-keypress).
 
@@ -598,7 +601,8 @@ const result = keyRove(e, {
 });
 ```
 
-`onMove` runs only after focus moves successfully. Consumed keys at an edge,
+`onMove` runs only after focus moves successfully, or, with
+[`focus: false`](#moves-without-focus), when there is an item to move to. Consumed keys at an edge,
 or moves where no target can take focus, do not trigger it. A move passes over
 a target that cannot take focus, such as a hidden or inert item, and lands on
 the next one that can. If none can, an arrow from outside the group stays
@@ -650,6 +654,51 @@ The move starts from the focused item. If focus is elsewhere, such as on the
 button, a roving group starts from its tab stop, and focuses it when there is
 nowhere to go from there. Otherwise, `next` enters at the first item and `prev`
 at the last, as their keys do.
+
+## Focused, current and selected items
+
+These are three separate states, and they can be on three different items:
+
+| State    | What it means                                  | Who keeps it                                                                   |
+| -------- | ---------------------------------------------- | ------------------------------------------------------------------------------ |
+| Focused  | It has browser focus, so it receives the keys. | The browser. keyrove moves it.                                                 |
+| Current  | The next move starts from it.                  | The focused item is the current one, unless you keep your own and pass `from`. |
+| Selected | The user chose it.                             | You, in `aria-selected` or your own state. keyrove never changes it.           |
+
+A menu needs focus only. Tabs select in `onMove`, as focus moves. A listbox
+selects on Enter. A command palette keeps focus in its field and moves only the
+current item, as below. See
+[which states you need](https://keyrove.pages.dev/docs/examples/current-item#which-states-you-need).
+
+## Moves without focus
+
+In a combobox or a command palette, focus stays in the field while a current
+item moves through the list. Keep that item yourself, pass it as `from`, and set
+`focus: false`. `keyRove` and `rove` then report where the move goes and leave
+focus and `tabindex` alone:
+
+```ts
+let current: Element | null = null;
+
+palette.addEventListener('keydown', (e) =>
+  keyRove(e, {
+    from: current,
+    focus: false,
+    fieldEdges: true, // lets ↑ and ↓ leave the field
+    onMove: ({ to }) => {
+      current = to;
+      input.setAttribute('aria-activedescendant', to.id);
+      to.scrollIntoView({ block: 'nearest' });
+    },
+  }),
+);
+```
+
+Skipped, disabled, inert and hidden items are passed over. With `from: null`,
+the arrows enter the group. Both options apply to moves through the items only:
+focus keys, `exit`, `enter`, Tab redirects, typeahead and `treeBranch` still
+move focus. See the
+[command palette example](https://keyrove.pages.dev/docs/examples/command-palette).
 
 ## License
 

@@ -6,6 +6,7 @@
 
 - **The handler**, `keyRove(event, options)`, does the work on each keypress: it finds the root around the event target, reads the group's items and settings from the current DOM, matches the key to an action and focuses the target item. It returns the move it made, or `null` when it left the key alone.
 - **Attributes and options** describe a group: `data-keyrove-*` attributes in the markup, options passed to the handler, or both, one setting at a time. `rootAttributes` and `itemAttributes` build the attributes with type checking.
+- **Focused, current and selected items** are three separate states. keyrove moves the focused item, which is also the current one, where the next move starts. An application can keep its own current item, passing it as `from` with `focus: false`, and always keeps the selected one. Widgets such as tabs, listboxes and command palettes are combinations of the three.
 - **Roving tab stops** give a group one tab stop: `initRovingTabindex` sets it up, `followFocus` moves it when focus arrives some other way, and `captureFocus` puts focus and the stop back after the focused item is removed.
 - **Extras** sit around the handler: `createTypeahead` focuses items by typing their labels, `treeBranch` handles a tree's ← and →, and `rove` makes a move from code without a keypress.
 - **Frameworks** all call the same function: `keyRove` accepts native keyboard events and compatible framework events, including React synthetic events.

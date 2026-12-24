@@ -8,6 +8,8 @@ import type { IconName } from './icons.ts';
 export type DemoExtra =
   | 'typeahead'
   | 'selection'
+  | 'current-item'
+  | 'palette'
   | 'folds'
   | 'branches'
   | 'rearrange'
@@ -56,6 +58,20 @@ const TOOLS: Record<string, IconName> = {
 // something would surprise.
 export const DEMO_DEFINITIONS: Readonly<Record<string, DemoDefinition>> = {
   both: {},
+  'command-palette': {
+    group: { fieldEdges: true, loop: true },
+    extras: ['palette'],
+    icons: {
+      'New file': 'file-text',
+      'Open file…': 'folder-open',
+      'Find in files': 'search',
+      'Go to line…': 'type',
+      'Format document': 'file-code',
+      'Toggle sidebar': 'frame',
+      'Toggle terminal': 'code',
+    },
+  },
+  'current-item': { extras: ['current-item'] },
   dialog: { extras: ['dialog'] },
   editable: {},
   'field-edges': {

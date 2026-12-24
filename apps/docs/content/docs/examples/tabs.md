@@ -85,7 +85,8 @@ initRovingTabindex(tabs, config);
 - **The listener.** It sits on the tab list, not on an element around the
   panels, so an arrow pressed in a panel never moves to a tab.
 - **Selection.** `onMove` runs after each move, and `select` updates
-  `aria-selected` and shows the matching panel.
+  `aria-selected` and shows the matching panel. Selection follows focus because
+  this widget asks it to; [the two are separate states](/docs/introduction#focused-current-and-selected-items).
 - **One tab stop.** `initRovingTabindex` gives the selected tab `tabindex="0"`
   and the others `-1`. `followFocus` moves the stop with focus, and
   `preferred` returns it to the selected tab when focus leaves. See
