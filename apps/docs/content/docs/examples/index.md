@@ -22,7 +22,7 @@ with it.
   <kbd class="kbd">←</kbd>/<kbd class="kbd">→</kbd> for toolbars and tab rows,
   following the text direction.
 - [Custom keys](/docs/examples/custom-keys) — rebind a move, add modifiers, or
-  switch a binding off.
+  switch a binding off, with a feed that moves by article.
 
 ## Grids
 
@@ -33,7 +33,7 @@ with it.
 ## Tab stops and focus
 
 - [Roving tabindex](/docs/examples/roving-tabindex) — one tab stop per group,
-  following focus.
+  following focus, with a message list that starts at the newest.
 - [Skipped items](/docs/examples/skipped-items) — pass over headings and
   disabled items.
 - [Nested roots](/docs/examples/nested-roots) — inner groups with their own
@@ -46,7 +46,7 @@ with it.
 - [Dialogs and overlays](/docs/examples/dialogs) — a group in a modal dialog
   or an overlay, with focus returning to the button that opened it.
 - [Editable targets](/docs/examples/editable-targets) — text fields and
-  sliders keep their own keys.
+  sliders keep their own keys, with a one-time code input.
 
 ## Widgets
 

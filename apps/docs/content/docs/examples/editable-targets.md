@@ -2,7 +2,15 @@
 # Live page: https://keyrove.pages.dev/docs/examples/editable-targets
 title: Editable targets
 description: Mix keyboard navigation with text fields, selects and sliders. Editable controls keep their native keys while the arrows move between the rows around them.
-keywords: [text fields, form controls, editable elements, ime composition]
+keywords:
+  [
+    text fields,
+    form controls,
+    editable elements,
+    ime composition,
+    one-time code,
+    otp input,
+  ]
 titleTag: Keyboard navigation with input fields — keyrove
 group: Examples
 order: 21
@@ -113,6 +121,92 @@ document
   passing the field takes one extra press.
 
 The [API reference](/docs/api#editable-targets) has the full table.
+
+## One-time code fields
+
+For most forms, use a single `<input autocomplete="one-time-code">`: Chrome's
+[one-time code guide](https://developer.chrome.com/docs/modern-web-guidance/guides/forms/sms-otp-form)
+warns that a field per digit breaks autofill in many browsers and hinders
+pasting. If your design needs a field per digit, `data-keyrove-field-edges` with
+a horizontal orientation moves <kbd class="kbd">←</kbd> and
+<kbd class="kbd">→</kbd> between the fields, and `rove(code, 'next')` moves on
+after a digit.
+
+- Type a digit to fill the field and move to the next one. Typing in a filled
+  field replaces its digit.
+- <kbd class="kbd">←</kbd> and <kbd class="kbd">→</kbd> move between fields.
+- <kbd class="kbd">Backspace</kbd> deletes the field's digit. With no digit
+  before the caret, it moves back and deletes the previous one.
+- Paste a code, such as "123 456", into any field to fill them all.
+
+<div data-demo="one-time-code" data-demo-class="flex gap-1.5" data-demo-label="verification code"></div>
+
+```ts
+import { keyRove, rove } from '@mixedrays/keyrove';
+
+const code = document.querySelector<HTMLElement>('#code')!;
+const fields = Array.from(code.querySelectorAll('input'));
+
+const digitsIn = (text: string) =>
+  text.normalize('NFKC').replace(/\D/g, '').slice(0, fields.length);
+
+const enter = (field: HTMLInputElement, text: string) => {
+  const digits = digitsIn(text);
+  const start = digits.length < fields.length ? fields.indexOf(field) : 0;
+  const filled = fields.slice(start, start + digits.length);
+
+  field.value = digitsIn(field.value).charAt(0);
+  if (!filled.length) return;
+
+  filled.forEach((each, i) => (each.value = digits[i]));
+  filled.at(-1)!.focus();
+  rove(code, 'next');
+};
+
+const onInput = (e: Event) => {
+  const field = e.target as HTMLInputElement;
+  const { isComposing, data } = e as InputEvent;
+  if (!isComposing) enter(field, data ?? field.value);
+};
+
+code.addEventListener('input', onInput);
+code.addEventListener('compositionend', onInput);
+
+code.addEventListener('paste', (e) => {
+  e.preventDefault();
+  enter(e.target as HTMLInputElement, e.clipboardData?.getData('text') ?? '');
+});
+
+code.addEventListener('keydown', (e) => {
+  if (keyRove(e) || e.isComposing) return;
+
+  const field = e.target as HTMLInputElement;
+  if (e.key !== 'Backspace' || field.selectionEnd !== 0) return;
+
+  e.preventDefault();
+  const previous = rove(code, 'prev')?.to as HTMLInputElement | null;
+  if (previous) previous.value = '';
+});
+```
+
+keyrove moves focus between the fields. The widget supplies the rest:
+
+- **Entering text.** `enter` keeps the digits and drops everything else. A full
+  code fills from the first field, and a shorter one from the field it was
+  entered in. `data` is what was just typed. An event without it counts the whole
+  value, which covers a code the browser fills in.
+- **Input methods.** Text being composed is left alone until `compositionend`,
+  and `normalize` turns full-width digits into plain ones.
+- **No `maxlength`.** The browser
+  [may cut the text](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#attr-fe-maxlength)
+  to that length, so `maxlength="1"` could keep only the first digit of an
+  autofilled code. It could also block typing over a digit.
+- **Labels.** The group has a name, and so does each field, such as _Digit 1_.
+- **Direction.** A code reads left to right on a right-to-left page too.
+  `dir="ltr"` on the group keeps the fields in that order, with
+  <kbd class="kbd">→</kbd> moving to the next one.
+- **Submitting.** Join the values with
+  `fields.map((field) => field.value).join('')`.
 
 ## While an input method composes
 

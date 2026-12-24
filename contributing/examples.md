@@ -16,7 +16,7 @@ The result is that a demo shows only what it teaches. Someone copying the HTML t
 - **Real content.** Labels read like a real product, such as countries, languages, time slots or assignees, never placeholder items, and the data sits in the fragment.
 - **Stable layout.** Keep items in place as focus moves. A demo grows the panel instead of scrolling inside it, unless scrolling is what it shows, like a long list with page keys.
 - **No motion unless it's the demo.** Color transitions on hover and focus are fine.
-- **Touch readers get keys.** Where there is no fine pointer, the panel shows on-screen keys ([keypad.ts](../apps/docs/src/keypad.ts)), each sending a real keydown, so a demo must work from arrows, Home and End alone. The landing page's hero shows them to everyone, and they go down with the reader's own keys.
+- **Touch readers get keys.** Where there is no fine pointer, the panel shows on-screen keys ([keypad.ts](../apps/docs/src/keypad.ts)), each sending a real keydown, so a demo must work from arrows, Home and End alone, or set `pageKeys` in its entry to show PageUp and PageDown instead. The landing page's hero shows them to everyone, and they go down with the reader's own keys.
 - **Keep what the demo teaches.** Restyling never removes an attribute or a behavior.
 
 ## The stylesheet

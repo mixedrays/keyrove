@@ -387,7 +387,52 @@
     @apply grid w-56 max-w-full gap-1 rounded-xl border border-rule bg-page p-1;
   }
 
-  .demo-panel:is([data-demo='dialog'], [data-demo='tab-dialog'])
+  .demo-panel[data-demo='feed'] .demo-surface {
+    @apply justify-items-start gap-2;
+  }
+
+  .demo-panel[data-demo='feed'] .demo-panel-preview [role='feed'] {
+    @apply grid w-full gap-2;
+  }
+
+  .demo-panel[data-demo='feed'] .demo-panel-preview article {
+    @apply cursor-auto border border-rule px-4 py-3 hover:bg-transparent focus:bg-transparent focus:text-body;
+  }
+
+  .demo-panel[data-demo='feed'] .demo-panel-preview article > p {
+    @apply mt-0.5 mb-2 text-muted;
+  }
+
+  .demo-panel[data-demo='one-time-code'] .demo-panel-preview input {
+    @apply size-10 border border-rule-strong bg-page p-0 text-center text-base;
+  }
+
+  .demo-panel[data-demo='messages'] .demo-panel-preview ul {
+    @apply grid gap-1;
+  }
+
+  .demo-panel[data-demo='messages'] .demo-panel-preview li {
+    @apply rounded-lg px-3 py-1.5 text-sm wrap-anywhere text-body outline-transparent outline-offset-2 transition-colors duration-120 hover:bg-wash focus:bg-accent focus:text-on-accent focus:outline-2 focus:outline-accent;
+  }
+
+  .demo-panel[data-demo='messages'] .demo-panel-preview strong {
+    @apply mr-1;
+  }
+
+  .demo-panel[data-demo='messages'] .demo-panel-preview form {
+    @apply mt-2 flex gap-2;
+  }
+
+  .demo-panel[data-demo='messages'] .demo-panel-preview input {
+    @apply w-auto min-w-0 flex-1;
+  }
+
+  .demo-panel:is(
+      [data-demo='dialog'],
+      [data-demo='tab-dialog'],
+      [data-demo='feed'],
+      [data-demo='messages']
+    )
     .demo-panel-preview
     button:not([data-keyrove-item]) {
     @apply cursor-pointer rounded-lg border border-rule-strong px-3 py-1.5 text-sm text-body outline-transparent outline-offset-2 transition-colors duration-120 hover:bg-wash focus:outline-2 focus:outline-accent;
