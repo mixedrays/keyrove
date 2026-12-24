@@ -86,8 +86,7 @@ and they can be on three different items:
 In a plain list, focus is the only state you need. Keep the others apart when
 the widget calls for it:
 
-- **A menu or a toolbar** needs focus only. Start with the
-  [basic list](/docs/examples/basic).
+- **[A menu](/docs/examples/menu-button)** or a toolbar needs focus only.
 - **[Tabs](/docs/examples/tabs)** select each tab as focus reaches it.
 - **[A listbox](/docs/examples/listbox)** moves focus with the arrows and selects
   on <kbd class="kbd">Enter</kbd>.
