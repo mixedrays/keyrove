@@ -145,7 +145,7 @@ export const createTypeahead = (options: TypeaheadOptions = {}) => {
     return group.move({
       e,
       action: 'typeahead',
-      from: focused,
+      from: focused ?? group.stop,
       to: target,
       rest: targets,
       onMove,

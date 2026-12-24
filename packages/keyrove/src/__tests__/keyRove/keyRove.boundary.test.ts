@@ -193,6 +193,51 @@ describe('keyRove', () => {
       expect(results).toEqual([{ action: 'exit', from: null, to: 'reply' }]);
     });
 
+    describe('with focus on a roving root', () => {
+      const ROVING = (stop: string) => `
+        <div id="o0" data-keyrove-item data-keyrove-roving-tabindex tabindex="0">o0</div>
+        <div id="row" data-keyrove-root data-keyrove-exit-key="Escape" tabindex="-1">
+          <button id="filter">filter</button>
+          <button id="i0" data-keyrove-item data-keyrove-roving-tabindex tabindex="-1">i0</button>
+          <button id="i1" data-keyrove-item data-keyrove-roving-tabindex ${stop}>i1</button>
+        </div>
+        <div id="o1" data-keyrove-item data-keyrove-roving-tabindex tabindex="-1">o1</div>
+      `;
+
+      it.each([
+        ["the nested group's stop", 'tabindex="0"', 'i1'],
+        ['a stop on a skipped item', 'tabindex="0" data-keyrove-skip', 'i1'],
+        ['null for a stop on a disabled item', 'tabindex="0" disabled', null],
+        ['null without a stop', 'tabindex="-1"', null],
+      ])('reports as from %s', (_, stop, from) => {
+        const { results, moves } = render(ROVING(stop));
+        focus('row');
+
+        press('Escape');
+
+        expect(results).toEqual([{ action: 'exit', from, to: 'o1' }]);
+        expect(moves).toEqual(results);
+      });
+
+      it('reports the stop from a control that is not an item', () => {
+        const { results } = render(ROVING('tabindex="0"'));
+        focus('filter');
+
+        press('Escape');
+
+        expect(results).toEqual([{ action: 'exit', from: 'i1', to: 'o1' }]);
+      });
+
+      it('reports the stop whatever the from option names', () => {
+        const { results } = render(ROVING('tabindex="0"'), { from: null });
+        focus('row');
+
+        press('Escape');
+
+        expect(results).toEqual([{ action: 'exit', from: 'i1', to: 'o1' }]);
+      });
+    });
+
     it('moves the outer stop and leaves the inner one for the way back', () => {
       render(`
         <div id="o0" data-keyrove-item data-keyrove-roving-tabindex tabindex="-1">o0</div>
