@@ -7,7 +7,7 @@ const dist = fileURLToPath(new URL('../dist/index.js', import.meta.url));
 // Gzipped bytes of an app's minified bundle importing only these names. The
 // small ones catch a top-level call no bundler can drop.
 const LIMITS = {
-  '*': 7800,
+  '*': 7850,
   keyRove: 5400,
   'keyRove, initRovingTabindex, followFocus': 5700,
   createTypeahead: 2450,

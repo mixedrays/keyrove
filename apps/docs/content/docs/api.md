@@ -1201,8 +1201,8 @@ The restore first looks for the recorded item:
 1. The element `find` returns, when `find` is passed.
 2. Without `find`, the recorded item while it is still in the document, as
    after a move.
-3. Otherwise the element with the recorded item's `id` in the same document
-   or shadow root, as after a render that replaced it.
+3. Otherwise the element with the recorded item's `id` in the document or
+   shadow root the item was in, as after a render that replaced it.
 
 The group that now holds it is found from that element, the way
 `followFocus` finds a focused item: the nearest root above it, then the groups

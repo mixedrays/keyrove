@@ -44,8 +44,18 @@ const destinations = ({ own, index }: Snapshot, group: Group) => {
     : outward(group.own, index).filter(group.isNavigable);
 };
 
-const activeIn = (element: Element) =>
-  activeElementOf(element) ?? element.ownerDocument.activeElement;
+// While a slotted item has focus, its host's tree has the active element.
+// A detached `<a>` is its own root node, and its `host` is a string.
+const activeIn = (element: Element): Element | null => {
+  const { host } = element.getRootNode() as Partial<ShadowRoot>;
+
+  return (
+    activeElementOf(element) ??
+    (host && element.isConnected
+      ? activeIn(host)
+      : element.ownerDocument.activeElement)
+  );
+};
 
 const isFocusLost = (active: Element | null, roots: Element[]) =>
   !active || active === active.ownerDocument.body || roots.includes(active);
@@ -157,12 +167,13 @@ const neighbour = (
  *
  * The restore looks for the item again: the element `find` returns for it,
  * else the item itself while it is in the document, else the element with its
- * `id` in the same document or shadow root. The group now holding it is found
- * from there, as `followFocus` finds it, so an item moved into another group
- * or nested root is restored there. It takes that group's stop, and focus too
- * when the captured item held focus and focus is now on nothing, `<body>` or
- * a root. Focus still on it or a control inside it stays; focus anywhere else,
- * such as on an item nested in it, is left alone, and nothing is written.
+ * `id` in the document or shadow root the item was in. The group now holding
+ * it is found from there, as `followFocus` finds it, so an item moved into
+ * another group or nested root is restored there. It takes that group's stop,
+ * and focus too when the captured item held focus and focus is now on nothing,
+ * `<body>` or a root. Focus still on it or a control inside it stays; focus
+ * anywhere else, such as on an item nested in it, is left alone, and nothing
+ * is written.
  *
  * When the item is not found, is disabled or refuses focus, its old group is
  * read again. The first navigable item after it that is still in the group
@@ -196,14 +207,16 @@ export const captureFocus = (
 
   for (
     let group =
-      active && scope.contains(active) ? groups.at(active, scope) : null;
+      !active || scope.contains(active)
+        ? groups.at(active ?? scope, scope)
+        : null;
     group;
     group = groups.around(group.root, scope)
   ) {
-    const [innermost] = snapshots;
-    const item = group.focused ?? innermost?.item;
+    const [first] = snapshots;
+    const item = group.focused ?? first?.item;
 
-    if (item) snapshots.push(snapshot(group, item, innermost?.root));
+    if (item) snapshots.push(snapshot(group, item, first?.root));
   }
 
   const hadFocus = snapshots.length > 0;
@@ -214,14 +227,14 @@ export const captureFocus = (
     if (group?.stop) snapshots.push(snapshot(group, group.stop));
   }
 
-  const rootNode = scope.getRootNode();
+  const [innermost] = snapshots;
+
+  if (!innermost) return () => null;
+
+  const { item, own } = innermost;
+  const rootNode = item.getRootNode();
 
   return (find) => {
-    const [innermost] = snapshots;
-
-    if (!innermost) return null;
-
-    const { item, own } = innermost;
     const target = find
       ? find(item)
       : item.isConnected

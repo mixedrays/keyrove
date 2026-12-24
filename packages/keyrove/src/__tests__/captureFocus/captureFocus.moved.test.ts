@@ -85,6 +85,22 @@ describe('captureFocus after a move', () => {
     expect(tabindexes(from)).toEqual({ a: '0', c: '-1' });
   });
 
+  it('follows an item out of a list inside a link that is then removed', () => {
+    const { from, to } = lists();
+    const link = document.createElement('a');
+    link.href = 'http://x.com/';
+    from.replaceWith(link);
+    link.append(from);
+    byId('b').focus();
+
+    const restore = captureFocus(from, config);
+    to.append(byId('b'));
+    link.remove();
+
+    expect(restore()).toBe(byId('b'));
+    expect(activeId()).toBe('b');
+  });
+
   it('gives the same result when initRovingTabindex ran on the new group first', () => {
     const { from, to } = lists();
 
