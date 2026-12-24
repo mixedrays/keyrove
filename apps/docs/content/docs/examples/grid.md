@@ -28,13 +28,13 @@ on screen.
 
 ## Moves in a grid
 
-| Key                                                                                                              | Moves to                                        |
-| ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| <kbd class="kbd">→</kbd> / <kbd class="kbd">←</kbd>                                                              | Next / previous cell, flowing across row ends   |
-| <kbd class="kbd">↓</kbd> / <kbd class="kbd">↑</kbd>                                                              | Next / previous row, usually in the same column |
-| <kbd class="kbd">Home</kbd> / <kbd class="kbd">End</kbd>                                                         | First / last cell of the row                    |
-| <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">Home</kbd> / <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">End</kbd> | First / last cell of the grid                   |
-| <kbd class="kbd">PageDown</kbd> / <kbd class="kbd">PageUp</kbd>                                                  | A page of rows on / back, in the same column    |
+| Key                                                                                                              | Moves to                                                               |
+| ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| <kbd class="kbd">→</kbd> / <kbd class="kbd">←</kbd>                                                              | Next / previous cell, [flowing across row ends](#stopping-at-row-ends) |
+| <kbd class="kbd">↓</kbd> / <kbd class="kbd">↑</kbd>                                                              | Next / previous row, usually in the same column                        |
+| <kbd class="kbd">Home</kbd> / <kbd class="kbd">End</kbd>                                                         | First / last cell of the row                                           |
+| <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">Home</kbd> / <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">End</kbd> | First / last cell of the grid                                          |
+| <kbd class="kbd">PageDown</kbd> / <kbd class="kbd">PageUp</kbd>                                                  | A page of rows on / back, in the same column                           |
 
 - Each move has [a key attribute](/docs/api#keys) that
   [rebinds it](/docs/examples/custom-keys#grids).
@@ -49,6 +49,48 @@ on screen.
 See [edges and looping](/docs/api#edges-and-looping) for the exact rules, and
 [consumed and untouched keys](/docs/api#consumed-and-untouched-keys) for how the
 arrows enter a grid from outside.
+
+## Stopping at row ends
+
+<kbd class="kbd">→</kbd> on a row's last cell goes on to the next row, and
+<kbd class="kbd">←</kbd> on its first cell back to the previous one. That suits a
+grid that only lays items out, like an emoji picker. In a
+[data grid](https://www.w3.org/WAI/ARIA/apg/patterns/grid/), such as an editable
+table, focus stops at both ends instead.
+
+No setting does this. Where the markup has an element for each row, hand `keyRove`
+only that row's cells for the two arrows:
+
+```ts
+const CELL_KEYS = 'ArrowLeft, ArrowRight, shift+ArrowLeft, shift+ArrowRight';
+
+const table = document.querySelector<HTMLElement>('[role="grid"]')!;
+
+table.addEventListener('keydown', (e) => {
+  const row =
+    matchesCombo(e, CELL_KEYS) &&
+    (e.target as Element).closest('tr, [role="row"]');
+
+  keyRove(
+    e,
+    row
+      ? { items: () => [...row.querySelectorAll('[data-keyrove-item]')] }
+      : {},
+  );
+});
+```
+
+Import `matchesCombo` beside `keyRove`. At a row's end the key is consumed and
+focus stays. The snippet needs no change for right-to-left text, and skipped and
+disabled cells are still passed over. If you
+[rebind the cell moves](/docs/examples/custom-keys#grids), put those keys in
+`CELL_KEYS` instead of the arrows. The Shift pairs only matter to a grid that
+[extends with Shift](/docs/api#extending-with-shift).
+
+In a [roving](/docs/examples/roving-tabindex) grid, attach
+[`followFocus`](/docs/examples/roving-tabindex#focus-that-keyrove-did-not-move) too.
+These moves see only one row, so they can't clear a tab stop that a click left in
+another.
 
 ## Right-to-left grids
 
