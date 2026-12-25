@@ -56,7 +56,7 @@ if (
 export const META = {
   version,
   /** On `main`, the branch the site deploys from. */
-  versionUrl: `${repoUrl}/blob/main/apps/docs/package.json`,
+  versionUrl: `${repoUrl}/tree/main/apps/docs`,
   siteUrl,
   repoUrl,
   repoLabel: repoUrl.replace(/^https?:\/\//, ''),

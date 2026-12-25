@@ -216,7 +216,7 @@ DOCS_BASE=/keyrove/ pnpm --filter @mixedrays/keyrove-docs build
 
 ## Deploy
 
-[deploy-docs.yml](../.github/workflows/deploy-docs.yml) deploys every push to `main`. It clones the full history, since the sitemap dates each page from the commit that last touched its source, runs `pnpm build`, and publishes `apps/docs/dist/client` to the `keyrove` Cloudflare Pages project with `--branch=main`, which makes it the live site rather than a preview.
+[deploy-docs.yml](../.github/workflows/deploy-docs.yml) deploys `main` each time the [Release workflow](../.github/workflows/release.yml) finishes there, whether or not it released anything, so the site is built with the version the release just set. It can also be run by hand. It clones the full history, since the sitemap dates each page from the commit that last touched its source, runs `pnpm build`, and publishes `apps/docs/dist/client` to the `keyrove` Cloudflare Pages project with `--branch=main`, which makes it the live site rather than a preview.
 
 ## Resolving the library
 
