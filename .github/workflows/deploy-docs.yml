@@ -1,7 +1,12 @@
 name: Deploy docs
 
+# After Release rather than on the push itself: the site shows the library's
+# version, and Release pushes the bump with GITHUB_TOKEN, which starts no
+# workflow. A failed release still deploys.
 on:
-  push:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -23,6 +28,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          # The branch's tip, so a queued or rerun deploy gets the latest bump.
+          ref: ${{ github.ref_name }}
           # The sitemap dates each page from the commit that last touched its
           # source. A shallow clone has one commit, which would date every page
           # to this deploy and tell Google the whole site changes every time —

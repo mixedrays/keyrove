@@ -23,7 +23,7 @@ Work merges into `develop`; `main` only receives merges from `develop`. A releas
 - **release-it's settings** are in [packages/keyrove/.release-it.json](../packages/keyrove/.release-it.json): it runs only on `main`, type-checks and tests before it starts, commits as `chore(release): vX.Y.Z [skip ci]`, and leaves npm alone (`"publish": false`).
 - **A rejected push fails the run.** release-it only warns when its push is rejected, so the workflow checks that the release commit reached `main` afterwards; see [pitfalls.md](pitfalls.md#tests-and-tooling).
 - **The release commit lands on `main` only,** so `develop` shows the previous version and changelog until `main` is merged back into it.
-- **The same push deploys the docs** through [deploy-docs.yml](../.github/workflows/deploy-docs.yml); see [docs-site.md](docs-site.md#deploy).
+- **The docs deploy once the workflow finishes,** through [deploy-docs.yml](../.github/workflows/deploy-docs.yml), so the site shows the new version before it's on npm; see [docs-site.md](docs-site.md#deploy).
 
 ## The docs version
 
