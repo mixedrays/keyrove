@@ -143,6 +143,7 @@ const toSiteModule = (site: Site, addresses: Addresses) => {
     meta: {
       packageVersion: META.packageVersion,
       docsVersion: META.version,
+      docsVersionUrl: META.versionUrl,
       repoUrl: META.repoUrl,
       npmUrl: META.npmUrl,
     },

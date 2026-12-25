@@ -84,7 +84,14 @@ export function SiteFooter({ layout }: { layout: Layout }) {
             <Wordmark className="h-5" />
           </SiteLink>
           <span>
-            v{meta.packageVersion} &middot; docs v{meta.docsVersion} &middot;{' '}
+            <a href={meta.npmUrl} className="footer-link">
+              v{meta.packageVersion}
+            </a>{' '}
+            &middot;{' '}
+            <a href={meta.docsVersionUrl} className="footer-link">
+              docs v{meta.docsVersion}
+            </a>{' '}
+            &middot;{' '}
             <SiteLink href="/docs/license" className="footer-link">
               MIT licensed
             </SiteLink>

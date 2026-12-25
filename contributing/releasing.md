@@ -27,4 +27,4 @@ Work merges into `develop`; `main` only receives merges from `develop`. A releas
 
 ## The docs version
 
-The docs site has its own version, in `apps/docs/package.json`, which the About page shows and links to on `main`. Nothing bumps it automatically: change it by hand in a `chore:` commit when the docs change in a release.
+The docs site has its own version, in `apps/docs/package.json`, which the footer and the About page show, linked to the docs folder on `main`. Nothing bumps it automatically: change it by hand in a `chore:` commit when the docs change in a release.
