@@ -17,7 +17,7 @@
     "test": "pnpm -r test",
     "test:watch": "pnpm --filter @mixedrays/keyrove test:watch",
     "test:browser": "pnpm -r test:browser",
-    "lint": "prettier --check .",
+    "lint": "prettier --check . && node scripts/check-contributing.mjs",
     "format": "prettier --write .",
     "build": "pnpm -r build",
     "bench": "pnpm --filter @mixedrays/keyrove-bench start",
