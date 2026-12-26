@@ -1,6 +1,9 @@
-# Commits
+---
+title: Commits
+description: The commit format, and which types release what
+---
 
-Commits and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/). There is no changeset file: the [release](releasing.md) derives the next version and the changelog from the commits since the last tag, so the type says what a change means to people using the library. These rules live here only; link to this file rather than repeating them.
+Commits and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/). There is no changeset file: the [release](releasing.md) derives the next version and the changelog from the commits since the last tag, so the type says what a change means to people using the library.
 
 ## Format
 
@@ -30,9 +33,3 @@ Commits and pull request titles follow [Conventional Commits](https://www.conven
 - **A breaking change releases a major,** whatever its type.
 - **`feat`, `fix`, `perf` and `revert` release the library whatever their scope,** so use them only for changes to `@mixedrays/keyrove`. A change to the docs site or the benchmark takes another type, like `docs:`, `refactor(docs):` or `chore(bench):`.
 - **A type outside this table releases nothing and is left out of the changelog,** so don't invent one.
-
-## Pull requests and branches
-
-- **A pull request's title** follows the same format, in the style of its commits.
-- **Pull requests are merged with a merge commit,** so every commit on a branch reaches `main` as written, not only the title. Each one has to stand on its own in the changelog.
-- **A branch name** starts with the type of its change: `feat/`, `fix/`, `refactor/`, `docs/` or `chore/`, then a short description, like `feat/shared-group-entry`.

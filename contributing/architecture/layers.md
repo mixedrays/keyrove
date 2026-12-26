@@ -1,8 +1,7 @@
-# Architecture
-
-How the code is shaped: the modules in the library, the engines the public functions share, the path a keypress takes, and the rules every module keeps. Read it before you write library code.
-
-## Layers
+---
+title: Layers
+description: The modules in the library, what each owns, and the engines they share
+---
 
 Every path is under `packages/keyrove/src/`.
 
@@ -30,33 +29,3 @@ The library imports downward only: names, helpers, roots and strides, groups, th
 - **Walk and landing.** A walk is a generator that yields a destination, then its fallbacks (`walkTargets` in `position.ts`). `group.move` takes the destination and the generator, and asks it for the next one when an item refuses focus. `keyRove`, `rove` and `createTypeahead` all move through them, so a target that refuses focus is passed over the same way everywhere. Under `focus: false`, `makeStride` (`stride.ts`) asks the same generator, and passes over what `focus()` would refuse without calling it.
 - **Stop placement.** `group.placeStop` is the one writer of a roving group's `tabindex` values, for `initRovingTabindex`, `followFocus` and `captureFocus`; `group.move` carries the stop as focus moves.
 - **Key attribute spelling.** `keyAttributes` gives `config.ts`, which reads key attributes, and `attributeBuilders.ts`, which writes them, the same names.
-
-## A keypress
-
-`keyRove(e, options)` in order:
-
-1. **Claimed or composing.** A press an earlier handler claimed with `preventDefault()`, or one an IME is composing, is left alone.
-2. **Tab redirects.** Tab or Shift+Tab, with no other modifier, from an element with a `tab-next` or `tab-prev` (or a roving item whose root has one) lands on the first match of its selector that takes focus. A target that is a roving item takes its group's stop. A selector matching nothing lets the press go on. This runs before the field guard, since Tab edits no text.
-3. **Fields.** From a text field, select or editable content, a press goes on only with a command modifier, and only a focus key can fire. A bare arrow at the edge of a text field's text (`leavesField`) goes on as from any other target, once step 5 finds `fieldEdges` set.
-4. **The group.** `readGroups(options).at(target, currentTarget)` finds the pressed group: the nearest root at or above the target, else the listener's element.
-5. **Settings.** `readConfig` reads the group's settings. `readFocusKeys` reads the focus keys as far as the listener's element reaches, across sibling groups and out of nested roots.
-6. **The binding.** `findBinding` matches the press against the focus keys, then the binding table. On a focus key, or when no default key and no explicit binding could match, it skips the layout, so `cols: 'auto'` measures the page only for a press that could move. Under `extend`, each default also answers with Shift added.
-7. **The destination.** A focus key goes to its target, in the group around it. `exit` and `enter` cross between nested roots, and claim the key only where there is somewhere to go. A stride (`makeStride`) walks the item sequence from the current item, which is the `from` option's or else the focused one, and keeps disabled items in that sequence only in a grid. With no current item, only `next`, `prev`, `nextRow` and `prevRow` enter it (`walkEntry`): on the roving stop, then the items past it, then at the first navigable item going forward and the last going back (`ENTRY` in `position.ts`, which `rove` shares).
-8. **The landing.** Under `focus: false` a stride ends here: the item goes to `onMove` and the result, and nothing is written. Otherwise `group.move` calls `preventDefault()`, carries the roving stop to the target before focusing it, since `tabindex="0"` is what makes a bare item focusable, then calls `focus()` and checks it took. Under `fieldEdges` it then collapses a text field's caret at the end the move pointed to. A target that refuses focus, hidden or inert, or whose handler drops it, gets the stop put back, and the walk goes on to the next fallback. One that sends focus on to another element outside it ends the walk.
-
-It returns `null` for a press it left alone, and `{ action, from, to, extend }` for one it claimed, with `to: null` where the move had nowhere to go and `extend` true for a stride made with Shift in an `extend` group. `onMove` fires only when focus moved.
-
-`rove` makes the same stride from code and skips the binding table. With no current item it steps from the roving stop, and lands on it when the walk finds nothing (`walkFromStop`). `createTypeahead` matches labels instead of keys and lands the same way. `treeBranch` matches only ← and →, swapped in right to left, reads the focused row's folder state and depth from its ARIA, walks to a first child or a parent by depth, and lands the same way; opening and closing go to the caller's `onToggle`.
-
-## Rules
-
-- **No instance.** Every call reads the DOM and the settings afresh, so a change to the items or the attributes needs nothing updated. `createTypeahead` is the one function with state: its buffer lives in the closure it returns, timed by `Date.now()` per press rather than a timer, so there is nothing to clean up. `captureFocus` returns a closure too, but it holds one snapshot for one change, and its restore reads the group again.
-- **Lazy reads.** A `Group` is a class whose getters read the items, focused item, own items, roving items and stop on first use, so resolving one allocates a single object per press and reads only what the press needs. The layout is lazy too, since `auto` columns read the page's layout.
-- **Options first, then attributes, field by field.** Each setting falls back to its attribute on its own, and `keys` falls back move by move, so markup and options mix freely.
-- **Attributes are strings.** A bare attribute is on and only `"false"` turns it off (`hasEnabledAttribute`). A count below 1 falls back to its default. A shadow root reads as a root with no attributes.
-- **Events are structural.** `KeyRoveEvent` names only the fields keyrove reads, so DOM events and React's synthetic events both fit with no React dependency. keyrove calls `preventDefault()` only on a press it claims, and a non-null result means claimed, so handlers chain with `||`: `keyRove(e) || typeahead(e)`.
-- **Focus is checked, not assumed.** `focus()` fails silently, so every landing asks whether the target holds focus afterwards.
-- **No browser globals assumed.** Node type constants are spelled out (`DOCUMENT_NODE = 9`) and `getComputedStyle` is checked before use.
-- **Shadow roots.** The focused element is read from the target's root node, not `document`, and a listener attached to a shadow root navigates the groups inside it.
-- **Write only what changes.** Stop placement writes a `tabindex` only when it differs, so the `focusin` after one of keyRove's own moves writes nothing.
-- **Exports.** `@mixedrays/keyrove` has one entry, `.`, an unminified ES module with source maps and declarations, marked `sideEffects: false`. `index.ts` names every export, and lists types by name rather than `export *`, so the internal types in `types.ts` stay internal. Every `KEYROVE_ATTR_*` constant is exported, since `attributes.ts` holds nothing else. A new public function gets JSDoc with `@param` and `@returns`, and an entry in the API reference.
