@@ -6,8 +6,18 @@ import {
   KEYROVE_ATTR_ROVING_TABINDEX,
 } from '../../attributes';
 import { keyRove } from '../../keyRove';
+import type { KeyRoveOptions } from '../../types';
 
 export type RoveResult = ReturnType<typeof keyRove>;
+
+export const listen = (root: Element | ShadowRoot, options: KeyRoveOptions) => {
+  const results: RoveResult[] = [];
+  root.addEventListener('keydown', (e) =>
+    results.push(keyRove(e as KeyboardEvent, options)),
+  );
+
+  return results;
+};
 
 export type ItemSpec = {
   skip?: boolean;

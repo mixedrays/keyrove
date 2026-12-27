@@ -7,7 +7,7 @@ import {
   isDisabled,
   readGroups,
 } from './group.js';
-import { FOLLOWING, itemAround } from './nesting.js';
+import { FOLLOWING, itemAround, shadowHost } from './nesting.js';
 import type { Group, GroupReader, RovingTabindexOptions } from './types.js';
 
 const outward = (sequence: Element[], index: number) => [
@@ -45,15 +45,12 @@ const destinations = ({ own, index }: Snapshot, group: Group) => {
 };
 
 // While a slotted item has focus, its host's tree has the active element.
-// A detached `<a>` is its own root node, and its `host` is a string.
 const activeIn = (element: Element): Element | null => {
-  const { host } = element.getRootNode() as Partial<ShadowRoot>;
+  const host = shadowHost(element.getRootNode());
 
   return (
     activeElementOf(element) ??
-    (host && element.isConnected
-      ? activeIn(host)
-      : element.ownerDocument.activeElement)
+    (host ? activeIn(host) : element.ownerDocument.activeElement)
   );
 };
 

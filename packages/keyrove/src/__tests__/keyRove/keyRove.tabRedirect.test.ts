@@ -1,13 +1,24 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import {
   KEYROVE_ATTR_ITEM,
+  KEYROVE_ATTR_ROOT,
   KEYROVE_ATTR_ROVING_TABINDEX,
   KEYROVE_ATTR_TAB_NEXT,
   KEYROVE_ATTR_TAB_PREV,
 } from '../../attributes';
 import { keyRove } from '../../keyRove';
-import { activeId, named, resetTestState } from '../testUtils';
-import { pressKey } from './testUtils';
+import type { KeyRoveOptions } from '../../types';
+import {
+  activeId,
+  byId,
+  mountInPageRoot,
+  named,
+  nestedRoot,
+  resetTestState,
+  slottedCases,
+  tabindexes,
+} from '../testUtils';
+import { createItem, listen, pressKey } from './testUtils';
 import type { RoveResult } from './testUtils';
 
 afterEach(resetTestState);
@@ -402,6 +413,175 @@ describe('keyRove — Tab redirects', () => {
       expect(document.getElementById('apply')!.hasAttribute('tabindex')).toBe(
         false,
       );
+    });
+
+    it('carries the stop of a wrapper root above the listener', () => {
+      render(
+        `<div ${KEYROVE_ATTR_ROOT}>
+          <button id="a" tabindex="0">Open</button>
+          <div id="filters">
+            <button id="b" tabindex="-1">Closed</button>
+            <button id="c" tabindex="-1">Merged</button>
+          </div>
+        </div>`,
+        { items: 'button', rovingTabindex: true, tabNext: () => byId('c') },
+      );
+      focus('b');
+
+      pressKey('Tab');
+
+      expect(tabindexes('a', 'b', 'c')).toEqual({ a: '-1', b: '-1', c: '0' });
+    });
+
+    it('carries the outer stop to an item that is a nested root itself', () => {
+      render(
+        `<div id="filters">
+          <button id="a" tabindex="0">Open</button>
+          <div id="nested" ${KEYROVE_ATTR_ROOT} tabindex="-1">
+            <button id="n1" tabindex="0">Closed</button>
+          </div>
+        </div>`,
+        {
+          items: (root) => Array.from(root.children),
+          rovingTabindex: true,
+          tabNext: () => byId('nested'),
+        },
+      );
+      focus('a');
+
+      pressKey('Tab');
+
+      expect(tabindexes('a', 'nested', 'n1')).toEqual({
+        a: '-1',
+        nested: '0',
+        n1: '0',
+      });
+    });
+  });
+
+  describe('slotted items on a page that is a root', () => {
+    const toC = { tabNext: () => byId('c') };
+
+    const mount = (mode?: ShadowRootMode) => {
+      const mounted = mountInPageRoot(
+        'root element',
+        "each root's items",
+        mode,
+      );
+      focus('b');
+
+      return mounted;
+    };
+
+    const expectStopOnC = () => {
+      expect(activeId()).toBe('c');
+      expect(tabindexes('p', 'a', 'b', 'c')).toEqual({
+        p: '0',
+        a: '-1',
+        b: '-1',
+        c: '0',
+      });
+    };
+
+    it.each(slottedCases)(
+      'take the stop, given the %s and %s',
+      (...slottedCase) => {
+        const { scope, options } = mountInPageRoot(...slottedCase);
+        listen(scope, { ...options, ...toC });
+        focus('b');
+
+        pressKey('Tab');
+
+        expectStopOnC();
+      },
+    );
+
+    it('take the stop in a closed shadow root', () => {
+      const { root, options } = mount('closed');
+      listen(root, { ...options, ...toC });
+
+      pressKey('Tab');
+
+      expectStopOnC();
+    });
+
+    it.each<[string, KeyRoveOptions, (root: Element) => void]>([
+      [
+        'where the component has no root',
+        toC,
+        (root) => root.removeAttribute(KEYROVE_ATTR_ROOT),
+      ],
+      [
+        'where the page has no root',
+        toC,
+        () => byId('page').removeAttribute(KEYROVE_ATTR_ROOT),
+      ],
+      [
+        'from an attribute',
+        {},
+        () => byId('b').setAttribute(KEYROVE_ATTR_TAB_NEXT, '#c'),
+      ],
+    ])('take the stop %s', (_, redirect, change) => {
+      const { root, options } = mount();
+      change(root);
+      listen(root, { ...options, ...redirect });
+
+      pressKey('Tab');
+
+      expectStopOnC();
+    });
+
+    it('take the stop on Shift+Tab', () => {
+      const { root, options } = mount();
+      listen(root, { ...options, tabPrev: () => byId('c') });
+
+      pressKey('Tab', byId('b'), { shiftKey: true });
+
+      expectStopOnC();
+    });
+
+    it('take the stop from a control inside the shadow tree', () => {
+      const { root, options } = mount();
+      const control = document.createElement('button');
+      root.append(control);
+      control.focus();
+      listen(root, { ...options, ...toC });
+
+      pressKey('Tab', control);
+
+      expectStopOnC();
+    });
+
+    it('take the stop as nested roots, which keep their own', () => {
+      const { root, options } = mount();
+      const nested = nestedRoot(createItem('n1'));
+      nested.id = 'nested';
+      nested.tabIndex = -1;
+      byId('b').after(nested);
+      listen(root, { ...options, tabNext: () => nested });
+
+      pressKey('Tab');
+
+      expect(tabindexes('p', 'b', 'nested', 'n1')).toEqual({
+        p: '0',
+        b: '-1',
+        nested: '0',
+        n1: '0',
+      });
+    });
+
+    it("keep their stop when the target is one of the page's items", () => {
+      const { root, options } = mount();
+      const q = createItem('q', { tabindex: '-1' });
+      byId('page').append(q);
+      const items = (each: Element) =>
+        each === byId('page') ? [byId('p'), q] : options.items(each);
+      listen(root, { ...options, items, tabNext: () => q });
+
+      pressKey('Tab');
+
+      expect(activeId()).toBe('q');
+      expect(tabindexes('p', 'b', 'q')).toEqual({ p: '-1', b: '0', q: '0' });
     });
   });
 });

@@ -344,7 +344,9 @@ const createReader = (
     around: (element, reach) => ofFound(outerRoot(element, reach, isRoot)),
     inside: (item) => ofFound(innerRoot(item, isRoot)),
     land: (move, listener) =>
-      land(move, (to) => at(to.parentElement, listener)),
+      land(move, (to) =>
+        ofFound(rootAt(to, listener, isRoot, to.parentElement)),
+      ),
   };
 };
 

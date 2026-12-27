@@ -41,6 +41,18 @@ describe('readGroups', () => {
       expect(groups.at(byId('inner'), document.body)?.root).toBe(byId('inner'));
     });
 
+    it('reads the group of a wrapper root above the listener', () => {
+      render(`
+        <div id="wrapper" data-keyrove-root>
+          <div id="list"><button id="a" data-keyrove-item></button></div>
+        </div>
+      `);
+
+      expect(readGroups({}).at(byId('a'), byId('list'))?.root).toBe(
+        byId('wrapper'),
+      );
+    });
+
     it("falls back to the listener's element, the document's for a document or window", () => {
       render(`<ul id="list"><li id="a" data-keyrove-item></li></ul>`);
       const groups = readGroups({});

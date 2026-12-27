@@ -222,6 +222,19 @@ or wrap the items in an element carrying `data-keyrove-root`. Reading
 direction and the grid tracks `cols: 'auto'` counts are read from the host
 element.
 
+Items slotted into a web component are outside its shadow tree, so a listener
+inside that tree doesn't find them by attribute. Put `data-keyrove-root` on the
+component's host element or on a slotted wrapper around the items, or pass
+`items` as a function that returns the slot's `assignedElements()`. With the
+root on the host or a wrapper, pass that element to
+[`initRovingTabindex`](#initrovingtabindex-root-options) and
+[`captureFocus`](#capturefocus-root-options).
+
+From a slotted item, the search goes up to the host, then from the listener's
+element up through the shadow tree. If neither has a root, the host counts when
+it is one. A root outside the host, such as one on the page around the
+component, doesn't count.
+
 - The root's attributes configure the group. They are read on every keypress,
   so changing one takes effect at once; see
   [responsive grid](/docs/examples/responsive-grid).
