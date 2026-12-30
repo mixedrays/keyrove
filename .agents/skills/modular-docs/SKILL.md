@@ -1,8 +1,6 @@
 ---
 name: modular-docs
 description: Rules for modular docs split into one-topic Markdown files that link to each other, from front matter and README indexes to splitting and linking. Use when adding, editing, splitting, moving or linking files in a docs folder that works this way, such as `contributing/` or `docs/`, or when asked to split a repo's docs into modules. Not for docs written for the project's users.
-metadata:
-  internal: true
 ---
 
 # Modular docs
