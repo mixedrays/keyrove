@@ -36,7 +36,7 @@ export const THEME_SCRIPT = `try{...}catch{}`;
 export const THEME_SCRIPT = `try{...}catch{}`;
 ```
 
-**A comment longer than three lines.** Cut it to the reason. An explanation that needs more goes in the docs page, a test title or `contributing/`.
+**A comment longer than three lines.** Cut it to the reason, or move it where [contributing/comments.md](../../../contributing/comments.md) says.
 
 **A comment that narrates history or the task.** "Now we", "Updated to", "Fixed the bug where", "As requested". Delete it. Git holds the history.
 
@@ -58,11 +58,11 @@ export const THEME_SCRIPT = `try{...}catch{}`;
 
 **Logs, probes and commented-out code.** Delete them.
 
-**In demos, any comment but the fold markers.** Only `<!-- fold -->` … `<!-- /fold -->` stay; see `contributing/examples.md`.
+**In demos, any comment but the fold markers.** Only `<!-- fold -->` … `<!-- /fold -->` stay; see [contributing/site/demo-styling.md](../../../contributing/site/demo-styling.md).
 
 ## What stays
 
-- A comment that says why, in three lines at most: a browser bug and the browser, an APG rule, a trade-off, a link to the spec or test that pins the behavior.
+- A comment that [contributing/comments.md](../../../contributing/comments.md) allows, like one that names a browser bug and the browser, or links to the spec or test that pins the behavior.
 - Parentheses that hold code names, like "the group (`ResolvedGroup`)".
 - JSDoc on every public field and export. Make it say more; don't delete it.
 
@@ -70,7 +70,7 @@ export const THEME_SCRIPT = `try{...}catch{}`;
 
 1. List what you'll change, by file, before touching anything.
 2. Make the changes.
-3. Run `pnpm format`, `pnpm lint`, `pnpm typecheck` and the tests for the packages you touched (`pnpm --filter <package> test`). Check exit codes.
+3. Run the checks under "While you work" in [contributing/validation.md](../../../contributing/validation.md).
 4. Delete each comment left in the diff and reread the code. If it still reads right, leave it deleted.
 5. Read the diff once more. Revert any change that doesn't make the code easier to read.
 6. If one pattern showed up in three or more files, propose a lint rule for it.
