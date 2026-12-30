@@ -1,12 +1,13 @@
 ---
-description: The rules for these guides, from front matter and indexes to splitting and linking
+name: modular-docs
+description: Rules for developer docs split into one-topic Markdown files that link to each other, from front matter and README indexes to splitting and linking. Use when adding, editing, splitting, moving or linking files in `contributing/`, or when asked to split a repo's developer docs into modules. Not for the website docs.
+metadata:
+  internal: true
 ---
 
-# How these guides work
+# Modular docs
 
-Each file in `contributing/` is a module: it covers one topic, and other files link to it instead of repeating it.
-
-These guides are for people and agents working on keyrove. The docs for people using it are separate: the site's pages in `apps/docs/content`, the root `README.md` and `packages/keyrove/README.md`, which follow [Writing website docs](site/writing/README.md).
+Each file is a module: it covers one topic, and other files link to it instead of repeating it.
 
 ## A module
 
@@ -27,7 +28,7 @@ The text starts here, and its headings start at `##`.
 ## Folders
 
 - **Every folder has a `README.md`,** and it is only an index: a short intro, then a table with the title and description of each file and subfolder. Rules and explanations go in modules.
-- **Two levels of folders at most,** as in `site/writing/`.
+- **Two levels of folders at most,** such as `site/writing/`.
 
 ## Splitting
 
@@ -39,7 +40,7 @@ Split a file when any of these is true:
 
 Otherwise leave it whole: one page is easier to read than a folder of fragments.
 
-To split `search.md`, make a `search/` folder, give each topic its own file there, add the `README.md`, and update the links to the old path. To take one part out, put it in a new file beside the old one, as `comments.md` sits beside `code.md`.
+To split `search.md`, make a `search/` folder, give each topic its own file there, add the `README.md`, and update the links to the old path. To take one part out, put it in a new file beside the old one, such as `comments.md` beside `code.md`.
 
 ## Links
 
@@ -55,10 +56,14 @@ Run the checks in [Validation](validation.md) before you open a pull request.
 - **What an agent must always know goes in `AGENTS.md`,** as one line with a link to the module.
 - **In `.agents/`, the link text is the path from the repo root,** since an agent may not know which folder its instructions came from.
 
-## Files outside these rules
+## In keyrove
+
+These rules cover every file in [contributing/](../../../contributing/README.md), the guides for people and agents working on keyrove. The docs for people using it are separate: the site's pages in `apps/docs/content`, the root `README.md` and `packages/keyrove/README.md`, which follow [contributing/site/writing/README.md](../../../contributing/site/writing/README.md).
+
+### Files outside these rules
 
 The root `README.md`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` and `GLOSSARY.md`, package READMEs and everything in `.agents/` keep the format their readers and tools expect. They still link to a module rather than repeat it.
 
-## Checks
+### Checks
 
 `pnpm lint` runs `scripts/check-contributing.mjs`. It fails on a missing description, a file that doesn't open with an H1 or has more than one, a link to a file or heading that doesn't exist, and an index that misses a file or shows another title or description for it. A file over the size limit gets a warning.

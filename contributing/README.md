@@ -4,11 +4,10 @@ description: Everything you need to work on keyrove, for people and agents alike
 
 # Contributing
 
-Everything you need to work on keyrove, for people and agents alike. Start with the root [AGENTS.md](../AGENTS.md), then read what your task needs.
+Everything you need to work on keyrove, for people and agents alike. Start with the root [AGENTS.md](../AGENTS.md), then read what your task needs. Before you add or change a guide, read the [modular-docs](../.agents/skills/modular-docs/SKILL.md) skill.
 
 | Guide                                  | What's in it                                                                       |
 | -------------------------------------- | ---------------------------------------------------------------------------------- |
-| [How these guides work](dev-docs.md)   | The rules for these guides, from front matter and indexes to splitting and linking |
 | [The project](project.md)              | The packages in the repo, and where keyrove stands                                 |
 | [Setup](setup.md)                      | What to install, and every script you can run                                      |
 | [How we work](workflow.md)             | How changes are made, when to ask first, and how parallel sessions and agents work |

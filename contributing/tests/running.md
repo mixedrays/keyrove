@@ -39,7 +39,7 @@ Before cutting a release, release-it type-checks and tests the library again; se
 
 ## Types and formatting
 
-`pnpm typecheck` runs `tsc --noEmit` in every workspace. The library's config includes `browser/` and its Vite configs as well as `src/`, so every test is type-checked. `pnpm lint` runs `prettier --check` on the whole repo, and `pnpm format` rewrites what it flags. It also [checks the contributing guides](../dev-docs.md#checks).
+`pnpm typecheck` runs `tsc --noEmit` in every workspace. The library's config includes `browser/` and its Vite configs as well as `src/`, so every test is type-checked. `pnpm lint` runs `prettier --check` on the whole repo, and `pnpm format` rewrites what it flags. It also [checks the contributing guides](../../.agents/skills/modular-docs/SKILL.md#checks).
 
 ## Reading a failure
 

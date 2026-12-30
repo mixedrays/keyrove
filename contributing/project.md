@@ -14,7 +14,7 @@ This repository is a pnpm monorepo. Published packages live under `packages/`; t
 | `@mixedrays/keyrove-react-tests` | [tests/react](../tests/react)           | Browser tests for the React wiring the docs show, run on React 18 and React 19. Not published. See [React tests](tests/react.md).                                      |
 
 - `.github/workflows`: CI, the docs deploy and the release.
-- `.agents`: the pr-creator agent and the `pr` and `unslop` skills. `.claude` links to them.
+- `.agents`: the pr-creator agent and the `modular-docs`, `pr` and `unslop` skills. `.claude` links to them.
 
 ## Where things stand
 

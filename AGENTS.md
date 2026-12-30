@@ -42,7 +42,7 @@
 - **Docs.** When writing or reviewing website docs, follow [contributing/site/writing/README.md](contributing/site/writing/README.md); [contributing/site/README.md](contributing/site/README.md) covers the implementation. A public API change usually touches `packages/keyrove/README.md` and `apps/docs/content` as well.
 - **Tests.** No test needs a fixed port, so parallel worktrees run the plain scripts. Put a test in `packages/keyrove/browser` only when it needs a real browser.
 - **Validation.** Run the checks in [contributing/validation.md](contributing/validation.md) while you work and before a pull request.
-- **Contributing guides** hold one topic per file, and each rule is stated once and linked to. Before you add or change one, read [contributing/dev-docs.md](contributing/dev-docs.md).
+- **Contributing guides** hold one topic per file, and each rule is stated once and linked to. Before you add or change one, read [modular-docs](.agents/skills/modular-docs/SKILL.md).
 
 ## Skills
 
