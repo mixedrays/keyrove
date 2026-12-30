@@ -2,7 +2,8 @@ import { KEYROVE_ATTR_FOCUS_KEY } from '../attributes.js';
 import { isDisabled } from '../group/focus.js';
 import { attributeSkip } from '../group/readings.js';
 import { isSelector } from '../utils/attributeValues.js';
-import type { FocusKey, GroupOptions } from '../types.js';
+import type { FocusKey } from '../internalTypes.js';
+import type { GroupOptions } from '../types.js';
 
 // Any other code would need escaping in a selector, so it scans every key.
 const SELECTOR_SAFE = /^\w+$/;

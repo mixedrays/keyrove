@@ -2,7 +2,8 @@ import { isAround } from '../nesting.js';
 import { hasCaret } from '../utils/editableField.js';
 import { activeElementOf, holdsFocus } from './focus.js';
 import { carryStop } from './stop.js';
-import type { ActionResult, Group, MoveArgs } from '../types.js';
+import type { Group, MoveArgs } from '../internalTypes.js';
+import type { ActionResult } from '../types.js';
 
 export const NOT_EXTENDING = { extend: false };
 

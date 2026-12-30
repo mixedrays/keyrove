@@ -3,7 +3,8 @@
 
 import { activeElementOf } from './group/focus.js';
 import { FOLLOWING, itemAround } from './nesting.js';
-import type { BoundaryAction, Group, GroupReader } from './types.js';
+import type { Group, GroupReader } from './internalTypes.js';
+import type { BoundaryAction } from './types.js';
 
 type Crossing = { group: Group; to: Element };
 

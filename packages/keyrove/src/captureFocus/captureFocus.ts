@@ -7,7 +7,8 @@ import { itemAround } from '../nesting.js';
 import { activeIn, isFocusLost } from './lostFocus.js';
 import { focusIn, neighbour, placeStop } from './restore.js';
 import { snapshot } from './snapshot.js';
-import type { Group, GroupReader, RovingTabindexOptions } from '../types.js';
+import type { Group, GroupReader } from '../internalTypes.js';
+import type { RovingTabindexOptions } from '../types.js';
 import type { Snapshot } from './snapshot.js';
 
 const sameId = (item: Element, rootNode: Node) =>

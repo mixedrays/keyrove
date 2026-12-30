@@ -2,15 +2,8 @@ import { itemAround, ownerRoot } from '../nesting.js';
 import { activeElementOf, holdsFocus, isDisabled } from './focus.js';
 import { land } from './landing.js';
 import { placeStop } from './stop.js';
-import type {
-  ActionResult,
-  Group,
-  IsPreferred,
-  IsRoot,
-  IsRoving,
-  MoveArgs,
-  ReadItems,
-} from '../types.js';
+import type { Group, IsRoot, IsRoving, MoveArgs } from '../internalTypes.js';
+import type { ActionResult, IsPreferred, ReadItems } from '../types.js';
 
 export type Readings = {
   isRoot: IsRoot;

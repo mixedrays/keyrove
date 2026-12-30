@@ -1,4 +1,7 @@
-import type { ToggleTabIndexArgs } from './types.js';
+type ToggleTabIndexArgs = {
+  root: Element | null | undefined;
+  isActive: boolean;
+};
 
 /**
  * Sets `tabindex` to `0` / `-1` on `root`.

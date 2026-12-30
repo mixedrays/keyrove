@@ -6,10 +6,9 @@ import {
   KEYROVE_ATTR_SKIP,
 } from '../attributes.js';
 import { hasEnabledAttribute } from '../utils/attributeValues.js';
+import type { IsRoot, IsRoving } from '../internalTypes.js';
 import type {
   IsPreferred,
-  IsRoot,
-  IsRoving,
   IsSkipped,
   ReadItems,
   RovingTabindexOptions,

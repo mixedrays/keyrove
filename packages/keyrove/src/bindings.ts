@@ -3,17 +3,26 @@
 
 import { keyAttributes } from './keyAttributes.js';
 import { matchesCombo } from './utils/matchesCombo.js';
+import type { ExplicitBinding, FocusKey, Layout } from './internalTypes.js';
 import type {
-  Binding,
   BoundaryAction,
-  BuildBindingsArgs,
-  ExplicitBinding,
-  FocusKey,
   KeyRoveEvent,
   KnownCode,
-  Layout,
   StrideAction,
 } from './types.js';
+
+type Binding =
+  | { combo: string; intent: StrideAction | BoundaryAction }
+  | { combo: string; intent: 'focus'; target: Element };
+
+export type BuildBindingsArgs = {
+  explicit: ExplicitBinding;
+  layout: Layout;
+  /** Called only when an unbound inline-axis `next`/`prev` default could flip. */
+  rtl: () => boolean;
+  /** Adds a Shift variant to each default. */
+  extend?: boolean;
+};
 
 // A tuple rather than an object, so the table minifies to its values.
 type DefaultRow = [

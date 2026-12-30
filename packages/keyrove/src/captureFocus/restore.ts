@@ -1,7 +1,7 @@
 import { holdsFocus, isDisabled } from '../group/focus.js';
 import { activeIn, isFocusLost } from './lostFocus.js';
 import { destinations, snapshot } from './snapshot.js';
-import type { Group, GroupReader } from '../types.js';
+import type { Group, GroupReader } from '../internalTypes.js';
 import type { Snapshot } from './snapshot.js';
 
 const takesStop = (group: Group, item: Element) =>

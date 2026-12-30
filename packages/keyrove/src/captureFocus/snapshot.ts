@@ -1,5 +1,5 @@
 import { FOLLOWING } from '../nesting.js';
-import type { Group } from '../types.js';
+import type { Group } from '../internalTypes.js';
 
 const outward = (sequence: Element[], index: number) => [
   ...sequence.slice(index),

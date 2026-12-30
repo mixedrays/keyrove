@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { walkTargets } from '../../position';
-import type { Layout, ResolveTargetArgs } from '../../types';
+import type { Layout } from '../../internalTypes';
+import type { ResolveTargetArgs } from '../../position';
 import { buildElements, idOf, isNavigable } from './testUtils';
 
 const LIST: Layout = {

@@ -18,12 +18,8 @@ import {
 import { isComboSet } from '../utils/matchesCombo.js';
 import { readColumns } from './columns.js';
 import { isRtl } from './direction.js';
-import type {
-  ExplicitBinding,
-  GroupConfig,
-  GroupOptions,
-  Layout,
-} from '../types.js';
+import type { ExplicitBinding, GroupConfig, Layout } from '../internalTypes.js';
+import type { GroupOptions } from '../types.js';
 import type { ConfigGroup } from './columns.js';
 
 // A grid's `next`/`prev` axis is sideways, and it never wraps (APG grid).

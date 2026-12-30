@@ -4,12 +4,8 @@ import { NOT_EXTENDING } from './group/landing.js';
 import { scan } from './position.js';
 import { readAttribute } from './utils/attributeValues.js';
 import { originOf } from './utils/keyEvent.js';
-import type {
-  GroupReader,
-  KeyRoveEvent,
-  KeyRoveOptions,
-  MoveResult,
-} from './types.js';
+import type { GroupReader } from './internalTypes.js';
+import type { KeyRoveEvent, KeyRoveOptions, MoveResult } from './types.js';
 
 type TabAction = 'tabNext' | 'tabPrev';
 

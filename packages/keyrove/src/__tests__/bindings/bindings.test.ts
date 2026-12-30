@@ -1,14 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
 import { buildBindings, findBinding } from '../../bindings';
 import { matchesCombo } from '../../utils/matchesCombo';
-import type {
-  BoundaryAction,
-  BuildBindingsArgs,
-  FocusKey,
-  KeyRoveEvent,
-  Layout,
-  StrideAction,
-} from '../../types';
+import type { BuildBindingsArgs } from '../../bindings';
+import type { FocusKey, Layout } from '../../internalTypes';
+import type { BoundaryAction, KeyRoveEvent, StrideAction } from '../../types';
 
 const LIST: Layout = {
   kind: 'list',

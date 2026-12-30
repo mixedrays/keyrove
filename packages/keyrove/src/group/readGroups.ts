@@ -12,11 +12,9 @@ import {
   rovingTest,
 } from './readings.js';
 import { ResolvedGroup } from './resolvedGroup.js';
+import type { GroupReader, IsRoot, IsRoving } from '../internalTypes.js';
 import type {
-  GroupReader,
   IsPreferred,
-  IsRoot,
-  IsRoving,
   IsSkipped,
   ReadItems,
   RovingTabindexOptions,
