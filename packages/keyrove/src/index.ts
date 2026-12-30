@@ -3,7 +3,7 @@ export { createTypeahead } from './createTypeahead.js';
 export { rootAttributes, itemAttributes } from './attributeBuilders.js';
 export { followFocus } from './followFocus.js';
 export { initRovingTabindex } from './initRovingTabindex.js';
-export { captureFocus } from './captureFocus.js';
+export { captureFocus } from './captureFocus/captureFocus.js';
 export { rove } from './rove.js';
 export { treeBranch } from './treeBranch.js';
 export { toggleTabIndex } from './toggleTabIndex.js';

@@ -1,57 +1,14 @@
 // The item is gone by the time the app knows focus is lost, so its place in
 // the item sequence is read before the change.
 
-import { activeElementOf, holdsFocus, isDisabled } from './group/focus.js';
-import { readGroups } from './group/readGroups.js';
-import { FOLLOWING, itemAround, shadowHost } from './nesting.js';
-import type { Group, GroupReader, RovingTabindexOptions } from './types.js';
-
-const outward = (sequence: Element[], index: number) => [
-  ...sequence.slice(index),
-  ...sequence.slice(0, index).reverse(),
-];
-
-type Snapshot = { root: Element; item: Element; own: Element[]; index: number };
-
-// Not `own.indexOf(item)`: a nested root's item is only in `all`, or in neither
-// where `items` leaves it out. Document order places its root then.
-const snapshot = (
-  { root, all, own }: Group,
-  item: Element,
-  nested: Element = item,
-): Snapshot => {
-  const at = all.indexOf(item);
-  const before = new Set(all.slice(0, at));
-  const index = own.filter((each) =>
-    at < 0
-      ? each.compareDocumentPosition(nested) & FOLLOWING
-      : before.has(each),
-  ).length;
-
-  return { root, item, own, index };
-};
-
-const destinations = ({ own, index }: Snapshot, group: Group) => {
-  const navigable = new Set(group.own.filter(group.isNavigable));
-  const survivors = outward(own, index).filter((item) => navigable.has(item));
-
-  return survivors.length
-    ? survivors
-    : outward(group.own, index).filter(group.isNavigable);
-};
-
-// While a slotted item has focus, its host's tree has the active element.
-const activeIn = (element: Element): Element | null => {
-  const host = shadowHost(element.getRootNode());
-
-  return (
-    activeElementOf(element) ??
-    (host ? activeIn(host) : element.ownerDocument.activeElement)
-  );
-};
-
-const isFocusLost = (active: Element | null, roots: Element[]) =>
-  !active || active === active.ownerDocument.body || roots.includes(active);
+import { activeElementOf, isDisabled } from '../group/focus.js';
+import { readGroups } from '../group/readGroups.js';
+import { itemAround } from '../nesting.js';
+import { activeIn, isFocusLost } from './lostFocus.js';
+import { focusIn, neighbour, placeStop } from './restore.js';
+import { snapshot } from './snapshot.js';
+import type { Group, GroupReader, RovingTabindexOptions } from '../types.js';
+import type { Snapshot } from './snapshot.js';
 
 const sameId = (item: Element, rootNode: Node) =>
   item.id
@@ -77,100 +34,6 @@ const ownerOf = (
   }
 
   return null;
-};
-
-const takesStop = (group: Group, item: Element) =>
-  group.roving.includes(item) && group.isNavigable(item);
-
-const placeStop = (group: Group, item: Element) => {
-  if (takesStop(group, item)) group.placeStop(item);
-};
-
-// Returns the item left with the stop, `null` where the group has none left, or
-// `undefined` where `target` refused or dropped focus. Focus a handler sent on
-// elsewhere stays there.
-const focusIn = (
-  groups: GroupReader,
-  group: Group,
-  item: Element,
-  target: Element,
-  scope: Element,
-) => {
-  const { root } = group;
-  const before = activeIn(root);
-  const previous =
-    group.roving.find((each) => each !== item && group.holdsStop(each)) ?? item;
-
-  // Stop before focus: `tabindex="0"` is what makes a bare item focusable.
-  placeStop(group, item);
-  (target as HTMLElement).focus();
-
-  const active = activeIn(root);
-
-  if (
-    holdsFocus(target) ||
-    (active !== before && !isFocusLost(active, [root, scope]))
-  ) {
-    const now = groups.of(root);
-    // The handler may have removed or disabled the item too.
-    const [nearest = null] = now.items.includes(item)
-      ? [item]
-      : destinations(snapshot(group, item), now);
-    const stop =
-      now.own.filter(now.isNavigable).find((each) => each === now.focused) ??
-      nearest;
-
-    if (stop) placeStop(now, stop);
-
-    return stop;
-  }
-
-  if (takesStop(group, item)) group.placeStop(previous);
-
-  return undefined;
-};
-
-const neighbour = (
-  snapshots: Snapshot[],
-  groups: GroupReader,
-  hadFocus: boolean,
-  scope: Element,
-) => {
-  // An innermost root still in the document ends the restore, even if emptied.
-  const captured = snapshots.find(
-    (each, index) =>
-      each.root.isConnected &&
-      (!index || destinations(each, groups.of(each.root)).length),
-  );
-
-  if (!captured) return null;
-
-  const { item } = captured;
-  const group = groups.of(captured.root);
-  const { focused } = group;
-  const active = activeIn(group.root);
-  // The browser blurs an item disabled under focus only at its next render, and
-  // until then an item around it counts as focused.
-  const isLosingFocus = isDisabled(item) && item.contains(active);
-
-  if (focused && !(isLosingFocus && focused.contains(item))) return null;
-
-  const candidates = destinations(captured, group);
-  const [first] = candidates;
-
-  if (!first) return null;
-
-  if (hadFocus && (isLosingFocus || isFocusLost(active, [group.root, scope]))) {
-    for (const to of candidates) {
-      const stop = focusIn(groups, group, to, to, scope);
-
-      if (stop !== undefined) return stop;
-    }
-  }
-
-  placeStop(group, first);
-
-  return first;
 };
 
 /**
