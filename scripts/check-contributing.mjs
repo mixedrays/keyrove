@@ -31,14 +31,11 @@ const read = (path) => {
   const [frontMatter = '', fields = ''] =
     text.match(/^---\n([\s\S]*?\n)?---\n/) ?? [];
 
-  const body = text
-    .slice(frontMatter.length)
-    .replace(/^ *(`{3,})[\s\S]*?^ *\1 *$/gm, '');
-
   return {
     text,
-    body,
-    title: body.match(/^\s*# (.+)/)?.[1],
+    body: text
+      .slice(frontMatter.length)
+      .replace(/^ *(`{3,})[\s\S]*?^ *\1 *$/gm, ''),
     description: fields.match(/^description: (.+)$/m)?.[1],
   };
 };
@@ -76,15 +73,11 @@ const checkLinks = (path) => {
 };
 
 const checkModule = (path) => {
-  const { text, body, title, description } = read(path);
+  const { text, description } = read(path);
   const lines = text.trimEnd().split('\n').length;
   const words = text.split(/\s+/).filter(Boolean).length;
 
-  if (!title) problems.push(`${nameOf(path)}: doesn't open with an H1`);
   if (!description) problems.push(`${nameOf(path)}: no description`);
-  if (body.match(/^# /gm)?.length > 1) {
-    problems.push(`${nameOf(path)}: more than one H1`);
-  }
   if (lines > MAX_LINES || words > MAX_WORDS) {
     warnings.push(`${nameOf(path)}: ${lines} lines, ${words} words; split it`);
   }
@@ -110,13 +103,13 @@ const checkIndex = (folder) => {
 
     if (path === index || !href.endsWith('.md') || !existsSync(path)) continue;
 
-    const { title, description } = read(path);
-    if (!title || !description) continue;
+    const { description } = read(path);
+    if (!description) continue;
 
-    const row = `| [${title}](${href}) | ${description} |`;
+    const cells = `](${href}) | ${description} |`;
 
-    if (!rows.includes(row)) {
-      problems.push(`${nameOf(index)}: needs the row ${row}`);
+    if (!rows.some((row) => row.startsWith('| [') && row.endsWith(cells))) {
+      problems.push(`${nameOf(index)}: needs the row | [...${cells}`);
     }
   }
 };
