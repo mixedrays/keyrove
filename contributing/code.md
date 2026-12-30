@@ -13,7 +13,7 @@ Write code a highly skilled team would be glad to read, review and extend. Reada
 - A body of one short statement may sit on its `if` line without braces, like `if (!group) return null;`. Anything longer gets braces.
 - Comments are rare, and follow [Comments](comments.md).
 - Exported functions annotate their return type. Internal helpers may let it infer.
-- Types shared across modules live in `types.ts`. A type only one module uses is declared at the top of that module.
+- Public types, and the types they're built from, live in `types.ts`. Internal types that modules share live in `internalTypes.ts`. A type only one module uses is declared at the top of that module.
 - Export at the declaration, with `export const`. `index.ts` names what the package exports.
 - Relative imports in the library's modules name the file with its `.js` extension. Its tests leave the extension off.
 - Never write markup or a URL from a string in `packages/keyrove/src`: no `innerHTML`, and no write to `href` or `src`. The library's one DOM write is `tabindex`.
@@ -21,10 +21,10 @@ Write code a highly skilled team would be glad to read, review and extend. Reada
 
 ## Structure
 
-- **One job per module.** Split a file by concern once it passes about 500 lines, or earlier when it holds two ideas. Each public function has a file of its own.
+- **One job per module.** Each public function has a file of its own. Before a file grows long, or when it holds two jobs, see [Splitting files](splitting-files.md).
 - **Layers.** The library imports downward only. See [Architecture](architecture/README.md).
 - **Entries are public.** Everything `index.ts` exports is public API, so it names its exports one by one, and its types by name, never `export type *`. `attributes.ts` is the one `export *`, since it holds nothing but the attribute constants.
-- **Share before you copy.** Before writing a helper, look in `utils.ts`, `nesting.ts` and `group.ts`. If two public functions need the same logic, move it into one shared module in the same change.
+- **Share before you copy.** Before writing a helper, look in `utils/`, `nesting.ts` and `group/`. If two public functions need the same logic, move it into one shared module in the same change.
 - **Side effects at the edges.** Decisions are pure functions with plain inputs, and they're unit tested: the stride walk in `position.ts`, the binding table in `bindings.ts`. Landing focus and placing the stop do the DOM writes.
 - **No dead code:** no commented-out code, unused exports, leftover probes or `console.log`.
 - **No dependencies.** `@mixedrays/keyrove` has no runtime dependencies. Write it yourself before adding a package. Dev tooling is fine, and the apps use what they need.
@@ -64,7 +64,7 @@ Read your whole diff as a strict reviewer would, and fix what you find:
 - Is every name clear?
 - Is any function doing two things?
 - Is anything duplicated that exists elsewhere?
-- Is any file now too long?
+- Is any file now [too long](splitting-files.md)?
 - Any dead code, debug output, stray `any` or unexplained casts?
 - Would the code read as well without each comment you added? Then delete it.
 - Any hot-path allocation or layout thrash?

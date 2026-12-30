@@ -16,6 +16,7 @@ Everything you need to work on keyrove, for people and agents alike. Start with 
 | [Commits](commits.md)                  | The commit format, and which types release what                                    |
 | [Releasing](releasing.md)              | The release workflow, publishing to npm and the docs version                       |
 | [Code standard](code.md)               | How code is written, structured and reviewed                                       |
+| [Splitting files](splitting-files.md)  | When a source file is too long, and how to split it                                |
 | [Comments](comments.md)                | When code gets a comment, and what a comment never says                            |
 | [Architecture](architecture/README.md) | The modules in the library, and how a keypress becomes a move                      |
 | [API guide](api/README.md)             | The rules every public function, option and attribute follows                      |
