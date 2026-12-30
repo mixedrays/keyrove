@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { buildBindings, findBinding } from '../../bindings';
-import { matchesCombo } from '../../utils';
+import { matchesCombo } from '../../utils/matchesCombo';
 import type {
   BoundaryAction,
   BuildBindingsArgs,

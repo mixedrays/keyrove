@@ -1,7 +1,8 @@
 import { KEYROVE_ATTR_TAB_NEXT, KEYROVE_ATTR_TAB_PREV } from './attributes.js';
 import { isDisabled, NOT_EXTENDING } from './group.js';
 import { scan } from './position.js';
-import { originOf, readAttribute } from './utils.js';
+import { readAttribute } from './utils/attributeValues.js';
+import { originOf } from './utils/keyEvent.js';
 import type {
   GroupReader,
   KeyRoveEvent,

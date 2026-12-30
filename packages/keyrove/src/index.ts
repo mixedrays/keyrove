@@ -6,7 +6,8 @@ export { initRovingTabindex } from './initRovingTabindex.js';
 export { captureFocus } from './captureFocus.js';
 export { rove } from './rove.js';
 export { treeBranch } from './treeBranch.js';
-export { matchesCombo, toggleTabIndex } from './utils.js';
+export { toggleTabIndex } from './toggleTabIndex.js';
+export { matchesCombo } from './utils/matchesCombo.js';
 // Every `KEYROVE_ATTR_*` constant: the module holds nothing else.
 export * from './attributes.js';
 // Named rather than `export *`, so the internal types in `types.ts` stay

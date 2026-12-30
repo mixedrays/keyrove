@@ -1,5 +1,9 @@
 import { KEYROVE_ATTR_COLS } from '../attributes.js';
-import { count, parseAttributeInt, readAttribute } from '../utils.js';
+import {
+  count,
+  parseAttributeInt,
+  readAttribute,
+} from '../utils/attributeValues.js';
 import { boxOf } from './direction.js';
 import type { GroupOptions } from '../types.js';
 

@@ -8,7 +8,8 @@ import { listenerElement } from './nesting.js';
 import { walkEntry } from './position.js';
 import { makeStride } from './stride.js';
 import { redirectTab } from './tabRedirect.js';
-import { editableField, hasCommandModifier, shouldIgnoreKey } from './utils.js';
+import { editableField } from './utils/editableField.js';
+import { hasCommandModifier, shouldIgnoreKey } from './utils/keyEvent.js';
 import type {
   KeyRoveEvent,
   KeyRoveOptions,

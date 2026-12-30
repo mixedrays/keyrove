@@ -1,10 +1,9 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import {
   hasEnabledAttribute,
-  matchesCombo,
   parseAttributeInt,
-  toggleTabIndex,
-} from '../../utils';
+} from '../../utils/attributeValues';
+import { matchesCombo } from '../../utils/matchesCombo';
 import type { KeyRoveEvent } from '../../types';
 
 afterEach(() => {
@@ -277,39 +276,5 @@ describe('matchesCombo', () => {
         matchesCombo(keyEvent('KeyK', { metaKey: true }), 'mod+KeyK'),
       ).toBe(true);
     });
-  });
-});
-
-describe('toggleTabIndex', () => {
-  const buildTree = () => {
-    const root = document.createElement('div');
-    root.setAttribute('tabindex', '-1');
-    const child = document.createElement('button');
-    child.setAttribute('tabindex', '-1');
-    root.append(child);
-
-    return { root, child };
-  };
-
-  it('does nothing when the root is null', () => {
-    expect(() => toggleTabIndex({ root: null, isActive: true })).not.toThrow();
-  });
-
-  it('deactivates the root', () => {
-    const { root } = buildTree();
-    root.setAttribute('tabindex', '0');
-
-    toggleTabIndex({ root, isActive: false });
-
-    expect(root.getAttribute('tabindex')).toBe('-1');
-  });
-
-  it('leaves consumer tabindex on descendants untouched', () => {
-    const { root, child } = buildTree();
-
-    toggleTabIndex({ root, isActive: true });
-
-    expect(root.getAttribute('tabindex')).toBe('0');
-    expect(child.getAttribute('tabindex')).toBe('-1');
   });
 });

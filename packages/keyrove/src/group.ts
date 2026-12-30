@@ -13,7 +13,8 @@ import {
   ownerRoot,
   rootAt,
 } from './nesting.js';
-import { hasCaret, hasEnabledAttribute } from './utils.js';
+import { hasEnabledAttribute } from './utils/attributeValues.js';
+import { hasCaret } from './utils/editableField.js';
 import type {
   ActionResult,
   Group,

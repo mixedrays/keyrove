@@ -12,10 +12,10 @@ import { keyAttributes } from '../keyAttributes.js';
 import {
   count,
   hasEnabledAttribute,
-  isComboSet,
   parseAttributeInt,
   readAttribute,
-} from '../utils.js';
+} from '../utils/attributeValues.js';
+import { isComboSet } from '../utils/matchesCombo.js';
 import { readColumns } from './columns.js';
 import { isRtl } from './direction.js';
 import type {

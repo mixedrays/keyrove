@@ -1,5 +1,5 @@
 import { isRtl } from './config/direction.js';
-import { hasCaret } from './utils.js';
+import { hasCaret } from './utils/editableField.js';
 import type { KeyRoveEvent } from './types.js';
 
 const isInlineArrow = (code: string) =>

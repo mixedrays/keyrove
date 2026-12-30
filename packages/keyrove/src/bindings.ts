@@ -2,7 +2,7 @@
 // an unset inline-axis move. Explicit bindings are never flipped.
 
 import { keyAttributes } from './keyAttributes.js';
-import { matchesCombo } from './utils.js';
+import { matchesCombo } from './utils/matchesCombo.js';
 import type {
   Binding,
   BoundaryAction,
