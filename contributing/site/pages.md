@@ -1,7 +1,8 @@
 ---
-title: Pages
 description: Page files and their front matter, and the Markdown served to agents
 ---
+
+# Pages
 
 Every page is one markdown file under
 [apps/docs/content](../../apps/docs/content), and its path is its URL:

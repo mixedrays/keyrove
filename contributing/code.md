@@ -1,7 +1,8 @@
 ---
-title: Code standard
 description: How code is written, structured and reviewed
 ---
+
+# Code standard
 
 Write code a highly skilled team would be glad to read, review and extend. Readable first, then fast, and never clever for its own sake. This applies to every file: the library, its tests, the docs site, the benchmark and their scripts.
 

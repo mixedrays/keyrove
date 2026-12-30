@@ -1,7 +1,8 @@
 ---
-title: Voice
 description: How a page sounds, how it opens, explains and links, with current pages as references
 ---
+
+# Voice
 
 Write like you're explaining the API to a friend who hasn't used it yet. Start with what it does, show how to use it, and explain what happens. Use the current pages as references for the voice and structure appropriate to each page type.
 

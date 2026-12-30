@@ -1,7 +1,8 @@
 ---
-title: Naming
 description: How options, callbacks and functions are named, and the names already taken
 ---
+
+# Naming
 
 - **Options** are camelCase nouns or adjectives, without an `is` or `should` prefix: `loop`, `cols`, `orientation`, `pageLength`, `rovingTabindex`.
 - **Callbacks** are `on<Event>` for things that happen: `onMove`. keyrove holds no state, so there is no `on<Key>Change`.

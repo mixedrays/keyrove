@@ -1,7 +1,8 @@
 ---
-title: Branching
 description: Branch roles and names, and how pull requests merge
 ---
+
+# Branching
 
 Work happens on `develop`; `main` only receives merges from `develop`.
 

@@ -1,7 +1,8 @@
 ---
-title: Keyboards and typing
 description: AltGr, virtual keyboards, IMEs, editable fields and folded letters
 ---
+
+# Keyboards and typing
 
 - **Windows reports AltGr as Ctrl+Alt.** Typing `@` or `€` on a German layout looks like a command; `getModifierState('AltGraph')` tells them apart.
 - **Android's virtual keyboards send an empty `code`.** A combo with no code must match nothing.

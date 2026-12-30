@@ -1,7 +1,8 @@
 ---
-title: Docs and JSDoc
 description: What a public export needs in its JSDoc and the API reference
 ---
+
+# Docs and JSDoc
 
 - **JSDoc goes on every export and every public type field,** with its default in the text: "Defaults to 10."
 - **A public function's JSDoc** says what it does, then has `@param` for each parameter and `@returns` for every result, `null` cases included.

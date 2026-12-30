@@ -1,7 +1,8 @@
 ---
-title: The docs site
 description: How the docs site and its demos are built, and how its pages are written
 ---
+
+# The docs site
 
 `apps/docs` (`@mixedrays/keyrove-docs`) is a TanStack Start app, prerendered to static files that Cloudflare Pages serves. It holds the docs, the landing page, the live demos and the Markdown files agents read.
 

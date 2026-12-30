@@ -1,7 +1,8 @@
 ---
-title: Markup
 description: What keyrove reads from the page, and the little it writes
 ---
+
+# Markup
 
 - **keyrove writes `tabindex` and nothing else,** only on roving items, and on the element `toggleTabIndex` is given. Roles, `aria-*`, ids, classes and state attributes belong to the application.
 - **Infer, with an explicit setting that wins.** Where an inference reads the page and can be wrong, take a setting that overrides it: a typeahead label is `label`, then `data-keyrove-typeahead`, then the item's text; `cols` takes a number over counting; `initial` wins over an existing stop.

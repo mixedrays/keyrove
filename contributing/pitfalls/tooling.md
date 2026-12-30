@@ -1,7 +1,8 @@
 ---
-title: Tooling pitfalls
 description: Releases, dev servers, merges and formatting
 ---
+
+# Tooling pitfalls
 
 - **release-it only warns when its push is rejected,** and exits 0, which leaves a tag and a GitHub release for a version `main` never got; the next run then collides with that tag. The release workflow checks that the release commit reached the branch, and fails if it didn't.
 - **`pkill -f` matches its own shell command line,** so a shell running `pkill -f vite` can kill itself. Kill by port (`lsof -iTCP:<port> -sTCP:LISTEN -t`).

@@ -1,7 +1,8 @@
 ---
-title: Docs site pitfalls
 description: Browser quirks, styles, prerendering and links on the docs site
 ---
+
+# Docs site pitfalls
 
 - **Safari and Firefox on macOS don't focus a clicked link,** and a `#fragment` jump to an unfocusable heading drops focus to the page. The sidebar rails focus the link on click, and again after the default action.
 - **Safari before 17.4 lacks `checkVisibility({ visibilityProperty: true })`.** `isShown` reads client rects and the computed `visibility` instead.

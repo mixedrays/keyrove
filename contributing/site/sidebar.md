@@ -1,7 +1,8 @@
 ---
-title: Sidebar navigation
 description: Keyboard shortcuts and focus in the two sidebars
 ---
+
+# Sidebar navigation
 
 Both sidebars use keyrove for roving focus and looping arrow navigation.
 `Alt+Shift+E` (`Option+Shift+E` on macOS) focuses the left navigation;

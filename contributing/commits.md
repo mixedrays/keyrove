@@ -1,7 +1,8 @@
 ---
-title: Commits
 description: The commit format, and which types release what
 ---
+
+# Commits
 
 Commits and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/). There is no changeset file: the [release](releasing.md) derives the next version and the changelog from the commits since the last tag, so the type says what a change means to people using the library.
 

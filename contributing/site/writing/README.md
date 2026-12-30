@@ -1,7 +1,8 @@
 ---
-title: Writing website docs
 description: The website's writing style, page by page
 ---
+
+# Writing website docs
 
 How to write the pages under [apps/docs/content](../../../apps/docs/content). The contributing guides have [rules of their own](../../dev-docs.md).
 

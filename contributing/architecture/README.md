@@ -1,7 +1,8 @@
 ---
-title: Architecture
 description: The modules in the library, and how a keypress becomes a move
 ---
+
+# Architecture
 
 How the code is shaped: the modules in the library, the engines the public functions share, the path a keypress takes, and the rules every module keeps. Read it before you write library code.
 

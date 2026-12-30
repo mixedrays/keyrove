@@ -1,7 +1,8 @@
 ---
-title: Validation
 description: Checks to run while you work and before a pull request
 ---
+
+# Validation
 
 ## While you work
 

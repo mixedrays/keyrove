@@ -1,7 +1,8 @@
 ---
-title: Events and focus
 description: Bubbling, refused focus, disabled elements and synthetic events
 ---
+
+# Events and focus
 
 - **A bubbling keydown reaches every `keyRove` above it.** Each one read the focus the last had just moved, and moved it again. Handlers return `null` once `defaultPrevented` is set, and `keyRove` claims a press with `preventDefault()`. Propagation is left alone, for listeners that only observe.
 - **`focus()` fails silently** on a hidden, inert or disabled element, and `onMove` used to fire anyway. Check that the target holds focus afterwards, put its stop back if it doesn't, and walk on.

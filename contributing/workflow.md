@@ -1,7 +1,8 @@
 ---
-title: How we work
 description: How changes are made, when to ask first, and how parallel sessions and agents work
 ---
+
+# How we work
 
 - **Small steps, each green.** A change ships with the tests that prove it, and a fix with the test that fails without it.
 - **Behavior first, then looks.** The library decides behavior and writes no styles, roles or ARIA; the docs demos decide how it looks.

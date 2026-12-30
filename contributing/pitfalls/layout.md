@@ -1,7 +1,8 @@
 ---
-title: Layout and direction
 description: What jsdom lacks, text direction, and counting columns
 ---
+
+# Layout and direction
 
 - **jsdom has no layout:** no boxes, no grid tracks, no Tab order and no element that refuses focus. `cols: 'auto'`, Tab and refused focus are tested in `packages/keyrove/browser`.
 - **`dir="auto"` needs the browser.** Read the nearest `dir` first, which jsdom can, then the computed `direction`.

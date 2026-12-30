@@ -1,7 +1,8 @@
 ---
-title: UI components
 description: shadcn/ui on Base UI, and which keyboard navigation is whose
 ---
+
+# UI components
 
 The site is a [TanStack Start](https://tanstack.com/start) app, and its UI
 components are [shadcn/ui](https://ui.shadcn.com) on

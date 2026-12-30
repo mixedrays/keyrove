@@ -1,7 +1,8 @@
 ---
-title: Setup
 description: What to install, and every script you can run
 ---
+
+# Setup
 
 Requires [pnpm](https://pnpm.io) 10 and Node 22.21 or later.
 

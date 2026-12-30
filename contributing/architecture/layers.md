@@ -1,7 +1,8 @@
 ---
-title: Layers
 description: The modules in the library, what each owns, and the engines they share
 ---
+
+# Layers
 
 Every path is under `packages/keyrove/src/`.
 

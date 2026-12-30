@@ -1,7 +1,8 @@
 ---
-title: Page scope
 description: Which pages a change affects, and what belongs on each
 ---
+
+# Page scope
 
 Update the pages a change affects, without copying every detail onto every page:
 

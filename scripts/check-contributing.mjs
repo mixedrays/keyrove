@@ -29,14 +29,16 @@ const markdownIn = (path) =>
 const read = (path) => {
   const text = readFileSync(path, 'utf8');
   const [frontMatter = '', fields = ''] =
-    text.match(/^---\n([\s\S]*?)\n---\n/) ?? [];
+    text.match(/^---\n([\s\S]*?\n)?---\n/) ?? [];
+
+  const body = text
+    .slice(frontMatter.length)
+    .replace(/^ *(`{3,})[\s\S]*?^ *\1 *$/gm, '');
 
   return {
     text,
-    body: text
-      .slice(frontMatter.length)
-      .replace(/^ *(`{3,})[\s\S]*?^ *\1 *$/gm, ''),
-    title: fields.match(/^title: (.+)$/m)?.[1],
+    body,
+    title: body.match(/^\s*# (.+)/)?.[1],
     description: fields.match(/^description: (.+)$/m)?.[1],
   };
 };
@@ -78,10 +80,10 @@ const checkModule = (path) => {
   const lines = text.trimEnd().split('\n').length;
   const words = text.split(/\s+/).filter(Boolean).length;
 
-  if (!title) problems.push(`${nameOf(path)}: no title`);
+  if (!title) problems.push(`${nameOf(path)}: doesn't open with an H1`);
   if (!description) problems.push(`${nameOf(path)}: no description`);
-  if (/^# /m.test(body)) {
-    problems.push(`${nameOf(path)}: has an H1, which its title replaces`);
+  if (body.match(/^# /gm)?.length > 1) {
+    problems.push(`${nameOf(path)}: more than one H1`);
   }
   if (lines > MAX_LINES || words > MAX_WORDS) {
     warnings.push(`${nameOf(path)}: ${lines} lines, ${words} words; split it`);

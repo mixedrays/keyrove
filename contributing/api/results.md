@@ -1,7 +1,8 @@
 ---
-title: Results and callbacks
 description: What handlers return, and when callbacks fire
 ---
+
+# Results and callbacks
 
 Every keypress handler returns the same shape:
 

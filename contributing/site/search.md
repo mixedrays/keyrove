@@ -1,7 +1,8 @@
 ---
-title: Documentation search
 description: The search dialog and its index
 ---
+
+# Documentation search
 
 The header search button and `Cmd+K` / `Ctrl+K` open a dialog. The dialog's
 code, MiniSearch and `search-index.json` load on first use. The index contains

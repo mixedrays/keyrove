@@ -1,7 +1,8 @@
 ---
-title: Docs tests
 description: The docs site's suite, and what it checks
 ---
+
+# Docs tests
 
 `apps/docs/tests/*.test.ts`, run by Node's test runner, which runs the TypeScript as it is. They import the build's modules directly, so they need no server and no browser. They check that:
 

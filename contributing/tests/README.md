@@ -1,7 +1,8 @@
 ---
-title: Tests
 description: Every kind of test, where it runs and the exact command
 ---
+
+# Tests
 
 A map of every test in the repo: what each kind covers, where it runs, and the exact command. CI is in `.github/workflows`.
 

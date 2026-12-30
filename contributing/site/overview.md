@@ -1,7 +1,8 @@
 ---
-title: Site overview
 description: Running the site, its folders, and how it finds the library
 ---
+
+# Site overview
 
 ## Running it
 

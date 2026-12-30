@@ -1,7 +1,8 @@
 ---
-title: Packaging
 description: The exports map, minifiers and tree-shaking
 ---
+
+# Packaging
 
 - **`require` needs a `default` condition.** An exports map with only `import` made `require('@mixedrays/keyrove')` fail with `ERR_PACKAGE_PATH_NOT_EXPORTED`, even on Node versions that can require an ES module.
 - **A minifier renames constants but never object keys,** and a bundler drops an unused constant but not an unused key. Attribute names are flat constants for both reasons.

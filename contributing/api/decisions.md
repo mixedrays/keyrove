@@ -1,7 +1,8 @@
 ---
-title: Settled choices
 description: API choices that come up often, with the reason for each
 ---
+
+# Settled choices
 
 Choices that come up often, with the reason for each.
 

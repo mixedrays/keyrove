@@ -1,7 +1,8 @@
 ---
-title: Browser tests
 description: The library's suite in headless Chromium, for focus, Tab order and layout
 ---
+
+# Browser tests
 
 `pnpm test` runs the library's unit suite in jsdom, which has no layout, no Tab order and no notion of an element that refuses focus. `pnpm test:browser` covers that part of the contract in a real browser: a small suite under [packages/keyrove/browser](../../packages/keyrove/browser) that imports the library and drives it with real key presses and clicks. It checks that Tab and Shift+Tab enter, leave and return to a roving group, that nested groups keep their own stops, that navigation works in a shadow root, that a move passes over a hidden or inert target, leaving its stop alone, and that `cols: 'auto'` counts the columns of a grid or a wrapping layout.
 

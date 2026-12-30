@@ -1,7 +1,8 @@
 ---
-title: Examples
 description: What an example includes, and when to use code or a live demo
 ---
+
+# Examples
 
 Each example should teach one behavior or a useful composition. Start with the smallest working use, then introduce additional options when they solve a specific need.
 

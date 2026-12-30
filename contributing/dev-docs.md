@@ -1,7 +1,8 @@
 ---
-title: How these guides work
 description: The rules for these guides, from front matter and indexes to splitting and linking
 ---
+
+# How these guides work
 
 Each file in `contributing/` is a module: it covers one topic, and other files link to it instead of repeating it.
 
@@ -11,16 +12,17 @@ These guides are for people and agents working on keyrove. The docs for people u
 
 ```md
 ---
-title: Validation
 description: Checks to run while you work and before a pull request
 ---
+
+# Validation
 
 The text starts here, and its headings start at `##`.
 ```
 
 - **One topic per file:** one thing, concept, flow or set of rules. The file name is the topic, in kebab-case, without its folder's name: `site/search.md`, not `site/site-search.md`.
-- **Front matter has a `title` and a `description`,** one line each. The description tells a reader of the index whether to open the file. More fields may come later.
-- **No H1.** The title takes its place.
+- **Front matter has a `description`,** on one line. It tells a reader of the index whether to open the file. More fields may come later.
+- **One H1, right after the front matter.** It is the file's title, and the index uses the same words.
 
 ## Folders
 
@@ -59,4 +61,4 @@ The root `README.md`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` and `GLOSSARY.
 
 ## Checks
 
-`pnpm lint` runs `scripts/check-contributing.mjs`. It fails on a missing title or description, an H1, a link to a file or heading that doesn't exist, and an index that misses a file or shows another title or description for it. A file over the size limit gets a warning.
+`pnpm lint` runs `scripts/check-contributing.mjs`. It fails on a missing description, a file that doesn't open with an H1 or has more than one, a link to a file or heading that doesn't exist, and an index that misses a file or shows another title or description for it. A file over the size limit gets a warning.

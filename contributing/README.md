@@ -1,7 +1,8 @@
 ---
-title: Contributing
 description: Everything you need to work on keyrove, for people and agents alike
 ---
+
+# Contributing
 
 Everything you need to work on keyrove, for people and agents alike. Start with the root [AGENTS.md](../AGENTS.md), then read what your task needs.
 

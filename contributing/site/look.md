@@ -1,7 +1,8 @@
 ---
-title: Look
 description: Colors, type and stylesheets
 ---
+
+# Look
 
 - **Demos and code blocks are graphite** in both themes, with an indigo focus. Inline code follows the page's theme. The landing page's closing panel is the only other graphite surface.
 - **Colors are tokens** in [style.css](../../apps/docs/src/style.css): `--page`, `--raised`, `--sunk`, `--ink`, `--body`, `--muted`, `--rule`, `--accent` and a few more, each with a utility such as `text-muted`. They have a light, a dark and a graphite value, so a rule needs no `dark:` pair. The benchmark's stylesheet uses them too.

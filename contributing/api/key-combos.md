@@ -1,7 +1,8 @@
 ---
-title: Key combos
 description: Combo syntax, matching and precedence, and the keys left unbound
 ---
+
+# Key combos
 
 A combo has one syntax everywhere, in attributes and options alike, like `"mod+KeyJ"`, where `mod` is ⌘ on Apple platforms and Ctrl elsewhere.
 

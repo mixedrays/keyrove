@@ -1,7 +1,8 @@
 ---
-title: Styling the demos
 description: How demos are styled, and what stays out of their markup
 ---
+
+# Styling the demos
 
 Every live demo is plain markup: the items, the attributes that configure them, the ARIA its widget needs and its labels. The fragment lives in `apps/docs/content/_demos/<name>.html`, and its look lives in [demo-panel.css](../../apps/docs/src/demo-panel.css), scoped to `.demo-panel-preview`, the element each fragment is stamped into, so none of it reaches the rest of the site.
 

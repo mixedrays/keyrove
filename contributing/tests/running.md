@@ -1,7 +1,8 @@
 ---
-title: Running tests
 description: The commands, every kind of test at a glance, CI, and how to read a failure
 ---
+
+# Running tests
 
 ## Before you run anything
 

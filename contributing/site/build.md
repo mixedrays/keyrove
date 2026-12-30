@@ -1,7 +1,8 @@
 ---
-title: Build and deploy
 description: How pages are prerendered, and how the site goes live
 ---
+
+# Build and deploy
 
 [apps/docs/vite-plugin-content.ts](../../apps/docs/vite-plugin-content.ts)
 hands the content to the app as virtual modules: the sidebar and each page's

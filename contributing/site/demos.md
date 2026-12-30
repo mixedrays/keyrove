@@ -1,7 +1,8 @@
 ---
-title: Live demos
 description: How a page embeds a demo, and the parts a demo is made of
 ---
+
+# Live demos
 
 A content file embeds a demo with a placeholder that names it and labels its
 panel:

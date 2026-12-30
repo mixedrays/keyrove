@@ -1,7 +1,8 @@
 ---
-title: React tests
 description: The suite for the React wiring the docs show, on React 18 and 19
 ---
+
+# React tests
 
 `tests/react`, the private package `@mixedrays/keyrove-react-tests`, checks what the docs promise React users, in a real browser: that `onFocus` and `onFocusCapture` both pass focus to `followFocus`; that the docs' React `Choices` recipe enters on Tab, moves with arrow keys and typeahead, keeps the stop through a re-render and repairs a removed one; and that a typeahead given options per call uses the latest render's. The library itself has no React dependency; this package has React 18 and React 19 under the aliases `react18`, `react-dom18`, `react19` and `react-dom19`.
 

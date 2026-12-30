@@ -1,7 +1,8 @@
 ---
-title: Actions
 description: Every action a result can name, with its default key
 ---
+
+# Actions
 
 - **Every result names its `action`,** typed by a union per function: `MoveAction` for `keyRove`, `StrideAction` for `rove`, `'typeahead'` for a typeahead handler, and `TreeBranchResult['action']` for `treeBranch`. Checking `action` tells which move happened.
 - **Name an action after where it goes, never after a key.** Keys are rebound; the action stays. Use the vocabulary below, and add an action only for a move none of them covers, in camelCase.

@@ -1,7 +1,8 @@
 ---
-title: The project
 description: The packages in the repo, and where keyrove stands
 ---
+
+# The project
 
 This repository is a pnpm monorepo. Published packages live under `packages/`; the docs site and the benchmark, which are never published, live under `apps/`, and the React tests under `tests/`.
 

@@ -1,7 +1,8 @@
 ---
-title: A keypress
 description: The path a keypress takes through `keyRove`, step by step
 ---
+
+# A keypress
 
 `keyRove(e, options)` in order:
 

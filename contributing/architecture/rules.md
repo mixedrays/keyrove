@@ -1,7 +1,8 @@
 ---
-title: Architecture rules
 description: What every module in the library keeps to
 ---
+
+# Architecture rules
 
 - **No instance.** Every call reads the DOM and the settings afresh, so a change to the items or the attributes needs nothing updated. `createTypeahead` is the one function with state: its buffer lives in the closure it returns, timed by `Date.now()` per press rather than a timer, so there is nothing to clean up. `captureFocus` returns a closure too, but it holds one snapshot for one change, and its restore reads the group again.
 - **Lazy reads.** A `Group` is a class whose getters read the items, focused item, own items, roving items and stop on first use, so resolving one allocates a single object per press and reads only what the press needs. The layout is lazy too, since `auto` columns read the page's layout.

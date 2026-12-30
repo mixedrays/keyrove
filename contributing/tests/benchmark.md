@@ -1,7 +1,8 @@
 ---
-title: Benchmark tests
 description: The benchmark's suite, and what it checks
 ---
+
+# Benchmark tests
 
 `apps/bench/tests/*.test.ts`, run by Node's test runner: `withChrome` removes Chrome's profile only once Chrome has finished writing it, and kills a Chrome that doesn't exit in time (`chrome.test.ts`), and the recorded results stay consistent with what a run records (`results.test.ts`).
 

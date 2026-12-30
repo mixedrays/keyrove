@@ -1,7 +1,8 @@
 ---
-title: Checking a page
 description: What to check once a page is written
 ---
+
+# Checking a page
 
 Read the page in order: can someone understand the function's purpose, use the example, and tell what happens next without unexplained names or repeated setup?
 

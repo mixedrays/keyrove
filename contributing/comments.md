@@ -1,7 +1,8 @@
 ---
-title: Comments
 description: When code gets a comment, and what a comment never says
 ---
+
+# Comments
 
 Comments are rare: a name and a type say what a thing is.
 

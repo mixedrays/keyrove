@@ -1,7 +1,8 @@
 ---
-title: Releasing
 description: The release workflow, publishing to npm and the docs version
 ---
+
+# Releasing
 
 `@mixedrays/keyrove` is the one package that goes to npm. The docs site and the benchmark are private and never published.
 

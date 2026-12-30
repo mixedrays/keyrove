@@ -1,7 +1,8 @@
 ---
-title: Options and attributes
 description: The shared option types, and how options are written as data attributes
 ---
+
+# Options and attributes
 
 ## Shared option types
 

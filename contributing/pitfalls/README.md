@@ -1,7 +1,8 @@
 ---
-title: Pitfalls
 description: What cost real debugging time, by area
 ---
+
+# Pitfalls
 
 Things that cost real debugging time. Read them before you write library or docs code, and add one when something bites.
 

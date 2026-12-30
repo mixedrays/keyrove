@@ -1,7 +1,8 @@
 ---
-title: Frameworks
 description: How one handler fits every framework, and what keeps its types compatible
 ---
+
+# Frameworks
 
 |                 | Vanilla                                             | React                          | Vue                                | Svelte                         |
 | --------------- | --------------------------------------------------- | ------------------------------ | ---------------------------------- | ------------------------------ |

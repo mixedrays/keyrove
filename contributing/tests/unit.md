@@ -1,7 +1,8 @@
 ---
-title: Unit tests
 description: The library's suite in jsdom
 ---
+
+# Unit tests
 
 `packages/keyrove/src/__tests__/<module>/`, run by Vitest in jsdom, with no browser. One folder per module, split by topic as `<module>.<topic>.test.ts` (`keyRove.loop.test.ts`), with the folder's helpers in its `testUtils.ts`: `renderList` and `renderGrid` build a fixture, and `pressKey` dispatches a keydown. Helpers that several folders use are in `src/__tests__/testUtils.ts`: `activeId` reads the focused item, `named` gives a result's items by id, and `resetTestState` runs after each test.
 

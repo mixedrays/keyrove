@@ -1,7 +1,8 @@
 ---
-title: API guide
 description: The rules every public function, option and attribute follows
 ---
+
+# API guide
 
 Rules every public function, option and attribute follows, current and future. "Must" is a rule, and "prefer" is a default you can argue with. Before you add an option, an attribute, an action or a name, check it here, then search `types.ts` for an existing one.
 
