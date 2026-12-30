@@ -1,7 +1,7 @@
 // A faked keydown would tie a button's move to whichever key the group
 // binds, so `rove` skips the binding table.
 
-import { readConfig } from './config.js';
+import { readConfig } from './config/readConfig.js';
 import { NOT_EXTENDING, readGroups } from './group.js';
 import { walkFromStop } from './position.js';
 import { makeStride } from './stride.js';

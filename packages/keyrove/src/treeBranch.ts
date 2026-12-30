@@ -1,4 +1,4 @@
-import { isRtl } from './config.js';
+import { isRtl } from './config/direction.js';
 import { readGroups } from './group.js';
 import {
   editableField,

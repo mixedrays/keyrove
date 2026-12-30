@@ -1,6 +1,7 @@
 import { findBinding } from './bindings.js';
 import { crossBoundary } from './boundary.js';
-import { readConfig, readFocusKeys } from './config.js';
+import { readFocusKeys } from './config/focusKeys.js';
+import { readConfig } from './config/readConfig.js';
 import { landingEdge, leavesField } from './field.js';
 import { holdsFocus, NOT_EXTENDING, readGroups } from './group.js';
 import { listenerElement } from './nesting.js';
