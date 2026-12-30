@@ -5,7 +5,13 @@ import {
   KEYROVE_ATTR_SKIP,
 } from '../../index';
 import type { RovingTabindexOptions } from '../../index';
-import { byId, nestedRoot, tabindexes } from '../testUtils';
+import {
+  byId,
+  mountInPageRoot,
+  nestedRoot,
+  slottedCases,
+  tabindexes,
+} from '../testUtils';
 import { item } from './testUtils';
 
 afterEach(() => {
@@ -264,4 +270,28 @@ describe('followFocus on focusout', () => {
     ).toBe(c);
     expect(tabindexes('a', 'b', 'c')).toEqual({ a: '-1', b: '-1', c: '0' });
   });
+
+  it.each(slottedCases)(
+    'returns the stop to a slotted preferred item on a page that is a root, given the %s and %s',
+    (...slottedCase) => {
+      const { scope, options } = mountInPageRoot(...slottedCase);
+      const results: (Element | null)[] = [];
+      scope.addEventListener('focusout', (e) =>
+        results.push(
+          followFocus(e as FocusEvent, { ...options, preferred: '#a' }),
+        ),
+      );
+      byId('b').focus();
+
+      byId('p').focus();
+
+      expect(results).toEqual([byId('a')]);
+      expect(tabindexes('p', 'a', 'b', 'c')).toEqual({
+        p: '0',
+        a: '0',
+        b: '-1',
+        c: '-1',
+      });
+    },
+  );
 });

@@ -7,7 +7,13 @@ import {
   KEYROVE_ATTR_SKIP,
 } from '../../index';
 import type { RovingTabindexOptions } from '../../index';
-import { byId, nestedRoot, tabindexes } from '../testUtils';
+import {
+  byId,
+  mountInPageRoot,
+  nestedRoot,
+  slottedCases,
+  tabindexes,
+} from '../testUtils';
 import { item } from './testUtils';
 
 afterEach(() => {
@@ -225,5 +231,48 @@ describe('followFocus', () => {
     expect(results).toEqual([byId('a'), byId('b')]);
     expect(tabindexes('a', 'b')).toEqual({ a: '-1', b: '0' });
     observer.disconnect();
+  });
+
+  it.each(slottedCases)(
+    'moves the stop between slotted items on a page that is a root, given the %s and %s',
+    (...slottedCase) => {
+      const { scope, options } = mountInPageRoot(...slottedCase);
+      const results: (Element | null)[] = [];
+      scope.addEventListener('focusin', (e) =>
+        results.push(followFocus(e as FocusEvent, options)),
+      );
+
+      byId('c').focus();
+
+      expect(results).toEqual([byId('c')]);
+      expect(tabindexes('p', 'a', 'b', 'c')).toEqual({
+        p: '0',
+        a: '-1',
+        b: '-1',
+        c: '0',
+      });
+    },
+  );
+
+  it('leaves the stop of the root a nested root is slotted into', () => {
+    const { scope, options } = mountInPageRoot(
+      'root element',
+      'the slotted items',
+    );
+    byId('b').after(nestedRoot(item('n1', { tabindex: '0' }), item('n2')));
+    const items = () => ['a', 'b', 'n1', 'n2', 'c'].map(byId);
+    scope.addEventListener('focusin', (e) =>
+      followFocus(e as FocusEvent, { ...options, items }),
+    );
+
+    byId('n2').focus();
+
+    expect(tabindexes('a', 'b', 'n1', 'n2', 'c')).toEqual({
+      a: '-1',
+      b: '0',
+      n1: '-1',
+      n2: '0',
+      c: '-1',
+    });
   });
 });

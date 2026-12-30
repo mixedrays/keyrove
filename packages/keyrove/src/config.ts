@@ -12,6 +12,7 @@ import {
 } from './attributes.js';
 import { attributeSkip, isDisabled } from './group.js';
 import { keyAttributes } from './keyAttributes.js';
+import { shadowHost } from './nesting.js';
 import {
   count,
   hasEnabledAttribute,
@@ -33,15 +34,6 @@ type ConfigGroup = {
   readonly root: Element;
   readonly all: readonly Element[];
 };
-
-// `Node.DOCUMENT_FRAGMENT_NODE`, spelled out so reading it needs no global
-// `Node`.
-const DOCUMENT_FRAGMENT_NODE = 11;
-
-export const shadowHost = (root: Node): Element | undefined =>
-  root.nodeType === DOCUMENT_FRAGMENT_NODE
-    ? (root as ShadowRoot).host
-    : undefined;
 
 // A shadow root has no box or style; its children lay out as the host's.
 const boxOf = (root: Element): Element => shadowHost(root) ?? root;

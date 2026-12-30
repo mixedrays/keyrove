@@ -10,7 +10,13 @@ import {
   KEYROVE_ATTR_SKIP,
 } from '../../index';
 import type { InitRovingTabindexOptions } from '../../index';
-import { nestedRoot, tabindexes } from '../testUtils';
+import {
+  byId,
+  mountInPageRoot,
+  nestedRoot,
+  slottedCases,
+  tabindexes,
+} from '../testUtils';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -740,5 +746,56 @@ describe('initRovingTabindex', () => {
       '-1',
       '-1',
     ]);
+  });
+
+  describe.each(slottedCases)(
+    'slotted items on a page that is a root, given the %s and %s',
+    (...slottedCase) => {
+      it('give the first one the stop where none has it', () => {
+        const { scope, options } = mountInPageRoot(...slottedCase);
+        byId('b').setAttribute('tabindex', '-1');
+
+        expect(initRovingTabindex(scope, options)).toBe(byId('a'));
+        expect(tabindexes('p', 'a', 'b', 'c')).toEqual({
+          p: '0',
+          a: '0',
+          b: '-1',
+          c: '-1',
+        });
+      });
+
+      it('keep the first of two stops', () => {
+        const { scope, options } = mountInPageRoot(...slottedCase);
+        byId('a').setAttribute('tabindex', '0');
+        byId('b').setAttribute('tabindex', '-1');
+        byId('c').setAttribute('tabindex', '0');
+
+        expect(initRovingTabindex(scope, options)).toBe(byId('a'));
+        expect(tabindexes('p', 'a', 'b', 'c')).toEqual({
+          p: '0',
+          a: '0',
+          b: '-1',
+          c: '-1',
+        });
+      });
+    },
+  );
+
+  it('leaves the items of a nested root slotted beside the others', () => {
+    const { scope, options } = mountInPageRoot(
+      'root element',
+      'the slotted items',
+    );
+    byId('b').before(nestedRoot(item('n1'), item('n2', { tabindex: '0' })));
+    const items = () => ['a', 'n1', 'n2', 'b', 'c'].map(byId);
+
+    expect(initRovingTabindex(scope, { ...options, items })).toBe(byId('b'));
+    expect(tabindexes('a', 'b', 'n1', 'n2', 'c')).toEqual({
+      a: '-1',
+      b: '0',
+      n1: '-1',
+      n2: '0',
+      c: '-1',
+    });
   });
 });

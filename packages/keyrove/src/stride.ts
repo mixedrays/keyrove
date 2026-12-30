@@ -1,7 +1,7 @@
 // The stride `keyRove` and `rove` share. They differ only in how a move enters
 // a group with no current item.
 
-import { shadowHost } from './config.js';
+import { shadowHost } from './nesting.js';
 import { walkTargets } from './position.js';
 import type {
   Group,
@@ -18,7 +18,7 @@ type Press = Pick<MoveArgs<StrideAction>, 'e' | 'caret'> & { extend: boolean };
 
 // What `focus()` refuses, asked without focusing. jsdom has no `checkVisibility`.
 const canTakeFocus = (element: Element) => {
-  let ancestor: Element | undefined = element;
+  let ancestor: Element | null = element;
 
   while (ancestor) {
     if (ancestor.closest('[inert]')) return false;

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { captureFocus } from '../../index';
-import { byId, nestedRoot } from '../testUtils';
+import { byId, mountInPageRoot, nestedRoot, slottedCases } from '../testUtils';
 import { activeId, button, outside, render, tabindexes } from './testUtils';
 
 afterEach(() => {
@@ -194,3 +194,112 @@ describe('captureFocus with a nested root beside the slot', () => {
     expect(tabindexes(host)).toEqual({ a: '-1', b: '0', c: '-1' });
   });
 });
+
+describe.each(slottedCases)(
+  'captureFocus with slotted items on a page that is a root, given the %s and %s',
+  (...slottedCase) => {
+    const setup = () => {
+      const mounted = mountInPageRoot(...slottedCase);
+      byId('b').focus();
+
+      return mounted;
+    };
+
+    it('focuses the item after the removed one and gives it the stop', () => {
+      const { scope, options } = setup();
+
+      const restore = captureFocus(scope, options);
+      byId('b').remove();
+
+      expect(restore()).toBe(byId('c'));
+      expect(activeId()).toBe('c');
+      expect(tabindexes(byId('host'))).toEqual({ a: '-1', c: '0' });
+    });
+
+    it('moves focus on from an item disabled under focus', () => {
+      const { scope, options } = setup();
+
+      const restore = captureFocus(scope, options);
+      byId('b').setAttribute('disabled', '');
+
+      expect(restore()).toBe(byId('c'));
+      expect(activeId()).toBe('c');
+      expect(tabindexes(byId('host'))).toEqual({
+        a: '-1',
+        b: '-1',
+        c: '0',
+      });
+    });
+
+    it('focuses the element that replaced the item under the same id', () => {
+      const { scope, options } = setup();
+
+      const restore = captureFocus(scope, options);
+      byId('b').replaceWith(button('b'));
+
+      expect(restore()).toBe(byId('b'));
+      expect(activeId()).toBe('b');
+      expect(tabindexes(byId('host'))).toEqual({
+        a: '-1',
+        b: '0',
+        c: '-1',
+      });
+    });
+
+    it('focuses the item after a removed nested root', () => {
+      const { scope, options } = setup();
+      const nested = nestedRoot(button('n1', '0'));
+      byId('b').after(nested);
+      byId('n1').focus();
+
+      const restore = captureFocus(scope, options);
+      nested.remove();
+
+      expect(restore()).toBe(byId('c'));
+      expect(activeId()).toBe('c');
+      expect(tabindexes(byId('host'))).toEqual({
+        a: '-1',
+        b: '-1',
+        c: '0',
+      });
+    });
+  },
+);
+
+it('captureFocus follows an item moved out of the component to the page around it', () => {
+  const { scope, options } = mountInPageRoot(
+    'root element',
+    "each root's items",
+  );
+  byId('b').focus();
+  const items = (root: Element) =>
+    root === byId('page')
+      ? Array.from(root.children).filter((child) => child.matches('button'))
+      : options.items(root);
+
+  const restore = captureFocus(scope, { ...options, items });
+  byId('page').append(byId('b'));
+
+  expect(restore()).toBe(byId('b'));
+  expect(activeId()).toBe('b');
+  expect(tabindexes(byId('page'))).toEqual({ p: '-1', host: null, b: '0' });
+});
+
+it.each(['root element', 'shadow root'] as const)(
+  'captureFocus focuses the host that find returns as an item of the page around it, given the %s',
+  (scopeName) => {
+    const { scope, options } = mountInPageRoot(scopeName, "each root's items");
+    const host = byId('host');
+    host.tabIndex = -1;
+    byId('b').focus();
+    const items = (root: Element) =>
+      root === byId('page') ? [byId('p'), host] : options.items(root);
+
+    const restore = captureFocus(scope, { ...options, items });
+    byId('b').remove();
+
+    expect(restore(() => host)).toBe(host);
+    expect(activeId()).toBe('host');
+    expect(tabindexes(byId('page'))).toEqual({ p: '-1', host: '0' });
+  },
+);
