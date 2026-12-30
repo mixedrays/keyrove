@@ -39,7 +39,9 @@ Before cutting a release, release-it type-checks and tests the library again; se
 
 ## Types and formatting
 
-`pnpm typecheck` runs `tsc --noEmit` in every workspace. The library's config includes `browser/` and its Vite configs as well as `src/`, so every test is type-checked. `pnpm lint` runs `prettier --check` on the whole repo, and `pnpm format` rewrites what it flags. It also [checks the contributing guides](../../.agents/skills/modular-docs/SKILL.md#checks).
+`pnpm typecheck` runs `tsc --noEmit` in every workspace. The library's config includes `browser/` and its Vite configs as well as `src/`, so every test is type-checked. `pnpm lint` runs `prettier --check` on the whole repo, and `pnpm format` rewrites what it flags.
+
+`pnpm lint` also runs `scripts/check-contributing.mjs`, which checks the contributing guides against the [modular-docs](../../.agents/skills/modular-docs/SKILL.md) skill. It fails on a missing description, a link to a file or heading that doesn't exist, and an index that misses a file or shows another description for it. A file over the size limit gets a warning.
 
 ## Reading a failure
 
