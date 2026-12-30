@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { readGroups } from '../../group';
+import { readGroups } from '../../group/readGroups';
 import { byId, tabindexes } from '../testUtils';
 
 afterEach(() => {

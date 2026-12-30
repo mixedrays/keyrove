@@ -2,7 +2,8 @@
 // binds, so `rove` skips the binding table.
 
 import { readConfig } from './config/readConfig.js';
-import { NOT_EXTENDING, readGroups } from './group.js';
+import { NOT_EXTENDING } from './group/landing.js';
+import { readGroups } from './group/readGroups.js';
 import { walkFromStop } from './position.js';
 import { makeStride } from './stride.js';
 import type { KeyRoveOptions, MoveResult, StrideAction } from './types.js';

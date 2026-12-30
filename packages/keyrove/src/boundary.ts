@@ -1,7 +1,7 @@
 // No stride leaves a nested root or goes inside an item; `exit` and `enter`
 // do. The destination group's own stop moves; the one left keeps its stop.
 
-import { activeElementOf } from './group.js';
+import { activeElementOf } from './group/focus.js';
 import { FOLLOWING, itemAround } from './nesting.js';
 import type { BoundaryAction, Group, GroupReader } from './types.js';
 

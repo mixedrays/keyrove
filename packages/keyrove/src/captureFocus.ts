@@ -1,12 +1,8 @@
 // The item is gone by the time the app knows focus is lost, so its place in
 // the item sequence is read before the change.
 
-import {
-  activeElementOf,
-  holdsFocus,
-  isDisabled,
-  readGroups,
-} from './group.js';
+import { activeElementOf, holdsFocus, isDisabled } from './group/focus.js';
+import { readGroups } from './group/readGroups.js';
 import { FOLLOWING, itemAround, shadowHost } from './nesting.js';
 import type { Group, GroupReader, RovingTabindexOptions } from './types.js';
 

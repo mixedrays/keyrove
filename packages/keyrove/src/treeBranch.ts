@@ -1,5 +1,5 @@
 import { isRtl } from './config/direction.js';
-import { readGroups } from './group.js';
+import { readGroups } from './group/readGroups.js';
 import { parseAttributeInt } from './utils/attributeValues.js';
 import { editableField } from './utils/editableField.js';
 import { shouldIgnoreKey } from './utils/keyEvent.js';

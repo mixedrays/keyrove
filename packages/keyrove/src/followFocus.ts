@@ -1,7 +1,8 @@
 // Focus by pointer, `element.focus()` or Tab onto an inner control leaves the
 // stop behind, so Tab away and back would return somewhere else.
 
-import { holdsFocus, readGroups } from './group.js';
+import { holdsFocus } from './group/focus.js';
+import { readGroups } from './group/readGroups.js';
 import { listenerElement } from './nesting.js';
 import type {
   Group,

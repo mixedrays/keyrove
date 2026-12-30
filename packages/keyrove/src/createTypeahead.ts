@@ -2,7 +2,7 @@
 // `Date.now()` per press instead of a timer leaves nothing to clean up.
 
 import { KEYROVE_ATTR_TYPEAHEAD } from './attributes.js';
-import { readGroups } from './group.js';
+import { readGroups } from './group/readGroups.js';
 import { scan } from './position.js';
 import { editableField } from './utils/editableField.js';
 import { hasCommandModifier, shouldIgnoreKey } from './utils/keyEvent.js';

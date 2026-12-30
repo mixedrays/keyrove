@@ -1,5 +1,6 @@
 import { KEYROVE_ATTR_FOCUS_KEY } from '../attributes.js';
-import { attributeSkip, isDisabled } from '../group.js';
+import { isDisabled } from '../group/focus.js';
+import { attributeSkip } from '../group/readings.js';
 import { isSelector } from '../utils/attributeValues.js';
 import type { FocusKey, GroupOptions } from '../types.js';
 
