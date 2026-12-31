@@ -279,7 +279,7 @@ Use all four arrows. <kbd class="kbd">Home</kbd> and <kbd class="kbd">End</kbd> 
 </div>
 <div class="pattern-panel" role="tabpanel">
 
-<div data-demo="responsive" data-demo-label="responsive months"></div>
+<div data-demo="landing-responsive" data-demo-label="responsive months"></div>
 
 Drag the preview’s lower-right corner to resize it, then try the arrows.
 

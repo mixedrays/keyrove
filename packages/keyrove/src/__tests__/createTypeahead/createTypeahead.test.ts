@@ -6,7 +6,14 @@ import {
   KEYROVE_ATTR_NEXT_KEY,
   KEYROVE_ATTR_ROOT,
 } from '../../attributes';
-import { activeId, named, resetTestState } from '../testUtils';
+import {
+  activeId,
+  byId,
+  mountInPageRoot,
+  named,
+  resetTestState,
+  slottedCases,
+} from '../testUtils';
 import { createItem, mailbox, pressKey, renderList } from './testUtils';
 import type { ItemSpec } from './testUtils';
 
@@ -1131,4 +1138,18 @@ describe('createTypeahead', () => {
       ).toEqual({ a: '0', b: '-1', c: '0', d: '-1' });
     });
   });
+
+  it.each(slottedCases)(
+    'matches slotted items, not the page around them, given the %s and %s',
+    (...slottedCase) => {
+      const { scope, options } = mountInPageRoot(...slottedCase);
+      const typeahead = createTypeahead(options);
+      scope.addEventListener('keydown', (e) => typeahead(e as KeyboardEvent));
+      byId('a').focus();
+
+      pressKey('b');
+
+      expect(activeId()).toBe('b');
+    },
+  );
 });

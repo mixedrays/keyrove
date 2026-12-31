@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { readGroups } from '../../group';
+import { readGroups } from '../../group/readGroups';
 import { byId, tabindexes } from '../testUtils';
 
 afterEach(() => {
@@ -39,6 +39,18 @@ describe('readGroups', () => {
 
       expect(groups.at(byId('a'), document.body)?.root).toBe(byId('inner'));
       expect(groups.at(byId('inner'), document.body)?.root).toBe(byId('inner'));
+    });
+
+    it('reads the group of a wrapper root above the listener', () => {
+      render(`
+        <div id="wrapper" data-keyrove-root>
+          <div id="list"><button id="a" data-keyrove-item></button></div>
+        </div>
+      `);
+
+      expect(readGroups({}).at(byId('a'), byId('list'))?.root).toBe(
+        byId('wrapper'),
+      );
     });
 
     it("falls back to the listener's element, the document's for a document or window", () => {

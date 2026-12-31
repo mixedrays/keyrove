@@ -712,6 +712,53 @@ describe('layout read from the page', () => {
     expect(activeId()).toBe('c2');
   });
 
+  it('keeps one tab stop in an auto-column grid that reflows', async () => {
+    mount(`
+      <div id="months"
+        style="display: grid; width: 400px; grid-template-columns: repeat(auto-fill, 100px)">
+        ${Array.from({ length: 12 }, (_, i) => `<button id="m${i}">${i}</button>`).join('')}
+      </div>
+    `);
+    const config: KeyRoveOptions = {
+      items: 'button',
+      cols: 'auto',
+      rovingTabindex: true,
+    };
+    wire(byId('months'), config);
+    initRovingTabindex(byId('months'), config);
+    const stops = () =>
+      [...byId('months').querySelectorAll('[tabindex="0"]')].map(
+        ({ id }) => id,
+      );
+    byId('before').focus();
+
+    await tab();
+    expect(activeId()).toBe('m0');
+
+    await press('{ArrowDown}');
+    expect(activeId()).toBe('m4');
+
+    byId('months').style.width = '200px';
+    await press('{ArrowDown}');
+    expect(activeId()).toBe('m6');
+    expect(stops()).toEqual(['m6']);
+
+    await tab();
+    expect(activeId()).toBe('after');
+
+    await shiftTab();
+    expect(activeId()).toBe('m6');
+
+    await userEvent.click(byId('m3'));
+    expect(stops()).toEqual(['m3']);
+
+    await press('{ArrowDown}');
+    expect(activeId()).toBe('m5');
+
+    await shiftTab();
+    expect(activeId()).toBe('before');
+  });
+
   it('flips a horizontal list in an inherited right-to-left direction', async () => {
     mount(`
       <div style="direction: rtl">

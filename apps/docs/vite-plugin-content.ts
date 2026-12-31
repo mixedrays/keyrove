@@ -141,9 +141,7 @@ const toPageInfo = (page: Page) => ({
 const toSiteModule = (site: Site, addresses: Addresses) => {
   const data = {
     meta: {
-      packageVersion: META.packageVersion,
-      docsVersion: META.version,
-      docsVersionUrl: META.versionUrl,
+      release: META.release,
       repoUrl: META.repoUrl,
       npmUrl: META.npmUrl,
     },

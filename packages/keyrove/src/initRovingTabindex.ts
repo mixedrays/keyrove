@@ -2,7 +2,9 @@
 // It repairs rather than resets: a valid stop stays put unless a preferred
 // item claims it while focus is outside the group.
 
-import { elementTest, holdsFocus, isDisabled, readGroups } from './group.js';
+import { holdsFocus, isDisabled } from './group/focus.js';
+import { readGroups } from './group/readGroups.js';
+import { elementTest } from './group/readings.js';
 import type { InitRovingTabindexOptions } from './types.js';
 
 /**

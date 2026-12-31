@@ -1,7 +1,8 @@
-import type { IsRoot } from './types.js';
+import type { IsRoot } from './internalTypes.js';
 
 // `Node`'s own constants, spelled out so reading them needs no global `Node`.
 const DOCUMENT_NODE = 9;
+const DOCUMENT_FRAGMENT_NODE = 11;
 export const FOLLOWING = 4;
 
 /**
@@ -25,35 +26,47 @@ export const listenerElement = (
   return listener as Element;
 };
 
-const above = (
-  element: Element,
-  bound: Element | null,
+// By node type: a link's `host` is a string, and a form or document exposes a
+// child named "host" under that name.
+export const shadowHost = (root: Node): Element | null =>
+  root.nodeType === DOCUMENT_FRAGMENT_NODE ? (root as ShadowRoot).host : null;
+
+// `reach`, or from an element slotted into its tree, the shadow host around it.
+// By parent, since a host isn't slotted into itself.
+const walkEnd = (element: Element, reach: Element | null): Element | null =>
+  reach && !reach.contains(element.parentElement)
+    ? walkEnd(element, shadowHost(reach.getRootNode()))
+    : reach;
+
+/** At or above `start`, and below `end`. */
+const nearestRoot = (
+  start: Element | null | undefined,
+  end: Element | null | undefined,
   isRoot: IsRoot,
 ): Element | null => {
-  for (
-    let parent = element.parentElement;
-    parent && parent !== bound;
-    parent = parent.parentElement
-  ) {
-    if (isRoot(parent)) return parent;
-  }
+  if (!start || start === end) return null;
 
-  return null;
+  return isRoot(start) ? start : nearestRoot(start.parentElement, end, isRoot);
 };
 
 /**
  * Not bounded by the listener, so settings on a wrapper root reach a listener
- * on an inner element.
+ * on an inner element. A slotted target's host comes last.
  */
 export const rootAt = (
   target: Element | null | undefined,
   listener: EventTarget | null | undefined,
   isRoot: IsRoot,
+  start = target,
 ): Element | null => {
-  const root =
-    target && (isRoot(target) ? target : above(target, null, isRoot));
+  const reach = listenerElement(listener);
+  const end = target && walkEnd(target, reach);
 
-  return root || listenerElement(listener);
+  return (
+    nearestRoot(start, end, isRoot) ??
+    nearestRoot(reach, null, isRoot) ??
+    (end && isRoot(end) ? end : reach)
+  );
 };
 
 /** An item that is itself a root belongs to the group around it. */
@@ -61,12 +74,10 @@ export const ownerRoot = (
   item: Element,
   root: Element,
   isRoot: IsRoot,
-): Element => above(item, root, isRoot) ?? root;
+): Element =>
+  nearestRoot(item.parentElement, walkEnd(item, root), isRoot) ?? root;
 
-/**
- * The one walk bounded by `reach`, the listener's element: `null` for `reach`
- * itself or anything outside it.
- */
+/** `null` for `reach`, the listener's element, or anything outside it. */
 export const outerRoot = (
   element: Element,
   reach: Element,
@@ -81,10 +92,9 @@ export const innerRoot = (item: Element, isRoot: IsRoot): Element | null =>
   Array.from(item.querySelectorAll('*')).find(isRoot) ?? null;
 
 // `contains` stops at a shadow root.
-export const isAround = (outer: Element, item: Element | undefined): boolean =>
+export const isAround = (outer: Element, item: Element | null): boolean =>
   !!item &&
-  (outer.contains(item) ||
-    isAround(outer, (item.getRootNode() as Partial<ShadowRoot>).host));
+  (outer.contains(item) || isAround(outer, shadowHost(item.getRootNode())));
 
 const inner = (item: Element, current: Element | null) =>
   !current || isAround(current, item) ? item : current;

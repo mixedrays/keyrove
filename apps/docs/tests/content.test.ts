@@ -4,6 +4,8 @@ import path from 'node:path';
 import { test } from 'node:test';
 
 import { CONTENT_DIR, loadPages } from '../build/content.ts';
+import { loadDemos } from '../build/demos.ts';
+import { renderPage } from '../build/page-render.ts';
 
 // The production origin, not META.siteUrl: a preview build overrides that, and
 // the comment is read on GitHub, where only the real site is worth linking to.
@@ -69,5 +71,33 @@ test('the examples overview links to every example', async () => {
       overview.body.includes(`](/${page.route})`),
       `the examples overview should link to /${page.route}`,
     );
+  }
+});
+
+// An agent may read only the twin, so a folded month would be a missing one.
+test('the responsive grid’s .md twin carries the whole month picker', async () => {
+  const pages = await loadPages();
+  const grid = pages.find(
+    (page) => page.route === 'docs/examples/responsive-grid',
+  );
+  assert.ok(grid, 'content/docs/examples/responsive-grid.md is missing');
+
+  const { markdown } = renderPage(grid, await loadDemos());
+  assert.doesNotMatch(markdown, /data-demo/);
+
+  const [, markup, script] =
+    /```html\n(<div id="month-picker">[\s\S]*?)\n```\n\n```ts\n([\s\S]*?)\n```/.exec(
+      markdown,
+    ) ?? [];
+  assert.ok(markup, 'the month picker needs its markup, then its script');
+
+  assert.equal(markup.match(/<button /g)?.length, 12);
+  assert.match(markup, /<style>/);
+  assert.doesNotMatch(markup, /<!--/);
+
+  assert.match(script, /cols: 'auto'/);
+  for (const call of ['initRovingTabindex', 'keyRove', 'followFocus']) {
+    assert.match(script, new RegExp(`import [^;]*\\b${call}\\b`), call);
+    assert.match(script, new RegExp(`\\b${call}\\(`), call);
   }
 });

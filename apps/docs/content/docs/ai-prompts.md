@@ -10,7 +10,9 @@ order: 4.7
 
 An assistant may not know keyrove's current API. Each prompt below first
 points the assistant at [llms.txt](/llms.txt) and the Markdown version of the
-pages it needs, so it works from the current docs.
+pages it needs, so it works from the current docs. Each file opens with the
+keyrove version it describes, so the assistant can compare it with the installed
+one.
 
 Paste a prompt into an assistant that can fetch URLs and, for work in an
 existing project, read your files. Replace anything in `[brackets]` first. If
@@ -69,6 +71,8 @@ https://keyrove.pages.dev/docs/api.md and the closest example:
   https://keyrove.pages.dev/docs/examples/command-palette.md
 - Trees: https://keyrove.pages.dev/docs/examples/tree-view.md
 - Grids: https://keyrove.pages.dev/docs/examples/grid.md
+- Responsive grids:
+  https://keyrove.pages.dev/docs/examples/responsive-grid.md
 - Date pickers: https://keyrove.pages.dev/docs/examples/date-picker.md
 - Anything with a text field:
   https://keyrove.pages.dev/docs/examples/editable-targets.md

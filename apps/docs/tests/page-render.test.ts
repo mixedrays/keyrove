@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { HtmlNode } from '../build/html-tree.ts';
+import { VERSION_LINE } from '../build/meta.ts';
 import { renderPage } from '../build/page-render.ts';
 import { page } from './page.ts';
 
@@ -78,6 +79,8 @@ test('the .md twin shows each demo as its source and drops icons', () => {
       '# Guide',
       '',
       '> How to rove.',
+      '',
+      VERSION_LINE,
       '',
       'Intro text.',
       '',

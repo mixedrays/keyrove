@@ -1041,6 +1041,42 @@ const wireMessages = (
   };
 };
 
+/**
+ * The responsive grid page's month picker made live. Returns the keydown half
+ * to chain.
+ */
+const wireMonthPicker = (
+  surface: HTMLElement,
+  readout: Readout,
+  group: GroupOptions,
+  signal: AbortSignal,
+): Handler => {
+  const months = surface.querySelector<HTMLElement>('#months')!;
+
+  months.addEventListener('focusin', (e) => followFocus(e, group), { signal });
+
+  months.addEventListener(
+    'click',
+    (e) => {
+      const selected = (e.target as Element).closest('button');
+      if (!selected) return;
+
+      selected.focus();
+      for (const month of months.querySelectorAll('button')) {
+        month.setAttribute('aria-pressed', String(month === selected));
+      }
+
+      // No key to name: the click did this, whatever set it off.
+      readout.widget(selected, '', 'selected');
+    },
+    { signal },
+  );
+
+  initRovingTabindex(months, group);
+
+  return () => null;
+};
+
 const EXTRAS: Record<
   DemoExtra,
   (
@@ -1074,6 +1110,7 @@ const EXTRAS: Record<
   'one-time-code': (surface, readout, _group, signal) =>
     wireOneTimeCode(surface, readout, signal),
   messages: wireMessages,
+  'month-picker': wireMonthPicker,
 };
 
 /** Extras that call `keyRove` themselves. */

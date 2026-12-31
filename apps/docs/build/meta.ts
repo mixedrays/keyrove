@@ -24,9 +24,8 @@ const toBrowserUrl = (url: string) =>
 // Keeps the email address out of the generated HTML.
 const toAuthorName = (author: string) => author.replace(/\s*<.*$/, '').trim();
 
-const docs = readManifest('../package.json');
 const workspace = readManifest('../../../package.json');
-// The docs package is private, so npm has no page for it.
+// Not the docs app's manifest: its version is internal, and npm has no page for it.
 const library = readManifest('../../../packages/keyrove/package.json');
 
 // A static build can't know its origin. Overridable so a preview deploy
@@ -37,14 +36,12 @@ const siteUrl = (
 
 const repoUrl = toBrowserUrl(workspace.repository?.url ?? '');
 const author = toAuthorName(workspace.author ?? '');
-const version = docs.version ?? '';
 const packageName = library.name ?? '';
 const packageVersion = library.version ?? '';
 
 if (
   repoUrl === '' ||
   author === '' ||
-  version === '' ||
   packageName === '' ||
   packageVersion === ''
 ) {
@@ -54,28 +51,26 @@ if (
 }
 
 export const META = {
-  version,
-  /** On `main`, the branch the site deploys from. */
-  versionUrl: `${repoUrl}/tree/main/apps/docs`,
   siteUrl,
   repoUrl,
   repoLabel: repoUrl.replace(/^https?:\/\//, ''),
   author,
   authorUrl: `https://github.com/${author}`,
   packageName,
-  /** The library's version; `version` above is the docs package's. */
   packageVersion,
+  /** The library release the docs describe. */
+  release: `${packageName} ${packageVersion}`,
   npmUrl: `https://www.npmjs.com/package/${packageName}`,
 } as const;
+
+export const VERSION_LINE = `Docs for ${META.release}`;
 
 // Expands to markdown, so the `.md` twin gets the facts too.
 const PLACEHOLDER = /^<div data-about><\/div>$/gm;
 
 const renderFacts = () =>
   [
-    // A lone "Docs version" would read as the release it documents.
-    `- **Package** — [${META.packageName}](${META.npmUrl}) ${META.packageVersion} on npm`,
-    `- **Docs version** — [${META.version}](${META.versionUrl}), numbered separately from the package`,
+    `- **Documented version** — [${META.release}](${META.npmUrl})`,
     `- **Repository** — [${META.repoLabel}](${META.repoUrl})`,
     `- **Author** — [@${META.author}](${META.authorUrl})`,
   ].join('\n');

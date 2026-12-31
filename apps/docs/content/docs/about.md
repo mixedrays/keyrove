@@ -1,7 +1,7 @@
 ---
 # Live page: https://keyrove.pages.dev/docs/about
 title: About
-description: What keyrove is, who maintains it, and which version of these docs you are reading.
+description: What keyrove is, who maintains it, and which version of the library these docs describe.
 keywords: [about, maintainer, version, open source]
 group: Guide
 order: 5

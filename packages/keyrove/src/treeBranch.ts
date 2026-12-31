@@ -1,11 +1,9 @@
-import { isRtl } from './config.js';
-import { readGroups } from './group.js';
-import {
-  editableField,
-  matchesCombo,
-  parseAttributeInt,
-  shouldIgnoreKey,
-} from './utils.js';
+import { isRtl } from './config/direction.js';
+import { readGroups } from './group/readGroups.js';
+import { parseAttributeInt } from './utils/attributeValues.js';
+import { editableField } from './utils/editableField.js';
+import { shouldIgnoreKey } from './utils/keyEvent.js';
+import { matchesCombo } from './utils/matchesCombo.js';
 import type {
   KeyRoveEvent,
   TreeBranchOptions,

@@ -1,7 +1,19 @@
 // Pure stride arithmetic. Reading direction never reaches this layer; the
 // binding table resolves it.
 
-import type { ResolveTargetArgs, StrideAction } from './types.js';
+import type { Layout } from './internalTypes.js';
+import type { StrideAction } from './types.js';
+
+export type ResolveTargetArgs = {
+  intent: StrideAction;
+  elements: Element[];
+  /** Index of the focused item, else of the stop, or -1 with neither. */
+  fromIndex: number;
+  layout: Layout;
+  pageLength: number;
+  /** Elements it rejects keep their place in the sequence and their grid cell. */
+  isNavigable: (element: Element) => boolean;
+};
 
 // A row end has no row to go by, so it never enters.
 const ENTRY: Record<StrideAction, 'first' | 'last' | null> = {

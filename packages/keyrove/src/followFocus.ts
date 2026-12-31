@@ -1,14 +1,11 @@
 // Focus by pointer, `element.focus()` or Tab onto an inner control leaves the
 // stop behind, so Tab away and back would return somewhere else.
 
-import { holdsFocus, readGroups } from './group.js';
+import { holdsFocus } from './group/focus.js';
+import { readGroups } from './group/readGroups.js';
 import { listenerElement } from './nesting.js';
-import type {
-  Group,
-  GroupReader,
-  KeyRoveEvent,
-  RovingTabindexOptions,
-} from './types.js';
+import type { Group, GroupReader } from './internalTypes.js';
+import type { KeyRoveEvent, RovingTabindexOptions } from './types.js';
 
 // `relatedTarget` is optional: a listener on a shadow root gets a plain `Event`.
 type FocusChange = Pick<KeyRoveEvent, 'target' | 'currentTarget'> & {

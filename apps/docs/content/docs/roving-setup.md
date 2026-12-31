@@ -56,6 +56,10 @@ list.addEventListener('focusin', (e) => followFocus(e, config));
 Every helper receives the same `config`, so they agree on which elements are
 items and that the group has one tab stop.
 
+For a grid, add `cols` to `config`. The
+[month picker](/docs/examples/responsive-grid#a-month-picker-with-one-tab-stop)
+sets it to `'auto'` for a responsive grid, and adds selection.
+
 ## After rendering
 
 Call `initRovingTabindex(list, config)` again after a render that may add,
