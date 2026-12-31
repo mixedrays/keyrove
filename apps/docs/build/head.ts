@@ -20,7 +20,7 @@ const OG_IMAGE = {
   path: '/og.png',
   width: 1200,
   height: 630,
-  alt: 'keyrove — Keyboard navigation that behaves itself. For lists, grids and trees. Configure it with data attributes or JavaScript options, in any framework.',
+  alt: 'keyrove — Keyboard navigation that behaves itself. Framework-agnostic arrow-key navigation and roving tabindex for lists, responsive grids and trees. Automatically detect CSS grid columns as layouts change.',
 } as const;
 
 // The landing page's name is the wordmark, so it needs `titleTag`.
