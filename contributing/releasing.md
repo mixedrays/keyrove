@@ -31,4 +31,6 @@ Work reaches `main` [through `develop`](branching.md). A release happens in two 
 
 ## The docs version
 
-The docs site has its own version, in `apps/docs/package.json`, which the footer and the About page show, linked to `apps/docs` on `main`. Nothing bumps it automatically: change it by hand in a `chore:` commit when the docs change in a release.
+The docs site shows the library's version and never its own. The footer, the About page, the landing page's structured data, every `.md` twin, `llms.txt` and `llms-full.txt` take it from `packages/keyrove/package.json` through [apps/docs/build/meta.ts](../apps/docs/build/meta.ts), so a release updates them all and there is nothing to edit by hand.
+
+The docs app's own version, in `apps/docs/package.json`, is internal and has no effect on the site. Nothing bumps it automatically: change it by hand in a `chore:` commit when the docs change in a release.

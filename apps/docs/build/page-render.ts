@@ -3,7 +3,7 @@ import { expandDemos, type Demos } from './demos.ts';
 import { toHtmlTree, type HtmlNode } from './html-tree.ts';
 import { expandIcons, stripIcons } from './icons.ts';
 import { parseMarkdown, type Heading, type Section } from './markdown.ts';
-import { expandMeta } from './meta.ts';
+import { expandMeta, VERSION_LINE } from './meta.ts';
 
 /** One parse, so body, rail and search ids can't disagree. */
 export type RenderedPage = {
@@ -22,7 +22,7 @@ const toTwin = (page: Page, body: string) => {
   const heading = `# ${page.title}`;
   const lead = page.description === '' ? '' : `\n\n> ${page.description}`;
 
-  return `${heading}${lead}\n\n${stripIcons(body)}\n`;
+  return `${heading}${lead}\n\n${VERSION_LINE}\n\n${stripIcons(body)}\n`;
 };
 
 export const renderPage = (page: Page, demos: Demos): RenderedPage => {
