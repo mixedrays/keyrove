@@ -1,5 +1,44 @@
 # Changelog
 
+## [2.10.0](https://github.com/mixedrays/keyrove/compare/v2.9.0...v2.10.0) (2026-12-24)
+
+### Features
+
+* focus the roving stop when `rove` has nowhere to go from it ([f25ca9d](https://github.com/mixedrays/keyrove/commit/f25ca9d31717e61bd71eb437c5d3fc392bb07804))
+* keep a disabled grid cell's column ([8c119ba](https://github.com/mixedrays/keyrove/commit/8c119bada84d4d137d7adf84de41e58434008491))
+* let a typeahead handler take options on each call ([3f122f3](https://github.com/mixedrays/keyrove/commit/3f122f3c225128519fdf17d1205ae5164022d80d))
+* move from an item you name and report the move without taking focus ([96aa45b](https://github.com/mixedrays/keyrove/commit/96aa45be36948998ecf43e761f57ad279b1564c3))
+* report the roving stop as `from` for typeahead and `exit` when no item has focus ([e2ea1f3](https://github.com/mixedrays/keyrove/commit/e2ea1f39e736904b496e6727ae3297fcbb502726))
+* report the roving stop as `from` when a focus key enters a group ([a800326](https://github.com/mixedrays/keyrove/commit/a800326366f406b53bf14773703b4d5014e06a8a))
+* resume on the roving stop when an arrow enters a group ([3571062](https://github.com/mixedrays/keyrove/commit/3571062e17f69e29f061360ec36a72a93a884b7a))
+
+### Bug Fixes
+
+* count a table's columns by its header when rows are scrolled under it ([50aec21](https://github.com/mixedrays/keyrove/commit/50aec2150d0e8d9d9bed4283c35bd549e641a2aa))
+* cycle typeahead on a character that lower-cases to two ([0b975f9](https://github.com/mixedrays/keyrove/commit/0b975f99c53c0217967a8c37ee603b772d8b21b3))
+* exit a nested root that is itself an item to it first, then to the item around it ([85fbdd3](https://github.com/mixedrays/keyrove/commit/85fbdd3cf5f3852c8884ab86b42aca4e55b50d69))
+* find the focused item among items slotted into a shadow tree ([b059c70](https://github.com/mixedrays/keyrove/commit/b059c70428f70a23678f4d73bb795e2b590984b6))
+* focus the stop when a move made with rove lands on it ([e8b2387](https://github.com/mixedrays/keyrove/commit/e8b2387ed4b7615e2691a969f0e3e67ce337ee5f))
+* ignore a blank focusKeys selector instead of throwing ([0161547](https://github.com/mixedrays/keyrove/commit/0161547f09593bd34f31e39b169b5bfce93e465d))
+* keep focus where an item's focus handler sends it ([bfc21d5](https://github.com/mixedrays/keyrove/commit/bfc21d596df56ec9def62e1554461b082359d7b9))
+* keep one tab stop when a move starts away from the item holding it ([b069fed](https://github.com/mixedrays/keyrove/commit/b069fed26b613dd810299f1cd6f882ff09deb968))
+* land the caret where the same arrow leaves the field again, whatever its direction ([ed81c04](https://github.com/mixedrays/keyrove/commit/ed81c045e5b785f77286c1cc54183c1be533d691))
+* leave a textarea or select with contenteditable="false" its keys ([02d6a75](https://github.com/mixedrays/keyrove/commit/02d6a75381845616d67c7e56c218bac16e324a8d))
+* leave focus where a neighbour's focus handler sent it in `captureFocus` ([18fac3b](https://github.com/mixedrays/keyrove/commit/18fac3b86f0ea9c58bf0ea2c3219b4e803fc60c3))
+* leave navigation and typeahead keys to the input method during composition ([53d367e](https://github.com/mixedrays/keyrove/commit/53d367e69bfac1ce2d6a44003bb80310fc5d6e3c))
+* let a bundler drop the handlers an app doesn't import ([d8c9ae0](https://github.com/mixedrays/keyrove/commit/d8c9ae05dfab833f07a0b7f1c1862b2ddb129195))
+* move from the innermost item holding focus where items nest ([3811184](https://github.com/mixedrays/keyrove/commit/38111848e88ab4a5a5a8398a47631b5ab3b8e341))
+* move on from an item in a shadow root inside another item ([f2fa65f](https://github.com/mixedrays/keyrove/commit/f2fa65fd06fcf81be0ed05481321453804142775))
+* pass over disabled elements on Tab redirects ([98a16f5](https://github.com/mixedrays/keyrove/commit/98a16f54e6a8090d74c416e3e471de2e356a49f2))
+* report no move when a target around the focused element refuses focus ([23ae0f6](https://github.com/mixedrays/keyrove/commit/23ae0f653cb033e56657cedaf3daddd0a5c90bf0))
+* respect the current item and focus when reporting moves ([2a17b7b](https://github.com/mixedrays/keyrove/commit/2a17b7b046b351212d80d2b81b27da6f03548eef))
+* restore focus after removing a focused item slotted into the root's shadow tree ([a385630](https://github.com/mixedrays/keyrove/commit/a385630ad8809c1e5a655bf23738707a3d203f64))
+* restore focus after removing a nested root that `items` leaves out ([3aa84a7](https://github.com/mixedrays/keyrove/commit/3aa84a75e6dc44e5781c9c9a92cffac02b74ec77))
+* restore focus with captureFocus when a change disables the focused item ([652ce70](https://github.com/mixedrays/keyrove/commit/652ce709eef6a783c58ceaacb00e80201a4144bf))
+* restore next to a removed nested root instead of on the last item ([84ced67](https://github.com/mixedrays/keyrove/commit/84ced674100dc52ef46b57f4e5cb67a2cca56c3f))
+* stop a page jump from a skipped end going backwards ([edb0857](https://github.com/mixedrays/keyrove/commit/edb085708322dddd436ed81e045e2268446d642c))
+* take the roving stop from an item disabled while holding it ([96e98b8](https://github.com/mixedrays/keyrove/commit/96e98b89fdcf93ec0486bddf68d518a7e8e94076))
+
 ## [2.9.0](https://github.com/mixedrays/keyrove/compare/v2.8.0...v2.9.0) (2026-12-11)
 
 ### Features
