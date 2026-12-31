@@ -11,7 +11,7 @@ description: The docs site's suite, and what it checks
 - every indexed page opens with its `# Live page:` comment, the landing hero shows the markup its list runs, and the examples overview links to every example;
 - a demo placeholder expands whatever the order of its attributes, a malformed one fails the build, each demo has one definition, its live items wear the icons the definition names, and its panel has on-screen keys unless the definition leaves them out;
 - every placeholder in the registry is used, and every `data-*` hook a page carries is one;
-- code groups and copy buttons carry only what their components read, and a `.md` twin shows each demo as its source, without icons;
+- code groups and copy buttons carry only what their components read, and a `.md` twin shows each demo as its source, without icons, and holds the responsive grid's month picker whole;
 - the HTML tree keeps every child of an element as its own node, so a heading that ends in inline code renders;
 - search sections keep prose and code, link to rendered headings, and the index finds API names, prefixes and typos;
 - a prerendered page holding a Suspense boundary that errored fails the build.

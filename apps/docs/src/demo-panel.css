@@ -117,7 +117,8 @@
       [data-keyrove-item],
       [role='menuitem'],
       [role='treeitem'],
-      [role='tab']
+      [role='tab'],
+      [aria-pressed]
     ) {
     @apply block min-w-0 cursor-pointer rounded-lg px-3 py-1.5 text-left text-sm text-body outline-transparent outline-offset-2 transition-colors duration-120 hover:bg-wash;
   }
@@ -127,7 +128,8 @@
       [data-keyrove-item],
       [role='menuitem'],
       [role='treeitem'],
-      [role='tab']
+      [role='tab'],
+      [aria-pressed]
     ):focus {
     @apply bg-accent text-on-accent outline-2 outline-accent;
   }
@@ -306,11 +308,13 @@
     @apply gap-2 px-2;
   }
 
-  .demo-panel-preview :where([data-keyrove-cols]) > [data-keyrove-item] {
+  .demo-panel-preview :where([data-keyrove-cols]) > [data-keyrove-item],
+  .demo-panel-preview [aria-pressed] {
     @apply text-center;
   }
 
-  .demo-panel[data-demo='responsive'] .demo-panel-preview {
+  .demo-panel:is([data-demo='responsive'], [data-demo='landing-responsive'])
+    .demo-panel-preview {
     @apply mx-2 mb-2 max-w-[calc(100%-1rem)] min-w-56 resize-x overflow-auto rounded-lg border border-dashed border-rule p-2;
   }
 

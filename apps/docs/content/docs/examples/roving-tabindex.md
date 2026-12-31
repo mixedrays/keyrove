@@ -70,7 +70,8 @@ where the group is described in JavaScript. The
 
 [Roving setup](/docs/roving-setup) wires initialization, navigation, focus
 tracking and typeahead together, in vanilla JavaScript and in React, Vue and
-Svelte.
+Svelte. For a grid whose column count changes with the layout, start from the
+[month picker](/docs/examples/responsive-grid#a-month-picker-with-one-tab-stop).
 
 ## Returning to the selected item
 

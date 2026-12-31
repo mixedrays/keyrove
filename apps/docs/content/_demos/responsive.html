@@ -11,13 +11,7 @@
       gap: 0.375rem;
     }
 
-    @container (min-width: 20rem) {
-      #months {
-        --cols: 3;
-      }
-    }
-
-    @container (min-width: 28rem) {
+    @container (min-width: 24rem) {
       #months {
         --cols: 4;
       }
@@ -28,22 +22,25 @@
         --cols: 6;
       }
     }
+
+    #months [aria-pressed='true'] {
+      font-weight: 600;
+      text-decoration: underline;
+    }
   </style>
 
-  <div id="months" data-keyrove-root data-keyrove-cols="auto">
-    <button data-keyrove-item tabindex="0">January</button>
-    <button data-keyrove-item tabindex="0">February</button>
-    <button data-keyrove-item tabindex="0">March</button>
-    <!-- fold -->
-    <button data-keyrove-item tabindex="0">April</button>
-    <button data-keyrove-item tabindex="0">May</button>
-    <button data-keyrove-item tabindex="0">June</button>
-    <button data-keyrove-item tabindex="0">July</button>
-    <button data-keyrove-item tabindex="0">August</button>
-    <button data-keyrove-item tabindex="0">September</button>
-    <button data-keyrove-item tabindex="0">October</button>
-    <button data-keyrove-item tabindex="0">November</button>
-    <!-- /fold -->
-    <button data-keyrove-item tabindex="0">December</button>
+  <div id="months" role="group" aria-label="Month">
+    <button type="button" aria-pressed="false">January</button>
+    <button type="button" aria-pressed="false">February</button>
+    <button type="button" aria-pressed="false">March</button>
+    <button type="button" aria-pressed="false">April</button>
+    <button type="button" aria-pressed="false">May</button>
+    <button type="button" aria-pressed="false">June</button>
+    <button type="button" aria-pressed="false">July</button>
+    <button type="button" aria-pressed="false">August</button>
+    <button type="button" aria-pressed="false">September</button>
+    <button type="button" aria-pressed="false">October</button>
+    <button type="button" aria-pressed="false">November</button>
+    <button type="button" aria-pressed="false">December</button>
   </div>
 </div>

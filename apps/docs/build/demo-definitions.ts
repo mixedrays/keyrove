@@ -21,7 +21,8 @@ export type DemoExtra =
   | 'date-picker'
   | 'feed'
   | 'one-time-code'
-  | 'messages';
+  | 'messages'
+  | 'month-picker';
 
 /** One icon, or a folder's pair, which `aria-expanded` picks between. */
 export type ItemIcon = IconName | { closed: IconName; open: IconName };
@@ -119,6 +120,7 @@ export const DEMO_DEFINITIONS: Readonly<Record<string, DemoDefinition>> = {
   'landing-grid': {},
   'landing-horizontal': { icons: FOLDERS },
   'landing-loop': { icons: FOLDERS },
+  'landing-responsive': {},
   'landing-roving': { icons: FOLDERS },
   'landing-tools': { icons: TOOLS },
   list: {},
@@ -168,7 +170,15 @@ export const DEMO_DEFINITIONS: Readonly<Record<string, DemoDefinition>> = {
   orientation: {},
   panes: {},
   rearrange: { extras: ['rearrange'], icons: TOOLS },
-  responsive: {},
+  responsive: {
+    group: {
+      root: '#months',
+      items: 'button',
+      cols: 'auto',
+      rovingTabindex: true,
+    },
+    extras: ['month-picker'],
+  },
   roving: {
     icons: {
       Backlog: 'circle-dashed',

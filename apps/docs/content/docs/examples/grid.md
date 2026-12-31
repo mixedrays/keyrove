@@ -103,4 +103,6 @@ arrows and your own bindings stay put. See
 
 The column count is read from the attribute on every keypress, not cached, so a
 grid whose layout changes only needs the attribute kept current.
-[Responsive grid](/docs/examples/responsive-grid) lets the stylesheet decide it.
+[Responsive grid](/docs/examples/responsive-grid) lets the stylesheet decide it,
+and has a complete
+[month picker with one tab stop](/docs/examples/responsive-grid#a-month-picker-with-one-tab-stop).
