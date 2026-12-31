@@ -3,12 +3,10 @@
 
 import { shadowHost } from './nesting.js';
 import { walkTargets } from './position.js';
+import type { Group, GroupConfig, MoveArgs } from './internalTypes.js';
 import type {
-  Group,
-  GroupConfig,
   KeyRoveOptions,
   Move,
-  MoveArgs,
   MoveResult,
   StrideAction,
 } from './types.js';

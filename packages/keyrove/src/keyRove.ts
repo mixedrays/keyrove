@@ -1,13 +1,17 @@
 import { findBinding } from './bindings.js';
 import { crossBoundary } from './boundary.js';
-import { readConfig, readFocusKeys } from './config.js';
+import { readFocusKeys } from './config/focusKeys.js';
+import { readConfig } from './config/readConfig.js';
 import { landingEdge, leavesField } from './field.js';
-import { holdsFocus, NOT_EXTENDING, readGroups } from './group.js';
+import { holdsFocus } from './group/focus.js';
+import { NOT_EXTENDING } from './group/landing.js';
+import { readGroups } from './group/readGroups.js';
 import { listenerElement } from './nesting.js';
 import { walkEntry } from './position.js';
 import { makeStride } from './stride.js';
 import { redirectTab } from './tabRedirect.js';
-import { editableField, hasCommandModifier, shouldIgnoreKey } from './utils.js';
+import { editableField } from './utils/editableField.js';
+import { hasCommandModifier, shouldIgnoreKey } from './utils/keyEvent.js';
 import type {
   KeyRoveEvent,
   KeyRoveOptions,

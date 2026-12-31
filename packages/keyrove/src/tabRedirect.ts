@@ -1,13 +1,11 @@
 import { KEYROVE_ATTR_TAB_NEXT, KEYROVE_ATTR_TAB_PREV } from './attributes.js';
-import { isDisabled, NOT_EXTENDING } from './group.js';
+import { isDisabled } from './group/focus.js';
+import { NOT_EXTENDING } from './group/landing.js';
 import { scan } from './position.js';
-import { originOf, readAttribute } from './utils.js';
-import type {
-  GroupReader,
-  KeyRoveEvent,
-  KeyRoveOptions,
-  MoveResult,
-} from './types.js';
+import { readAttribute } from './utils/attributeValues.js';
+import { originOf } from './utils/keyEvent.js';
+import type { GroupReader } from './internalTypes.js';
+import type { KeyRoveEvent, KeyRoveOptions, MoveResult } from './types.js';
 
 type TabAction = 'tabNext' | 'tabPrev';
 

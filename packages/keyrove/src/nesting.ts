@@ -1,4 +1,4 @@
-import type { IsRoot } from './types.js';
+import type { IsRoot } from './internalTypes.js';
 
 // `Node`'s own constants, spelled out so reading them needs no global `Node`.
 const DOCUMENT_NODE = 9;
