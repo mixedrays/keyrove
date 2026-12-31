@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.10.1](https://github.com/mixedrays/keyrove/compare/v2.10.0...v2.10.1) (2026-12-31)
+
+### Bug Fixes
+
+* keep slotted items in their component's group when the page around it is a root ([0870533](https://github.com/mixedrays/keyrove/commit/08705333c634037beecb36d306f302bd070aeefb))
+
 ## [2.10.0](https://github.com/mixedrays/keyrove/compare/v2.9.0...v2.10.0) (2026-12-24)
 
 ### Features
