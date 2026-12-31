@@ -1,7 +1,7 @@
 ---
 # Live page: https://keyrove.pages.dev/
 title: keyrove
-description: Keyboard navigation for lists, grids and trees. Configure it with data attributes or JavaScript options, in any framework.
+description: Framework-agnostic arrow-key navigation and roving tabindex for lists, responsive grids and trees. Automatically detect CSS grid columns as layouts change.
 keywords: [keyboard navigation, arrow keys, roving tabindex, accessibility]
 titleTag: keyrove — Keyboard navigation for lists, grids and trees
 layout: landing
