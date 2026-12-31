@@ -1,6 +1,6 @@
 {
   "name": "@mixedrays/keyrove",
-  "version": "2.10.1",
+  "version": "2.10.2",
   "description": "Framework-agnostic arrow-key navigation and roving tabindex for lists, responsive grids and trees. Automatically detect CSS grid columns as layouts change.",
   "keywords": [
     "keyboard",

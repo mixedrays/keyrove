@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.10.2](https://github.com/mixedrays/keyrove/compare/v2.10.1...v2.10.2) (2026-12-31)
+
+### Bug Fixes
+
+* describe roving tabindex and responsive grids in the package description ([bcbca5d](https://github.com/mixedrays/keyrove/commit/bcbca5d66e7609cbee9448cbd36b0b4be17d186d))
+
 ## [2.10.1](https://github.com/mixedrays/keyrove/compare/v2.10.0...v2.10.1) (2026-12-31)
 
 ### Bug Fixes
