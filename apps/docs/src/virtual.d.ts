@@ -24,10 +24,8 @@ declare module 'virtual:docs/site' {
   };
 
   export const meta: {
-    packageVersion: string;
-    /** The docs package's own version, which moves when the site is released. */
-    docsVersion: string;
-    docsVersionUrl: string;
+    /** The library release the docs describe, as `@mixedrays/keyrove 1.2.3`. */
+    release: string;
     repoUrl: string;
     npmUrl: string;
   };

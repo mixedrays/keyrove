@@ -1,5 +1,6 @@
 import { GENERATED_FILES, type Addresses } from './addresses.ts';
 import type { NavGroup, Page } from './content.ts';
+import { VERSION_LINE } from './meta.ts';
 import type { RenderedPage } from './page-render.ts';
 
 /** https://llmstxt.org. Sections follow sidebar order. */
@@ -26,6 +27,8 @@ export const toLlmsTxt = (
     '',
     `> ${intro}`,
     '',
+    VERSION_LINE,
+    '',
     'Every page on this site is also available as markdown by appending `.md` to its URL —',
     `for example ${addresses.pageUrl('docs/api')} renders the API reference, and ${addresses.twinUrl('docs/api')} returns its source.`,
     `All of the pages below, in full and in this order, are one file at ${addresses.url(GENERATED_FILES.llmsFullTxt.path)}.`,
@@ -44,6 +47,8 @@ export const toLlmsFullTxt = (
     '# keyrove',
     '',
     `> ${landing?.description ?? ''}`,
+    '',
+    VERSION_LINE,
     '',
     `The full text of every page indexed by ${addresses.url(GENERATED_FILES.llmsTxt.path)}, in the same order.`,
   ].join('\n');

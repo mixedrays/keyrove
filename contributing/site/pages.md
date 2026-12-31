@@ -39,5 +39,8 @@ same content, in dev and in the build, so they cannot drift from the rendered
 pages.
 
 The served markdown is not the file verbatim: frontmatter is site plumbing, so
-it is replaced by the `title` as an H1 and the `description` as a blockquote,
+it is replaced by the `title` as an H1, the `description` as a blockquote and
+the [library version the docs describe](../releasing.md#the-docs-version),
 leaving a document that stands on its own when fetched in isolation.
+`llms-full.txt` repeats that version with every page, since a reader may get
+only a part of it.
