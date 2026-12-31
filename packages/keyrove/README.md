@@ -7,8 +7,7 @@
 [![types](https://img.shields.io/npm/types/@mixedrays/keyrove?color=4f46e5)](https://www.npmjs.com/package/@mixedrays/keyrove)
 [![license](https://img.shields.io/npm/l/@mixedrays/keyrove?color=4f46e5)](https://github.com/mixedrays/keyrove/blob/main/LICENSE)
 
-Keyboard navigation for lists, grids and trees. Configure it with data
-attributes or JavaScript options, in any framework.
+Framework-agnostic arrow-key navigation and roving tabindex for lists, responsive grids and trees. Automatically detect CSS grid columns as layouts change.
 
 **[Documentation](https://keyrove.pages.dev)** ·
 [Installation](https://keyrove.pages.dev/docs/installation) ·
