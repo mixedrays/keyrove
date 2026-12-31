@@ -69,6 +69,8 @@ https://keyrove.pages.dev/docs/api.md and the closest example:
   https://keyrove.pages.dev/docs/examples/command-palette.md
 - Trees: https://keyrove.pages.dev/docs/examples/tree-view.md
 - Grids: https://keyrove.pages.dev/docs/examples/grid.md
+- Responsive grids:
+  https://keyrove.pages.dev/docs/examples/responsive-grid.md
 - Date pickers: https://keyrove.pages.dev/docs/examples/date-picker.md
 - Anything with a text field:
   https://keyrove.pages.dev/docs/examples/editable-targets.md

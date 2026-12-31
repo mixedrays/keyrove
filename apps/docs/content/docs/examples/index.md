@@ -26,7 +26,8 @@ with it.
 - [Typeahead](/docs/examples/typeahead) — focus an item by typing its label.
 - [Grid](/docs/examples/grid) — move by cell, row, row ends, grid ends or pages.
 - [Responsive grid](/docs/examples/responsive-grid) — read the column count
-  from a CSS grid or a wrapping layout on each keypress.
+  from a CSS grid or a wrapping layout on each keypress, with a month picker
+  that has one tab stop.
 
 ## Focus
 
